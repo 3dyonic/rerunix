@@ -25,6 +25,33 @@ import skill_text  # noqa: E402
 
 ToolNames = skill_check.ToolNames
 
+FULL = "full"
+PORTABLE = "portable"
+TIERS = (FULL, PORTABLE)
+
+# Rules that encode Orchestra house style rather than skill quality (RER-27).
+# Every third-party skill fails them, so the portable tier leaves them out.
+HOUSE_STYLE_RULES = frozenset({
+    "why.present",
+    "when.present",
+    "fm.metadata.version_matches",  # needs skill.yaml
+    "procedure.skill_link",  # names Orchestra's own skill library
+    "procedure.extract_flag",  # an Orchestra server flag
+})
+HOUSE_STYLE_PREFIXES = ("contract.", "procedure.knowledge_ops.")
+
+
+def is_house_style(rule_id: str) -> bool:
+    return rule_id in HOUSE_STYLE_RULES or rule_id.startswith(HOUSE_STYLE_PREFIXES)
+
+
+def tier_valid(checks: list[dict], tier: str) -> bool:
+    """No required check fails, counting only the tier's rules. full = Orchestra's own verdict."""
+    return not any(
+        c["required"] and c["status"] == "fail" and (tier == FULL or not is_house_style(c["rule_id"]))
+        for c in checks
+    )
+
 
 @dataclass(frozen=True)
 class SkillFiles:
@@ -56,7 +83,7 @@ def read_skill(folder: Path) -> SkillFiles:
 
 
 def check_files(files: SkillFiles, tools: ToolNames | None = None) -> dict:
-    """{skill, path, sha256, valid, checks, source}: Orchestra's verdict for one skill."""
+    """{skill, path, sha256, valid, tiers, checks, source}. valid is Orchestra's own verdict (the full tier)."""
     contract, contract_error = skill_text.parse_contract(files.skill_yaml)
     result = skill_check.check_skill(
         files.skill_md,
@@ -73,7 +100,8 @@ def check_files(files: SkillFiles, tools: ToolNames | None = None) -> dict:
         "path": str(files.folder),
         "sha256": digest.hexdigest(),
         "valid": result["valid"],
-        "checks": result["checks"],
+        "tiers": {tier: tier_valid(result["checks"], tier) for tier in TIERS},
+        "checks": [{**c, "house_style": is_house_style(c["rule_id"])} for c in result["checks"]],
         "source": {"repo": source()["repo"], "commit": source()["commit"]},
     }
 

@@ -15,14 +15,21 @@ from rerunix import shape, verify_script
 OK, REJECT, USAGE = 0, 1, 2
 
 
+def _word(ok: bool) -> str:
+    return "pass" if ok else "reject"
+
+
 def _print_check(report: dict, verbose: bool) -> None:
     fails = [c for c in report["checks"] if c["status"] == "fail" and c["required"]]
-    advice = [c for c in report["checks"] if c["status"] == "fail" and not c["required"]]
-    verdict = "pass" if report["valid"] else "reject"
-    print(f"{verdict:6}  {report['skill']}  ({len(fails)} required fails, {len(advice)} recommended)")
+    tiers = report["tiers"]
+    print(
+        f"full {_word(tiers[shape.FULL]):6}  portable {_word(tiers[shape.PORTABLE]):6}  "
+        f"{report['skill']}  ({len(fails)} required fails)"
+    )
     for c in fails if not verbose else [c for c in report["checks"] if c["status"] != "pass"]:
         mark = "FAIL" if c["status"] == "fail" else "n/a "
-        print(f"        {mark} {c['rule_id']}: {c['message']}")
+        scope = " [house style]" if c["house_style"] else ""
+        print(f"        {mark} {c['rule_id']}{scope}: {c['message']}")
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -45,10 +52,14 @@ def cmd_check(args: argparse.Namespace) -> int:
     else:
         for report in reports:
             _print_check(report, args.verbose)
-        passed = sum(r["valid"] for r in reports)
         src = shape.source()
-        print(f"\n{passed} of {len(reports)} pass. Rules: {src['repo']}@{src['commit'][:12]}")
-    return OK if all(r["valid"] for r in reports) else REJECT
+        full = sum(r["tiers"][shape.FULL] for r in reports)
+        portable = sum(r["tiers"][shape.PORTABLE] for r in reports)
+        print(
+            f"\nfull: {full} of {len(reports)} pass. portable: {portable} of {len(reports)} pass. "
+            f"Exit code follows {args.tier}. Rules: {src['repo']}@{src['commit'][:12]}"
+        )
+    return OK if all(r["tiers"][args.tier] for r in reports) else REJECT
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
@@ -89,6 +100,10 @@ def parser() -> argparse.ArgumentParser:
     check.add_argument("paths", nargs="+", help="a skill folder, or a folder with skill folders below it")
     check.add_argument("--json", action="store_true", help="print the full report as JSON")
     check.add_argument("--verbose", "-v", action="store_true", help="also list not_set and recommended rules")
+    check.add_argument(
+        "--tier", choices=shape.TIERS, default=shape.FULL,
+        help="which verdict sets the exit code: full Orchestra standard (default) or portable",
+    )
     check.add_argument("--tools", help='JSON file {"core": [...], "known": [...]} of real tool names')
     check.set_defaults(run=cmd_check)
 

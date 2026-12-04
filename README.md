@@ -29,7 +29,12 @@ rerunix check --tools tools.json path/   # also check that named tools are real
 
 The rules are Orchestra's `skill_check.py`, copied byte for byte into `src/rerunix/vendor/orchestra/`. `SOURCE.json` records the Orchestra commit and each file's sha256, and a test fails if a copy changes. Rerunix adds no rule.
 
-Exit codes: 0 = all pass, 1 = a skill is rejected, 2 = usage error.
+Each skill gets two verdicts:
+
+- **full**: Orchestra's own verdict, every rule.
+- **portable**: the same rules minus Orchestra house style (`## Why`, `## When`, `skill.yaml` and its contract rules). Use it to rank third-party skills. The list is `HOUSE_STYLE_RULES` in `src/rerunix/shape.py`.
+
+`--tier full|portable` picks the verdict that sets the exit code (default: full). Exit codes: 0 = all pass, 1 = a skill is rejected, 2 = usage error.
 
 ## rerunix verify
 

@@ -120,3 +120,44 @@ def test_cli_json_report_names_the_rules_source(tmp_path, capsys):
 
 def test_the_repos_own_skills_pass_the_gate():
     assert cli.main(["check", str(REPO / "skills")]) == cli.OK
+
+
+# A well-made third-party skill: spec front matter, short description, no Orchestra house style.
+PORTABLE_MD = """---
+name: memo-writer
+description: Write a decision memo. Use when a decision is made.
+---
+
+# Memo writer
+
+## Steps
+
+1. Write the decision in one line.
+"""
+
+
+def test_a_skill_without_house_style_is_portable_pass_and_full_reject(tmp_path):
+    report = shape.check_files(shape.read_skill(make_skill(tmp_path, md=PORTABLE_MD, yaml_text=None)))
+    assert report["tiers"] == {"full": False, "portable": True}
+    assert report["valid"] is False  # Orchestra's own verdict is untouched
+    assert failing(report) and all(shape.is_house_style(rule) for rule in failing(report))
+
+
+def test_a_quality_rule_still_rejects_the_portable_tier(tmp_path):
+    md = PORTABLE_MD.replace("Use when a decision is made.", "For decisions.")
+    report = shape.check_files(shape.read_skill(make_skill(tmp_path, md=md, yaml_text=None)))
+    assert report["tiers"]["portable"] is False
+    assert "fm.description.use_when" in failing(report)
+
+
+def test_house_style_list_names_only_real_rules():
+    rule_ids = {rule.rule_id for rule in shape.skill_check.RULES}
+    assert shape.HOUSE_STYLE_RULES <= rule_ids
+    assert any(rule.startswith("contract.") for rule in rule_ids)
+    assert not shape.is_house_style("fm.description.use_when")
+
+
+def test_cli_tier_sets_the_exit_code(tmp_path):
+    folder = make_skill(tmp_path, md=PORTABLE_MD, yaml_text=None)
+    assert cli.main(["check", str(folder)]) == cli.REJECT
+    assert cli.main(["check", "--tier", "portable", str(folder)]) == cli.OK
