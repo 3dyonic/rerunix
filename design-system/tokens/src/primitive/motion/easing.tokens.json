@@ -1,0 +1,24 @@
+{
+  "easing": {
+    "standard": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$description": "A standard ease-out: fast at the start, settling slowly, with no overshoot."
+    },
+    "strong-out": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.23,
+        1,
+        0.32,
+        1
+      ],
+      "$description": "A strong ease-out: most of the way in the first third of the time, then a soft stop. For exits."
+    }
+  }
+}

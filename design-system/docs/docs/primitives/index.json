@@ -1,0 +1,201 @@
+{
+ "card-grid": {
+  "primitives/color": {
+   "cards": [
+    {
+     "title": "Color",
+     "text": "139 primitives",
+     "note": "60 in use",
+     "href": "./color",
+     "samples": [
+      {
+       "kind": "color",
+       "value": "#1E3A5F"
+      },
+      {
+       "kind": "color",
+       "value": "#1F7A3A"
+      },
+      {
+       "kind": "color",
+       "value": "#8A5600"
+      },
+      {
+       "kind": "color",
+       "value": "#C42B2B"
+      },
+      {
+       "kind": "color",
+       "value": "#0000008C"
+      },
+      {
+       "kind": "color",
+       "value": "#083C93"
+      },
+      {
+       "kind": "color",
+       "value": "#535D6D"
+      }
+     ],
+     "meter": {
+      "value": 60,
+      "max": 139,
+      "label": "60 of 139 in use"
+     }
+    }
+   ]
+  },
+  "primitives/space-and-shape": {
+   "cards": [
+    {
+     "title": "Space and size",
+     "text": "15 primitives",
+     "note": "13 in use",
+     "href": "./space-and-size",
+     "samples": [
+      {
+       "kind": "column",
+       "value": "2px"
+      },
+      {
+       "kind": "column",
+       "value": "4px"
+      },
+      {
+       "kind": "column",
+       "value": "8px"
+      },
+      {
+       "kind": "column",
+       "value": "16px"
+      },
+      {
+       "kind": "column",
+       "value": "18px"
+      },
+      {
+       "kind": "column",
+       "value": "20px"
+      },
+      {
+       "kind": "column",
+       "value": "24px"
+      }
+     ],
+     "meter": {
+      "value": 13,
+      "max": 15,
+      "label": "13 of 15 in use"
+     }
+    },
+    {
+     "title": "Shape",
+     "text": "8 primitives",
+     "note": "7 in use",
+     "href": "./shape",
+     "samples": [
+      {
+       "kind": "radius",
+       "value": "0.25rem"
+      },
+      {
+       "kind": "radius",
+       "value": "0.5rem"
+      }
+     ],
+     "meter": {
+      "value": 7,
+      "max": 8,
+      "label": "7 of 8 in use"
+     }
+    }
+   ]
+  },
+  "primitives/type-motion-and-effects": {
+   "cards": [
+    {
+     "title": "Type",
+     "text": "14 primitives",
+     "note": "13 in use",
+     "href": "./type",
+     "samples": [
+      {
+       "kind": "font",
+       "value": "Inter, system-ui, sans-serif"
+      },
+      {
+       "kind": "font",
+       "value": "'IBM Plex Mono', ui-monospace, monospace"
+      },
+      {
+       "kind": "names",
+       "names": [
+        "Inter",
+        "IBM Plex Mono"
+       ]
+      }
+     ],
+     "meter": {
+      "value": 13,
+      "max": 14,
+      "label": "13 of 14 in use"
+     }
+    },
+    {
+     "title": "Motion",
+     "text": "5 primitives",
+     "note": "4 in use",
+     "href": "./motion",
+     "samples": [
+      {
+       "kind": "duration",
+       "value": "150ms",
+       "note": "150ms"
+      }
+     ],
+     "meter": {
+      "value": 4,
+      "max": 5,
+      "label": "4 of 5 in use"
+     }
+    },
+    {
+     "title": "Effects",
+     "text": "3 primitives",
+     "note": "3 in use",
+     "href": "./effects",
+     "samples": [
+      {
+       "kind": "shadow",
+       "value": "0px 12px 32px 0px #1F1B1629"
+      },
+      {
+       "kind": "shadow",
+       "value": "0px 12px 32px 0px #00000080"
+      }
+     ],
+     "meter": {
+      "value": 3,
+      "max": 3,
+      "label": "3 of 3 in use"
+     }
+    }
+   ]
+  },
+  "primitives/more": {
+   "cards": [
+    {
+     "title": "Other",
+     "text": "6 primitives",
+     "note": "6 in use",
+     "href": "./other",
+     "meter": {
+      "value": 6,
+      "max": 6,
+      "label": "6 of 6 in use"
+     }
+    }
+   ]
+  }
+ }
+}

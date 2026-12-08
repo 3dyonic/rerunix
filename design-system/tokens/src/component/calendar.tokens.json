@@ -1,0 +1,172 @@
+{
+  "calendar": {
+    "background": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Background of the calendar."
+    },
+    "padding": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Padding of the calendar."
+    },
+    "gap": {
+      "$value": "{space.gap.group}",
+      "$description": "Gap of the calendar."
+    },
+    "gap-2": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap 2 of the calendar."
+    },
+    "gap-3": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Gap 3 of the calendar."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the calendar."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the calendar."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the calendar."
+    },
+    "radius": {
+      "$value": "{radius.element}",
+      "$description": "Radius of the calendar."
+    },
+    "border": {
+      "$value": "{color.border.strong}",
+      "$description": "Border of the calendar."
+    },
+    "shadow": {
+      "$value": "{elevation.card}",
+      "$description": "Shadow of the calendar."
+    },
+    "border-2": {
+      "$value": "{color.border.focus}",
+      "$description": "Border 2 of the calendar."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the calendar."
+    },
+    "focus-ring": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring of the calendar."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the calendar and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "background-2": {
+      "$value": "{color.surface.raised}",
+      "$description": "Background 2 of the calendar."
+    },
+    "height": {
+      "$value": "{size.control.default}",
+      "$description": "Height of the calendar."
+    },
+    "padding-right": {
+      "$value": "{component-spacing-map.x1}",
+      "$description": "Padding right of the calendar."
+    },
+    "padding-left": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding left of the calendar."
+    },
+    "label": {
+      "$value": "{color.text.muted}",
+      "$description": "Label of the calendar."
+    },
+    "font-weight-2": {
+      "$value": "{type.body.font-weight}",
+      "$description": "Font weight 2 of the calendar."
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the calendar."
+    },
+    "font-size-2": {
+      "$value": "{type.caption.font-size}",
+      "$description": "Font size 2 of the calendar."
+    },
+    "line-height-2": {
+      "$value": "{type.caption.line-height}",
+      "$description": "Line height 2 of the calendar."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the calendar and its focus ring."
+    },
+    "day": {
+      "range": {
+        "background": {
+          "$value": "{color.surface.selected}",
+          "$description": "Fill of the days inside a selected range, and the band behind its first and last day: a selected item's fill."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Label of a day inside a selected range: body text on the selected fill."
+        }
+      },
+      "range-ends": {
+        "background": {
+          "$value": "{color.action.primary.@}",
+          "$description": "Fill of the first and last day of a selected range: the main action's fill."
+        },
+        "label": {
+          "$value": "{color.text.on-action}",
+          "$description": "Label of the first and last day of a selected range: text on the main action's fill."
+        }
+      },
+      "selected": {
+        "background": {
+          "$value": "{color.action.primary.@}",
+          "$description": "Fill of a selected day: the main action's fill."
+        },
+        "label": {
+          "$value": "{color.text.on-action}",
+          "$description": "Label of a selected day: text on the main action's fill."
+        }
+      },
+      "today": {
+        "background": {
+          "$value": "{color.surface.selected}",
+          "$description": "Fill of today, the current day: the selected fill, whose rule covers the current item."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Label of today: body text on the selected fill."
+        }
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a day that cannot be picked."
+        }
+      }
+    },
+    "week": {
+      "margin-top": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Space above each week row of the calendar."
+      }
+    },
+    "dropdown": {
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the border around the month and year dropdowns of the calendar."
+      }
+    },
+    "nav": {
+      "disabled": {
+        "icon": {
+          "$value": "{color.disabled.text}",
+          "$description": "Icon of a disabled previous or next month button."
+        }
+      }
+    }
+  }
+}

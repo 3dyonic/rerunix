@@ -1,0 +1,118 @@
+{
+  "color": {
+    "red": {
+      "$type": "color",
+      "$description": "The red hue: a light ramp, a dark ramp and its base value.",
+      "light": {
+        "50": {
+          "$type": "color",
+          "$value": "#FEF7F7"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#FED8D3"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#FFC0B9"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#FB988E"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#EA756B"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#D8524A"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#C42B2B"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#9A161A"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#72020A"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#430003"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#210001"
+        }
+      },
+      "dark": {
+        "50": {
+          "$type": "color",
+          "$value": "#3A0A0E"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#4A1518"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#672A2B"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#853E40"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#A45555"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#C96E6F"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#F28B8B"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#FAAAA8"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#FFC7C6"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#FEE4E3"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#FEF2F1"
+        }
+      },
+      "$extensions": {
+        "open-ds": {
+          "generated": true,
+          "light": {
+            "key": "#C42B2B",
+            "adjust": {
+              "100": {
+                "L": -0.03,
+                "C": 0.017,
+                "why": "This step is the soft background of status messages in light mode and the status text in dark mode. As generated, the text looked white on dark backgrounds, so the step got a little more color, and blue and red a touch darker, until the color showed."
+              }
+            }
+          },
+          "dark": {
+            "key": "#F28B8B"
+          }
+        }
+      }
+    }
+  }
+}

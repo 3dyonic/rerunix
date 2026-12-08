@@ -1,0 +1,363 @@
+{
+ "preview": {
+  "table/live": {
+   "title": "Table examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-table--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-table--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Table in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-table--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/table": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the table, the job it does, and the decisions behind it. 5 parts.",
+     "href": "./table/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "table": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Table",
+     "part": "Header background",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.table.header-background",
+      "alias": "color.surface.sunken",
+      "variable": "table-header-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Table",
+     "part": "Row height",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.row-height",
+      "alias": "size.row",
+      "variable": "table-row-height"
+     },
+     "values": [
+      {
+       "token": "size.44",
+       "text": "2.75rem"
+      }
+     ]
+    },
+    {
+     "group": "Table",
+     "part": "Cell padding x",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.cell-padding-x",
+      "alias": "space.inset.cell-x",
+      "variable": "table-cell-padding-x"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Table",
+     "part": "Row border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.table.row-border",
+      "alias": "color.border.default",
+      "variable": "table-row-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Table",
+     "part": "Row selected",
+     "when": "when selected",
+     "themed": true,
+     "chain": {
+      "token": "component.table.row-selected",
+      "alias": "color.surface.selected",
+      "variable": "table-row-selected"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DBE5F3"
+       },
+       "token": "navy.light.100",
+       "text": "#DBE5F3"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#1D2938"
+       },
+       "token": "navy.dark.100",
+       "text": "#1D2938"
+      }
+     ]
+    },
+    {
+     "group": "Table",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.font-size",
+      "alias": "type.data.font-size",
+      "variable": "table-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.14",
+       "text": "0.875rem"
+      }
+     ]
+    },
+    {
+     "group": "Table",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.table.label",
+      "alias": "color.text.primary",
+      "variable": "table-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Row",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.row.border-width",
+      "alias": "border-width.default",
+      "variable": "table-row-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Row",
+     "part": "Focus",
+     "when": "when selected",
+     "themed": false,
+     "chain": {
+      "token": "component.table.row.focus",
+      "alias": "focus.ring.width",
+      "variable": "table-row-focus"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Head",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.table.head.label",
+      "alias": "color.text.secondary",
+      "variable": "table-head-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.dark.700",
+       "text": "#DDE2EA"
+      }
+     ]
+    },
+    {
+     "group": "Head",
+     "part": "Font family",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.head.font-family",
+      "alias": "type.label.font-family",
+      "variable": "table-head-font-family"
+     },
+     "values": [
+      {
+       "token": "font.family.inter",
+       "text": "Inter, system-ui, sans-serif"
+      }
+     ]
+    },
+    {
+     "group": "Head",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.head.font-size",
+      "alias": "type.label.font-size",
+      "variable": "table-head-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.14",
+       "text": "0.875rem"
+      }
+     ]
+    },
+    {
+     "group": "Head",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.head.font-weight",
+      "alias": "type.label.font-weight",
+      "variable": "table-head-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Head",
+     "part": "Padding, left and right",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.head.padding-x",
+      "alias": "space.inset.cell-x",
+      "variable": "table-head-padding-x"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Cell",
+     "part": "Font family",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.table.cell.font-family",
+      "alias": "type.data.font-family",
+      "variable": "table-cell-font-family"
+     },
+     "values": [
+      {
+       "token": "font.family.ibm-plex-mono",
+       "text": "\"IBM Plex Mono\", ui-monospace, monospace"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

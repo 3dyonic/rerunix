@@ -1,0 +1,87 @@
+/**
+ * Opens every screen in the built app, in each data mode, and takes a screenshot.
+ * Fails when a page answers 500 or more, or logs an error in the browser console.
+ * Run after `npm run build`. Screenshots go to test-results/screens/.
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const out = path.join(root, "test-results", "screens");
+fs.mkdirSync(out, { recursive: true });
+
+const EMPTY = ["/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact", "/create"];
+const REAL = ["/scan", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/source", "/sources"];
+const SAMPLE = [
+  "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run", "/jobs/fix-error-messages/rate",
+  "/jobs/fix-error-messages/rate/pair-1", "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",
+  "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/benchmark", "/skills/pdes-ux-writing/promises",
+  "/skills/pdes-ux-writing/use", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines",
+  "/skills/pdes-ux-writing/anatomy/held", "/tests", "/tests/pdes-ux-writing", "/impact", "/create", "/sources", "/mcp",
+];
+
+async function serve(cwd, port) {
+  const ui = spawn(process.execPath, [path.join(root, "bin/rerunix.js"), "--no-open", "--port", String(port)], {
+    cwd, stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, RERUNIX_DATA: "" },
+  });
+  await new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("the app did not start in 60s")), 60000);
+    ui.stdout.on("data", (d) => String(d).includes("is running at") && (clearTimeout(t), resolve()));
+  });
+  return ui;
+}
+
+const failures = [];
+// CHROMIUM_PATH lets a machine with its own browser skip `npx playwright install`.
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+
+async function shoot(label, port, routes, cookie) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  if (cookie) await ctx.addCookies([{ name: "rerunix-mode", value: cookie, url: `http://localhost:${port}` }]);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const r of routes) {
+    errors.length = 0;
+    const res = await page.goto(`http://localhost:${port}${r}`, { waitUntil: "networkidle" });
+    const status = res?.status() ?? 0;
+    const file = `${label}${r.replaceAll("/", "_")}.png`;
+    await page.screenshot({ path: path.join(out, file), fullPage: true });
+    if (status >= 500 || errors.length) failures.push(`${label} ${r}: ${status} ${errors.join(" | ")}`);
+    console.log(`${status >= 500 || errors.length ? "✗" : "✓"} ${label} ${r} (${status})`);
+  }
+  await ctx.close();
+}
+
+const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-empty-"));
+const real = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-real-"));
+fs.cpSync(path.join(root, "test/fixtures/repo"), real, { recursive: true, filter: (s) => !s.includes(".rerunix") });
+
+const base = 6300 + Math.floor(Math.random() * 50);
+let ui = await serve(empty, base);
+try {
+  await shoot("empty", base, EMPTY);
+  await shoot("sample", base, SAMPLE, "sample");
+} finally {
+  ui.kill("SIGTERM");
+}
+const scan = spawn(process.execPath, [path.join(root, "bin/rerunix.js"), "scan"], { cwd: real, stdio: "ignore" });
+await new Promise((r) => scan.on("exit", r));
+ui = await serve(real, base + 60);
+try {
+  await shoot("real", base + 60, REAL);
+} finally {
+  ui.kill("SIGTERM");
+}
+await browser.close();
+
+if (failures.length) {
+  console.error(`\n${failures.length} screens failed:\n${failures.join("\n")}`);
+  process.exit(1);
+}
+console.log(`\nAll screens open cleanly. Screenshots in ${path.relative(root, out)}/`);

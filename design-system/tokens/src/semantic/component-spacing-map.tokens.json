@@ -1,0 +1,88 @@
+{
+  "component-spacing-map": {
+    "$description": "The steps components space by: 4px × a multiplier × this scheme's rhythm, rounded to a multiple of 4px, at most 64px. Steps the scheme holds still stay at 4px × their multiplier. The hairline is a fixed 2px.",
+    "$extensions": {
+      "open-ds": {
+        "rhythm": 1.5,
+        "fixed": [
+          "x1",
+          "x2"
+        ],
+        "because": [
+          "spacing.values"
+        ],
+        "why": "Spacious: room around the text helps reading, so panels and fields breathe; rows stay tight."
+      }
+    },
+    "hairline": {
+      "$type": "dimension",
+      "$value": "{space.2}",
+      "$description": "A fixed 2px optical nudge, the same in every scheme."
+    },
+    "x1": {
+      "$type": "dimension",
+      "$value": "{space.4}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 1,
+          "fixed": true
+        }
+      }
+    },
+    "x2": {
+      "$type": "dimension",
+      "$value": "{space.8}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 2,
+          "fixed": true
+        }
+      }
+    },
+    "x3": {
+      "$type": "dimension",
+      "$value": "{space.20}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 3
+        }
+      }
+    },
+    "x4": {
+      "$type": "dimension",
+      "$value": "{space.24}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 4
+        }
+      }
+    },
+    "x6": {
+      "$type": "dimension",
+      "$value": "{space.36}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 6
+        }
+      }
+    },
+    "x8": {
+      "$type": "dimension",
+      "$value": "{space.48}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 8
+        }
+      }
+    },
+    "x12": {
+      "$type": "dimension",
+      "$value": "{space.64}",
+      "$extensions": {
+        "open-ds": {
+          "multiplier": 12
+        }
+      }
+    }
+  }
+}

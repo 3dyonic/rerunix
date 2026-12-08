@@ -1,0 +1,517 @@
+{
+ "anatomy-legend": {
+  "accordion": {
+   "parts": [
+    {
+     "label": "Item",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ],
+     "children": [
+      {
+       "n": 1,
+       "label": "Item and its divider",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Grouping"
+       ]
+      },
+      {
+       "n": 2,
+       "label": "Trigger",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Hierarchy",
+        "Reach"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Chevron",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Feedback"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Open item",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Feedback",
+        "Meaning"
+       ]
+      },
+      {
+       "n": 5,
+       "label": "Content",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "n": 6,
+       "label": "Focus ring",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Focus"
+       ]
+      },
+      {
+       "n": 7,
+       "label": "Disabled trigger",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Feedback"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "accordion/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "rule",
+     "situation": "between page sections",
+     "use": "space.gap.section, no line",
+     "not": "a divider line",
+     "why": "Space alone separates sections; lines add noise."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.default",
+     "key": "item.divider",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "Quiet edges and dividers. Decorative, so it has no contrast minimum.",
+     "pick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.33
+      },
+      ", on surface.canvas). It decorates, so it holds no contrast minimum."
+     ],
+     "darkPick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.32
+      },
+      ", on surface.floating). It decorates, so it holds no contrast minimum."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.raised",
+      "disabled.border"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "border-width.default",
+     "key": "item.divider.width",
+     "value": "1px",
+     "byScheme": false,
+     "pick": [
+      "border-width.1"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "accordion/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "trigger.label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "trigger.font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.container",
+     "key": "trigger.padding-y",
+     "value": "1.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.24"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.group",
+     "key": "trigger.gap",
+     "value": "2rem",
+     "byScheme": false,
+     "pick": [
+      "space.32"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "accordion/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    },
+    {
+     "kind": "answer",
+     "scope": "Motion",
+     "question": "How fast does feedback feel?",
+     "answer": "Fast",
+     "why": "Visits are short and actions rare: feedback lands in 120ms."
+    },
+    {
+     "kind": "rule",
+     "situation": "someone asked for less motion",
+     "use": "Fades only; nothing moves",
+     "not": "reduced motion",
+     "why": "Nothing slides or zooms for people who asked for less motion. A short fade keeps the change visible to the reader."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.muted",
+     "key": "icon",
+     "value": "#3D4655",
+     "darkValue": "#C4CBD6",
+     "byScheme": false,
+     "rule": "The quietest text.",
+     "pick": [
+      "neutral.700 holds ",
+      {
+       "ratio": 9.75
+      },
+      ", so supporting text also meets the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "darkPick": [
+      "neutral.500 holds ",
+      {
+       "ratio": 7
+      },
+      " or more on every dark surface, the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "shares": [
+      "text.secondary"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "size.icon",
+     "key": "icon.size",
+     "value": "1.125rem",
+     "byScheme": false,
+     "pick": [
+      "size.18"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "motion.duration.feedback",
+     "key": "icon.duration",
+     "value": "120ms",
+     "byScheme": false,
+     "pick": [
+      "duration.fast"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "accordion/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "paragraph or help text",
+     "use": "type.body, at most 65 characters a line",
+     "not": "type.caption",
+     "why": "A large size and short lines make long text easy on the eyes."
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-size",
+     "key": "content.font-size",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.16"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.container",
+     "key": "content.padding-bottom",
+     "value": "1.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.24"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "accordion/card-5": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What contrast floor do we hold?",
+     "answer": "AAA for text",
+     "why": "Evidence is read closely and once: text holds 7:1, which this palette already reaches at little cost (people.q2 aa-plus)."
+    },
+    {
+     "kind": "rule",
+     "situation": "keyboard focus",
+     "use": "button/focus-ring at focus.ring.width",
+     "not": "removing the outline",
+     "why": "Keyboard users must always see where they are."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.focus",
+     "key": "trigger.focus-ring",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The focus ring.",
+     "pick": [
+      "navy.light.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.selected",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.width",
+     "key": "trigger.focus-ring.width",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.offset",
+     "key": "trigger.focus-offset",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.canvas",
+     "key": "trigger.focus-ring-offset-color",
+     "value": "#F7F8FA",
+     "darkValue": "#0D1117",
+     "byScheme": false,
+     "rule": "The page background behind everything.",
+     "pick": [
+      "neutral.50, under content: ",
+      {
+       "ratio": 1.02
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "darkPick": [
+      "neutral.0, under content: ",
+      {
+       "ratio": 1.1
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "accordion/card-6": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "Which states get their own visible value?",
+     "answer": "Those and pressed",
+     "why": "A press on Re-run or Copy must show it landed; pressed keeps its own value."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.disabled.text",
+     "key": "trigger.disabled.label",
+     "value": "#6B7585",
+     "darkValue": "#969FAD",
+     "byScheme": false,
+     "rule": "Text and icons of a control that cannot be used right now.",
+     "pick": [
+      "neutral.500: ",
+      {
+       "ratio": 4.86
+      },
+      " on surface.default. It is dimmer than secondary text, so the control looks unavailable. On this surface it stays at ",
+      {
+       "ratio": 4.5
+      },
+      " or more."
+     ],
+     "darkPick": [
+      "neutral.400: ",
+      {
+       "ratio": 6.16
+      },
+      " on surface.default. It is dimmer than secondary text, so the control looks unavailable. On this surface it stays at ",
+      {
+       "ratio": 4.5
+      },
+      " or more."
+     ],
+     "shares": [
+      "border.strong",
+      "category.5"
+     ]
+    }
+   ]
+  }
+ }
+}

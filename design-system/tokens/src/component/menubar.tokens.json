@@ -1,0 +1,433 @@
+{
+  "menubar": {
+    "gap": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap of the menubar."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Corner of the menubar: a panel that holds its triggers."
+    },
+    "background": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Background of the menubar."
+    },
+    "padding": {
+      "$value": "{component-spacing-map.x1}",
+      "$description": "Padding of the menubar."
+    },
+    "shadow": {
+      "$value": "{elevation.card}",
+      "$description": "Shadow of the menubar."
+    },
+    "trigger": {
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Corner of a menubar trigger: an option in the bar, nested in its corner."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Trigger padding x of the menubar."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Trigger padding y of the menubar."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Trigger font size of the menubar."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Trigger line height of the menubar."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Trigger font weight of the menubar."
+      },
+      "label-focus": {
+        "$value": "{color.text.primary}",
+        "$description": "Trigger label focus of the menubar."
+      },
+      "label-open": {
+        "$value": "{color.text.primary}",
+        "$description": "Trigger label open of the menubar."
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background when highlighted, by the pointer or the keyboard, of the menubar."
+        },
+        "open": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background while its menu is open, of the menubar."
+        }
+      }
+    },
+    "content": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content radius of the menubar."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Content background of the menubar."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Content padding of the menubar."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the menubar."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the menubar."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Border of the menubar content."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of the menubar content."
+      },
+      "align-pull": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Lines the menubar's panel up with the bar: the bar's padding step."
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the menubar."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Item radius of the menubar."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding x of the menubar."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding y of the menubar."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Item font size of the menubar."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Item line height of the menubar."
+      },
+      "label-focus": {
+        "$value": "{color.text.primary}",
+        "$description": "Item label focus of the menubar."
+      },
+      "padding-left": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Item padding left of the menubar."
+      },
+      "label": {
+        "destructive": {
+          "$value": "{color.status.danger.@}",
+          "$description": "Item label when destructive, of the menubar."
+        },
+        "destructive-highlight": {
+          "$value": "{color.text.danger-on-light}",
+          "$description": "Item label of a destructive item when highlighted, of the menubar.",
+          "$extensions": {
+            "open-ds": {
+              "on": "color.status.danger.subtle"
+            }
+          }
+        }
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Item icon size of the menubar."
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Item background when highlighted, by the pointer or the keyboard, of the menubar."
+        },
+        "destructive-highlight": {
+          "$value": "{color.status.danger.subtle}",
+          "$description": "Item background of a destructive item when highlighted, of the menubar."
+        }
+      },
+      "icon": {
+        "$value": "{color.text.muted}",
+        "$description": "Color of an icon in a menubar item: muted, so the icon supports the item's text."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label and icon of a disabled menu item."
+        }
+      }
+    },
+    "checkbox": {
+      "item": {
+        "gap": {
+          "$value": "{space.gap.default}",
+          "$description": "Checkbox item gap of the menubar."
+        },
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Checkbox item radius of the menubar."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Checkbox item padding y of the menubar."
+        },
+        "padding-right": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Checkbox item padding right of the menubar."
+        },
+        "padding-left": {
+          "$value": "{component-spacing-map.x8}",
+          "$description": "Checkbox item padding left of the menubar."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Checkbox item font size of the menubar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Checkbox item line height of the menubar."
+        },
+        "label-focus": {
+          "$value": "{color.text.primary}",
+          "$description": "Checkbox item label focus of the menubar."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Checkbox item icon size of the menubar."
+        },
+        "background": {
+          "highlight": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Checkbox item background when highlighted, by the pointer or the keyboard, of the menubar."
+          }
+        },
+        "disabled": {
+          "label": {
+            "$value": "{color.disabled.text}",
+            "$description": "Label and mark of a disabled checkbox item."
+          }
+        }
+      }
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the menubar."
+    },
+    "radio": {
+      "item": {
+        "gap": {
+          "$value": "{space.gap.default}",
+          "$description": "Radio item gap of the menubar."
+        },
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Radio item radius of the menubar."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Radio item padding y of the menubar."
+        },
+        "padding-right": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Radio item padding right of the menubar."
+        },
+        "padding-left": {
+          "$value": "{component-spacing-map.x8}",
+          "$description": "Radio item padding left of the menubar."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Radio item font size of the menubar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Radio item line height of the menubar."
+        },
+        "label-focus": {
+          "$value": "{color.text.primary}",
+          "$description": "Radio item label focus of the menubar."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Radio item icon size of the menubar."
+        },
+        "background": {
+          "highlight": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Radio item background when highlighted, by the pointer or the keyboard, of the menubar."
+          }
+        },
+        "disabled": {
+          "label": {
+            "$value": "{color.disabled.text}",
+            "$description": "Label and mark of a disabled radio item."
+          }
+        }
+      }
+    },
+    "label": {
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Label padding x of the menubar."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Label padding y of the menubar."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Label font size of the menubar."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Label line height of the menubar."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Label font weight of the menubar."
+      },
+      "padding-left": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Label padding left of the menubar."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Separator background of the menubar."
+      },
+      "margin-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Space above and below the separator of the menubar."
+      },
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the separator of the menubar: the weight of every line."
+      }
+    },
+    "shortcut": {
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Shortcut font size of the menubar."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Shortcut line height of the menubar."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Shortcut label of the menubar."
+      }
+    },
+    "sub": {
+      "trigger": {
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Sub trigger radius of the menubar."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Sub trigger padding x of the menubar."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Sub trigger padding y of the menubar."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Sub trigger font size of the menubar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Sub trigger line height of the menubar."
+        },
+        "label-focus": {
+          "$value": "{color.text.primary}",
+          "$description": "Sub trigger label focus of the menubar."
+        },
+        "padding-left": {
+          "$value": "{component-spacing-map.x8}",
+          "$description": "Sub trigger padding left of the menubar."
+        },
+        "label-open": {
+          "$value": "{color.text.primary}",
+          "$description": "Sub trigger label open of the menubar."
+        },
+        "background": {
+          "highlight": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Submenu trigger background when highlighted, by the pointer or the keyboard, of the menubar."
+          },
+          "open": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Submenu trigger background while its submenu is open, of the menubar."
+          }
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Size of the chevron on a menubar sub-trigger: an icon next to text."
+        }
+      },
+      "content": {
+        "radius": {
+          "$value": "{radius.surface}",
+          "$description": "Sub content radius of the menubar."
+        },
+        "background": {
+          "$value": "{color.surface.floating}",
+          "$description": "Sub content background of the menubar."
+        },
+        "padding": {
+          "$value": "{component-spacing-map.x1}",
+          "$description": "Sub content padding of the menubar."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Sub content label of the menubar."
+        },
+        "shadow": {
+          "$value": "{elevation.overlay}",
+          "$description": "Sub content shadow of the menubar."
+        },
+        "border": {
+          "$value": "{color.border.raised}",
+          "$description": "Border of the menubar submenu."
+        },
+        "border-width": {
+          "$value": "{border-width.default}",
+          "$description": "Border width of the menubar submenu."
+        }
+      }
+    },
+    "height": {
+      "$value": "{size.control.default}",
+      "$description": "Height of the menubar: the height of a control, so the bar lines up with the buttons and fields beside it."
+    },
+    "border": {
+      "$value": "{color.border.default}",
+      "$description": "Border of the menubar."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the menubar."
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the menubar's menus, above a dialog they open in."
+    }
+  }
+}

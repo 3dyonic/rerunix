@@ -1,0 +1,64 @@
+{
+  "bubble": {
+    "gap": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap of the bubble."
+    },
+    "body": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Body radius of the bubble."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Body padding x of the bubble."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Body padding y of the bubble."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Body font size of the bubble."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Body line height of the bubble."
+      },
+      "them": {
+        "background": {
+          "$value": "{color.surface.sunken}",
+          "$description": "Fill of the body of a message someone else sent."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the body of a message someone else sent."
+        }
+      },
+      "me": {
+        "background": {
+          "$value": "{color.action.primary.@}",
+          "$description": "Fill of the body of a message the viewer sent."
+        },
+        "label": {
+          "$value": "{color.text.on-action}",
+          "$description": "Text of the body of a message the viewer sent, on its fill."
+        }
+      }
+    },
+    "byline": {
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Size of the byline: who sent the message and when."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Line height of the byline: who sent the message and when."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Color of the byline: who sent the message and when."
+      }
+    }
+  }
+}

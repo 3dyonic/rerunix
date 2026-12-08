@@ -1,0 +1,68 @@
+/**
+ * Installs the packed tarball into an empty folder, the way a person would, and checks that
+ * every command works: --version, scan, the app on localhost and the MCP server.
+ */
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+const ok = (cond, msg) => {
+  if (!cond) throw new Error(`pack check failed: ${msg}`);
+  console.log(`✓ ${msg}`);
+};
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-pack-"));
+const tgz = run("npm", ["pack", "--pack-destination", tmp, "--silent"], root).trim().split("\n").pop();
+const size = fs.statSync(path.join(tmp, tgz)).size;
+ok(size > 0, `packed ${tgz} (${(size / 1e6).toFixed(1)} MB)`);
+
+const app = path.join(tmp, "app");
+fs.cpSync(path.join(root, "test/fixtures/repo"), app, { recursive: true, filter: (s) => !s.includes(".rerunix") });
+fs.writeFileSync(path.join(app, "package.json"), '{"name":"fixture","private":true}\n');
+run("npm", ["install", "--no-audit", "--no-fund", "--silent", path.join(tmp, tgz)], app);
+const bin = path.join(app, "node_modules", ".bin", "rerunix");
+
+ok(/^\d+\.\d+\.\d+/.test(run(bin, ["--version"], app)), "rerunix --version");
+ok(run(bin, ["scan"], app).includes("5 skills"), "rerunix scan reads 5 skills");
+ok(fs.readdirSync(path.join(app, ".rerunix")).join() === "scan.json", "scan writes only .rerunix/scan.json");
+let unknown = 0;
+try {
+  run(bin, ["nope"], app);
+} catch (e) {
+  unknown = e.status;
+}
+ok(unknown === 1, "an unknown command exits 1");
+
+const port = 6190 + Math.floor(Math.random() * 100);
+const ui = spawn(bin, ["--no-open", "--port", String(port)], { cwd: app, stdio: ["ignore", "pipe", "inherit"] });
+await new Promise((resolve, reject) => {
+  const t = setTimeout(() => reject(new Error("the app did not start in 60s")), 60000);
+  ui.stdout.on("data", (d) => String(d).includes("is running at") && (clearTimeout(t), resolve()));
+});
+try {
+  for (const p of ["/jobs", "/skills", "/jobs/fix-error-messages", "/skills/pdes-ux-writing", "/sources", "/mcp"]) {
+    const r = await fetch(`http://localhost:${port}${p}`);
+    ok(r.status === 200, `GET ${p} → 200`);
+  }
+  const skills = await (await fetch(`http://localhost:${port}/api/skills`)).json();
+  ok(skills.mode === "real" && skills.data.length === 5, "API serves the real scan");
+  const sample = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
+  ok(sample.sample === true && sample.data.length === 9, "API serves labelled sample data");
+} finally {
+  ui.kill("SIGTERM");
+}
+
+const { Client } = await import(path.join(root, "node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js"));
+const { StdioClientTransport } = await import(path.join(root, "node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js"));
+const client = new Client({ name: "pack-check", version: "0" });
+await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
+const tools = await client.listTools();
+ok(tools.tools.length === 6, "MCP lists 6 tools");
+const res = await client.callTool({ name: "list_skills", arguments: {} });
+ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
+await client.close();
+console.log(`\nAll good. Installed from ${path.join(tmp, tgz)}`);

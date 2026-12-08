@@ -1,0 +1,68 @@
+{
+  "popover": {
+    "content": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content corner of the popover, like every floating panel's."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Content background of the popover."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Content padding of the popover."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the popover."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the popover."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the popover."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the popover."
+      },
+      "duration": {
+        "$value": "{motion.duration.panels}",
+        "$description": "How long the popover takes to open and close: the panel speed, like every floating panel."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Header gap of the popover."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Header font size of the popover."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Header line height of the popover."
+      }
+    },
+    "title": {
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Title font weight of the popover."
+      }
+    },
+    "description": {
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Description label of the popover."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the popover, above a dialog it opens in."
+    }
+  }
+}

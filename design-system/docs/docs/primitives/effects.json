@@ -1,0 +1,54 @@
+{
+ "primitive-table": {
+  "effects": {
+   "rows": [
+    {
+     "primitive": "shadow.none",
+     "value": "0px 0px 0px 0px #00000000",
+     "sample": {
+      "kind": "shadow",
+      "value": "0px 0px 0px 0px #00000000"
+     },
+     "usedBy": [
+      {
+       "token": "elevation.card",
+       "where": "light"
+      },
+      {
+       "token": "elevation.card",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "shadow.overlay",
+     "value": "0px 12px 32px 0px #1F1B1629",
+     "sample": {
+      "kind": "shadow",
+      "value": "0px 12px 32px 0px #1F1B1629"
+     },
+     "usedBy": [
+      {
+       "token": "elevation.overlay",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "shadow.overlay-dark",
+     "value": "0px 12px 32px 0px #00000080",
+     "sample": {
+      "kind": "shadow",
+      "value": "0px 12px 32px 0px #00000080"
+     },
+     "usedBy": [
+      {
+       "token": "elevation.overlay",
+       "where": "dark"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+  "message": {
+    "gap": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Gap of the message."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the message."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the message."
+    },
+    "author": {
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Author font weight of the message."
+      }
+    },
+    "time": {
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Time font size of the message."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Time line height of the message."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Time label of the message."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Gap between the header (author and time) and the body."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Gap between the author and the time in the header."
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "select": {
+    "trigger": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Trigger gap of the select."
+      },
+      "font-family": {
+        "$value": "{type.body.font-family}",
+        "$description": "Trigger font family of the select."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Trigger border width of the select."
+      },
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Background of the select's trigger, like a text field's."
+      },
+      "border": {
+        "@": {
+          "$value": "{color.border.strong}",
+          "$description": "Border of the select's trigger, like a text field's."
+        },
+        "focus": {
+          "$value": "{color.border.focus}",
+          "$description": "Focus ring of the select's trigger, like a text field's."
+        },
+        "invalid": {
+          "$value": "{color.status.danger.@}",
+          "$description": "Border of the select trigger when invalid, as the input's."
+        }
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Text size of the select's trigger, like a text field's."
+      },
+      "height": {
+        "$value": "{size.control.default}",
+        "$description": "Height of the select's trigger, like a text field's."
+      },
+      "padding-x": {
+        "$value": "{space.inset.control-x}",
+        "$description": "Side padding of the select's trigger, like a text field's."
+      },
+      "placeholder": {
+        "$value": "{color.text.muted}",
+        "$description": "Placeholder text of the select's trigger, like a text field's."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Corner of the select's trigger, like a text field's."
+      },
+      "text": {
+        "$value": "{color.text.primary}",
+        "$description": "Text of the select's trigger, like a text field's."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the select trigger and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Focus ring width of the select's trigger."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the select trigger and its focus ring."
+      },
+      "icon": {
+        "$value": "{color.text.muted}",
+        "$description": "Color of the chevron on the select trigger: muted, so it supports the value."
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.disabled.surface}",
+          "$description": "Fill of a disabled select trigger, as a disabled input's."
+        },
+        "border": {
+          "$value": "{color.disabled.border}",
+          "$description": "Border of a disabled select trigger, as a disabled input's."
+        },
+        "text": {
+          "$value": "{color.disabled.text}",
+          "$description": "Text of a disabled select trigger, as a disabled input's."
+        }
+      }
+    },
+    "size": {
+      "$value": "{size.icon.@}",
+      "$description": "Size of the select."
+    },
+    "content": {
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Content padding of the select."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the select."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the select."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the select."
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the select."
+      },
+      "padding-left": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Left padding of a select option: the menu item inset, as in the other menus."
+      },
+      "padding-right": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Item padding right of the select."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Item radius of the select."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Item font size of the select."
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Item background when highlighted, by the pointer or the keyboard, of the select."
+        }
+      },
+      "disabled-label": {
+        "$value": "{color.disabled.text}",
+        "$description": "Label of a disabled option."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the select's list, above a dialog it opens in."
+    }
+  }
+}

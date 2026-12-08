@@ -1,0 +1,146 @@
+{
+  "description": "The voice scope of Rerunix: its answers, its usage rules and the semantic tokens it owns. The loader joins it with scheme.json.",
+  "scope": "voice",
+  "answers": [
+    {
+      "question": "voice.roles",
+      "option": "ui-editorial",
+      "why": "Articles are the product; the UI copy must match them.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "voice.count",
+      "option": "one",
+      "why": "Rerunix reports results. One plain tone everywhere, so a result never sounds friendlier than its runs.",
+      "because": [
+        "human.q1"
+      ]
+    },
+    {
+      "question": "voice.definition",
+      "option": "principles",
+      "why": "Editors work from principles and examples, not word lists.",
+      "because": [
+        "team.q1",
+        "content.q1"
+      ]
+    },
+    {
+      "question": "voice.values",
+      "option": "plain",
+      "why": "No theater: say what ran and what it showed, in plain words, with no warmth that the evidence did not earn.",
+      "because": [
+        "people.q1",
+        "brand.q1"
+      ]
+    },
+    {
+      "question": "voice.lands",
+      "option": "articles",
+      "why": "Most words are in articles and guides.",
+      "because": [
+        "content.q1"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "situation": "button-label",
+      "use": "A plain verb that names the result",
+      "not": "A warm or clever label",
+      "why": "Plain words: the label says exactly what will happen.",
+      "because": [
+        "voice.values"
+      ],
+      "example": "Copy pin line"
+    },
+    {
+      "situation": "error-words",
+      "use": "Say what failed, in which run, and the next step",
+      "not": "An apology with no detail",
+      "why": "People need the failing run to decide; the detail is the help.",
+      "because": [
+        "voice.values",
+        "outcomes.q2"
+      ],
+      "example": "Run 42 failed the lock check on task 2. Re-run task 2."
+    },
+    {
+      "situation": "success-words",
+      "use": "Name what passed and the check that passed it",
+      "not": "Praise",
+      "why": "A pass is only worth what checked it.",
+      "because": [
+        "voice.values",
+        "brand.q1"
+      ],
+      "example": "Pass: 9 of 9 checks, by the lock and data-loss checks."
+    },
+    {
+      "situation": "empty-words",
+      "use": "Say what is missing and the one step that fills it",
+      "not": "An invitation with no next step",
+      "why": "Plain and useful: a gap in evidence is a fact, not a mood.",
+      "because": [
+        "voice.values"
+      ],
+      "example": "No runs yet. Run the four checks."
+    },
+    {
+      "situation": "confirm-words",
+      "use": "Say what changes and what cannot be undone",
+      "not": "Soft reassurance",
+      "why": "A plain account lets people decide without error.",
+      "because": [
+        "voice.values",
+        "outcomes.q1"
+      ],
+      "example": "Unpin sql-migration-guard? PRs already merged keep their record."
+    },
+    {
+      "situation": "first-visit",
+      "use": "One sentence: what the skill does and how many runs back it",
+      "not": "A welcome line",
+      "why": "People arrive fresh for a few minutes; the claim and its backing come first.",
+      "because": [
+        "human.q2",
+        "scenarios.q2"
+      ],
+      "example": "Checks a SQL migration for table locks and data loss. 12 runs back this page."
+    }
+  ],
+  "tokens": {
+    "content": {
+      "$description": "Voice tokens: the words components use for common actions. Text, not CSS.",
+      "action": {
+        "commit": {
+          "$type": "string",
+          "$value": "Save",
+          "$description": "The label of the action that completes a task."
+        },
+        "cancel": {
+          "$type": "string",
+          "$value": "Not now",
+          "$description": "The label of the way out next to the main action."
+        },
+        "destroy": {
+          "$type": "string",
+          "$value": "Remove",
+          "$description": "The label of an action that deletes data."
+        },
+        "retry": {
+          "$type": "string",
+          "$value": "Try again",
+          "$description": "The label that repeats a failed action."
+        },
+        "empty-action": {
+          "$type": "string",
+          "$value": "Browse guides",
+          "$description": "The label of the action in an empty state."
+        }
+      }
+    }
+  }
+}

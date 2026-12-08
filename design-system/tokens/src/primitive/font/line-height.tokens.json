@@ -1,0 +1,22 @@
+{
+  "font": {
+    "line-height": {
+      "1_15": {
+        "$type": "number",
+        "$value": 1.15,
+        "$description": "A ratio of the text size."
+      },
+      "1_45": {
+        "$type": "number",
+        "$value": 1.45,
+        "$description": "A ratio of the text size."
+      },
+      "1_65": {
+        "$type": "number",
+        "$value": 1.65,
+        "$description": "A ratio of the text size."
+      },
+      "$description": "Line height options: ratios of the text size. The type scale generates them."
+    }
+  }
+}

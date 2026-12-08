@@ -1,0 +1,83 @@
+{
+ "anatomy-legend": {
+  "separator": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Line",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "separator/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "What separates groups on the page?",
+     "answer": "Space",
+     "why": "Space separates groups; lines would interrupt reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "between page sections",
+     "use": "space.gap.section, no line",
+     "not": "a divider line",
+     "why": "Space alone separates sections; lines add noise."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "border-width.default",
+     "key": "thickness",
+     "value": "1px",
+     "byScheme": false,
+     "pick": [
+      "border-width.1"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.default",
+     "key": "background",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "Quiet edges and dividers. Decorative, so it has no contrast minimum.",
+     "pick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.33
+      },
+      ", on surface.canvas). It decorates, so it holds no contrast minimum."
+     ],
+     "darkPick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.32
+      },
+      ", on surface.floating). It decorates, so it holds no contrast minimum."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.raised",
+      "disabled.border"
+     ]
+    }
+   ]
+  }
+ }
+}

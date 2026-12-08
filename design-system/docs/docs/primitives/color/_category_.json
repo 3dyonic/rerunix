@@ -1,0 +1,8 @@
+{
+  "label": "Color",
+  "position": 1,
+  "link": {
+    "type": "doc",
+    "id": "primitives/color/index"
+  }
+}

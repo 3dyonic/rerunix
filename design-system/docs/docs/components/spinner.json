@@ -1,0 +1,65 @@
+{
+ "preview": {
+  "spinner/live": {
+   "title": "Spinner examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-spinner--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-spinner--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Spinner in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-spinner--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/spinner": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the spinner, the job it does, and the decisions behind it. 2 parts.",
+     "href": "./spinner/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "spinner": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Spinner",
+     "part": "Icon size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.spinner.icon-size",
+      "alias": "size.icon",
+      "variable": "spinner-icon-size"
+     },
+     "values": [
+      {
+       "token": "size.18",
+       "text": "1.125rem"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

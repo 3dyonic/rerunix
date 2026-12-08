@@ -1,0 +1,8 @@
+{
+  "spinner": {
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the spinner."
+    }
+  }
+}

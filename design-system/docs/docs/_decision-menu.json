@@ -1,0 +1,120 @@
+{
+  "doc": "decision-reference",
+  "groups": [
+    {
+      "title": "Reasons",
+      "items": [
+        {
+          "id": "business",
+          "title": "Business and product",
+          "count": 7
+        },
+        {
+          "id": "people",
+          "title": "People and work context",
+          "count": 24
+        },
+        {
+          "id": "content",
+          "title": "Content and data",
+          "count": 26
+        },
+        {
+          "id": "tasks",
+          "title": "Tasks and flows",
+          "count": 23
+        },
+        {
+          "id": "human",
+          "title": "Human factors",
+          "count": 27
+        },
+        {
+          "id": "outcomes",
+          "title": "Outcomes",
+          "count": 16
+        },
+        {
+          "id": "brand",
+          "title": "Brand",
+          "count": 34
+        },
+        {
+          "id": "scenarios",
+          "title": "Use scenarios",
+          "count": 8
+        },
+        {
+          "id": "team",
+          "title": "Team and delivery",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "title": "Scopes",
+      "items": [
+        {
+          "id": "typography",
+          "title": "Typography",
+          "count": 1
+        },
+        {
+          "id": "color",
+          "title": "Color",
+          "count": 108
+        },
+        {
+          "id": "spacing",
+          "title": "Spacing",
+          "count": 2
+        },
+        {
+          "id": "shape",
+          "title": "Shape",
+          "count": 10
+        },
+        {
+          "id": "elevation",
+          "title": "Elevation",
+          "count": 29
+        },
+        {
+          "id": "motion",
+          "title": "Motion",
+          "count": 5
+        },
+        {
+          "id": "iconography",
+          "title": "Iconography",
+          "count": 11
+        },
+        {
+          "id": "theming",
+          "title": "Theming",
+          "count": 13
+        },
+        {
+          "id": "accessibility",
+          "title": "Accessibility",
+          "count": 91
+        },
+        {
+          "id": "naming",
+          "title": "Naming",
+          "count": 1
+        },
+        {
+          "id": "voice",
+          "title": "Voice and tone",
+          "count": 12
+        },
+        {
+          "id": "components",
+          "title": "Components",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

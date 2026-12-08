@@ -1,0 +1,27 @@
+{
+  "font": {
+    "family": {
+      "$description": "Font family options. Each brand's theme picks its display, body, interface and data fonts from these.",
+      "source-serif-4": {
+        "$type": "fontFamily",
+        "$value": "\"Source Serif 4\", Georgia, serif"
+      },
+      "inter": {
+        "$type": "fontFamily",
+        "$value": "Inter, system-ui, sans-serif"
+      },
+      "ibm-plex-mono": {
+        "$type": "fontFamily",
+        "$value": "\"IBM Plex Mono\", ui-monospace, monospace",
+        "$extensions": {
+          "open-ds": {
+            "why": "Commands, versions, hashes and counts are code: a mono face people know from their editor.",
+            "because": [
+              "brand.q3"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "radius": {
+    "4": {
+      "$type": "dimension",
+      "$value": "0.25rem",
+      "$extensions": {
+        "open-ds": {
+          "why": "A slight corner for a precise tool.",
+          "because": [
+            "shape.values"
+          ]
+        }
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "0.5rem"
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    },
+    "$description": "Corner options.",
+    "round": {
+      "$type": "dimension",
+      "$value": "50%",
+      "$description": "A circle of a square: avatars, radio dots, thumbs and round buttons."
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "calc(infinity * 1px)",
+      "$description": "A capsule of any box: tracks, progress, the scroll thumb and pill controls."
+    }
+  }
+}

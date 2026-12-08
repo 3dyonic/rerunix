@@ -1,0 +1,88 @@
+{
+  "toast": {
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the toast."
+    },
+    "padding": {
+      "$value": "{space.inset.container}",
+      "$description": "Padding of the toast."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the toast."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the toast."
+    },
+    "neutral": {
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Neutral border of the toast."
+      }
+    },
+    "success": {
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Success border of the toast."
+      },
+      "edge": {
+        "$value": "{color.status.success.@}",
+        "$description": "Color of the edge that marks a success toast, beside its border."
+      }
+    },
+    "danger": {
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Danger border of the toast."
+      },
+      "edge": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Color of the edge that marks a danger toast, beside its border."
+      }
+    },
+    "title": {
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Weight of the toast's title."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Size of the toast's title."
+      }
+    },
+    "description": {
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Color of the toast's description, under the title."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Size of the toast's description, under the title."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Gap between the title and the description."
+      }
+    },
+    "background": {
+      "$value": "{color.surface.floating}",
+      "$description": "Fill of the toast, like every floating panel's: surface.floating (menus, dialogs, toasts)."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Corner of the toast, like every floating panel's."
+    },
+    "shadow": {
+      "$value": "{elevation.overlay}",
+      "$description": "Shadow of the toast, like every floating panel's."
+    },
+    "layer": {
+      "$value": "{layer.toast}",
+      "$description": "Layer of the toasts, above dialogs and menus."
+    }
+  }
+}

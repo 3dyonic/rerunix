@@ -1,0 +1,462 @@
+{
+ "anatomy-legend": {
+  "tabs": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Tab list",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ]
+    },
+    {
+     "label": "Tab",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Reach",
+      "Affordance",
+      "Readability"
+     ],
+     "children": [
+      {
+       "n": 2,
+       "label": "Tab label",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Current tab",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Meaning",
+        "Feedback"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Focus ring",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Focus"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "label": "Panel",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "tabs/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.tight",
+     "key": "list.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.default",
+     "key": "list.border",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "Quiet edges and dividers. Decorative, so it has no contrast minimum.",
+     "pick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.33
+      },
+      ", on surface.canvas). It decorates, so it holds no contrast minimum."
+     ],
+     "darkPick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.32
+      },
+      ", on surface.floating). It decorates, so it holds no contrast minimum."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.raised",
+      "disabled.border"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "border-width.default",
+     "key": "list.border-width",
+     "value": "1px",
+     "byScheme": false,
+     "pick": [
+      "border-width.1"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "tabs/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What is the smallest target?",
+     "answer": "Compact, for a pointer",
+     "why": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "trigger.height",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.control-x",
+     "key": "trigger.padding-x",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "trigger.label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-size",
+     "key": "trigger.font-size",
+     "value": "0.875rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.14"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "tabs/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "How many signals carry each meaning?",
+     "answer": "Three: color, icon and word",
+     "why": "A verdict decides trust. Pass, Fail and Flaky each show a color, an icon and a word, so no one reads a verdict from color alone."
+    },
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "Which states get their own visible value?",
+     "answer": "Those and pressed",
+     "why": "A press on Re-run or Copy must show it landed; pressed keeps its own value."
+    },
+    {
+     "kind": "rule",
+     "situation": "a selected row or item",
+     "use": "color.surface.selected",
+     "not": "bold text only",
+     "why": "A tint shows the choice clearly on warm paper."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.selected",
+     "key": "trigger.background.current",
+     "value": "#DBE5F3",
+     "darkValue": "#1D2938",
+     "byScheme": false,
+     "rule": "The fill of a selected or current item, or a toggle that is on.",
+     "pick": [
+      "navy.light.100: a tint of the brand, ",
+      {
+       "ratio": 1.22
+      },
+      " from content, always beside its edge (border.selected), so selection is never color alone."
+     ],
+     "darkPick": [
+      "navy.dark.100: a tint of the brand, ",
+      {
+       "ratio": 1.2
+      },
+      " from content, always beside its edge (border.selected), so selection is never color alone."
+     ],
+     "shares": [
+      "category.1.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.selected",
+     "key": "trigger.edge.current",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The edge that marks a selected item, beside its fill, so selection is never color alone.",
+     "pick": [
+      "navy.light.600: the edge beside a selected fill, so selection is never color alone, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the edge beside a selected fill, so selection is never color alone, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.focus",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "border-width.default",
+     "key": "trigger.edge-width",
+     "value": "1px",
+     "byScheme": false,
+     "pick": [
+      "border-width.1"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "tabs/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What contrast floor do we hold?",
+     "answer": "AAA for text",
+     "why": "Evidence is read closely and once: text holds 7:1, which this palette already reaches at little cost (people.q2 aa-plus)."
+    },
+    {
+     "kind": "rule",
+     "situation": "keyboard focus",
+     "use": "button/focus-ring at focus.ring.width",
+     "not": "removing the outline",
+     "why": "Keyboard users must always see where they are."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.focus",
+     "key": "trigger.focus-ring",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The focus ring.",
+     "pick": [
+      "navy.light.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.selected",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.width",
+     "key": "trigger.focus-width",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.offset",
+     "key": "trigger.focus-offset",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.canvas",
+     "key": "trigger.focus-ring-offset-color",
+     "value": "#F7F8FA",
+     "darkValue": "#0D1117",
+     "byScheme": false,
+     "rule": "The page background behind everything.",
+     "pick": [
+      "neutral.50, under content: ",
+      {
+       "ratio": 1.02
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "darkPick": [
+      "neutral.0, under content: ",
+      {
+       "ratio": 1.1
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "tabs/card-5": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.default",
+     "key": "content.padding-top",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "space.16"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

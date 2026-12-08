@@ -1,0 +1,29 @@
+{
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": "{theme.radius.control}",
+      "$description": "Corner of buttons and inputs."
+    },
+    "badge": {
+      "$type": "dimension",
+      "$value": "{theme.radius.badge}",
+      "$description": "Corner of badges, chips, tooltips, keyboard keys (kbd) and checkboxes: small labels and marks."
+    },
+    "option": {
+      "$type": "dimension",
+      "$value": "{theme.radius.option}",
+      "$description": "Corner of options in menus and lists: the panel's corner less its padding, so the corners nest."
+    },
+    "element": {
+      "$type": "dimension",
+      "$value": "{theme.radius.element}",
+      "$description": "Corner of an element that holds content and can grow past one line: a list item, an accordion row, a text area, a calendar, an attachment, a skeleton or media."
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "{theme.radius.surface}",
+      "$description": "Corner of cards, menus and dialogs."
+    }
+  }
+}

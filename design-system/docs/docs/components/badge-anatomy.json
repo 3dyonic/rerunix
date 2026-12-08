@@ -1,0 +1,412 @@
+{
+ "anatomy-legend": {
+  "badge": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Fill",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment",
+      "Meaning"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Label",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Readability",
+      "Meaning"
+     ]
+    },
+    {
+     "n": 3,
+     "label": "Tone",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Meaning",
+      "Emphasis"
+     ]
+    },
+    {
+     "label": "Icon",
+     "need": "optional",
+     "note": "not in this example",
+     "byScheme": false,
+     "roles": [
+      "Meaning"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "badge/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "shape of a status badge",
+     "use": "radius.badge (pill)",
+     "not": "a rectangle",
+     "why": "A pill sets a verdict apart from the 8px controls beside it."
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.badge",
+     "key": "radius",
+     "value": "calc(infinity * 1px)",
+     "byScheme": false,
+     "pick": [
+      "radius.pill: We use a pill corner for badges in order to give status a role of its own, apart from the 8px controls. A full radius does this by rounding both ends into a capsule. So a status sits softly in the text and never reads as a button, because badges get their own corner (shape.roles) and the brand is warm (brand.q1)."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.tight",
+     "key": "padding-x",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.hairline",
+     "key": "padding-y",
+     "value": "0.125rem",
+     "byScheme": false,
+     "pick": [
+      "space.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.sunken",
+     "key": "neutral.background",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "A recessed fill, a step below content.",
+     "pick": [
+      "neutral.100, a step below content (",
+      {
+       "ratio": 1.12
+      },
+      " on surface.default), so table headers and wells read as recessed."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the page's canvas, for table headers and wells in dark, in order to show depth by tone, ",
+      {
+       "ratio": 1.16
+      },
+      " under content and ",
+      {
+       "ratio": 1.06
+      },
+      " under the canvas. The darker fill does this by the depth rule turned downward: what sits lower is darker. So a well reads as recessed and never as a raised card, because dark ships as standard (theming.values) and depth reads from tone and lines (elevation.definition)."
+     ],
+     "shares": [
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    }
+   ]
+  },
+  "badge/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "rule",
+     "situation": "a status",
+     "use": "Badge with an icon, a word and its run count",
+     "not": "a color alone, or a verdict with no runs behind it",
+     "why": "A verdict decides trust; icon and word carry it without color, the count shows what backs it."
+    },
+    {
+     "kind": "token",
+     "semantic": "type.caption.font-size",
+     "key": "font-size",
+     "value": "0.8125rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.13"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.caption.font-family",
+     "key": "font-family",
+     "value": "Inter, system-ui, sans-serif",
+     "byScheme": false,
+     "pick": [
+      "Inter: one plain sans for text and interface."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.secondary",
+     "key": "neutral.label",
+     "value": "#3D4655",
+     "darkValue": "#DDE2EA",
+     "byScheme": false,
+     "rule": "Supporting text.",
+     "pick": [
+      "neutral.700: supporting text, ",
+      {
+       "ratio": 9.75
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark slate 700: secondary text keeps ",
+      {
+       "ratio": 7
+      },
+      " on every dark surface, pressed included (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "text.muted"
+     ]
+    }
+   ]
+  },
+  "badge/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "How many signals carry each meaning?",
+     "answer": "Three: color, icon and word",
+     "why": "A verdict decides trust. Pass, Fail and Flaky each show a color, an icon and a word, so no one reads a verdict from color alone."
+    },
+    {
+     "kind": "rule",
+     "situation": "a status",
+     "use": "Badge with an icon, a word and its run count",
+     "not": "a color alone, or a verdict with no runs behind it",
+     "why": "A verdict decides trust; icon and word carry it without color, the count shows what backs it."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.info.subtle",
+     "key": "info.background",
+     "value": "#CDE0FF",
+     "darkValue": "#14294B",
+     "byScheme": false,
+     "rule": "The fill behind info status.",
+     "pick": [
+      "blue.light.100: the soft info fill behind a message, and its text reads ",
+      {
+       "ratio": 12.97
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "blue.dark.100: the soft info fill behind a message, and its text reads ",
+      {
+       "ratio": 10.8
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "category.2.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.success.subtle",
+     "key": "success.background",
+     "value": "#D8F5DB",
+     "darkValue": "#013218",
+     "byScheme": false,
+     "rule": "The fill behind success status.",
+     "pick": [
+      "green.light.100: the soft success fill behind a message, and its text reads ",
+      {
+       "ratio": 10.79
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "green.dark.100: the soft success fill behind a message, and its text reads ",
+      {
+       "ratio": 12.03
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "category.3.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.warning.subtle",
+     "key": "warning.background",
+     "value": "#FDE4CA",
+     "darkValue": "#3B2800",
+     "byScheme": false,
+     "rule": "The fill behind warning status.",
+     "pick": [
+      "amber.light.100: the soft warning fill behind a message, and its text reads ",
+      {
+       "ratio": 11.09
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "amber.dark.100: the soft warning fill behind a message, and its text reads ",
+      {
+       "ratio": 11.29
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "category.4.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.danger.subtle",
+     "key": "danger.background",
+     "value": "#FED8D3",
+     "darkValue": "#4A1518",
+     "byScheme": false,
+     "rule": "The fill behind danger status.",
+     "pick": [
+      "red.light.100: the soft danger fill behind a message, and its text reads ",
+      {
+       "ratio": 9.9
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "red.dark.100: the soft danger fill behind a message, and its text reads ",
+      {
+       "ratio": 11.21
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.warning-on-light",
+     "key": "warning.label",
+     "value": "#4A2C00",
+     "darkValue": "#FDE4CA",
+     "byScheme": false,
+     "rule": "The label on a light warning fill, such as its tint in light mode: a fixed color from the light scale (800).",
+     "pick": [
+      "amber.light.800: warning text on its own tint, ",
+      {
+       "ratio": 11.09
+      },
+      " on status.warning.subtle, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "amber.light.800: warning text on its own tint, ",
+      {
+       "ratio": 11.09
+      },
+      " on status.warning.subtle, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

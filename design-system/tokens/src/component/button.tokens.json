@@ -1,0 +1,154 @@
+{
+  "button": {
+    "primary": {
+      "background": {
+        "@": {
+          "$value": "{color.action.primary.@}",
+          "$description": "Primary button fill."
+        },
+        "hover": {
+          "$value": "{color.action.primary.hover}",
+          "$description": "Primary button fill on hover."
+        }
+      },
+      "label": {
+        "$value": "{color.text.on-action}",
+        "$description": "Primary button label color."
+      }
+    },
+    "secondary": {
+      "background": {
+        "@": {
+          "$value": "{color.action.secondary.@}",
+          "$description": "Secondary button fill."
+        },
+        "hover": {
+          "$value": "{color.action.secondary.hover}",
+          "$description": "Secondary button fill on hover."
+        }
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Secondary button label color."
+      },
+      "border": {
+        "$value": "{color.border.strong}",
+        "$description": "Secondary button border."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Secondary border width of the button."
+      }
+    },
+    "danger": {
+      "background": {
+        "@": {
+          "$value": "{color.action.danger.@}",
+          "$description": "Danger button fill."
+        },
+        "hover": {
+          "$value": "{color.action.danger.hover}",
+          "$description": "Danger button fill on hover."
+        }
+      },
+      "label": {
+        "$value": "{color.text.on-danger}",
+        "$description": "Danger button label color."
+      }
+    },
+    "ghost": {
+      "label": {
+        "$value": "{color.text.link}",
+        "$description": "Ghost button label color."
+      },
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Ghost button background under the pointer."
+        }
+      }
+    },
+    "height": {
+      "$value": "{size.control.default}",
+      "$description": "Button height."
+    },
+    "padding-x": {
+      "$value": "{space.inset.control-x}",
+      "$description": "Horizontal padding inside a button."
+    },
+    "radius": {
+      "$value": "{radius.control}",
+      "$description": "Button corner radius."
+    },
+    "font-size": {
+      "$value": "{type.label.font-size}",
+      "$description": "Button label size."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Button label weight."
+    },
+    "focus-ring": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring color on any button."
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Size of an icon inside a button."
+    },
+    "disabled": {
+      "background": {
+        "$value": "{color.disabled.surface}",
+        "$description": "Fill of a disabled button."
+      },
+      "label": {
+        "$value": "{color.disabled.text}",
+        "$description": "Label of a disabled button."
+      },
+      "border": {
+        "$value": "{color.disabled.border}",
+        "$description": "Border of a disabled secondary button."
+      }
+    },
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the button."
+    },
+    "font-family": {
+      "$value": "{type.label.font-family}",
+      "$description": "Font family of the button."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the button."
+    },
+    "compact": {
+      "height": {
+        "$value": "{size.control.compact}",
+        "$description": "Compact height of the button."
+      },
+      "padding-x": {
+        "$value": "{space.inset.cell-x}",
+        "$description": "Compact padding x of the button."
+      }
+    },
+    "large": {
+      "height": {
+        "$value": "{size.control.large}",
+        "$description": "Large height of the button."
+      }
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the button and its focus ring."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between a button and its focus ring: the canvas, so the ring reads on any fill."
+    },
+    "hit-area": {
+      "$value": "{size.hit-area}",
+      "$description": "The button's hit area: it grows past a drawn box that is smaller, such as a compact button on touch, and never into a joined neighbour."
+    }
+  }
+}

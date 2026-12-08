@@ -1,0 +1,82 @@
+{
+  "card": {
+    "background": {
+      "$value": "{color.surface.default}",
+      "$description": "Card fill."
+    },
+    "border": {
+      "$value": "{color.border.default}",
+      "$description": "Card border."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Card corner radius."
+    },
+    "padding": {
+      "$value": "{space.inset.container}",
+      "$description": "Padding inside a card."
+    },
+    "shadow": {
+      "$value": "{elevation.card}",
+      "$description": "Card shadow."
+    },
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the card."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the card."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the card."
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Header gap of the card."
+      }
+    },
+    "title": {
+      "font-family": {
+        "$value": "{type.heading.font-family}",
+        "$description": "Title font family of the card."
+      },
+      "font-size": {
+        "$value": "{type.heading.font-size}",
+        "$description": "Title font size of the card."
+      },
+      "font-weight": {
+        "$value": "{type.heading.font-weight}",
+        "$description": "Title font weight of the card."
+      },
+      "line-height": {
+        "$value": "{type.heading.line-height}",
+        "$description": "Title line height of the card."
+      }
+    },
+    "description": {
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Description label of the card."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the card."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Content gap of the card."
+      }
+    },
+    "footer": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Footer gap of the card."
+      }
+    }
+  }
+}

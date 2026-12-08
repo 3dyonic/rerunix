@@ -1,0 +1,324 @@
+{
+ "anatomy-legend": {
+  "empty": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Frame",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment"
+     ]
+    },
+    {
+     "label": "Header",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Hierarchy",
+      "Grouping"
+     ],
+     "children": [
+      {
+       "n": 2,
+       "label": "Icon",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Meaning"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Title",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Hierarchy"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Why it is empty",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "label": "Action area",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Affordance"
+     ]
+    },
+    {
+     "label": "The one action that fills it",
+     "need": "optional",
+     "note": "shown by Button",
+     "byScheme": false,
+     "roles": [
+      "Affordance"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "empty/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x6",
+     "key": "padding",
+     "value": "2.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.36"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x12",
+     "key": "padding-2",
+     "value": "4rem",
+     "byScheme": false,
+     "pick": [
+      "space.64"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.section",
+     "key": "gap",
+     "value": "4rem",
+     "byScheme": false,
+     "pick": [
+      "space.64"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "empty/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.sunken",
+     "key": "icon.background",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "A recessed fill, a step below content.",
+     "pick": [
+      "neutral.100, a step below content (",
+      {
+       "ratio": 1.12
+      },
+      " on surface.default), so table headers and wells read as recessed."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the page's canvas, for table headers and wells in dark, in order to show depth by tone, ",
+      {
+       "ratio": 1.16
+      },
+      " under content and ",
+      {
+       "ratio": 1.06
+      },
+      " under the canvas. The darker fill does this by the depth rule turned downward: what sits lower is darker. So a well reads as recessed and never as a raised card, because dark ships as standard (theming.values) and depth reads from tone and lines (elevation.definition)."
+     ],
+     "shares": [
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "icon.label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "icon.margin-bottom",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "empty/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Voice and tone",
+     "question": "Where do the words matter most?",
+     "answer": "Articles and guides",
+     "why": "Most words are in articles and guides."
+    },
+    {
+     "kind": "rule",
+     "situation": "an empty state",
+     "use": "Say what is missing and the one step that fills it",
+     "not": "an invitation with no next step",
+     "why": "Plain and useful: a gap in evidence is a fact, not a mood."
+    },
+    {
+     "kind": "token",
+     "semantic": "type.heading.font-size",
+     "key": "title.font-size",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "title.font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.muted",
+     "key": "description.label",
+     "value": "#3D4655",
+     "darkValue": "#C4CBD6",
+     "byScheme": false,
+     "rule": "The quietest text.",
+     "pick": [
+      "neutral.700 holds ",
+      {
+       "ratio": 9.75
+      },
+      ", so supporting text also meets the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "darkPick": [
+      "neutral.500 holds ",
+      {
+       "ratio": 7
+      },
+      " or more on every dark surface, the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "shares": [
+      "text.secondary"
+     ]
+    }
+   ]
+  },
+  "empty/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "question": "What is the main task?",
+     "answer": "Read start to end",
+     "why": "People read the claim and its evidence top to bottom, then decide."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.group",
+     "key": "content.gap",
+     "value": "2rem",
+     "byScheme": false,
+     "pick": [
+      "space.32"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

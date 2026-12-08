@@ -1,0 +1,124 @@
+{
+ "anatomy-legend": {
+  "skeleton": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Placeholder",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment",
+      "Feedback"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Pulse",
+     "need": "state",
+     "noToken": true,
+     "byScheme": false,
+     "roles": [
+      "Feedback"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "skeleton/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "Which shape roles does it need?",
+     "answer": "Controls, badges and containers",
+     "why": "Pill badges differ from controls."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "rule",
+     "situation": "corners of buttons and inputs",
+     "use": "radius.control (rounded)",
+     "not": "sharp corners",
+     "why": "8px is the smallest corner on the scale; controls keep it so they read as one family."
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.element",
+     "key": "radius",
+     "value": "0.25rem",
+     "byScheme": false,
+     "pick": [
+      "4px: a slight corner that reads as a precise tool."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "skeleton/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "How saturated is the palette?",
+     "answer": "Balanced",
+     "why": "A calm, balanced palette."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.neutral.200",
+     "key": "background",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "pick": [
+      "stone.light.200: the scheme's neutral is stone. Warm paper neutrals and one ink ramp."
+     ],
+     "darkPick": [
+      "stone.dark.200: the scheme's neutral is stone. Warm paper neutrals and one ink ramp."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "skeleton/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Motion",
+     "question": "How fast does feedback feel?",
+     "answer": "Fast",
+     "why": "Visits are short and actions rare: feedback lands in 120ms."
+    },
+    {
+     "kind": "answer",
+     "scope": "Motion",
+     "question": "Where does motion show?",
+     "answer": "State changes and panels",
+     "why": "State changes and opening panels move."
+    },
+    {
+     "kind": "rule",
+     "situation": "someone asked for less motion",
+     "use": "Fades only; nothing moves",
+     "not": "reduced motion",
+     "why": "Nothing slides or zooms for people who asked for less motion. A short fade keeps the change visible to the reader."
+    }
+   ]
+  }
+ }
+}

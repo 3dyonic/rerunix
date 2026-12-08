@@ -1,0 +1,575 @@
+{
+ "preview": {
+  "toast/live": {
+   "title": "Toast examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-toast--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-toast--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Toast in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-toast--docs"
+    }
+   ]
+  },
+  "toast/tone/neutral": {
+   "title": "Toast neutral",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-toast--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:neutral"
+   }
+  },
+  "toast/tone/success": {
+   "title": "Toast success",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-toast--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:success"
+   }
+  },
+  "toast/tone/danger": {
+   "title": "Toast danger",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-toast--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:danger"
+   }
+  }
+ },
+ "card-grid": {
+  "anatomy-link/toast": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the toast, the job it does, and the decisions behind it. 5 parts.",
+     "href": "./toast/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "reason-chain": {
+  "toast/voice.values": {
+   "anchor": "why-voice-values",
+   "question": "How does it sound?",
+   "key": "voice.values",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Plain and direct",
+     "why": "No theater: say what ran and what it showed, in plain words, with no warmth that the evidence did not earn."
+    },
+    {
+     "kind": "decided",
+     "title": "So Toast",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "neutral",
+       "text": "A calm note: You're all caught up."
+      },
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "success",
+       "text": "Warm and brief, with what happens next."
+      },
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "danger",
+       "text": "Calm and helpful: take the blame, offer the way forward."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Empty: icon"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 3,
+     "caption": "Toast decisions would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  },
+  "toast/voice.count": {
+   "anchor": "why-voice-count",
+   "question": "How many tones does it use?",
+   "key": "voice.count",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "One",
+     "why": "Rerunix reports results. One plain tone everywhere, so a result never sounds friendlier than its runs."
+    },
+    {
+     "kind": "decided",
+     "title": "So Toast",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "danger",
+       "text": "Calm and helpful: take the blame, offer the way forward."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Alert: destructive",
+       "Badge: danger"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Toast decision would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "toast": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Toast",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.gap",
+      "alias": "space.gap.default",
+      "variable": "toast-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Padding",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.padding",
+      "alias": "space.inset.container",
+      "variable": "toast-padding"
+     },
+     "values": [
+      {
+       "token": "space.24",
+       "text": "1.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.label",
+      "alias": "color.text.primary",
+      "variable": "toast-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.border-width",
+      "alias": "border-width.default",
+      "variable": "toast-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.background",
+      "alias": "color.surface.floating",
+      "variable": "toast-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FFFFFF"
+       },
+       "token": "slate.light.0",
+       "text": "#FFFFFF"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#2D3541"
+       },
+       "token": "slate.dark.150",
+       "text": "#2D3541"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.radius",
+      "alias": "radius.surface",
+      "variable": "toast-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.5rem"
+       },
+       "token": "radius.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Shadow",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.shadow",
+      "alias": "elevation.overlay",
+      "variable": "toast-shadow"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "shadow": "0px 12px 32px 0px #1F1B1629"
+       },
+       "text": "shadow.overlay"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "shadow": "0px 12px 32px 0px #00000080"
+       },
+       "text": "shadow.overlay-dark"
+      }
+     ]
+    },
+    {
+     "group": "Toast",
+     "part": "Layer",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.layer",
+      "alias": "layer.toast",
+      "variable": "toast-layer"
+     },
+     "values": [
+      {
+       "token": "z-index.1300",
+       "text": "1300"
+      }
+     ]
+    },
+    {
+     "group": "Neutral",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.neutral.border",
+      "alias": "color.border.raised",
+      "variable": "toast-neutral-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Success",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.success.border",
+      "alias": "color.border.default",
+      "variable": "toast-success-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Success",
+     "part": "Edge",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.success.edge",
+      "alias": "color.status.success",
+      "variable": "toast-success-edge"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#0C5D27"
+       },
+       "token": "green.light.700",
+       "text": "#0C5D27"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#5CC283"
+       },
+       "token": "green.dark.600",
+       "text": "#5CC283"
+      }
+     ]
+    },
+    {
+     "group": "Danger",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.danger.border",
+      "alias": "color.border.default",
+      "variable": "toast-danger-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Danger",
+     "part": "Edge",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.danger.edge",
+      "alias": "color.status.danger",
+      "variable": "toast-danger-edge"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#9A161A"
+       },
+       "token": "red.light.700",
+       "text": "#9A161A"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F28B8B"
+       },
+       "token": "red.dark.600",
+       "text": "#F28B8B"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.title.font-weight",
+      "alias": "type.label.font-weight",
+      "variable": "toast-title-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.title.font-size",
+      "alias": "type.body.font-size",
+      "variable": "toast-title-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.toast.description.label",
+      "alias": "color.text.secondary",
+      "variable": "toast-description-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.dark.700",
+       "text": "#DDE2EA"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.description.font-size",
+      "alias": "type.caption.font-size",
+      "variable": "toast-description-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.13",
+       "text": "0.8125rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.toast.content.gap",
+      "alias": "space.gap.tight",
+      "variable": "toast-content-gap"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "elevation": {
+    "card": {
+      "$type": "shadow",
+      "$description": "No shadow in this scheme.",
+      "$value": "{theme.elevation.card}"
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": "{theme.elevation.overlay}"
+    }
+  }
+}

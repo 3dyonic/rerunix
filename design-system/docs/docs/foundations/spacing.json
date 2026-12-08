@@ -1,0 +1,199 @@
+{
+ "token-groups": {
+  "spacing": {
+   "groups": [
+    {
+     "title": "space.gap.tight",
+     "sample": {
+      "kind": "gap",
+      "value": "var(--space-gap-tight)"
+     },
+     "api": [
+      {
+       "token": "space.gap.tight",
+       "value": "8px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Parts of one item",
+       "why": "An icon and its word sit close. Readers who visit now and then see one item, not two."
+      },
+      {
+       "kind": "not",
+       "situation": "Items that belong together",
+       "detail": "use space.gap.default",
+       "why": "Text needs air even inside a group."
+      },
+      {
+       "kind": "not",
+       "situation": "Items in a list or a form row",
+       "detail": "use space.gap.default",
+       "why": "Items in a list need air, so each one reads on its own."
+      }
+     ]
+    },
+    {
+     "title": "space.gap.default",
+     "sample": {
+      "kind": "gap",
+      "value": "var(--space-gap-default)"
+     },
+     "api": [
+      {
+       "token": "space.gap.default",
+       "value": "16px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Items that belong together",
+       "why": "Text needs air even inside a group."
+      },
+      {
+       "kind": "use",
+       "situation": "Items in a list or a form row",
+       "why": "Items in a list need air, so each one reads on its own."
+      },
+      {
+       "kind": "not",
+       "situation": "Parts of one item",
+       "detail": "use space.gap.tight",
+       "why": "An icon and its word sit close. Readers who visit now and then see one item, not two."
+      },
+      {
+       "kind": "not",
+       "situation": "Between groups",
+       "detail": "use space.gap.group",
+       "why": "A clear step between groups separates one measure's evidence from the next."
+      }
+     ]
+    },
+    {
+     "title": "space.gap.group",
+     "sample": {
+      "kind": "gap",
+      "value": "var(--space-gap-group)"
+     },
+     "api": [
+      {
+       "token": "space.gap.group",
+       "value": "32px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Between groups",
+       "why": "A clear step between groups separates one measure's evidence from the next."
+      }
+     ]
+    },
+    {
+     "title": "space.gap.section",
+     "sample": {
+      "kind": "gap",
+      "value": "var(--space-gap-section)"
+     },
+     "api": [
+      {
+       "token": "space.gap.section",
+       "value": "64px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Between page sections",
+       "detail": "space.gap.section, no line",
+       "why": "Space alone separates sections; lines add noise."
+      }
+     ]
+    },
+    {
+     "title": "space.inset.control-x",
+     "sample": {
+      "kind": "inset",
+      "value": "var(--space-inset-control-x)"
+     },
+     "api": [
+      {
+       "token": "space.inset.control-x",
+       "value": "20px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Inside a button or input",
+       "why": "Wide padding gives each rare action room, so a button feels as calm as the text."
+      }
+     ]
+    },
+    {
+     "title": "space.inset.container",
+     "sample": {
+      "kind": "inset",
+      "value": "var(--space-inset-container)"
+     },
+     "api": [
+      {
+       "token": "space.inset.container",
+       "value": "24px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Inside a card, panel or dialog",
+       "why": "Room inside an evidence card keeps a claim and its numbers apart from the next card."
+      }
+     ]
+    },
+    {
+     "title": "space.inset.cell-x",
+     "sample": {
+      "kind": "inset",
+      "value": "var(--space-inset-cell-x)"
+     },
+     "api": [
+      {
+       "token": "space.inset.cell-x",
+       "value": "16px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Inside a table cell",
+       "why": "Rows are read, not scanned. Cells get room like text does."
+      }
+     ]
+    },
+    {
+     "title": "size.row",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--size-row)"
+     },
+     "api": [
+      {
+       "token": "size.row",
+       "value": "44px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Table row height",
+       "detail": "size.row (comfortable)",
+       "why": "Rows are read, not scanned."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+  "input-otp": {
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the input otp."
+    },
+    "slot": {
+      "border": {
+        "@": {
+          "$value": "{color.border.strong}",
+          "$description": "Slot border of the input otp."
+        },
+        "highlight": {
+          "$value": "{color.border.focus}",
+          "$description": "Border of the slot the keyboard is on."
+        }
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Slot font size of the input otp."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Slot line height of the input otp."
+      },
+      "border-invalid": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Slot border invalid of the input otp."
+      },
+      "focus-ring": {
+        "highlight": {
+          "$value": "{color.border.focus}",
+          "$description": "Focus ring of the slot the keyboard is on: full strength."
+        }
+      },
+      "focus-ring-invalid": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Slot focus ring invalid of the input otp."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of an OTP slot."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Corner of the OTP group's ends: the slots read as one field, with a field's corner."
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Focus ring width of the active slot, like the input's."
+      },
+      "size": {
+        "$value": "{size.control.default}",
+        "$description": "Width and height of an OTP slot: a square at the field height."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the active slot and its focus ring."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the input otp slot and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "duration": {
+        "$value": "{motion.duration.feedback}",
+        "$description": "How fast an OTP slot changes state: the feedback speed."
+      },
+      "easing": {
+        "$value": "{motion.easing.standard}",
+        "$description": "Easing of an OTP slot's state changes: the feedback easing."
+      },
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "OTP slot fill, like the input's."
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.disabled.surface}",
+          "$description": "Fill of a slot when the code field is disabled."
+        },
+        "border": {
+          "$value": "{color.disabled.border}",
+          "$description": "Border of a slot when the code field is disabled."
+        },
+        "text": {
+          "$value": "{color.disabled.text}",
+          "$description": "Digit in a slot when the code field is disabled."
+        }
+      }
+    },
+    "caret": {
+      "width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the fake caret: a line."
+      },
+      "height": {
+        "$value": "{size.icon.@}",
+        "$description": "Height of the fake caret: the size of an icon next to text."
+      },
+      "background": {
+        "$value": "{color.text.primary}",
+        "$description": "Fill of the fake caret: the text color."
+      },
+      "duration": {
+        "$value": "{motion.duration.feedback}",
+        "$description": "How fast the fake caret blinks."
+      }
+    },
+    "separator": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the dash between slot groups: an icon next to text."
+      }
+    }
+  }
+}

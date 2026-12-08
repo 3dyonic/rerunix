@@ -1,0 +1,453 @@
+{
+  "description": "The typography scope of Rerunix: its answers, its usage rules and the semantic tokens it owns. The loader joins it with scheme.json.",
+  "scope": "typography",
+  "answers": [
+    {
+      "question": "typography.roles",
+      "option": "core-editorial",
+      "why": "A lead and a display role open articles.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "typography.count",
+      "option": "many",
+      "why": "Long pages need a clear hierarchy of headings, with fine steps between them.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "typography.definition",
+      "option": "ratio-proportional",
+      "why": "Line height is a ratio, so it grows with the text.",
+      "because": [
+        "tasks.q1",
+        "people.q2"
+      ]
+    },
+    {
+      "question": "typography.values",
+      "option": "regular",
+      "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article.",
+      "because": [
+        "outcomes.q1"
+      ]
+    },
+    {
+      "question": "typography.lands",
+      "option": "articles",
+      "why": "Type does its work in articles.",
+      "because": [
+        "content.q1"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "situation": "page-title",
+      "use": "type.title",
+      "not": "type.display (landing only)",
+      "why": "Display is kept for the landing moment; article titles stay calm.",
+      "because": [
+        "typography.roles"
+      ]
+    },
+    {
+      "situation": "number-in-table",
+      "use": "type.data, linked to the run that produced it",
+      "not": "A number with no source",
+      "why": "Every number is evidence; people must be able to open the run behind it.",
+      "because": [
+        "outcomes.q2",
+        "brand.q1"
+      ],
+      "example": "9 of 9 (run 43)"
+    },
+    {
+      "situation": "paragraph",
+      "use": "type.body, at most 65 characters a line",
+      "not": "type.caption",
+      "why": "A large size and short lines make long text easy on the eyes.",
+      "because": [
+        "outcomes.q1"
+      ]
+    },
+    {
+      "situation": "field-label",
+      "use": "type.label",
+      "not": "type.caption",
+      "why": "Caption is too faint for a label people must read.",
+      "because": [
+        "people.q2"
+      ]
+    },
+    {
+      "situation": "hero-line",
+      "use": "type.title for the skill name; no hero line",
+      "not": "type.display or a landing headline",
+      "why": "The page serves one decision; the skill name is enough of a top.",
+      "because": [
+        "business.q1",
+        "brand.q2"
+      ],
+      "example": "sql-migration-guard"
+    },
+    {
+      "situation": "section-heading",
+      "use": "type.heading",
+      "not": "Bold body text",
+      "why": "Headings split a skill page into Claim, Measures and Runs, so people find the part they need.",
+      "because": [
+        "tasks.q1",
+        "content.q2"
+      ]
+    },
+    {
+      "situation": "supporting-text",
+      "use": "type.caption",
+      "not": "type.body",
+      "why": "Captions use the quiet interface face. Dates and notes never compete with the article.",
+      "because": [
+        "human.q1",
+        "brand.q3"
+      ]
+    },
+    {
+      "situation": "table-cell",
+      "use": "type.data",
+      "not": "A mono font",
+      "why": "It equals body here. Tables are rare and read row by row. Cells use the reading face, so a row reads like a sentence.",
+      "because": [
+        "tasks.q1",
+        "content.q1"
+      ]
+    },
+    {
+      "situation": "form-page-title",
+      "use": "type.title",
+      "not": "type.display",
+      "why": "Settings pages share the skill page title; there is no separate brand moment.",
+      "because": [
+        "brand.q2"
+      ]
+    }
+  ],
+  "tokens": {
+    "semantic": {
+      "type": {
+        "$extensions": {
+          "open-ds": {
+            "base": 16,
+            "ratio": 1.125,
+            "steps": {
+              "display": 6,
+              "title": 4,
+              "heading": 2,
+              "body": 0,
+              "label": -1,
+              "caption": -2,
+              "data": -1
+            },
+            "rounding": {
+              "grid": 4,
+              "roles": [
+                "display",
+                "title",
+                "heading"
+              ]
+            },
+            "line-height": {
+              "tight": {
+                "ratio": 1.15,
+                "roles": [
+                  "display",
+                  "title",
+                  "heading",
+                  "label"
+                ]
+              },
+              "snug": {
+                "ratio": 1.45,
+                "roles": [
+                  "caption"
+                ]
+              },
+              "open": {
+                "ratio": 1.65,
+                "roles": [
+                  "body",
+                  "data"
+                ]
+              }
+            },
+            "follows": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ],
+            "why": "A 16px body for desk reading (typography.values regular) and a 1.125 ratio, two steps between heading levels. Data sits one step down, in mono. Labels are one line (buttons, navigation, badges), so they take the tight line height."
+          }
+        },
+        "display": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.display.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.600}",
+            "$extensions": {
+              "open-ds": {
+                "why": "600 lets the serif display carry the brand on the landing page, since the brand shows in type, not in color.",
+                "because": [
+                  "brand.q2",
+                  "brand.q3"
+                ]
+              }
+            }
+          },
+          "$description": "The display text role."
+        },
+        "title": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.title.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.600}",
+            "$extensions": {
+              "open-ds": {
+                "why": "600 makes the serif article title the strongest line on an article page, without the landing-only display size.",
+                "because": [
+                  "typography.roles",
+                  "brand.q3"
+                ]
+              }
+            }
+          },
+          "$description": "The title text role."
+        },
+        "heading": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.heading.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.600}",
+            "$extensions": {
+              "open-ds": {
+                "why": "600 separates a serif section heading from 400 body text in the same family, so readers spot it while skimming.",
+                "because": [
+                  "typography.count",
+                  "outcomes.q2",
+                  "brand.q3"
+                ]
+              }
+            }
+          },
+          "$description": "The heading text role."
+        },
+        "body": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.body.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.400}",
+            "$extensions": {
+              "open-ds": {
+                "why": "400 is Source Serif 4's regular reading weight, so long text stays even and open across a whole article.",
+                "because": [
+                  "brand.q3",
+                  "content.q1"
+                ]
+              }
+            }
+          },
+          "$description": "The body text role."
+        },
+        "label": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.label.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.600}",
+            "$extensions": {
+              "open-ds": {
+                "why": "600 makes Inter labels firm beside the serif text, so a field label reads clearly where a caption would be too faint.",
+                "because": [
+                  "people.q2",
+                  "brand.q3"
+                ]
+              }
+            }
+          },
+          "$description": "The label text role."
+        },
+        "caption": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.caption.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.400}",
+            "$extensions": {
+              "open-ds": {
+                "why": "400 keeps captions quiet: attention belongs to the article, so secondary notes take the regular weight.",
+                "because": [
+                  "typography.count",
+                  "brand.q3",
+                  "accessibility.definition",
+                  "human.q1"
+                ]
+              }
+            }
+          },
+          "$description": "The caption text role."
+        },
+        "data": {
+          "font-family": {
+            "$type": "fontFamily",
+            "$value": "{theme.type.data.font-family}"
+          },
+          "font-weight": {
+            "$type": "fontWeight",
+            "$value": "{font.weight.400}",
+            "$extensions": {
+              "open-ds": {
+                "why": "400 matches the reading serif's regular weight; data is rare, and a bolder number would pull attention from the text.",
+                "because": [
+                  "brand.q3",
+                  "human.q1"
+                ]
+              }
+            }
+          },
+          "$description": "The data text role."
+        }
+      }
+    }
+  },
+  "shorthand": {
+    "type.body.font-family": {
+      "headline": "A serif to read.",
+      "line": "Long text in a face made for reading."
+    },
+    "type.body.font-size": {
+      "headline": "Large reading text.",
+      "line": "Long articles read without strain on any device."
+    },
+    "type.body.font-weight": {
+      "headline": "Regular words.",
+      "line": "Body text stays light, so the words lead."
+    },
+    "type.body.line-height": {
+      "headline": "Open lines.",
+      "line": "The eye finds the next line and keeps its place."
+    },
+    "type.caption.font-family": {
+      "headline": "A plain sans for notes.",
+      "line": "Small print in a sans, apart from the article."
+    },
+    "type.caption.font-size": {
+      "headline": "Small print.",
+      "line": "Captions sit below the body text, still readable."
+    },
+    "type.caption.font-weight": {
+      "headline": "Plain small print.",
+      "line": "Captions stay regular, so they do not compete."
+    },
+    "type.caption.line-height": {
+      "headline": "Room in small print.",
+      "line": "Short notes stay easy to follow."
+    },
+    "type.data.font-family": {
+      "headline": "Figures in the reading face.",
+      "line": "Numbers sit in the text, in the same serif."
+    },
+    "type.data.font-size": {
+      "headline": "Figures at reading size.",
+      "line": "Numbers match the article text."
+    },
+    "type.data.font-weight": {
+      "headline": "Plain figures.",
+      "line": "Numbers stay regular, so none looks more urgent."
+    },
+    "type.data.line-height": {
+      "headline": "Open lines.",
+      "line": "Figures keep the same room as the article."
+    },
+    "type.display.font-family": {
+      "headline": "A serif headline.",
+      "line": "The largest words, in the reading face."
+    },
+    "type.display.font-size": {
+      "headline": "The biggest words.",
+      "line": "A large, calm headline that invites a read."
+    },
+    "type.display.font-weight": {
+      "headline": "Strong and clear.",
+      "line": "The display line carries weight."
+    },
+    "type.display.line-height": {
+      "headline": "Tight big lines.",
+      "line": "Large lines sit close, so they read as one."
+    },
+    "type.heading.font-family": {
+      "headline": "Serif headings.",
+      "line": "Sections start in the reading face."
+    },
+    "type.heading.font-size": {
+      "headline": "A section starts.",
+      "line": "Headings guide a long read."
+    },
+    "type.heading.font-weight": {
+      "headline": "Strong headings.",
+      "line": "Weight marks where a section starts."
+    },
+    "type.heading.line-height": {
+      "headline": "Close heading lines.",
+      "line": "A heading that wraps still reads as one."
+    },
+    "type.label.font-family": {
+      "headline": "A plain sans for controls.",
+      "line": "Buttons and fields read apart from the article."
+    },
+    "type.label.font-size": {
+      "headline": "Words on controls.",
+      "line": "Labels large enough to read and tap."
+    },
+    "type.label.font-weight": {
+      "headline": "Labels that stand out.",
+      "line": "Weight sets a label apart from body text."
+    },
+    "type.label.line-height": {
+      "headline": "One line of label.",
+      "line": "A control holds its label on one line."
+    },
+    "type.title.font-family": {
+      "headline": "A serif title.",
+      "line": "Article titles in the reading face."
+    },
+    "type.title.font-size": {
+      "headline": "The article title.",
+      "line": "Large and calm, below the display line."
+    },
+    "type.title.font-weight": {
+      "headline": "A strong title.",
+      "line": "Weight marks what the page is about."
+    },
+    "type.title.line-height": {
+      "headline": "Close title lines.",
+      "line": "A long title still reads as one."
+    }
+  }
+}

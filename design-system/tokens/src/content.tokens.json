@@ -1,0 +1,32 @@
+{
+  "content": {
+    "$description": "Voice tokens: the words components use for common actions. Text, not CSS.",
+    "action": {
+      "commit": {
+        "$type": "string",
+        "$value": "Save",
+        "$description": "The label of the action that completes a task."
+      },
+      "cancel": {
+        "$type": "string",
+        "$value": "Not now",
+        "$description": "The label of the way out next to the main action."
+      },
+      "destroy": {
+        "$type": "string",
+        "$value": "Remove",
+        "$description": "The label of an action that deletes data."
+      },
+      "retry": {
+        "$type": "string",
+        "$value": "Try again",
+        "$description": "The label that repeats a failed action."
+      },
+      "empty-action": {
+        "$type": "string",
+        "$value": "Browse guides",
+        "$description": "The label of the action in an empty state."
+      }
+    }
+  }
+}

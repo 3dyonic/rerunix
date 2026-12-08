@@ -1,0 +1,129 @@
+{
+ "token-groups": {
+  "elevation": {
+   "groups": [
+    {
+     "title": "elevation.card",
+     "sample": {
+      "kind": "shadow",
+      "value": "var(--elevation-card)"
+     },
+     "api": [
+      {
+       "token": "elevation.card",
+       "primitive": "shadow.none",
+       "value": "0px 0px 0px 0px #00000000"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "elevation.overlay",
+     "sample": {
+      "kind": "shadow",
+      "value": "var(--elevation-overlay)"
+     },
+     "api": [
+      {
+       "token": "elevation.overlay",
+       "primitive": "shadow.overlay",
+       "value": "0px 12px 32px 0px #1F1B1629"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "A menu or dialog",
+       "detail": "elevation.overlay and a dimmed page",
+       "why": "The dimmed page keeps attention on the one decision in the dialog."
+      }
+     ]
+    },
+    {
+     "title": "layer.sticky",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--layer-sticky)"
+     },
+     "api": [
+      {
+       "token": "layer.sticky",
+       "value": "100"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "layer.backdrop",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--layer-backdrop)"
+     },
+     "api": [
+      {
+       "token": "layer.backdrop",
+       "value": "1000"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "layer.modal",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--layer-modal)"
+     },
+     "api": [
+      {
+       "token": "layer.modal",
+       "value": "1100"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "layer.dropdown",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--layer-dropdown)"
+     },
+     "api": [
+      {
+       "token": "layer.dropdown",
+       "value": "1200"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "layer.toast",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--layer-toast)"
+     },
+     "api": [
+      {
+       "token": "layer.toast",
+       "value": "1300"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "layer.tooltip",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--layer-tooltip)"
+     },
+     "api": [
+      {
+       "token": "layer.tooltip",
+       "value": "1400"
+      }
+     ],
+     "rules": []
+    }
+   ]
+  }
+ }
+}

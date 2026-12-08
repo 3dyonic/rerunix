@@ -1,0 +1,30 @@
+{
+  "marker": {
+    "gap": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Gap of the marker."
+    },
+    "font-size": {
+      "$value": "{type.caption.font-size}",
+      "$description": "Font size of the marker."
+    },
+    "line-height": {
+      "$value": "{type.caption.line-height}",
+      "$description": "Line height of the marker."
+    },
+    "label": {
+      "$value": "{color.text.muted}",
+      "$description": "Label of the marker."
+    },
+    "line": {
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the marker's lines: the weight of every line."
+      },
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Color of the marker's lines: a quiet divider."
+      }
+    }
+  }
+}

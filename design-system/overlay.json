@@ -1,0 +1,12 @@
+{
+  "$comment": "Your changes to the source scheme. Each entry has a why and a because. Edit this file, then run: npm run tokens.",
+  "source": {
+    "scheme": "rerunix",
+    "version": "1.0.0"
+  },
+  "answers": [],
+  "picks": [],
+  "usage": [],
+  "tokens": [],
+  "reviewed": []
+}

@@ -1,0 +1,202 @@
+{
+ "anatomy-legend": {
+  "carousel": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Viewport",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Slide",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ]
+    },
+    {
+     "label": "Slide content",
+     "need": "required",
+     "note": "shown by Card",
+     "byScheme": false,
+     "roles": [
+      "Containment"
+     ]
+    },
+    {
+     "label": "Controls",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Affordance",
+      "Reach"
+     ],
+     "children": [
+      {
+       "n": 3,
+       "label": "Previous button",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Reach"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Next button",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Reach"
+       ]
+      },
+      {
+       "label": "Disabled control",
+       "need": "state",
+       "note": "shown by Button",
+       "byScheme": false,
+       "roles": [
+        "Feedback"
+       ]
+      },
+      {
+       "label": "Focus ring",
+       "need": "state",
+       "note": "shown by Button",
+       "byScheme": false,
+       "roles": [
+        "Focus"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "carousel/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x4",
+     "key": "item.padding-left",
+     "value": "1.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.24"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x4",
+     "key": "item.padding-top",
+     "value": "1.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.24"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "carousel/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What is the smallest target?",
+     "answer": "Compact, for a pointer",
+     "why": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "rule",
+     "situation": "an icon with no label",
+     "use": "Not used: always add a word",
+     "not": "an icon button",
+     "why": "Occasional visitors do not know icons."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "previous.size",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.round",
+     "key": "previous.radius",
+     "value": "50%",
+     "byScheme": false,
+     "pick": [
+      "radius.round"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "next.size",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.round",
+     "key": "next.radius",
+     "value": "50%",
+     "byScheme": false,
+     "pick": [
+      "radius.round"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,45 @@
+import {
+  Controls,
+  Primary,
+  Stories,
+  Title,
+} from "@storybook/addon-docs/blocks";
+import { ComponentKeys } from "../stories/docs-blocks";
+import {
+  Accessibility,
+  ComponentHeader,
+  SituationRules,
+  Variants,
+  WhenToUse,
+  Words,
+} from "../stories/guide/guide";
+
+{/* The docs page of every component, in the same order: the reference says what each component and variant is for; the scheme says how this design system uses them. */}
+
+<Title />
+
+<ComponentHeader />
+
+<Stories includePrimary={false} title="" />
+
+<WhenToUse />
+
+<Variants />
+
+<SituationRules />
+
+<Words />
+
+<Accessibility />
+
+## Playground
+
+<Primary />
+
+<Controls />
+
+## Component keys
+
+Each key points to a token. Values live only on primitives.
+
+<ComponentKeys />

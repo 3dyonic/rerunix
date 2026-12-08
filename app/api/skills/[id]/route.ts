@@ -1,0 +1,18 @@
+import type { NextRequest } from "next/server";
+import { findSkill, jobsForSkill } from "@/src/core/data";
+import { notFound, ok, snap } from "../../_lib";
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  const s = snap(req);
+  const skill = findSkill(s, id);
+  if (!skill) return notFound("skill");
+  return ok(req, {
+    skill,
+    jobs: jobsForSkill(s, id).map((j) => ({ id: j.id, title: j.title, state: j.state })),
+    promises: s.promises.find((p) => p.skillId === id) ?? null,
+    anatomy: s.anatomies.find((a) => a.skillId === id) ?? null,
+    realUse: s.realUse.find((r) => r.skillId === id) ?? null,
+    testRun: s.testRuns.find((t) => t.skillId === id) ?? null,
+  });
+}

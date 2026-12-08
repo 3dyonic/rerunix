@@ -1,0 +1,108 @@
+{
+  "size": {
+    "$extensions": {
+      "open-ds": {
+        "default": 44,
+        "step": 4,
+        "steps": {
+          "compact": -1,
+          "large": 0
+        },
+        "follows": [
+          "accessibility.values",
+          "spacing.roles"
+        ],
+        "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text."
+      }
+    },
+    "control": {
+      "default": {
+        "$type": "dimension",
+        "$value": "{size.44}",
+        "$description": "Height of buttons and inputs, and the smallest target.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The default control is 44px, the start of the control scale and the hit area of a control (accessibility.values, spacing.roles).",
+            "because": [
+              "accessibility.values",
+              "spacing.roles"
+            ]
+          }
+        }
+      },
+      "compact": {
+        "$type": "dimension",
+        "$value": "{size.40}",
+        "$description": "Height of compact controls.",
+        "$extensions": {
+          "open-ds": {
+            "why": "A compact control is 40px = 44px − 1 × the 4px step on the control scale, so its hit area follows the default (accessibility.values, spacing.roles).",
+            "because": [
+              "accessibility.values",
+              "spacing.roles"
+            ]
+          }
+        }
+      },
+      "large": {
+        "$type": "dimension",
+        "$value": "{size.44}",
+        "$description": "Height of large controls. Not used in this system, so it equals the default.",
+        "$extensions": {
+          "open-ds": {
+            "why": "A large control is 44px = the default, step 0 on the control scale, so its hit area follows the default (accessibility.values, spacing.roles).",
+            "because": [
+              "accessibility.values",
+              "spacing.roles"
+            ]
+          }
+        }
+      }
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "{size.44}",
+      "$description": "Height of one table row.",
+      "$extensions": {
+        "open-ds": {
+          "why": "A table row is 44px, one default control tall, so a row holds a control and its hit area (accessibility.values, spacing.roles).",
+          "because": [
+            "accessibility.values",
+            "spacing.roles"
+          ]
+        }
+      }
+    },
+    "icon": {
+      "@": {
+        "$type": "dimension",
+        "$value": "{size.18}",
+        "$description": "Icon size next to text.",
+        "$extensions": {
+          "open-ds": {
+            "why": "18px fills one label line (14px label on the tight line) that icons sit beside in navigation and buttons.",
+            "because": [
+              "iconography.values",
+              "iconography.count",
+              "iconography.lands"
+            ]
+          }
+        }
+      }
+    },
+    "hit-area": {
+      "$type": "dimension",
+      "$value": "{size.44}",
+      "$description": "The least hit area of a control. A control drawn smaller keeps its size; its hit area grows past it, never into a neighbour.",
+      "$extensions": {
+        "open-ds": {
+          "why": "We use a 44px hit area for controls drawn smaller, such as a checkbox, a radio or a switch, in order to make a hit target a fingertip can find: the WCAG 2.5.5 size. The hit area does this by growing past the drawn box through a pseudo-element, and rows in a group stand at least 44px apart, so no two targets overlap. So readers tap the right control on a phone, because targets are sized for touch (accessibility.values) and the layout leaves room for it (spacing.values).",
+          "because": [
+            "accessibility.values",
+            "spacing.values"
+          ]
+        }
+      }
+    }
+  }
+}

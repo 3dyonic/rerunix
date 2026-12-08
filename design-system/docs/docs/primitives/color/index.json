@@ -1,0 +1,3622 @@
+{
+ "color-scale": {
+  "navy": {
+   "family": "navy",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "navy.light.50",
+       "hex": "#F2F7FE"
+      },
+      {
+       "step": "100",
+       "primitive": "navy.light.100",
+       "hex": "#DBE5F3"
+      },
+      {
+       "step": "200",
+       "primitive": "navy.light.200",
+       "hex": "#AFC0D6"
+      },
+      {
+       "step": "300",
+       "primitive": "navy.light.300",
+       "hex": "#869BB7"
+      },
+      {
+       "step": "400",
+       "primitive": "navy.light.400",
+       "hex": "#617999"
+      },
+      {
+       "step": "500",
+       "primitive": "navy.light.500",
+       "hex": "#3F597C"
+      },
+      {
+       "step": "600",
+       "primitive": "navy.light.600",
+       "hex": "#1E3A5F"
+      },
+      {
+       "step": "700",
+       "primitive": "navy.light.700",
+       "hex": "#152D4E"
+      },
+      {
+       "step": "800",
+       "primitive": "navy.light.800",
+       "hex": "#0B1F3A"
+      },
+      {
+       "step": "900",
+       "primitive": "navy.light.900",
+       "hex": "#030F21"
+      },
+      {
+       "step": "950",
+       "primitive": "navy.light.950",
+       "hex": "#00030D"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "surface.selected",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "navy.light.100",
+       "hex": "#DBE5F3",
+       "guidance": "../../foundations/color?for=color-surface-selected#what-each-color-is-for"
+      },
+      {
+       "token": "category.1.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "navy.light.100",
+       "hex": "#DBE5F3",
+       "guidance": "../../foundations/color?for=color-category-1-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "text.link",
+       "paints": "text",
+       "step": "700",
+       "primitive": "navy.light.700",
+       "hex": "#152D4E",
+       "guidance": "../../foundations/color?for=color-text-link#what-each-color-is-for"
+      },
+      {
+       "token": "action.primary.hover",
+       "paints": "fill",
+       "step": "700",
+       "primitive": "navy.light.700",
+       "hex": "#152D4E",
+       "guidance": "../../foundations/color?for=color-action-primary-hover#what-each-color-is-for"
+      },
+      {
+       "token": "border.focus",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "navy.light.600",
+       "hex": "#1E3A5F",
+       "guidance": "../../foundations/color?for=color-border-focus#what-each-color-is-for"
+      },
+      {
+       "token": "border.selected",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "navy.light.600",
+       "hex": "#1E3A5F",
+       "guidance": "../../foundations/color?for=color-border-selected#what-each-color-is-for"
+      },
+      {
+       "token": "action.primary",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "navy.light.600",
+       "hex": "#1E3A5F",
+       "guidance": "../../foundations/color?for=color-action-primary#what-each-color-is-for"
+      },
+      {
+       "token": "category.1",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "navy.light.600",
+       "hex": "#1E3A5F",
+       "guidance": "../../foundations/color?for=color-category-1#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "navy.dark.50",
+       "hex": "#131E2B"
+      },
+      {
+       "step": "100",
+       "primitive": "navy.dark.100",
+       "hex": "#1D2938"
+      },
+      {
+       "step": "200",
+       "primitive": "navy.dark.200",
+       "hex": "#313E50"
+      },
+      {
+       "step": "300",
+       "primitive": "navy.dark.300",
+       "hex": "#455569"
+      },
+      {
+       "step": "400",
+       "primitive": "navy.dark.400",
+       "hex": "#5B6D84"
+      },
+      {
+       "step": "500",
+       "primitive": "navy.dark.500",
+       "hex": "#7388A2"
+      },
+      {
+       "step": "600",
+       "primitive": "navy.dark.600",
+       "hex": "#8FA6C4"
+      },
+      {
+       "step": "700",
+       "primitive": "navy.dark.700",
+       "hex": "#ACBDD5"
+      },
+      {
+       "step": "800",
+       "primitive": "navy.dark.800",
+       "hex": "#C8D5E5"
+      },
+      {
+       "step": "900",
+       "primitive": "navy.dark.900",
+       "hex": "#E4EBF5"
+      },
+      {
+       "step": "950",
+       "primitive": "navy.dark.950",
+       "hex": "#F1F6FC"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "surface.selected",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "navy.dark.100",
+       "hex": "#1D2938",
+       "guidance": "../../foundations/color?for=color-surface-selected#what-each-color-is-for"
+      },
+      {
+       "token": "category.1.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "navy.dark.100",
+       "hex": "#1D2938",
+       "guidance": "../../foundations/color?for=color-category-1-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "text.link",
+       "paints": "text",
+       "step": "800",
+       "primitive": "navy.dark.800",
+       "hex": "#C8D5E5",
+       "guidance": "../../foundations/color?for=color-text-link#what-each-color-is-for"
+      },
+      {
+       "token": "action.primary.hover",
+       "paints": "fill",
+       "step": "800",
+       "primitive": "navy.dark.800",
+       "hex": "#C8D5E5",
+       "guidance": "../../foundations/color?for=color-action-primary-hover#what-each-color-is-for"
+      },
+      {
+       "token": "border.focus",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "navy.dark.600",
+       "hex": "#8FA6C4",
+       "guidance": "../../foundations/color?for=color-border-focus#what-each-color-is-for"
+      },
+      {
+       "token": "border.selected",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "navy.dark.600",
+       "hex": "#8FA6C4",
+       "guidance": "../../foundations/color?for=color-border-selected#what-each-color-is-for"
+      },
+      {
+       "token": "category.1",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "navy.dark.600",
+       "hex": "#8FA6C4",
+       "guidance": "../../foundations/color?for=color-category-1#what-each-color-is-for"
+      },
+      {
+       "token": "action.primary",
+       "paints": "fill",
+       "step": "700",
+       "primitive": "navy.dark.700",
+       "hex": "#ACBDD5",
+       "guidance": "../../foundations/color?for=color-action-primary#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  },
+  "green": {
+   "family": "green",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "green.light.50",
+       "hex": "#F1FDF2"
+      },
+      {
+       "step": "100",
+       "primitive": "green.light.100",
+       "hex": "#D8F5DB"
+      },
+      {
+       "step": "200",
+       "primitive": "green.light.200",
+       "hex": "#B4DBB9"
+      },
+      {
+       "step": "300",
+       "primitive": "green.light.300",
+       "hex": "#8DC195"
+      },
+      {
+       "step": "400",
+       "primitive": "green.light.400",
+       "hex": "#69A974"
+      },
+      {
+       "step": "500",
+       "primitive": "green.light.500",
+       "hex": "#469156"
+      },
+      {
+       "step": "600",
+       "primitive": "green.light.600",
+       "hex": "#1F7A3A"
+      },
+      {
+       "step": "700",
+       "primitive": "green.light.700",
+       "hex": "#0C5D27"
+      },
+      {
+       "step": "800",
+       "primitive": "green.light.800",
+       "hex": "#004017"
+      },
+      {
+       "step": "900",
+       "primitive": "green.light.900",
+       "hex": "#01240A"
+      },
+      {
+       "step": "950",
+       "primitive": "green.light.950",
+       "hex": "#001003"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "text.success-on-light",
+       "paints": "text",
+       "step": "800",
+       "primitive": "green.light.800",
+       "hex": "#004017",
+       "guidance": "../../foundations/color?for=color-text-success-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.success-on-dark",
+       "paints": "text",
+       "step": "100",
+       "primitive": "green.light.100",
+       "hex": "#D8F5DB",
+       "guidance": "../../foundations/color?for=color-text-success-on-dark#what-each-color-is-for"
+      },
+      {
+       "token": "status.success.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "green.light.100",
+       "hex": "#D8F5DB",
+       "guidance": "../../foundations/color?for=color-status-success-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "category.3.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "green.light.100",
+       "hex": "#D8F5DB",
+       "guidance": "../../foundations/color?for=color-category-3-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "status.success",
+       "paints": "edge",
+       "step": "700",
+       "primitive": "green.light.700",
+       "hex": "#0C5D27",
+       "guidance": "../../foundations/color?for=color-status-success#what-each-color-is-for"
+      },
+      {
+       "token": "category.3",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "green.light.600",
+       "hex": "#1F7A3A",
+       "guidance": "../../foundations/color?for=color-category-3#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "green.dark.50",
+       "hex": "#012510"
+      },
+      {
+       "step": "100",
+       "primitive": "green.dark.100",
+       "hex": "#013218"
+      },
+      {
+       "step": "200",
+       "primitive": "green.dark.200",
+       "hex": "#034B27"
+      },
+      {
+       "step": "300",
+       "primitive": "green.dark.300",
+       "hex": "#146339"
+      },
+      {
+       "step": "400",
+       "primitive": "green.dark.400",
+       "hex": "#2B804F"
+      },
+      {
+       "step": "500",
+       "primitive": "green.dark.500",
+       "hex": "#429E67"
+      },
+      {
+       "step": "600",
+       "primitive": "green.dark.600",
+       "hex": "#5CC283"
+      },
+      {
+       "step": "700",
+       "primitive": "green.dark.700",
+       "hex": "#8AD3A3"
+      },
+      {
+       "step": "800",
+       "primitive": "green.dark.800",
+       "hex": "#B3E4C2"
+      },
+      {
+       "step": "900",
+       "primitive": "green.dark.900",
+       "hex": "#CBEFD5"
+      },
+      {
+       "step": "950",
+       "primitive": "green.dark.950",
+       "hex": "#E8FBED"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "status.success",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "green.dark.600",
+       "hex": "#5CC283",
+       "guidance": "../../foundations/color?for=color-status-success#what-each-color-is-for"
+      },
+      {
+       "token": "category.3",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "green.dark.600",
+       "hex": "#5CC283",
+       "guidance": "../../foundations/color?for=color-category-3#what-each-color-is-for"
+      },
+      {
+       "token": "status.success.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "green.dark.100",
+       "hex": "#013218",
+       "guidance": "../../foundations/color?for=color-status-success-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "category.3.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "green.dark.100",
+       "hex": "#013218",
+       "guidance": "../../foundations/color?for=color-category-3-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "text.success-on-light",
+       "paints": "text",
+       "primitive": "green.light.800",
+       "hex": "#004017",
+       "guidance": "../../foundations/color?for=color-text-success-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.success-on-dark",
+       "paints": "text",
+       "primitive": "green.light.100",
+       "hex": "#D8F5DB",
+       "guidance": "../../foundations/color?for=color-text-success-on-dark#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  },
+  "amber": {
+   "family": "amber",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "amber.light.50",
+       "hex": "#FFF7EF"
+      },
+      {
+       "step": "100",
+       "primitive": "amber.light.100",
+       "hex": "#FDE4CA"
+      },
+      {
+       "step": "200",
+       "primitive": "amber.light.200",
+       "hex": "#E5C8A9"
+      },
+      {
+       "step": "300",
+       "primitive": "amber.light.300",
+       "hex": "#CEAA80"
+      },
+      {
+       "step": "400",
+       "primitive": "amber.light.400",
+       "hex": "#B78C5A"
+      },
+      {
+       "step": "500",
+       "primitive": "amber.light.500",
+       "hex": "#A06F34"
+      },
+      {
+       "step": "600",
+       "primitive": "amber.light.600",
+       "hex": "#8A5600"
+      },
+      {
+       "step": "700",
+       "primitive": "amber.light.700",
+       "hex": "#694101"
+      },
+      {
+       "step": "800",
+       "primitive": "amber.light.800",
+       "hex": "#4A2C00"
+      },
+      {
+       "step": "900",
+       "primitive": "amber.light.900",
+       "hex": "#291700"
+      },
+      {
+       "step": "950",
+       "primitive": "amber.light.950",
+       "hex": "#130800"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "text.warning-on-light",
+       "paints": "text",
+       "step": "800",
+       "primitive": "amber.light.800",
+       "hex": "#4A2C00",
+       "guidance": "../../foundations/color?for=color-text-warning-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.warning-on-dark",
+       "paints": "text",
+       "step": "100",
+       "primitive": "amber.light.100",
+       "hex": "#FDE4CA",
+       "guidance": "../../foundations/color?for=color-text-warning-on-dark#what-each-color-is-for"
+      },
+      {
+       "token": "status.warning.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "amber.light.100",
+       "hex": "#FDE4CA",
+       "guidance": "../../foundations/color?for=color-status-warning-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "category.4.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "amber.light.100",
+       "hex": "#FDE4CA",
+       "guidance": "../../foundations/color?for=color-category-4-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "status.warning",
+       "paints": "edge",
+       "step": "700",
+       "primitive": "amber.light.700",
+       "hex": "#694101",
+       "guidance": "../../foundations/color?for=color-status-warning#what-each-color-is-for"
+      },
+      {
+       "token": "category.4",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "amber.light.600",
+       "hex": "#8A5600",
+       "guidance": "../../foundations/color?for=color-category-4#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "amber.dark.50",
+       "hex": "#2B1C00"
+      },
+      {
+       "step": "100",
+       "primitive": "amber.dark.100",
+       "hex": "#3B2800"
+      },
+      {
+       "step": "200",
+       "primitive": "amber.dark.200",
+       "hex": "#593E00"
+      },
+      {
+       "step": "300",
+       "primitive": "amber.dark.300",
+       "hex": "#7A5601"
+      },
+      {
+       "step": "400",
+       "primitive": "amber.dark.400",
+       "hex": "#9E710D"
+      },
+      {
+       "step": "500",
+       "primitive": "amber.dark.500",
+       "hex": "#C5922E"
+      },
+      {
+       "step": "600",
+       "primitive": "amber.dark.600",
+       "hex": "#F2B84B"
+      },
+      {
+       "step": "700",
+       "primitive": "amber.dark.700",
+       "hex": "#F7CB7F"
+      },
+      {
+       "step": "800",
+       "primitive": "amber.dark.800",
+       "hex": "#FAD9A3"
+      },
+      {
+       "step": "900",
+       "primitive": "amber.dark.900",
+       "hex": "#FDE7C3"
+      },
+      {
+       "step": "950",
+       "primitive": "amber.dark.950",
+       "hex": "#FFF4E2"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "status.warning",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "amber.dark.600",
+       "hex": "#F2B84B",
+       "guidance": "../../foundations/color?for=color-status-warning#what-each-color-is-for"
+      },
+      {
+       "token": "category.4",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "amber.dark.600",
+       "hex": "#F2B84B",
+       "guidance": "../../foundations/color?for=color-category-4#what-each-color-is-for"
+      },
+      {
+       "token": "status.warning.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "amber.dark.100",
+       "hex": "#3B2800",
+       "guidance": "../../foundations/color?for=color-status-warning-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "category.4.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "amber.dark.100",
+       "hex": "#3B2800",
+       "guidance": "../../foundations/color?for=color-category-4-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "text.warning-on-light",
+       "paints": "text",
+       "primitive": "amber.light.800",
+       "hex": "#4A2C00",
+       "guidance": "../../foundations/color?for=color-text-warning-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.warning-on-dark",
+       "paints": "text",
+       "primitive": "amber.light.100",
+       "hex": "#FDE4CA",
+       "guidance": "../../foundations/color?for=color-text-warning-on-dark#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  },
+  "red": {
+   "family": "red",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "red.light.50",
+       "hex": "#FEF7F7"
+      },
+      {
+       "step": "100",
+       "primitive": "red.light.100",
+       "hex": "#FED8D3"
+      },
+      {
+       "step": "200",
+       "primitive": "red.light.200",
+       "hex": "#FFC0B9"
+      },
+      {
+       "step": "300",
+       "primitive": "red.light.300",
+       "hex": "#FB988E"
+      },
+      {
+       "step": "400",
+       "primitive": "red.light.400",
+       "hex": "#EA756B"
+      },
+      {
+       "step": "500",
+       "primitive": "red.light.500",
+       "hex": "#D8524A"
+      },
+      {
+       "step": "600",
+       "primitive": "red.light.600",
+       "hex": "#C42B2B"
+      },
+      {
+       "step": "700",
+       "primitive": "red.light.700",
+       "hex": "#9A161A"
+      },
+      {
+       "step": "800",
+       "primitive": "red.light.800",
+       "hex": "#72020A"
+      },
+      {
+       "step": "900",
+       "primitive": "red.light.900",
+       "hex": "#430003"
+      },
+      {
+       "step": "950",
+       "primitive": "red.light.950",
+       "hex": "#210001"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "text.danger-on-light",
+       "paints": "text",
+       "step": "800",
+       "primitive": "red.light.800",
+       "hex": "#72020A",
+       "guidance": "../../foundations/color?for=color-text-danger-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.danger-on-dark",
+       "paints": "text",
+       "step": "100",
+       "primitive": "red.light.100",
+       "hex": "#FED8D3",
+       "guidance": "../../foundations/color?for=color-text-danger-on-dark#what-each-color-is-for"
+      },
+      {
+       "token": "status.danger.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "red.light.100",
+       "hex": "#FED8D3",
+       "guidance": "../../foundations/color?for=color-status-danger-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "action.danger",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "red.light.600",
+       "hex": "#C42B2B",
+       "guidance": "../../foundations/color?for=color-action-danger#what-each-color-is-for"
+      },
+      {
+       "token": "action.danger.hover",
+       "paints": "fill",
+       "step": "700",
+       "primitive": "red.light.700",
+       "hex": "#9A161A",
+       "guidance": "../../foundations/color?for=color-action-danger-hover#what-each-color-is-for"
+      },
+      {
+       "token": "status.danger",
+       "paints": "edge",
+       "step": "700",
+       "primitive": "red.light.700",
+       "hex": "#9A161A",
+       "guidance": "../../foundations/color?for=color-status-danger#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "red.dark.50",
+       "hex": "#3A0A0E"
+      },
+      {
+       "step": "100",
+       "primitive": "red.dark.100",
+       "hex": "#4A1518"
+      },
+      {
+       "step": "200",
+       "primitive": "red.dark.200",
+       "hex": "#672A2B"
+      },
+      {
+       "step": "300",
+       "primitive": "red.dark.300",
+       "hex": "#853E40"
+      },
+      {
+       "step": "400",
+       "primitive": "red.dark.400",
+       "hex": "#A45555"
+      },
+      {
+       "step": "500",
+       "primitive": "red.dark.500",
+       "hex": "#C96E6F"
+      },
+      {
+       "step": "600",
+       "primitive": "red.dark.600",
+       "hex": "#F28B8B"
+      },
+      {
+       "step": "700",
+       "primitive": "red.dark.700",
+       "hex": "#FAAAA8"
+      },
+      {
+       "step": "800",
+       "primitive": "red.dark.800",
+       "hex": "#FFC7C6"
+      },
+      {
+       "step": "900",
+       "primitive": "red.dark.900",
+       "hex": "#FEE4E3"
+      },
+      {
+       "step": "950",
+       "primitive": "red.dark.950",
+       "hex": "#FEF2F1"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "action.danger",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "red.dark.600",
+       "hex": "#F28B8B",
+       "guidance": "../../foundations/color?for=color-action-danger#what-each-color-is-for"
+      },
+      {
+       "token": "status.danger",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "red.dark.600",
+       "hex": "#F28B8B",
+       "guidance": "../../foundations/color?for=color-status-danger#what-each-color-is-for"
+      },
+      {
+       "token": "action.danger.hover",
+       "paints": "fill",
+       "step": "700",
+       "primitive": "red.dark.700",
+       "hex": "#FAAAA8",
+       "guidance": "../../foundations/color?for=color-action-danger-hover#what-each-color-is-for"
+      },
+      {
+       "token": "status.danger.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "red.dark.100",
+       "hex": "#4A1518",
+       "guidance": "../../foundations/color?for=color-status-danger-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "text.danger-on-light",
+       "paints": "text",
+       "primitive": "red.light.800",
+       "hex": "#72020A",
+       "guidance": "../../foundations/color?for=color-text-danger-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.danger-on-dark",
+       "paints": "text",
+       "primitive": "red.light.100",
+       "hex": "#FED8D3",
+       "guidance": "../../foundations/color?for=color-text-danger-on-dark#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  },
+  "black": {
+   "family": "black",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "scrim",
+       "primitive": "black.light.scrim",
+       "hex": "#0000008C"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "surface.scrim",
+       "paints": "fill",
+       "step": "scrim",
+       "primitive": "black.light.scrim",
+       "hex": "#0000008C",
+       "guidance": "../../foundations/color?for=color-surface-scrim#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "scrim",
+       "primitive": "black.dark.scrim",
+       "hex": "#000000B3"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "surface.scrim",
+       "paints": "fill",
+       "step": "scrim",
+       "primitive": "black.dark.scrim",
+       "hex": "#000000B3",
+       "guidance": "../../foundations/color?for=color-surface-scrim#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  },
+  "blue": {
+   "family": "blue",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "blue.light.50",
+       "hex": "#F4F7FE"
+      },
+      {
+       "step": "100",
+       "primitive": "blue.light.100",
+       "hex": "#CDE0FF"
+      },
+      {
+       "step": "200",
+       "primitive": "blue.light.200",
+       "hex": "#A6C2F3"
+      },
+      {
+       "step": "300",
+       "primitive": "blue.light.300",
+       "hex": "#7A9FDC"
+      },
+      {
+       "step": "400",
+       "primitive": "blue.light.400",
+       "hex": "#537CC4"
+      },
+      {
+       "step": "500",
+       "primitive": "blue.light.500",
+       "hex": "#2F5DAC"
+      },
+      {
+       "step": "600",
+       "primitive": "blue.light.600",
+       "hex": "#083C93"
+      },
+      {
+       "step": "700",
+       "primitive": "blue.light.700",
+       "hex": "#022E79"
+      },
+      {
+       "step": "800",
+       "primitive": "blue.light.800",
+       "hex": "#001F59"
+      },
+      {
+       "step": "900",
+       "primitive": "blue.light.900",
+       "hex": "#000F34"
+      },
+      {
+       "step": "950",
+       "primitive": "blue.light.950",
+       "hex": "#000316"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "text.info-on-light",
+       "paints": "text",
+       "step": "800",
+       "primitive": "blue.light.800",
+       "hex": "#001F59",
+       "guidance": "../../foundations/color?for=color-text-info-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.info-on-dark",
+       "paints": "text",
+       "step": "100",
+       "primitive": "blue.light.100",
+       "hex": "#CDE0FF",
+       "guidance": "../../foundations/color?for=color-text-info-on-dark#what-each-color-is-for"
+      },
+      {
+       "token": "status.info.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "blue.light.100",
+       "hex": "#CDE0FF",
+       "guidance": "../../foundations/color?for=color-status-info-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "category.2.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "blue.light.100",
+       "hex": "#CDE0FF",
+       "guidance": "../../foundations/color?for=color-category-2-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "status.info",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "blue.light.600",
+       "hex": "#083C93",
+       "guidance": "../../foundations/color?for=color-status-info#what-each-color-is-for"
+      },
+      {
+       "token": "category.2",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "blue.light.600",
+       "hex": "#083C93",
+       "guidance": "../../foundations/color?for=color-category-2#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "50",
+       "primitive": "blue.dark.50",
+       "hex": "#0A1D3C"
+      },
+      {
+       "step": "100",
+       "primitive": "blue.dark.100",
+       "hex": "#14294B"
+      },
+      {
+       "step": "200",
+       "primitive": "blue.dark.200",
+       "hex": "#274068"
+      },
+      {
+       "step": "300",
+       "primitive": "blue.dark.300",
+       "hex": "#3B5886"
+      },
+      {
+       "step": "400",
+       "primitive": "blue.dark.400",
+       "hex": "#5272A7"
+      },
+      {
+       "step": "500",
+       "primitive": "blue.dark.500",
+       "hex": "#6D91CD"
+      },
+      {
+       "step": "600",
+       "primitive": "blue.dark.600",
+       "hex": "#8AB4F8"
+      },
+      {
+       "step": "700",
+       "primitive": "blue.dark.700",
+       "hex": "#A7C8FC"
+      },
+      {
+       "step": "800",
+       "primitive": "blue.dark.800",
+       "hex": "#C5DBFF"
+      },
+      {
+       "step": "900",
+       "primitive": "blue.dark.900",
+       "hex": "#D9E7FE"
+      },
+      {
+       "step": "950",
+       "primitive": "blue.dark.950",
+       "hex": "#F0F6FF"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "status.info",
+       "paints": "edge",
+       "step": "600",
+       "primitive": "blue.dark.600",
+       "hex": "#8AB4F8",
+       "guidance": "../../foundations/color?for=color-status-info#what-each-color-is-for"
+      },
+      {
+       "token": "category.2",
+       "paints": "fill",
+       "step": "600",
+       "primitive": "blue.dark.600",
+       "hex": "#8AB4F8",
+       "guidance": "../../foundations/color?for=color-category-2#what-each-color-is-for"
+      },
+      {
+       "token": "status.info.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "blue.dark.100",
+       "hex": "#14294B",
+       "guidance": "../../foundations/color?for=color-status-info-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "category.2.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "blue.dark.100",
+       "hex": "#14294B",
+       "guidance": "../../foundations/color?for=color-category-2-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "text.info-on-light",
+       "paints": "text",
+       "primitive": "blue.light.800",
+       "hex": "#001F59",
+       "guidance": "../../foundations/color?for=color-text-info-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.info-on-dark",
+       "paints": "text",
+       "primitive": "blue.light.100",
+       "hex": "#CDE0FF",
+       "guidance": "../../foundations/color?for=color-text-info-on-dark#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  },
+  "slate": {
+   "family": "slate",
+   "modes": [
+    {
+     "mode": "light",
+     "page": {
+      "canvas": "#F7F8FA",
+      "text": "#161B23",
+      "muted": "#3D4655",
+      "border": "#DDE2EA",
+      "inverse": "#161B23"
+     },
+     "steps": [
+      {
+       "step": "0",
+       "primitive": "slate.light.0",
+       "hex": "#FFFFFF"
+      },
+      {
+       "step": "50",
+       "primitive": "slate.light.50",
+       "hex": "#F7F8FA"
+      },
+      {
+       "step": "100",
+       "primitive": "slate.light.100",
+       "hex": "#EEF1F5"
+      },
+      {
+       "step": "150",
+       "primitive": "slate.light.150",
+       "hex": "#E7EAF0"
+      },
+      {
+       "step": "200",
+       "primitive": "slate.light.200",
+       "hex": "#DDE2EA"
+      },
+      {
+       "step": "300",
+       "primitive": "slate.light.300",
+       "hex": "#C4CBD6"
+      },
+      {
+       "step": "400",
+       "primitive": "slate.light.400",
+       "hex": "#969FAD"
+      },
+      {
+       "step": "500",
+       "primitive": "slate.light.500",
+       "hex": "#6B7585"
+      },
+      {
+       "step": "600",
+       "primitive": "slate.light.600",
+       "hex": "#535D6D"
+      },
+      {
+       "step": "700",
+       "primitive": "slate.light.700",
+       "hex": "#3D4655"
+      },
+      {
+       "step": "800",
+       "primitive": "slate.light.800",
+       "hex": "#262D38"
+      },
+      {
+       "step": "900",
+       "primitive": "slate.light.900",
+       "hex": "#161B23"
+      },
+      {
+       "step": "950",
+       "primitive": "slate.light.950",
+       "hex": "#0D1117"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "surface.canvas",
+       "paints": "fill",
+       "step": "50",
+       "primitive": "slate.light.50",
+       "via": "neutral.50",
+       "hex": "#F7F8FA",
+       "guidance": "../../foundations/color?for=color-surface-canvas#what-each-color-is-for"
+      },
+      {
+       "token": "surface.default",
+       "paints": "fill",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "via": "neutral.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-surface-default#what-each-color-is-for"
+      },
+      {
+       "token": "surface.raised",
+       "paints": "fill",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "via": "neutral.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-surface-raised#what-each-color-is-for"
+      },
+      {
+       "token": "surface.floating",
+       "paints": "fill",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "via": "neutral.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-surface-floating#what-each-color-is-for"
+      },
+      {
+       "token": "text.inverse",
+       "paints": "text",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-text-inverse#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-action",
+       "paints": "text",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-text-on-action#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-danger",
+       "paints": "text",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-text-on-danger#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-dark",
+       "paints": "text",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-text-on-dark#what-each-color-is-for"
+      },
+      {
+       "token": "action.secondary",
+       "paints": "fill",
+       "step": "0",
+       "primitive": "slate.light.0",
+       "via": "neutral.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-action-secondary#what-each-color-is-for"
+      },
+      {
+       "token": "surface.sunken",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.light.100",
+       "via": "neutral.100",
+       "hex": "#EEF1F5",
+       "guidance": "../../foundations/color?for=color-surface-sunken#what-each-color-is-for"
+      },
+      {
+       "token": "surface.highlight",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.light.100",
+       "via": "neutral.100",
+       "hex": "#EEF1F5",
+       "guidance": "../../foundations/color?for=color-surface-highlight#what-each-color-is-for"
+      },
+      {
+       "token": "action.secondary.hover",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.light.100",
+       "via": "neutral.100",
+       "hex": "#EEF1F5",
+       "guidance": "../../foundations/color?for=color-action-secondary-hover#what-each-color-is-for"
+      },
+      {
+       "token": "category.5.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.light.100",
+       "via": "neutral.100",
+       "hex": "#EEF1F5",
+       "guidance": "../../foundations/color?for=color-category-5-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "disabled.surface",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.light.100",
+       "via": "neutral.100",
+       "hex": "#EEF1F5",
+       "guidance": "../../foundations/color?for=color-disabled-surface#what-each-color-is-for"
+      },
+      {
+       "token": "surface.pressed",
+       "paints": "fill",
+       "step": "200",
+       "primitive": "slate.light.200",
+       "via": "neutral.200",
+       "hex": "#DDE2EA",
+       "guidance": "../../foundations/color?for=color-surface-pressed#what-each-color-is-for"
+      },
+      {
+       "token": "border.default",
+       "paints": "edge",
+       "step": "200",
+       "primitive": "slate.light.200",
+       "via": "neutral.200",
+       "hex": "#DDE2EA",
+       "guidance": "../../foundations/color?for=color-border-default#what-each-color-is-for"
+      },
+      {
+       "token": "border.raised",
+       "paints": "edge",
+       "step": "200",
+       "primitive": "slate.light.200",
+       "via": "neutral.200",
+       "hex": "#DDE2EA",
+       "guidance": "../../foundations/color?for=color-border-raised#what-each-color-is-for"
+      },
+      {
+       "token": "disabled.border",
+       "paints": "edge",
+       "step": "200",
+       "primitive": "slate.light.200",
+       "via": "neutral.200",
+       "hex": "#DDE2EA",
+       "guidance": "../../foundations/color?for=color-disabled-border#what-each-color-is-for"
+      },
+      {
+       "token": "surface.inverse",
+       "paints": "fill",
+       "step": "900",
+       "primitive": "slate.light.900",
+       "via": "neutral.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-surface-inverse#what-each-color-is-for"
+      },
+      {
+       "token": "text.primary",
+       "paints": "text",
+       "step": "900",
+       "primitive": "slate.light.900",
+       "via": "neutral.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-text-primary#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-light",
+       "paints": "text",
+       "step": "900",
+       "primitive": "slate.light.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-text-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.secondary",
+       "paints": "text",
+       "step": "700",
+       "primitive": "slate.light.700",
+       "via": "neutral.700",
+       "hex": "#3D4655",
+       "guidance": "../../foundations/color?for=color-text-secondary#what-each-color-is-for"
+      },
+      {
+       "token": "text.muted",
+       "paints": "text",
+       "step": "700",
+       "primitive": "slate.light.700",
+       "via": "neutral.700",
+       "hex": "#3D4655",
+       "guidance": "../../foundations/color?for=color-text-muted#what-each-color-is-for"
+      },
+      {
+       "token": "border.strong",
+       "paints": "edge",
+       "step": "500",
+       "primitive": "slate.light.500",
+       "via": "neutral.500",
+       "hex": "#6B7585",
+       "guidance": "../../foundations/color?for=color-border-strong#what-each-color-is-for"
+      },
+      {
+       "token": "category.5",
+       "paints": "fill",
+       "step": "500",
+       "primitive": "slate.light.500",
+       "via": "neutral.500",
+       "hex": "#6B7585",
+       "guidance": "../../foundations/color?for=color-category-5#what-each-color-is-for"
+      },
+      {
+       "token": "disabled.text",
+       "paints": "text",
+       "step": "500",
+       "primitive": "slate.light.500",
+       "via": "neutral.500",
+       "hex": "#6B7585",
+       "guidance": "../../foundations/color?for=color-disabled-text#what-each-color-is-for"
+      }
+     ]
+    },
+    {
+     "mode": "dark",
+     "page": {
+      "canvas": "#0D1117",
+      "text": "#F7F8FA",
+      "muted": "#C4CBD6",
+      "border": "#3D4655",
+      "inverse": "#F7F8FA"
+     },
+     "steps": [
+      {
+       "step": "0",
+       "primitive": "slate.dark.0",
+       "hex": "#0D1117"
+      },
+      {
+       "step": "50",
+       "primitive": "slate.dark.50",
+       "hex": "#161B23"
+      },
+      {
+       "step": "100",
+       "primitive": "slate.dark.100",
+       "hex": "#262D38"
+      },
+      {
+       "step": "150",
+       "primitive": "slate.dark.150",
+       "hex": "#2D3541"
+      },
+      {
+       "step": "200",
+       "primitive": "slate.dark.200",
+       "hex": "#3D4655"
+      },
+      {
+       "step": "300",
+       "primitive": "slate.dark.300",
+       "hex": "#6B7585"
+      },
+      {
+       "step": "400",
+       "primitive": "slate.dark.400",
+       "hex": "#969FAD"
+      },
+      {
+       "step": "500",
+       "primitive": "slate.dark.500",
+       "hex": "#C4CBD6"
+      },
+      {
+       "step": "600",
+       "primitive": "slate.dark.600",
+       "hex": "#D0D6E0"
+      },
+      {
+       "step": "700",
+       "primitive": "slate.dark.700",
+       "hex": "#DDE2EA"
+      },
+      {
+       "step": "800",
+       "primitive": "slate.dark.800",
+       "hex": "#EEF1F5"
+      },
+      {
+       "step": "900",
+       "primitive": "slate.dark.900",
+       "hex": "#F7F8FA"
+      },
+      {
+       "step": "950",
+       "primitive": "slate.dark.950",
+       "hex": "#FFFFFF"
+      },
+      {
+       "step": "floor",
+       "primitive": "slate.dark.floor",
+       "hex": "#06090E"
+      }
+     ],
+     "tokens": [
+      {
+       "token": "surface.canvas",
+       "paints": "fill",
+       "step": "0",
+       "primitive": "slate.dark.0",
+       "via": "neutral.0",
+       "hex": "#0D1117",
+       "guidance": "../../foundations/color?for=color-surface-canvas#what-each-color-is-for"
+      },
+      {
+       "token": "surface.default",
+       "paints": "fill",
+       "step": "50",
+       "primitive": "slate.dark.50",
+       "via": "neutral.50",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-surface-default#what-each-color-is-for"
+      },
+      {
+       "token": "action.secondary",
+       "paints": "fill",
+       "step": "50",
+       "primitive": "slate.dark.50",
+       "via": "neutral.50",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-action-secondary#what-each-color-is-for"
+      },
+      {
+       "token": "surface.raised",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.dark.100",
+       "via": "neutral.100",
+       "hex": "#262D38",
+       "guidance": "../../foundations/color?for=color-surface-raised#what-each-color-is-for"
+      },
+      {
+       "token": "action.secondary.hover",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.dark.100",
+       "via": "neutral.100",
+       "hex": "#262D38",
+       "guidance": "../../foundations/color?for=color-action-secondary-hover#what-each-color-is-for"
+      },
+      {
+       "token": "category.5.subtle",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.dark.100",
+       "via": "neutral.100",
+       "hex": "#262D38",
+       "guidance": "../../foundations/color?for=color-category-5-subtle#what-each-color-is-for"
+      },
+      {
+       "token": "disabled.surface",
+       "paints": "fill",
+       "step": "100",
+       "primitive": "slate.dark.100",
+       "via": "neutral.100",
+       "hex": "#262D38",
+       "guidance": "../../foundations/color?for=color-disabled-surface#what-each-color-is-for"
+      },
+      {
+       "token": "surface.floating",
+       "paints": "fill",
+       "step": "150",
+       "primitive": "slate.dark.150",
+       "via": "neutral.150",
+       "hex": "#2D3541",
+       "guidance": "../../foundations/color?for=color-surface-floating#what-each-color-is-for"
+      },
+      {
+       "token": "surface.sunken",
+       "paints": "fill",
+       "step": "floor",
+       "primitive": "slate.dark.floor",
+       "hex": "#06090E",
+       "guidance": "../../foundations/color?for=color-surface-sunken#what-each-color-is-for"
+      },
+      {
+       "token": "surface.highlight",
+       "paints": "fill",
+       "step": "floor",
+       "primitive": "slate.dark.floor",
+       "hex": "#06090E",
+       "guidance": "../../foundations/color?for=color-surface-highlight#what-each-color-is-for"
+      },
+      {
+       "token": "surface.pressed",
+       "paints": "fill",
+       "step": "200",
+       "primitive": "slate.dark.200",
+       "via": "neutral.200",
+       "hex": "#3D4655",
+       "guidance": "../../foundations/color?for=color-surface-pressed#what-each-color-is-for"
+      },
+      {
+       "token": "border.default",
+       "paints": "edge",
+       "step": "200",
+       "primitive": "slate.dark.200",
+       "via": "neutral.200",
+       "hex": "#3D4655",
+       "guidance": "../../foundations/color?for=color-border-default#what-each-color-is-for"
+      },
+      {
+       "token": "border.raised",
+       "paints": "edge",
+       "step": "200",
+       "primitive": "slate.dark.200",
+       "via": "neutral.200",
+       "hex": "#3D4655",
+       "guidance": "../../foundations/color?for=color-border-raised#what-each-color-is-for"
+      },
+      {
+       "token": "disabled.border",
+       "paints": "edge",
+       "step": "200",
+       "primitive": "slate.dark.200",
+       "via": "neutral.200",
+       "hex": "#3D4655",
+       "guidance": "../../foundations/color?for=color-disabled-border#what-each-color-is-for"
+      },
+      {
+       "token": "surface.inverse",
+       "paints": "fill",
+       "step": "900",
+       "primitive": "slate.dark.900",
+       "via": "neutral.900",
+       "hex": "#F7F8FA",
+       "guidance": "../../foundations/color?for=color-surface-inverse#what-each-color-is-for"
+      },
+      {
+       "token": "text.primary",
+       "paints": "text",
+       "step": "900",
+       "primitive": "slate.dark.900",
+       "via": "neutral.900",
+       "hex": "#F7F8FA",
+       "guidance": "../../foundations/color?for=color-text-primary#what-each-color-is-for"
+      },
+      {
+       "token": "text.secondary",
+       "paints": "text",
+       "step": "700",
+       "primitive": "slate.dark.700",
+       "via": "neutral.700",
+       "hex": "#DDE2EA",
+       "guidance": "../../foundations/color?for=color-text-secondary#what-each-color-is-for"
+      },
+      {
+       "token": "category.5",
+       "paints": "fill",
+       "step": "700",
+       "primitive": "slate.dark.700",
+       "via": "neutral.700",
+       "hex": "#DDE2EA",
+       "guidance": "../../foundations/color?for=color-category-5#what-each-color-is-for"
+      },
+      {
+       "token": "text.muted",
+       "paints": "text",
+       "step": "500",
+       "primitive": "slate.dark.500",
+       "via": "neutral.500",
+       "hex": "#C4CBD6",
+       "guidance": "../../foundations/color?for=color-text-muted#what-each-color-is-for"
+      },
+      {
+       "token": "border.strong",
+       "paints": "edge",
+       "step": "400",
+       "primitive": "slate.dark.400",
+       "via": "neutral.400",
+       "hex": "#969FAD",
+       "guidance": "../../foundations/color?for=color-border-strong#what-each-color-is-for"
+      },
+      {
+       "token": "disabled.text",
+       "paints": "text",
+       "step": "400",
+       "primitive": "slate.dark.400",
+       "via": "neutral.400",
+       "hex": "#969FAD",
+       "guidance": "../../foundations/color?for=color-disabled-text#what-each-color-is-for"
+      },
+      {
+       "token": "text.inverse",
+       "paints": "text",
+       "primitive": "slate.light.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-text-inverse#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-action",
+       "paints": "text",
+       "primitive": "slate.light.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-text-on-action#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-danger",
+       "paints": "text",
+       "primitive": "slate.light.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-text-on-danger#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-light",
+       "paints": "text",
+       "primitive": "slate.light.900",
+       "hex": "#161B23",
+       "guidance": "../../foundations/color?for=color-text-on-light#what-each-color-is-for"
+      },
+      {
+       "token": "text.on-dark",
+       "paints": "text",
+       "primitive": "slate.light.0",
+       "hex": "#FFFFFF",
+       "guidance": "../../foundations/color?for=color-text-on-dark#what-each-color-is-for"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "primitive-table": {
+  "color.navy.light": {
+   "rows": [
+    {
+     "primitive": "color.navy.light.50",
+     "value": "#F2F7FE",
+     "sample": {
+      "kind": "color",
+      "value": "#F2F7FE"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.100",
+     "value": "#DBE5F3",
+     "sample": {
+      "kind": "color",
+      "value": "#DBE5F3"
+     },
+     "usedBy": [
+      {
+       "token": "color.surface.selected",
+       "where": "light"
+      },
+      {
+       "token": "color.category.1.subtle",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.light.200",
+     "value": "#AFC0D6",
+     "sample": {
+      "kind": "color",
+      "value": "#AFC0D6"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.300",
+     "value": "#869BB7",
+     "sample": {
+      "kind": "color",
+      "value": "#869BB7"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.400",
+     "value": "#617999",
+     "sample": {
+      "kind": "color",
+      "value": "#617999"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.500",
+     "value": "#3F597C",
+     "sample": {
+      "kind": "color",
+      "value": "#3F597C"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.600",
+     "value": "#1E3A5F",
+     "sample": {
+      "kind": "color",
+      "value": "#1E3A5F"
+     },
+     "usedBy": [
+      {
+       "token": "color.border.focus",
+       "where": "light"
+      },
+      {
+       "token": "color.border.selected",
+       "where": "light"
+      },
+      {
+       "token": "color.action.primary",
+       "where": "light"
+      },
+      {
+       "token": "color.category.1",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.light.700",
+     "value": "#152D4E",
+     "sample": {
+      "kind": "color",
+      "value": "#152D4E"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.link",
+       "where": "light"
+      },
+      {
+       "token": "color.action.primary.hover",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.light.800",
+     "value": "#0B1F3A",
+     "sample": {
+      "kind": "color",
+      "value": "#0B1F3A"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.900",
+     "value": "#030F21",
+     "sample": {
+      "kind": "color",
+      "value": "#030F21"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.light.950",
+     "value": "#00030D",
+     "sample": {
+      "kind": "color",
+      "value": "#00030D"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.navy.dark": {
+   "rows": [
+    {
+     "primitive": "color.navy.dark.50",
+     "value": "#131E2B",
+     "sample": {
+      "kind": "color",
+      "value": "#131E2B"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.dark.100",
+     "value": "#1D2938",
+     "sample": {
+      "kind": "color",
+      "value": "#1D2938"
+     },
+     "usedBy": [
+      {
+       "token": "color.surface.selected",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.1.subtle",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.dark.200",
+     "value": "#313E50",
+     "sample": {
+      "kind": "color",
+      "value": "#313E50"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.dark.300",
+     "value": "#455569",
+     "sample": {
+      "kind": "color",
+      "value": "#455569"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.dark.400",
+     "value": "#5B6D84",
+     "sample": {
+      "kind": "color",
+      "value": "#5B6D84"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.dark.500",
+     "value": "#7388A2",
+     "sample": {
+      "kind": "color",
+      "value": "#7388A2"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.dark.600",
+     "value": "#8FA6C4",
+     "sample": {
+      "kind": "color",
+      "value": "#8FA6C4"
+     },
+     "usedBy": [
+      {
+       "token": "color.border.focus",
+       "where": "dark"
+      },
+      {
+       "token": "color.border.selected",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.1",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.dark.700",
+     "value": "#ACBDD5",
+     "sample": {
+      "kind": "color",
+      "value": "#ACBDD5"
+     },
+     "usedBy": [
+      {
+       "token": "color.action.primary",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.dark.800",
+     "value": "#C8D5E5",
+     "sample": {
+      "kind": "color",
+      "value": "#C8D5E5"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.link",
+       "where": "dark"
+      },
+      {
+       "token": "color.action.primary.hover",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.navy.dark.900",
+     "value": "#E4EBF5",
+     "sample": {
+      "kind": "color",
+      "value": "#E4EBF5"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.navy.dark.950",
+     "value": "#F1F6FC",
+     "sample": {
+      "kind": "color",
+      "value": "#F1F6FC"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.green.light": {
+   "rows": [
+    {
+     "primitive": "color.green.light.50",
+     "value": "#F1FDF2",
+     "sample": {
+      "kind": "color",
+      "value": "#F1FDF2"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.light.100",
+     "value": "#D8F5DB",
+     "sample": {
+      "kind": "color",
+      "value": "#D8F5DB"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.success-on-dark",
+       "where": "every mode"
+      },
+      {
+       "token": "color.status.success.subtle",
+       "where": "light"
+      },
+      {
+       "token": "color.category.3.subtle",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.green.light.200",
+     "value": "#B4DBB9",
+     "sample": {
+      "kind": "color",
+      "value": "#B4DBB9"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.light.300",
+     "value": "#8DC195",
+     "sample": {
+      "kind": "color",
+      "value": "#8DC195"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.light.400",
+     "value": "#69A974",
+     "sample": {
+      "kind": "color",
+      "value": "#69A974"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.light.500",
+     "value": "#469156",
+     "sample": {
+      "kind": "color",
+      "value": "#469156"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.light.600",
+     "value": "#1F7A3A",
+     "sample": {
+      "kind": "color",
+      "value": "#1F7A3A"
+     },
+     "usedBy": [
+      {
+       "token": "color.category.3",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.green.light.700",
+     "value": "#0C5D27",
+     "sample": {
+      "kind": "color",
+      "value": "#0C5D27"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.success",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.green.light.800",
+     "value": "#004017",
+     "sample": {
+      "kind": "color",
+      "value": "#004017"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.success-on-light",
+       "where": "every mode"
+      }
+     ]
+    },
+    {
+     "primitive": "color.green.light.900",
+     "value": "#01240A",
+     "sample": {
+      "kind": "color",
+      "value": "#01240A"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.light.950",
+     "value": "#001003",
+     "sample": {
+      "kind": "color",
+      "value": "#001003"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.green.dark": {
+   "rows": [
+    {
+     "primitive": "color.green.dark.50",
+     "value": "#012510",
+     "sample": {
+      "kind": "color",
+      "value": "#012510"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.100",
+     "value": "#013218",
+     "sample": {
+      "kind": "color",
+      "value": "#013218"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.success.subtle",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.3.subtle",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.green.dark.200",
+     "value": "#034B27",
+     "sample": {
+      "kind": "color",
+      "value": "#034B27"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.300",
+     "value": "#146339",
+     "sample": {
+      "kind": "color",
+      "value": "#146339"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.400",
+     "value": "#2B804F",
+     "sample": {
+      "kind": "color",
+      "value": "#2B804F"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.500",
+     "value": "#429E67",
+     "sample": {
+      "kind": "color",
+      "value": "#429E67"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.600",
+     "value": "#5CC283",
+     "sample": {
+      "kind": "color",
+      "value": "#5CC283"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.success",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.3",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.green.dark.700",
+     "value": "#8AD3A3",
+     "sample": {
+      "kind": "color",
+      "value": "#8AD3A3"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.800",
+     "value": "#B3E4C2",
+     "sample": {
+      "kind": "color",
+      "value": "#B3E4C2"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.900",
+     "value": "#CBEFD5",
+     "sample": {
+      "kind": "color",
+      "value": "#CBEFD5"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.green.dark.950",
+     "value": "#E8FBED",
+     "sample": {
+      "kind": "color",
+      "value": "#E8FBED"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.amber.light": {
+   "rows": [
+    {
+     "primitive": "color.amber.light.50",
+     "value": "#FFF7EF",
+     "sample": {
+      "kind": "color",
+      "value": "#FFF7EF"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.light.100",
+     "value": "#FDE4CA",
+     "sample": {
+      "kind": "color",
+      "value": "#FDE4CA"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.warning-on-dark",
+       "where": "every mode"
+      },
+      {
+       "token": "color.status.warning.subtle",
+       "where": "light"
+      },
+      {
+       "token": "color.category.4.subtle",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.amber.light.200",
+     "value": "#E5C8A9",
+     "sample": {
+      "kind": "color",
+      "value": "#E5C8A9"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.light.300",
+     "value": "#CEAA80",
+     "sample": {
+      "kind": "color",
+      "value": "#CEAA80"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.light.400",
+     "value": "#B78C5A",
+     "sample": {
+      "kind": "color",
+      "value": "#B78C5A"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.light.500",
+     "value": "#A06F34",
+     "sample": {
+      "kind": "color",
+      "value": "#A06F34"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.light.600",
+     "value": "#8A5600",
+     "sample": {
+      "kind": "color",
+      "value": "#8A5600"
+     },
+     "usedBy": [
+      {
+       "token": "color.category.4",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.amber.light.700",
+     "value": "#694101",
+     "sample": {
+      "kind": "color",
+      "value": "#694101"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.warning",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.amber.light.800",
+     "value": "#4A2C00",
+     "sample": {
+      "kind": "color",
+      "value": "#4A2C00"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.warning-on-light",
+       "where": "every mode"
+      }
+     ]
+    },
+    {
+     "primitive": "color.amber.light.900",
+     "value": "#291700",
+     "sample": {
+      "kind": "color",
+      "value": "#291700"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.light.950",
+     "value": "#130800",
+     "sample": {
+      "kind": "color",
+      "value": "#130800"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.amber.dark": {
+   "rows": [
+    {
+     "primitive": "color.amber.dark.50",
+     "value": "#2B1C00",
+     "sample": {
+      "kind": "color",
+      "value": "#2B1C00"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.100",
+     "value": "#3B2800",
+     "sample": {
+      "kind": "color",
+      "value": "#3B2800"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.warning.subtle",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.4.subtle",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.amber.dark.200",
+     "value": "#593E00",
+     "sample": {
+      "kind": "color",
+      "value": "#593E00"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.300",
+     "value": "#7A5601",
+     "sample": {
+      "kind": "color",
+      "value": "#7A5601"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.400",
+     "value": "#9E710D",
+     "sample": {
+      "kind": "color",
+      "value": "#9E710D"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.500",
+     "value": "#C5922E",
+     "sample": {
+      "kind": "color",
+      "value": "#C5922E"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.600",
+     "value": "#F2B84B",
+     "sample": {
+      "kind": "color",
+      "value": "#F2B84B"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.warning",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.4",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.amber.dark.700",
+     "value": "#F7CB7F",
+     "sample": {
+      "kind": "color",
+      "value": "#F7CB7F"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.800",
+     "value": "#FAD9A3",
+     "sample": {
+      "kind": "color",
+      "value": "#FAD9A3"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.900",
+     "value": "#FDE7C3",
+     "sample": {
+      "kind": "color",
+      "value": "#FDE7C3"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.amber.dark.950",
+     "value": "#FFF4E2",
+     "sample": {
+      "kind": "color",
+      "value": "#FFF4E2"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.red.light": {
+   "rows": [
+    {
+     "primitive": "color.red.light.50",
+     "value": "#FEF7F7",
+     "sample": {
+      "kind": "color",
+      "value": "#FEF7F7"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.light.100",
+     "value": "#FED8D3",
+     "sample": {
+      "kind": "color",
+      "value": "#FED8D3"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.danger-on-dark",
+       "where": "every mode"
+      },
+      {
+       "token": "color.status.danger.subtle",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.light.200",
+     "value": "#FFC0B9",
+     "sample": {
+      "kind": "color",
+      "value": "#FFC0B9"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.light.300",
+     "value": "#FB988E",
+     "sample": {
+      "kind": "color",
+      "value": "#FB988E"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.light.400",
+     "value": "#EA756B",
+     "sample": {
+      "kind": "color",
+      "value": "#EA756B"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.light.500",
+     "value": "#D8524A",
+     "sample": {
+      "kind": "color",
+      "value": "#D8524A"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.light.600",
+     "value": "#C42B2B",
+     "sample": {
+      "kind": "color",
+      "value": "#C42B2B"
+     },
+     "usedBy": [
+      {
+       "token": "color.action.danger",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.light.700",
+     "value": "#9A161A",
+     "sample": {
+      "kind": "color",
+      "value": "#9A161A"
+     },
+     "usedBy": [
+      {
+       "token": "color.action.danger.hover",
+       "where": "light"
+      },
+      {
+       "token": "color.status.danger",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.light.800",
+     "value": "#72020A",
+     "sample": {
+      "kind": "color",
+      "value": "#72020A"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.danger-on-light",
+       "where": "every mode"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.light.900",
+     "value": "#430003",
+     "sample": {
+      "kind": "color",
+      "value": "#430003"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.light.950",
+     "value": "#210001",
+     "sample": {
+      "kind": "color",
+      "value": "#210001"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.red.dark": {
+   "rows": [
+    {
+     "primitive": "color.red.dark.50",
+     "value": "#3A0A0E",
+     "sample": {
+      "kind": "color",
+      "value": "#3A0A0E"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.100",
+     "value": "#4A1518",
+     "sample": {
+      "kind": "color",
+      "value": "#4A1518"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.danger.subtle",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.dark.200",
+     "value": "#672A2B",
+     "sample": {
+      "kind": "color",
+      "value": "#672A2B"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.300",
+     "value": "#853E40",
+     "sample": {
+      "kind": "color",
+      "value": "#853E40"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.400",
+     "value": "#A45555",
+     "sample": {
+      "kind": "color",
+      "value": "#A45555"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.500",
+     "value": "#C96E6F",
+     "sample": {
+      "kind": "color",
+      "value": "#C96E6F"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.600",
+     "value": "#F28B8B",
+     "sample": {
+      "kind": "color",
+      "value": "#F28B8B"
+     },
+     "usedBy": [
+      {
+       "token": "color.action.danger",
+       "where": "dark"
+      },
+      {
+       "token": "color.status.danger",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.dark.700",
+     "value": "#FAAAA8",
+     "sample": {
+      "kind": "color",
+      "value": "#FAAAA8"
+     },
+     "usedBy": [
+      {
+       "token": "color.action.danger.hover",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.red.dark.800",
+     "value": "#FFC7C6",
+     "sample": {
+      "kind": "color",
+      "value": "#FFC7C6"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.900",
+     "value": "#FEE4E3",
+     "sample": {
+      "kind": "color",
+      "value": "#FEE4E3"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.red.dark.950",
+     "value": "#FEF2F1",
+     "sample": {
+      "kind": "color",
+      "value": "#FEF2F1"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.black.light": {
+   "rows": [
+    {
+     "primitive": "color.black.light.scrim",
+     "value": "#0000008C",
+     "sample": {
+      "kind": "color",
+      "value": "#0000008C"
+     },
+     "usedBy": [
+      {
+       "token": "color.surface.scrim",
+       "where": "light"
+      }
+     ]
+    }
+   ]
+  },
+  "color.black.dark": {
+   "rows": [
+    {
+     "primitive": "color.black.dark.scrim",
+     "value": "#000000B3",
+     "sample": {
+      "kind": "color",
+      "value": "#000000B3"
+     },
+     "usedBy": [
+      {
+       "token": "color.surface.scrim",
+       "where": "dark"
+      }
+     ]
+    }
+   ]
+  },
+  "color.blue.light": {
+   "rows": [
+    {
+     "primitive": "color.blue.light.50",
+     "value": "#F4F7FE",
+     "sample": {
+      "kind": "color",
+      "value": "#F4F7FE"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.100",
+     "value": "#CDE0FF",
+     "sample": {
+      "kind": "color",
+      "value": "#CDE0FF"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.info-on-dark",
+       "where": "every mode"
+      },
+      {
+       "token": "color.status.info.subtle",
+       "where": "light"
+      },
+      {
+       "token": "color.category.2.subtle",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.blue.light.200",
+     "value": "#A6C2F3",
+     "sample": {
+      "kind": "color",
+      "value": "#A6C2F3"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.300",
+     "value": "#7A9FDC",
+     "sample": {
+      "kind": "color",
+      "value": "#7A9FDC"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.400",
+     "value": "#537CC4",
+     "sample": {
+      "kind": "color",
+      "value": "#537CC4"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.500",
+     "value": "#2F5DAC",
+     "sample": {
+      "kind": "color",
+      "value": "#2F5DAC"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.600",
+     "value": "#083C93",
+     "sample": {
+      "kind": "color",
+      "value": "#083C93"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.info",
+       "where": "light"
+      },
+      {
+       "token": "color.category.2",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.blue.light.700",
+     "value": "#022E79",
+     "sample": {
+      "kind": "color",
+      "value": "#022E79"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.800",
+     "value": "#001F59",
+     "sample": {
+      "kind": "color",
+      "value": "#001F59"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.info-on-light",
+       "where": "every mode"
+      }
+     ]
+    },
+    {
+     "primitive": "color.blue.light.900",
+     "value": "#000F34",
+     "sample": {
+      "kind": "color",
+      "value": "#000F34"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.light.950",
+     "value": "#000316",
+     "sample": {
+      "kind": "color",
+      "value": "#000316"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.blue.dark": {
+   "rows": [
+    {
+     "primitive": "color.blue.dark.50",
+     "value": "#0A1D3C",
+     "sample": {
+      "kind": "color",
+      "value": "#0A1D3C"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.100",
+     "value": "#14294B",
+     "sample": {
+      "kind": "color",
+      "value": "#14294B"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.info.subtle",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.2.subtle",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.blue.dark.200",
+     "value": "#274068",
+     "sample": {
+      "kind": "color",
+      "value": "#274068"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.300",
+     "value": "#3B5886",
+     "sample": {
+      "kind": "color",
+      "value": "#3B5886"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.400",
+     "value": "#5272A7",
+     "sample": {
+      "kind": "color",
+      "value": "#5272A7"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.500",
+     "value": "#6D91CD",
+     "sample": {
+      "kind": "color",
+      "value": "#6D91CD"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.600",
+     "value": "#8AB4F8",
+     "sample": {
+      "kind": "color",
+      "value": "#8AB4F8"
+     },
+     "usedBy": [
+      {
+       "token": "color.status.info",
+       "where": "dark"
+      },
+      {
+       "token": "color.category.2",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.blue.dark.700",
+     "value": "#A7C8FC",
+     "sample": {
+      "kind": "color",
+      "value": "#A7C8FC"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.800",
+     "value": "#C5DBFF",
+     "sample": {
+      "kind": "color",
+      "value": "#C5DBFF"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.900",
+     "value": "#D9E7FE",
+     "sample": {
+      "kind": "color",
+      "value": "#D9E7FE"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "color.blue.dark.950",
+     "value": "#F0F6FF",
+     "sample": {
+      "kind": "color",
+      "value": "#F0F6FF"
+     },
+     "usedBy": []
+    }
+   ]
+  },
+  "color.slate.light": {
+   "rows": [
+    {
+     "primitive": "color.slate.light.0",
+     "value": "#FFFFFF",
+     "sample": {
+      "kind": "color",
+      "value": "#FFFFFF"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.on-dark",
+       "where": "every mode"
+      },
+      {
+       "token": "color.neutral.0",
+       "where": "light"
+      },
+      {
+       "token": "color.neutral.floor",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.50",
+     "value": "#F7F8FA",
+     "sample": {
+      "kind": "color",
+      "value": "#F7F8FA"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.50",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.100",
+     "value": "#EEF1F5",
+     "sample": {
+      "kind": "color",
+      "value": "#EEF1F5"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.100",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.150",
+     "value": "#E7EAF0",
+     "sample": {
+      "kind": "color",
+      "value": "#E7EAF0"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.150",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.200",
+     "value": "#DDE2EA",
+     "sample": {
+      "kind": "color",
+      "value": "#DDE2EA"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.200",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.300",
+     "value": "#C4CBD6",
+     "sample": {
+      "kind": "color",
+      "value": "#C4CBD6"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.300",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.400",
+     "value": "#969FAD",
+     "sample": {
+      "kind": "color",
+      "value": "#969FAD"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.400",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.500",
+     "value": "#6B7585",
+     "sample": {
+      "kind": "color",
+      "value": "#6B7585"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.500",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.600",
+     "value": "#535D6D",
+     "sample": {
+      "kind": "color",
+      "value": "#535D6D"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.600",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.700",
+     "value": "#3D4655",
+     "sample": {
+      "kind": "color",
+      "value": "#3D4655"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.700",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.800",
+     "value": "#262D38",
+     "sample": {
+      "kind": "color",
+      "value": "#262D38"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.800",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.900",
+     "value": "#161B23",
+     "sample": {
+      "kind": "color",
+      "value": "#161B23"
+     },
+     "usedBy": [
+      {
+       "token": "color.text.on-light",
+       "where": "every mode"
+      },
+      {
+       "token": "color.neutral.900",
+       "where": "light"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.light.950",
+     "value": "#0D1117",
+     "sample": {
+      "kind": "color",
+      "value": "#0D1117"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.950",
+       "where": "light"
+      }
+     ]
+    }
+   ]
+  },
+  "color.slate.dark": {
+   "rows": [
+    {
+     "primitive": "color.slate.dark.0",
+     "value": "#0D1117",
+     "sample": {
+      "kind": "color",
+      "value": "#0D1117"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.0",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.50",
+     "value": "#161B23",
+     "sample": {
+      "kind": "color",
+      "value": "#161B23"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.50",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.100",
+     "value": "#262D38",
+     "sample": {
+      "kind": "color",
+      "value": "#262D38"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.100",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.150",
+     "value": "#2D3541",
+     "sample": {
+      "kind": "color",
+      "value": "#2D3541"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.150",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.200",
+     "value": "#3D4655",
+     "sample": {
+      "kind": "color",
+      "value": "#3D4655"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.200",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.300",
+     "value": "#6B7585",
+     "sample": {
+      "kind": "color",
+      "value": "#6B7585"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.300",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.400",
+     "value": "#969FAD",
+     "sample": {
+      "kind": "color",
+      "value": "#969FAD"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.400",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.500",
+     "value": "#C4CBD6",
+     "sample": {
+      "kind": "color",
+      "value": "#C4CBD6"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.500",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.600",
+     "value": "#D0D6E0",
+     "sample": {
+      "kind": "color",
+      "value": "#D0D6E0"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.600",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.700",
+     "value": "#DDE2EA",
+     "sample": {
+      "kind": "color",
+      "value": "#DDE2EA"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.700",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.800",
+     "value": "#EEF1F5",
+     "sample": {
+      "kind": "color",
+      "value": "#EEF1F5"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.800",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.900",
+     "value": "#F7F8FA",
+     "sample": {
+      "kind": "color",
+      "value": "#F7F8FA"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.900",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.950",
+     "value": "#FFFFFF",
+     "sample": {
+      "kind": "color",
+      "value": "#FFFFFF"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.950",
+       "where": "dark"
+      }
+     ]
+    },
+    {
+     "primitive": "color.slate.dark.floor",
+     "value": "#06090E",
+     "sample": {
+      "kind": "color",
+      "value": "#06090E"
+     },
+     "usedBy": [
+      {
+       "token": "color.neutral.floor",
+       "where": "dark"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

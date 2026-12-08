@@ -1,0 +1,24 @@
+{
+  "overlay": {
+    "background": {
+      "$value": "{color.surface.floating}",
+      "$description": "Fill of a menu, select list or other floating panel: the floating fill."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Corner radius of overlays."
+    },
+    "shadow": {
+      "$value": "{elevation.overlay}",
+      "$description": "Shadow of overlays."
+    },
+    "item-height": {
+      "$value": "{size.control.default}",
+      "$description": "Height of a menu item."
+    },
+    "offset": {
+      "$value": "{space.gap.tight}",
+      "$description": "The gap between a trigger and the panel it opens: the same for every floating panel."
+    }
+  }
+}

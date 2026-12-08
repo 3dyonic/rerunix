@@ -1,0 +1,34 @@
+{
+  "carousel": {
+    "item": {
+      "padding-left": {
+        "$value": "{component-spacing-map.x4}",
+        "$description": "Item padding left of the carousel."
+      },
+      "padding-top": {
+        "$value": "{component-spacing-map.x4}",
+        "$description": "Item padding top of the carousel."
+      }
+    },
+    "previous": {
+      "size": {
+        "$value": "{size.control.default}",
+        "$description": "Previous size of the carousel."
+      },
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Previous radius of the carousel."
+      }
+    },
+    "next": {
+      "size": {
+        "$value": "{size.control.default}",
+        "$description": "Next size of the carousel."
+      },
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Next radius of the carousel."
+      }
+    }
+  }
+}

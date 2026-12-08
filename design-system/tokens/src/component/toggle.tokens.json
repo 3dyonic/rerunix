@@ -1,0 +1,122 @@
+{
+  "toggle": {
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the toggle."
+    },
+    "radius": {
+      "$value": "{radius.control}",
+      "$description": "Radius of the toggle."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the toggle."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the toggle."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the toggle."
+    },
+    "border-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Border invalid of the toggle."
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the toggle."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the toggle."
+    },
+    "focus-ring-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring focus of the toggle."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the toggle and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "outline": {
+      "border": {
+        "$value": "{color.border.strong}",
+        "$description": "Outline border of the toggle."
+      },
+      "shadow": {
+        "$value": "{elevation.card}",
+        "$description": "Outline shadow of the toggle."
+      },
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Outline toggle background under the pointer."
+        }
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of the outline toggle."
+      }
+    },
+    "default": {
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Default padding x of the toggle."
+      }
+    },
+    "sm": {
+      "height": {
+        "$value": "{size.control.default}",
+        "$description": "Sm height of the toggle."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Sm padding x of the toggle."
+      }
+    },
+    "lg": {
+      "padding-x": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Lg padding x of the toggle."
+      }
+    },
+    "background": {
+      "hover": {
+        "$value": "{color.surface.highlight}",
+        "$description": "Background under the pointer, of the toggle."
+      },
+      "on": {
+        "$value": "{color.surface.selected}",
+        "$description": "Background when on, of the toggle."
+      }
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the toggle and its focus ring."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the toggle, at rest, under the pointer and when on. The state shows on the fill and the edge, not on the text."
+    },
+    "edge": {
+      "on": {
+        "$value": "{color.border.selected}",
+        "$description": "Edge of a toggle that is on, beside its selected fill, so on is never shown by color alone."
+      }
+    },
+    "edge-width": {
+      "on": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the edge of a toggle that is on. It is a border, so it follows the scheme's border width."
+      }
+    },
+    "disabled": {
+      "label": {
+        "$value": "{color.disabled.text}",
+        "$description": "Label and icon of a disabled toggle."
+      }
+    }
+  }
+}

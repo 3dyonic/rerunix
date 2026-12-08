@@ -1,0 +1,62 @@
+{
+  "switch": {
+    "radius": {
+      "$value": "{radius.pill}",
+      "$description": "Radius of the switch."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the switch."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the switch and its focus ring."
+    },
+    "focus-ring": {
+      "$value": "{color.border.focus}",
+      "$description": "Color of the switch's focus ring: the focus ring at full strength."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the switch and its focus ring: the page background, so the ring reads on any fill."
+    },
+    "thumb": {
+      "size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the switch's thumb: the icon size. The track is the thumb plus its offset on each side, so the thumb sets the track's height. The thumb slides one track height, so the track is twice its height."
+      },
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Corner of the switch's thumb: round, as the track is."
+      },
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Fill of the switch's thumb: the base fill, so the thumb stands out on the track, off or on."
+      },
+      "offset": {
+        "$value": "{component-spacing-map.hairline}",
+        "$description": "The gap between the thumb and the track's edge, on every side. The track is the thumb plus this gap on each side, and the thumb slides one track height."
+      }
+    },
+    "track": {
+      "background": {
+        "@": {
+          "$value": "{color.border.strong}",
+          "$description": "Fill of the switch's track when off: the tone of the edge of a control people must find, so the off track meets the 3:1 a control needs."
+        },
+        "checked": {
+          "$value": "{color.action.primary.@}",
+          "$description": "Fill of the switch's track when on: the rule for checked controls. The thumb's side says on, so it is never color alone."
+        }
+      }
+    },
+    "hit-area": {
+      "$value": "{size.hit-area}",
+      "$description": "The switch's hit area: it grows past the drawn track, which keeps its size."
+    },
+    "disabled-track": {
+      "$value": "{color.disabled.border}",
+      "$description": "Track of a disabled switch, on or off; the thumb's place shows the state."
+    }
+  }
+}

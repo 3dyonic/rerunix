@@ -1,0 +1,452 @@
+{
+ "anatomy-legend": {
+  "breadcrumb": {
+   "parts": [
+    {
+     "label": "List",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ],
+     "children": [
+      {
+       "n": 1,
+       "label": "Link",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Readability"
+       ]
+      },
+      {
+       "n": 2,
+       "label": "Separator",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Grouping"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Ellipsis",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Grouping"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Current page",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Hierarchy",
+        "Meaning"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "label": "Link under the pointer",
+     "need": "state",
+     "byScheme": false,
+     "roles": [
+      "Feedback"
+     ]
+    },
+    {
+     "n": 6,
+     "label": "Focus ring",
+     "need": "state",
+     "byScheme": false,
+     "roles": [
+      "Focus"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "breadcrumb/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Motion",
+     "question": "How fast does feedback feel?",
+     "answer": "Fast",
+     "why": "Visits are short and actions rare: feedback lands in 120ms."
+    },
+    {
+     "kind": "rule",
+     "situation": "a link",
+     "use": "color.text.link, underlined",
+     "not": "color without underline",
+     "why": "Readers expect links to be underlined inside text."
+    },
+    {
+     "kind": "rule",
+     "situation": "hover and press feedback",
+     "use": "motion.duration.feedback (moderate)",
+     "not": "a fast flash",
+     "why": "Moderate speed feels calm in a slow reading flow. A fast flash feels jumpy."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.muted",
+     "key": "list.label",
+     "value": "#3D4655",
+     "darkValue": "#C4CBD6",
+     "byScheme": false,
+     "rule": "The quietest text.",
+     "pick": [
+      "neutral.700 holds ",
+      {
+       "ratio": 9.75
+      },
+      ", so supporting text also meets the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "darkPick": [
+      "neutral.500 holds ",
+      {
+       "ratio": 7
+      },
+      " or more on every dark surface, the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "shares": [
+      "text.secondary"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-size",
+     "key": "list.font-size",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.16"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "link.label-hover",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "motion.duration.feedback",
+     "key": "link.duration",
+     "value": "120ms",
+     "byScheme": false,
+     "pick": [
+      "duration.fast"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "motion.easing.standard",
+     "key": "link.easing",
+     "value": "[0.2,0,0,1]",
+     "byScheme": false,
+     "pick": [
+      "easing.standard"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "breadcrumb/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.icon",
+     "key": "separator.icon-size",
+     "value": "1.125rem",
+     "byScheme": false,
+     "pick": [
+      "size.18"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "size.icon",
+     "key": "ellipsis.icon-size",
+     "value": "1.125rem",
+     "byScheme": false,
+     "pick": [
+      "size.18"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "list.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x3",
+     "key": "list.wide.gap",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "item.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "breadcrumb/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "page.label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-weight",
+     "key": "page.font-weight",
+     "value": "400",
+     "byScheme": false,
+     "pick": [
+      "font.weight.400"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "breadcrumb/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What contrast floor do we hold?",
+     "answer": "AAA for text",
+     "why": "Evidence is read closely and once: text holds 7:1, which this palette already reaches at little cost (people.q2 aa-plus)."
+    },
+    {
+     "kind": "rule",
+     "situation": "keyboard focus",
+     "use": "button/focus-ring at focus.ring.width",
+     "not": "removing the outline",
+     "why": "Keyboard users must always see where they are."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.focus",
+     "key": "link.focus-ring-focus",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The focus ring.",
+     "pick": [
+      "navy.light.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.selected",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.width",
+     "key": "link.focus-width",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.offset",
+     "key": "link.focus-offset",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.canvas",
+     "key": "link.focus-ring-offset-color",
+     "value": "#F7F8FA",
+     "darkValue": "#0D1117",
+     "byScheme": false,
+     "rule": "The page background behind everything.",
+     "pick": [
+      "neutral.50, under content: ",
+      {
+       "ratio": 1.02
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "darkPick": [
+      "neutral.0, under content: ",
+      {
+       "ratio": 1.1
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

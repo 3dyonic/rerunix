@@ -1,0 +1,194 @@
+{
+  "item": {
+    "radius": {
+      "$value": "{radius.element}",
+      "$description": "Radius of the item."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the item."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the item."
+    },
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "Duration of the item."
+    },
+    "border-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Border focus of the item."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the item."
+    },
+    "focus-ring-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring focus of the item."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the item and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "outline": {
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Edge of a static outline item: the faint line. A static item cannot be clicked, so its edge only groups its content."
+      },
+      "clickable": {
+        "border": {
+          "$value": "{color.border.strong}",
+          "$description": "Edge of an outline item that is a link or a button: the strong edge, as the edge is the only cue that the item can be clicked."
+        }
+      }
+    },
+    "muted": {
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Muted background of the item."
+      }
+    },
+    "default": {
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Default gap of the item."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Default padding of the item."
+      }
+    },
+    "sm": {
+      "gap": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Sm gap of the item."
+      },
+      "padding-x": {
+        "$value": "{space.inset.container}",
+        "$description": "Sm padding x of the item."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Sm padding y of the item."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Content gap of the item."
+      }
+    },
+    "title": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Title gap of the item."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Title font size of the item."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Title line height of the item."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Title font weight of the item."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the item."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Description line height of the item."
+      },
+      "font-weight": {
+        "$value": "{type.body.font-weight}",
+        "$description": "Description font weight of the item."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Description label of the item."
+      },
+      "label-2": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Description label 2 of the item."
+      }
+    },
+    "actions": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Actions gap of the item."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Header gap of the item."
+      }
+    },
+    "footer": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Footer gap of the item."
+      }
+    },
+    "background": {
+      "hover": {
+        "$value": "{color.surface.highlight}",
+        "$description": "Background under the pointer, of a linked item."
+      }
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the item and its focus ring."
+    },
+    "media": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Gap between the things inside the item's media (an icon and a badge, or stacked avatars)."
+      },
+      "icon": {
+        "size": {
+          "$value": "{size.control.default}",
+          "$description": "Size of the item's icon media: a tile the size of a control, so it lines up with the actions in the row."
+        },
+        "radius": {
+          "$value": "{radius.control}",
+          "$description": "Corner of the item's icon media: a control-sized tile in a row of controls takes the control corner, so the tile and the buttons beside it read as one family."
+        },
+        "background": {
+          "$value": "{color.surface.sunken}",
+          "$description": "Fill of the item's icon media: a recessed well that holds the icon."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Size of the icon inside the item's icon media."
+        },
+        "border-width": {
+          "$value": "{border-width.default}",
+          "$description": "Border width of the item's icon media: the hairline the scheme draws edges with."
+        },
+        "border": {
+          "$value": "{color.border.default}",
+          "$description": "Border color of the item's icon media: a quiet, decorative edge around the well."
+        }
+      },
+      "image": {
+        "radius": {
+          "$value": "{radius.element}",
+          "$description": "Corner of the item's image media: a thumbnail in a row of controls takes the control corner, the same as the icon tile."
+        }
+      }
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the item: transparent by default, so every variant has the same box; the outline variant colors it."
+    }
+  }
+}

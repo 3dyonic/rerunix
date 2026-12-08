@@ -1,0 +1,222 @@
+/**
+ * The data behind every screen, the API and the MCP server, in three modes:
+ * - empty: nothing scanned yet.
+ * - real: the read-only scan of this repo and its sources. Runs and results wait for Phase 2.
+ * - sample: one made-up repo through the whole flow, always labelled "Sample data".
+ * Sample mode keeps an in-memory copy so rating and accepting a test work while the app runs.
+ */
+import fs from "node:fs";
+import * as sample from "../../mock/sample";
+import type {
+  Anatomy,
+  DataMode,
+  Draft,
+  GeneralScore,
+  Impact,
+  Job,
+  Overview,
+  Promises,
+  RatingLoop,
+  RatingValue,
+  RealUse,
+  Skill,
+  Source,
+  TestRunSummary,
+} from "../api/schema";
+import { readScan } from "./scan";
+import { pretty, repoRoot, scanFile } from "./paths";
+
+export const PHASE_2 = "Runs, scores and results arrive in Phase 2. This screen shows sample data until then.";
+
+export interface Snapshot {
+  mode: DataMode;
+  sample: boolean;
+  repo: string;
+  lastScan: string | null;
+  sources: Source[];
+  skills: Skill[];
+  jobs: Job[];
+  ratingLoops: RatingLoop[];
+  promises: Promises[];
+  realUse: RealUse[];
+  liveEvents: string[];
+  testRuns: TestRunSummary[];
+  impact: Impact | null;
+  anatomies: Anatomy[];
+  drafts: Draft[];
+}
+
+type SampleState = Omit<Snapshot, "mode" | "sample">;
+
+const g = globalThis as unknown as { __rerunixSample?: SampleState };
+
+function freshSample(): SampleState {
+  return structuredClone({
+    repo: sample.SAMPLE_REPO,
+    lastScan: sample.SAMPLE_SCAN,
+    sources: sample.sources,
+    skills: sample.skills,
+    jobs: sample.jobs,
+    ratingLoops: sample.ratingLoops,
+    promises: sample.promises,
+    realUse: sample.realUse,
+    liveEvents: sample.liveEvents,
+    testRuns: sample.testRuns,
+    impact: sample.impact,
+    anatomies: sample.anatomies,
+    drafts: sample.drafts,
+  });
+}
+
+function sampleState(): SampleState {
+  if (!g.__rerunixSample) g.__rerunixSample = freshSample();
+  return g.__rerunixSample;
+}
+
+/** Starts the sample over, as if nothing had been rated. */
+export function resetSample(): void {
+  g.__rerunixSample = freshSample();
+}
+
+/** The mode when nobody chose one: empty until the first scan, then real. */
+export function defaultMode(root = repoRoot()): DataMode {
+  const env = process.env.RERUNIX_DATA;
+  if (env === "empty" || env === "sample" || env === "real") return env;
+  return fs.existsSync(scanFile(root)) ? "real" : "empty";
+}
+
+export function snapshot(mode: DataMode, root = repoRoot()): Snapshot {
+  if (mode === "sample") return { mode, sample: true, ...sampleState() };
+  const scan = mode === "real" ? readScan(root) : null;
+  const base = {
+    mode,
+    sample: false,
+    repo: pretty(root),
+    lastScan: scan?.scannedAt ?? null,
+    ratingLoops: [],
+    promises: [],
+    realUse: [],
+    liveEvents: [],
+    testRuns: [],
+    impact: null,
+    anatomies: [],
+    drafts: [],
+  };
+  if (!scan) {
+    return {
+      ...base,
+      mode: "empty",
+      sources: [{ id: "repo", kind: "repo", label: "This repo", path: pretty(root), builtIn: true, skillCount: 0 }],
+      skills: [],
+      jobs: [],
+    };
+  }
+  return { ...base, sources: scan.sources, skills: scan.skills, jobs: scan.jobs };
+}
+
+export function overview(s: Snapshot): Overview {
+  const makers = new Map<string, number>();
+  for (const sk of s.skills) makers.set(sk.maker, (makers.get(sk.maker) ?? 0) + 1);
+  return {
+    mode: s.mode,
+    repo: s.repo,
+    lastScan: s.lastScan,
+    counts: {
+      jobs: s.jobs.length,
+      skills: s.skills.length,
+      shared: s.jobs.filter((j) => j.claims.length > 1).length,
+      proven: s.jobs.filter((j) => j.state === "proven").length,
+    },
+    tokens: s.skills.reduce((n, sk) => n + sk.tokens, 0),
+    makers: [...makers].map(([maker, count]) => ({ maker, count })).sort((a, b) => b.count - a.count),
+  };
+}
+
+export const findSkill = (s: Snapshot, id: string) => s.skills.find((k) => k.id === id) ?? null;
+export const findJob = (s: Snapshot, id: string) => s.jobs.find((j) => j.id === id) ?? null;
+export const findLoop = (s: Snapshot, jobId: string) => s.ratingLoops.find((l) => l.jobId === jobId) ?? null;
+export const jobsForSkill = (s: Snapshot, skillId: string) =>
+  s.jobs.filter((j) => j.claims.some((c) => c.skillId === skillId));
+
+/* ---------- The rating loop: points and the general score ---------- */
+
+export const POINTS: Record<RatingValue, number> = { met: 1, partly: 0.5, "not-met": 0 };
+
+/**
+ * Recomputes each skill's general score from the rated pairs.
+ * Human points = the average, over that skill's rated pairs, of the points per side.
+ * General score = (script passed + human points) ÷ (script tests + human criteria).
+ */
+export function scoreLoop(loop: RatingLoop): RatingLoop {
+  const scores = loop.scores.map((sc): GeneralScore => {
+    const done = loop.pairs.filter((p) => p.skillId === sc.skillId && p.done);
+    const avg = (side: "skill" | "none") =>
+      done.length === 0
+        ? 0
+        : done.reduce(
+            (sum, p) => sum + Object.values(p.answers).reduce((n, a) => n + (a[side] ? POINTS[a[side]!] : 0), 0),
+            0,
+          ) / done.length;
+    const withSkill = { ...sc.withSkill, humanPoints: avg("skill") };
+    const noSkill = { ...sc.noSkill, humanPoints: avg("none") };
+    const raters = done.length > 0 ? 1 : 0;
+    const general = (p: typeof withSkill) => (p.scriptPassed + p.humanPoints) / (p.scriptTotal + p.humanTotal);
+    const verdict: GeneralScore["verdict"] =
+      raters === 0 ? "scripts-only" : general(withSkill) > general(noSkill) ? "helps" : "no-benefit";
+    return { ...sc, withSkill, noSkill, raters, verdict };
+  });
+  return { ...loop, scores };
+}
+
+export function generalScore(part: GeneralScore["withSkill"]): number {
+  return (part.scriptPassed + part.humanPoints) / (part.scriptTotal + part.humanTotal);
+}
+
+export type ActionResult = { ok: true } | { ok: false; status: number; message: string };
+
+const notSample: ActionResult = { ok: false, status: 501, message: PHASE_2 };
+
+export function ratePair(
+  mode: DataMode,
+  jobId: string,
+  pairId: string,
+  criterionId: string,
+  side: "skill" | "none",
+  value: RatingValue,
+): ActionResult {
+  if (mode !== "sample") return notSample;
+  const st = sampleState();
+  const loop = st.ratingLoops.find((l) => l.jobId === jobId);
+  const pair = loop?.pairs.find((p) => p.id === pairId);
+  if (!loop || !pair) return { ok: false, status: 404, message: "No such pair to rate." };
+  if (!pair.criteria.some((c) => c.id === criterionId)) return { ok: false, status: 400, message: "No such criterion." };
+  pair.answers[criterionId] = { ...pair.answers[criterionId], [side]: value };
+  return { ok: true };
+}
+
+export function finishPair(mode: DataMode, jobId: string, pairId: string): ActionResult {
+  if (mode !== "sample") return notSample;
+  const st = sampleState();
+  const i = st.ratingLoops.findIndex((l) => l.jobId === jobId);
+  const pair = st.ratingLoops[i]?.pairs.find((p) => p.id === pairId);
+  if (!pair) return { ok: false, status: 404, message: "No such pair to rate." };
+  const complete = pair.criteria.every((c) => pair.answers[c.id]?.skill && pair.answers[c.id]?.none);
+  if (!complete) return { ok: false, status: 400, message: "Rate both sides on every line first." };
+  pair.done = true;
+  st.ratingLoops[i] = scoreLoop(st.ratingLoops[i]);
+  const job = st.jobs.find((j) => j.id === jobId);
+  if (job) {
+    job.pendingRatings = st.ratingLoops[i].pairs.filter((p) => !p.done).length;
+    if (job.pendingRatings === 0 && job.state === "needs-rating") job.state = "proven";
+  }
+  return { ok: true };
+}
+
+export function acceptTest(mode: DataMode, jobId: string, disagreementId: string): ActionResult {
+  if (mode !== "sample") return notSample;
+  const loop = sampleState().ratingLoops.find((l) => l.jobId === jobId);
+  const d = loop?.disagreements.find((x) => x.id === disagreementId);
+  if (!d) return { ok: false, status: 404, message: "No such disagreement." };
+  d.accepted = true;
+  return { ok: true };
+}

@@ -1,0 +1,626 @@
+{
+  "sidebar": {
+    "wrapper": {
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Wrapper background of the sidebar."
+      }
+    },
+    "background": {
+      "$value": "{color.surface.default}",
+      "$description": "Background of the sidebar."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the sidebar."
+    },
+    "gap": {
+      "duration": {
+        "$value": "{motion.duration.feedback}",
+        "$description": "Gap duration of the sidebar."
+      }
+    },
+    "container": {
+      "duration": {
+        "$value": "{motion.duration.feedback}",
+        "$description": "Container duration of the sidebar."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Space between the screen edge and a floating or inset sidebar panel."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Edge between the sidebar and the page, on the side that faces the page."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the edge between the sidebar and the page."
+      }
+    },
+    "inner": {
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Inner background of the sidebar."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Inner radius of the sidebar."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Inner border of the sidebar."
+      },
+      "shadow": {
+        "$value": "{elevation.card}",
+        "$description": "Inner shadow of the sidebar."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the edge of a floating sidebar panel."
+      }
+    },
+    "rail": {
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Rail background under the pointer, when the sidebar is off canvas."
+        }
+      },
+      "line": {
+        "hover": {
+          "$value": "{color.border.strong}",
+          "$description": "Rail line under the pointer, of the sidebar: the edge of a control people must find."
+        }
+      },
+      "line-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the line the rail shows on the sidebar edge under the pointer: a border."
+      }
+    },
+    "inset": {
+      "background": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Inset background of the sidebar."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Inset radius of the sidebar."
+      },
+      "shadow": {
+        "$value": "{elevation.card}",
+        "$description": "Inset shadow of the sidebar."
+      },
+      "margin": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Space around the inset main area, the same step as the inset sidebar's padding so both panels sit on one grid."
+      }
+    },
+    "input": {
+      "height": {
+        "$value": "{size.control.default}",
+        "$description": "Input height of the sidebar."
+      },
+      "background": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Input background of the sidebar."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Header gap of the sidebar."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Header padding of the sidebar."
+      }
+    },
+    "footer": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Footer gap of the sidebar."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Footer padding of the sidebar."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Separator background of the sidebar."
+      },
+      "margin-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Space at each end of a sidebar separator, so it lines up with the group padding."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Content gap of the sidebar."
+      }
+    },
+    "group": {
+      "padding": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Group padding of the sidebar."
+      },
+      "label": {
+        "height": {
+          "$value": "{size.control.default}",
+          "$description": "Group label height of the sidebar."
+        },
+        "radius": {
+          "$value": "{radius.element}",
+          "$description": "Group label radius of the sidebar."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Group label padding x of the sidebar."
+        },
+        "font-size": {
+          "$value": "{type.caption.font-size}",
+          "$description": "Group label font size of the sidebar."
+        },
+        "line-height": {
+          "$value": "{type.caption.line-height}",
+          "$description": "Group label line height of the sidebar."
+        },
+        "font-weight": {
+          "$value": "{type.label.font-weight}",
+          "$description": "Group label font weight of the sidebar."
+        },
+        "label": {
+          "$value": "{color.text.secondary}",
+          "$description": "Text of a sidebar group label: supporting text, quieter than the items it heads."
+        },
+        "focus-ring": {
+          "$value": "{color.border.focus}",
+          "$description": "Group label focus ring of the sidebar."
+        },
+        "duration": {
+          "$value": "{motion.duration.feedback}",
+          "$description": "Group label duration of the sidebar."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Group label icon size of the sidebar."
+        },
+        "focus": {
+          "$value": "{focus.ring.width}",
+          "$description": "Group label focus of the sidebar."
+        },
+        "focus-ring-focus": {
+          "$value": "{color.border.focus}",
+          "$description": "Group label focus ring focus of the sidebar."
+        },
+        "focus-ring-offset-color": {
+          "$value": "{color.surface.canvas}",
+          "$description": "Color of the gap between the sidebar group label and its focus ring: the page canvas, so the ring reads on any fill."
+        },
+        "focus-offset": {
+          "$value": "{focus.ring.offset}",
+          "$description": "Gap between the sidebar group label and its focus ring."
+        }
+      },
+      "action": {
+        "radius": {
+          "$value": "{radius.control}",
+          "$description": "Group action radius of the sidebar."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Group action label of the sidebar."
+        },
+        "focus-ring": {
+          "$value": "{color.border.focus}",
+          "$description": "Group action focus ring of the sidebar."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Group action icon size of the sidebar."
+        },
+        "focus": {
+          "$value": "{focus.ring.width}",
+          "$description": "Group action focus of the sidebar."
+        },
+        "focus-ring-focus": {
+          "$value": "{color.border.focus}",
+          "$description": "Group action focus ring focus of the sidebar."
+        },
+        "focus-ring-offset-color": {
+          "$value": "{color.surface.canvas}",
+          "$description": "Color of the gap between the sidebar group action and its focus ring: the page canvas, so the ring reads on any fill."
+        },
+        "background": {
+          "hover": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Group action background under the pointer, of the sidebar."
+          }
+        },
+        "focus-offset": {
+          "$value": "{focus.ring.offset}",
+          "$description": "Gap between the sidebar group action and its focus ring."
+        }
+      },
+      "content": {
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Group content font size of the sidebar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Group content line height of the sidebar."
+        }
+      }
+    },
+    "menu": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Menu gap of the sidebar."
+      },
+      "action": {
+        "radius": {
+          "$value": "{radius.control}",
+          "$description": "Menu action radius of the sidebar."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Menu action label of the sidebar."
+        },
+        "focus-ring": {
+          "$value": "{color.border.focus}",
+          "$description": "Menu action focus ring of the sidebar."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Menu action icon size of the sidebar."
+        },
+        "focus": {
+          "$value": "{focus.ring.width}",
+          "$description": "Menu action focus of the sidebar."
+        },
+        "focus-ring-focus": {
+          "$value": "{color.border.focus}",
+          "$description": "Menu action focus ring focus of the sidebar."
+        },
+        "focus-ring-offset-color": {
+          "$value": "{color.surface.canvas}",
+          "$description": "Color of the gap between the sidebar menu action and its focus ring: the page canvas, so the ring reads on any fill."
+        },
+        "background": {
+          "hover": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Menu action background under the pointer, of the sidebar."
+          }
+        },
+        "focus-offset": {
+          "$value": "{focus.ring.offset}",
+          "$description": "Gap between the sidebar menu action and its focus ring."
+        }
+      },
+      "badge": {
+        "radius": {
+          "$value": "{radius.badge}",
+          "$description": "Menu badge radius of the sidebar."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x1}",
+          "$description": "Menu badge padding x of the sidebar."
+        },
+        "font-size": {
+          "$value": "{type.caption.font-size}",
+          "$description": "Menu badge font size of the sidebar."
+        },
+        "line-height": {
+          "$value": "{type.caption.line-height}",
+          "$description": "Menu badge line height of the sidebar."
+        },
+        "font-weight": {
+          "$value": "{type.label.font-weight}",
+          "$description": "Menu badge font weight of the sidebar."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Menu badge label of the sidebar."
+        }
+      },
+      "skeleton": {
+        "height": {
+          "$value": "{size.control.default}",
+          "$description": "Menu skeleton height of the sidebar."
+        },
+        "gap": {
+          "$value": "{space.gap.default}",
+          "$description": "Menu skeleton gap of the sidebar."
+        },
+        "radius": {
+          "$value": "{radius.element}",
+          "$description": "Menu skeleton radius of the sidebar."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Menu skeleton padding x of the sidebar."
+        },
+        "text-height": {
+          "$value": "{size.icon.@}",
+          "$description": "Height of the text bar of a menu skeleton, of the sidebar."
+        }
+      },
+      "sub": {
+        "gap": {
+          "$value": "{space.gap.tight}",
+          "$description": "Menu sub gap of the sidebar."
+        },
+        "border": {
+          "$value": "{color.border.default}",
+          "$description": "Menu sub border of the sidebar."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x3}",
+          "$description": "Menu sub padding x of the sidebar."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.hairline}",
+          "$description": "Menu sub padding y of the sidebar."
+        },
+        "button": {
+          "gap": {
+            "$value": "{space.gap.default}",
+            "$description": "Menu sub button gap of the sidebar."
+          },
+          "radius": {
+            "$value": "{radius.element}",
+            "$description": "Menu sub button radius of the sidebar."
+          },
+          "padding-x": {
+            "$value": "{component-spacing-map.x2}",
+            "$description": "Menu sub button padding x of the sidebar."
+          },
+          "label": {
+            "$value": "{color.text.primary}",
+            "$description": "Menu sub button label of the sidebar."
+          },
+          "focus-ring": {
+            "$value": "{color.border.focus}",
+            "$description": "Menu sub button focus ring of the sidebar."
+          },
+          "icon-size": {
+            "$value": "{size.icon.@}",
+            "$description": "Menu sub button icon size of the sidebar."
+          },
+          "focus": {
+            "$value": "{focus.ring.width}",
+            "$description": "Menu sub button focus of the sidebar."
+          },
+          "focus-ring-focus": {
+            "$value": "{color.border.focus}",
+            "$description": "Menu sub button focus ring focus of the sidebar."
+          },
+          "focus-ring-offset-color": {
+            "$value": "{color.surface.canvas}",
+            "$description": "Color of the gap between the sidebar menu sub button and its focus ring: the page canvas, so the ring reads on any fill."
+          },
+          "background": {
+            "hover": {
+              "$value": "{color.surface.highlight}",
+              "$description": "Submenu button background under the pointer, of the sidebar."
+            },
+            "pressed": {
+              "$value": "{color.surface.pressed}",
+              "$description": "Submenu button background while pressed, of the sidebar."
+            },
+            "current": {
+              "$value": "{color.surface.selected}",
+              "$description": "Background of the submenu button for the current page, of the sidebar."
+            }
+          },
+          "edge": {
+            "current": {
+              "$value": "{color.border.selected}",
+              "$description": "Edge that marks the submenu button for the current page, beside its fill, so the current page is never color alone."
+            }
+          },
+          "edge-width": {
+            "current": {
+              "$value": "{focus.ring.width}",
+              "$description": "Width of the edge that marks the submenu button for the current page."
+            }
+          },
+          "md": {
+            "font-size": {
+              "$value": "{type.body.font-size}",
+              "$description": "Font size of a medium submenu button, of the sidebar."
+            },
+            "line-height": {
+              "$value": "{type.body.line-height}",
+              "$description": "Line height of a medium submenu button, of the sidebar."
+            }
+          },
+          "focus-offset": {
+            "$value": "{focus.ring.offset}",
+            "$description": "Gap between the sidebar submenu button and its focus ring."
+          },
+          "sm": {
+            "font-size": {
+              "$value": "{type.caption.font-size}",
+              "$description": "Font size of a small submenu button, of the sidebar."
+            },
+            "line-height": {
+              "$value": "{type.caption.line-height}",
+              "$description": "Line height of a small submenu button, of the sidebar."
+            }
+          },
+          "disabled": {
+            "label": {
+              "$value": "{color.disabled.text}",
+              "$description": "Label and icon of a disabled sub-item."
+            }
+          }
+        },
+        "border-width": {
+          "$value": "{border-width.default}",
+          "$description": "Width of the line that ties a submenu to its parent menu button."
+        }
+      }
+    },
+    "menu-button": {
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Menu button background under the pointer, of the sidebar."
+        },
+        "current": {
+          "$value": "{color.surface.selected}",
+          "$description": "Background of the menu button for the current page, of the sidebar."
+        },
+        "pressed": {
+          "$value": "{color.surface.pressed}",
+          "$description": "Menu button background while pressed, of the sidebar."
+        },
+        "open-hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Background of a menu button whose submenu is open, under the pointer: the highlight, whose rule covers open submenu triggers."
+        }
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the sidebar menu button and its focus ring."
+      },
+      "edge-width": {
+        "current": {
+          "$value": "{focus.ring.width}",
+          "$description": "Width of the edge that marks the menu button for the current page, beside its fill, so the current page is never color alone."
+        }
+      },
+      "default": {
+        "height": {
+          "$value": "{size.control.default}",
+          "$description": "Height of a default-size menu button, of the sidebar."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Font size of a default-size menu button, of the sidebar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Line height of a default-size menu button, of the sidebar."
+        }
+      },
+      "sm": {
+        "font-size": {
+          "$value": "{type.caption.font-size}",
+          "$description": "Font size of a small menu button, of the sidebar."
+        },
+        "line-height": {
+          "$value": "{type.caption.line-height}",
+          "$description": "Line height of a small menu button, of the sidebar."
+        }
+      },
+      "lg": {
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Font size of a large menu button, of the sidebar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Line height of a large menu button, of the sidebar."
+        }
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Width of the menu button's keyboard focus ring, of the sidebar."
+      },
+      "focus-ring": {
+        "$value": "{color.border.focus}",
+        "$description": "Color of the menu button's keyboard focus ring, at full strength, of the sidebar."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the menu button and its focus ring: the page canvas."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Font size of the menu button, of the sidebar."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Line height of the menu button, of the sidebar."
+      },
+      "font-weight": {
+        "current": {
+          "$value": "{type.label.font-weight}",
+          "$description": "Font weight of the menu button for the current page, of the sidebar."
+        }
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Icon size in a menu button, of the sidebar."
+      },
+      "outline": {
+        "background": {
+          "hover": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Background of an outline menu button under the pointer, of the sidebar."
+          },
+          "@": {
+            "$value": "{color.surface.canvas}",
+            "$description": "Background of an outline menu button, of the sidebar."
+          }
+        },
+        "border": {
+          "@": {
+            "$value": "{color.border.strong}",
+            "$description": "Edge of an outline menu button, of the sidebar: the strong edge, the same as the outline (secondary) button's, as the edge is the only cue that it is a button."
+          },
+          "hover": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Edge of an outline menu button under the pointer: it takes the highlight fill, so the item reads as one shape."
+          }
+        },
+        "border-width": {
+          "$value": "{border-width.default}",
+          "$description": "Width of the edge of an outline menu button, of the sidebar."
+        }
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Padding of the menu button, of the sidebar."
+      },
+      "padding-right": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Right padding of a menu button that has a menu action, so the label clears the action."
+      },
+      "radius": {
+        "$value": "{radius.element}",
+        "$description": "Corner of the menu button, of the sidebar."
+      },
+      "edge": {
+        "current": {
+          "$value": "{color.border.selected}",
+          "$description": "Edge that marks the menu button for the current page, beside its fill, so the current page is never color alone."
+        }
+      },
+      "collapsed-size": {
+        "$value": "{size.control.default}",
+        "$description": "Width and height of a menu button when the sidebar is collapsed to icons."
+      },
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Gap between the icon and the label of a menu button, of the sidebar."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label and icon of a disabled menu button."
+        }
+      }
+    },
+    "layer": {
+      "$value": "{layer.sticky}",
+      "$description": "Layer of the sidebar, above the page that scrolls beside it."
+    }
+  }
+}

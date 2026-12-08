@@ -1,0 +1,398 @@
+{
+  "color": {
+    "neutral": {
+      "0": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.0}"
+      },
+      "50": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.50}"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.100}"
+      },
+      "150": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.150}"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.200}"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.300}"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.400}"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.500}"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.600}"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.700}"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.800}"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.900}"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.950}"
+      },
+      "floor": {
+        "$type": "color",
+        "$value": "{theme.color.neutral.floor}"
+      },
+      "$description": "The neutral scale: the scheme's gray, step by step. Surfaces, borders and text read it, never a gray directly."
+    },
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$description": "The page background behind everything.",
+        "$value": "{theme.color.surface.canvas}"
+      },
+      "default": {
+        "$type": "color",
+        "$description": "The base fill for content.",
+        "$value": "{theme.color.surface.default}"
+      },
+      "raised": {
+        "$type": "color",
+        "$description": "A fill one step above content, for parts that rise inside the page. In dark, one step lighter than content, so height reads by tone.",
+        "$value": "{theme.color.surface.raised}"
+      },
+      "floating": {
+        "$type": "color",
+        "$description": "The fill of layers that float above the page: menus, popovers, dialogs, sheets and toasts. In dark, one step lighter than raised, so text, dividers and the ring on it keep their contrast. In light, white like raised: the shadow lifts it.",
+        "$value": "{theme.color.surface.floating}"
+      },
+      "sunken": {
+        "$type": "color",
+        "$description": "A recessed fill, a step below content.",
+        "$value": "{theme.color.surface.sunken}"
+      },
+      "highlight": {
+        "$type": "color",
+        "$description": "The fill of the item the pointer or the keyboard is on, or whose submenu is open. A state shows on the item's background, one step from the surfaces it sits on: darker in light, and darker in dark too, as raised layers take the lighter step.",
+        "$value": "{theme.color.surface.highlight}"
+      },
+      "pressed": {
+        "$type": "color",
+        "$description": "The fill of an item while it is pressed. Where the scheme gives pressed its own value, one step past the highlight; where pressed reuses hover, the highlight's step.",
+        "$value": "{theme.color.surface.pressed}"
+      },
+      "selected": {
+        "$type": "color",
+        "$description": "The fill of a selected or current item, or a toggle that is on.",
+        "$value": "{theme.color.surface.selected}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$description": "A reversed fill for small, short-lived messages.",
+        "$value": "{theme.color.surface.inverse}"
+      },
+      "scrim": {
+        "$type": "color",
+        "$description": "The see-through layer behind a modal.",
+        "$value": "{theme.color.surface.scrim}"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$description": "Body text and headings.",
+        "$value": "{theme.color.text.primary}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$description": "Supporting text.",
+        "$value": "{theme.color.text.secondary}"
+      },
+      "muted": {
+        "$type": "color",
+        "$description": "The quietest text.",
+        "$value": "{theme.color.text.muted}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$description": "Text on an inverse fill.",
+        "$value": "{theme.color.text.inverse}"
+      },
+      "on-action": {
+        "$type": "color",
+        "$description": "Text and icons on the main action's fill.",
+        "$value": "{theme.color.text.on-action}"
+      },
+      "link": {
+        "$type": "color",
+        "$description": "Links in running text.",
+        "$value": "{theme.color.text.link}"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$description": "Text on the danger fill: its tone's main text.",
+        "$value": "{theme.color.text.on-danger}"
+      },
+      "on-light": {
+        "$type": "color",
+        "$description": "Text on any fill whose tone is light, in either mode: the light mode's body text.",
+        "$value": "{theme.color.text.on-light}"
+      },
+      "on-dark": {
+        "$type": "color",
+        "$description": "Text on any fill whose tone is dark, in either mode: white.",
+        "$value": "{theme.color.text.on-dark}"
+      },
+      "info-on-light": {
+        "$type": "color",
+        "$description": "The label on a light info fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "$value": "{theme.color.text.info-on-light}"
+      },
+      "info-on-dark": {
+        "$type": "color",
+        "$description": "The label on a dark info fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "$value": "{theme.color.text.info-on-dark}"
+      },
+      "success-on-light": {
+        "$type": "color",
+        "$description": "The label on a light success fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "$value": "{theme.color.text.success-on-light}"
+      },
+      "success-on-dark": {
+        "$type": "color",
+        "$description": "The label on a dark success fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "$value": "{theme.color.text.success-on-dark}"
+      },
+      "warning-on-light": {
+        "$type": "color",
+        "$description": "The label on a light warning fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "$value": "{theme.color.text.warning-on-light}"
+      },
+      "warning-on-dark": {
+        "$type": "color",
+        "$description": "The label on a dark warning fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "$value": "{theme.color.text.warning-on-dark}"
+      },
+      "danger-on-light": {
+        "$type": "color",
+        "$description": "The label on a light danger fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "$value": "{theme.color.text.danger-on-light}"
+      },
+      "danger-on-dark": {
+        "$type": "color",
+        "$description": "The label on a dark danger fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "$value": "{theme.color.text.danger-on-dark}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$description": "Quiet edges and dividers. Decorative, so it has no contrast minimum.",
+        "$value": "{theme.color.border.default}"
+      },
+      "raised": {
+        "$type": "color",
+        "$description": "The 1px edge of a raised layer. In dark, a solid step lighter than the raised surface, so the edge shows where a shadow cannot.",
+        "$value": "{theme.color.border.raised}"
+      },
+      "strong": {
+        "$type": "color",
+        "$description": "The edge of a control people must find.",
+        "$value": "{theme.color.border.strong}"
+      },
+      "focus": {
+        "$type": "color",
+        "$description": "The focus ring.",
+        "$value": "{theme.color.border.focus}"
+      },
+      "selected": {
+        "$type": "color",
+        "$description": "The edge that marks a selected item, beside its fill, so selection is never color alone.",
+        "$value": "{theme.color.border.selected}"
+      }
+    },
+    "action": {
+      "primary": {
+        "@": {
+          "$type": "color",
+          "$description": "The one main action in a view.",
+          "$value": "{theme.color.action.primary.@}"
+        },
+        "hover": {
+          "$type": "color",
+          "$description": "The main action under the pointer.",
+          "$value": "{theme.color.action.primary.hover}"
+        }
+      },
+      "secondary": {
+        "@": {
+          "$type": "color",
+          "$description": "The fill of other actions.",
+          "$value": "{theme.color.action.secondary.@}"
+        },
+        "hover": {
+          "$type": "color",
+          "$description": "Other actions under the pointer.",
+          "$value": "{theme.color.action.secondary.hover}"
+        }
+      },
+      "danger": {
+        "@": {
+          "$type": "color",
+          "$description": "The fill of a destructive commit: the confirm of a delete.",
+          "$value": "{theme.color.action.danger.@}"
+        },
+        "hover": {
+          "$type": "color",
+          "$description": "The danger fill on hover.",
+          "$value": "{theme.color.action.danger.hover}"
+        }
+      }
+    },
+    "status": {
+      "info": {
+        "@": {
+          "$type": "color",
+          "$description": "Neutral news: something changed and no action is needed. The lowest level of the urgency order.",
+          "$value": "{theme.color.status.info.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "The fill behind info status.",
+          "$value": "{theme.color.status.info.subtle}"
+        }
+      },
+      "success": {
+        "@": {
+          "$type": "color",
+          "$description": "Confirmation that something worked. It sits outside the urgency order.",
+          "$value": "{theme.color.status.success.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "The fill behind success status.",
+          "$value": "{theme.color.status.success.subtle}"
+        }
+      },
+      "warning": {
+        "@": {
+          "$type": "color",
+          "$description": "Caution: something may go wrong or needs a check, and it can be fixed.",
+          "$value": "{theme.color.status.warning.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "The fill behind warning status.",
+          "$value": "{theme.color.status.warning.subtle}"
+        }
+      },
+      "danger": {
+        "@": {
+          "$type": "color",
+          "$description": "Real risk: errors, failed checks, actions that cannot be undone. The top of the urgency order. Overuse wears it out.",
+          "$value": "{theme.color.status.danger.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "The fill behind danger status.",
+          "$value": "{theme.color.status.danger.subtle}"
+        }
+      }
+    },
+    "category": {
+      "1": {
+        "@": {
+          "$type": "color",
+          "$description": "Category 1: tells one item or series from another. It carries no meaning.",
+          "$value": "{theme.color.category.1.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "Category 1: the fill of a tag.",
+          "$value": "{theme.color.category.1.subtle}"
+        }
+      },
+      "2": {
+        "@": {
+          "$type": "color",
+          "$description": "Category 2: tells one item or series from another. It carries no meaning.",
+          "$value": "{theme.color.category.2.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "Category 2: the fill of a tag.",
+          "$value": "{theme.color.category.2.subtle}"
+        }
+      },
+      "3": {
+        "@": {
+          "$type": "color",
+          "$description": "Category 3: tells one item or series from another. It carries no meaning.",
+          "$value": "{theme.color.category.3.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "Category 3: the fill of a tag.",
+          "$value": "{theme.color.category.3.subtle}"
+        }
+      },
+      "4": {
+        "@": {
+          "$type": "color",
+          "$description": "Category 4: tells one item or series from another. It carries no meaning.",
+          "$value": "{theme.color.category.4.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "Category 4: the fill of a tag.",
+          "$value": "{theme.color.category.4.subtle}"
+        }
+      },
+      "5": {
+        "@": {
+          "$type": "color",
+          "$description": "Category 5: tells one item or series from another. It carries no meaning.",
+          "$value": "{theme.color.category.5.@}"
+        },
+        "subtle": {
+          "$type": "color",
+          "$description": "Category 5: the fill of a tag.",
+          "$value": "{theme.color.category.5.subtle}"
+        }
+      },
+      "$description": "Colors with no meaning, for content that needs telling apart: decorative accents and non-semantic blocks such as tags, labels and chart series."
+    },
+    "disabled": {
+      "$description": "The shared look of controls that cannot be used right now.",
+      "text": {
+        "$type": "color",
+        "$description": "Text and icons of a control that cannot be used right now.",
+        "$value": "{theme.color.disabled.text}"
+      },
+      "surface": {
+        "$type": "color",
+        "$description": "The fill of a control that cannot be used right now.",
+        "$value": "{theme.color.disabled.surface}"
+      },
+      "border": {
+        "$type": "color",
+        "$description": "The edge of a control that cannot be used right now.",
+        "$value": "{theme.color.disabled.border}"
+      }
+    }
+  }
+}

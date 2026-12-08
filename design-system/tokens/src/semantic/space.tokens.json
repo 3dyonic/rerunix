@@ -1,0 +1,156 @@
+{
+  "space": {
+    "$extensions": {
+      "open-ds": {
+        "use-cases": {
+          "gap.tight": {
+            "level": "component",
+            "relation": "inner",
+            "reach": "inline",
+            "multiple": 1
+          },
+          "gap.default": {
+            "level": "component",
+            "relation": "inner",
+            "multiple": 2
+          },
+          "gap.group": {
+            "level": "layout",
+            "relation": "inner",
+            "multiple": 4
+          },
+          "gap.section": {
+            "level": "layout",
+            "relation": "inner",
+            "reach": "section",
+            "multiple": 8
+          },
+          "inset.control-x": {
+            "level": "component",
+            "relation": "container",
+            "reach": "inline",
+            "multiple": 2.5
+          },
+          "inset.cell-x": {
+            "level": "component",
+            "relation": "container",
+            "reach": "inline",
+            "multiple": 2
+          },
+          "inset.container": {
+            "level": "layout",
+            "relation": "container",
+            "multiple": 3
+          }
+        },
+        "follows": [
+          "spacing.definition",
+          "spacing.values"
+        ],
+        "why": "Big, even steps give an 8px base. Spacious density doubles each gap: tight, default, group and section are 1, 2, 4 and 8 steps."
+      }
+    },
+    "gap": {
+      "tight": {
+        "$type": "dimension",
+        "$value": "{space.8}",
+        "$description": "Between things that belong together.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The tight gap is 8px = 1 × the 8px base, for its component inner inline use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      },
+      "default": {
+        "$type": "dimension",
+        "$value": "{space.16}",
+        "$description": "Between items in one group.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The default gap is 16px = 2 × the 8px base, for its component inner use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      },
+      "group": {
+        "$type": "dimension",
+        "$value": "{space.32}",
+        "$description": "Between groups.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The group gap is 32px = 4 × the 8px base, for its layout inner use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      },
+      "section": {
+        "$type": "dimension",
+        "$value": "{space.64}",
+        "$description": "Between page sections.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The section gap is 64px = 8 × the 8px base, for its layout inner section use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      }
+    },
+    "inset": {
+      "control-x": {
+        "$type": "dimension",
+        "$value": "{space.20}",
+        "$description": "Horizontal padding inside controls.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The control-x inset is 20px = 2.5 × the 8px base, for its component container inline use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      },
+      "container": {
+        "$type": "dimension",
+        "$value": "{space.24}",
+        "$description": "Padding inside cards and dialogs.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The container inset is 24px = 3 × the 8px base, for its layout container use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      },
+      "cell-x": {
+        "$type": "dimension",
+        "$value": "{space.16}",
+        "$description": "Horizontal padding inside table cells.",
+        "$extensions": {
+          "open-ds": {
+            "why": "The cell-x inset is 16px = 2 × the 8px base, for its component container inline use case (spacing.definition, spacing.values).",
+            "because": [
+              "spacing.definition",
+              "spacing.values"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

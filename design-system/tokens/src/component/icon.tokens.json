@@ -1,0 +1,38 @@
+{
+  "icon": {
+    "size": {
+      "$value": "{size.icon.@}",
+      "$description": "Size of the icon next to text."
+    },
+    "contained": {
+      "padding": {
+        "$value": "{space.gap.tight}",
+        "$description": "Space between a contained icon and its shape."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Corner of the shape a contained icon sits in."
+      },
+      "tint": {
+        "background": {
+          "$value": "{color.surface.selected}",
+          "$description": "Fill of the tinted shape."
+        },
+        "color": {
+          "$value": "{color.text.link}",
+          "$description": "Icon color on the tinted shape."
+        }
+      },
+      "solid": {
+        "background": {
+          "$value": "{color.action.primary.@}",
+          "$description": "Fill of the solid shape."
+        },
+        "color": {
+          "$value": "{color.text.on-action}",
+          "$description": "Icon color on the solid shape."
+        }
+      }
+    }
+  }
+}

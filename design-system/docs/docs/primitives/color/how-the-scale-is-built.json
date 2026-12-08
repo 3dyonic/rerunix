@@ -1,0 +1,412 @@
+{
+ "scale-strip": {
+  "key": {
+   "hue": "navy",
+   "key": "600",
+   "steps": [
+    {
+     "step": "50",
+     "primitive": "navy.light.50",
+     "hex": "#F2F7FE"
+    },
+    {
+     "step": "100",
+     "primitive": "navy.light.100",
+     "hex": "#DBE5F3"
+    },
+    {
+     "step": "200",
+     "primitive": "navy.light.200",
+     "hex": "#AFC0D6"
+    },
+    {
+     "step": "300",
+     "primitive": "navy.light.300",
+     "hex": "#869BB7"
+    },
+    {
+     "step": "400",
+     "primitive": "navy.light.400",
+     "hex": "#617999"
+    },
+    {
+     "step": "500",
+     "primitive": "navy.light.500",
+     "hex": "#3F597C"
+    },
+    {
+     "step": "600",
+     "primitive": "navy.light.600",
+     "hex": "#1E3A5F"
+    },
+    {
+     "step": "700",
+     "primitive": "navy.light.700",
+     "hex": "#152D4E"
+    },
+    {
+     "step": "800",
+     "primitive": "navy.light.800",
+     "hex": "#0B1F3A"
+    },
+    {
+     "step": "900",
+     "primitive": "navy.light.900",
+     "hex": "#030F21"
+    },
+    {
+     "step": "950",
+     "primitive": "navy.light.950",
+     "hex": "#00030D"
+    }
+   ]
+  }
+ },
+ "scale-curve": {
+  "key": {
+   "hue": "navy",
+   "key": "600",
+   "option": "A light ease",
+   "easing": 0.25,
+   "band": {
+    "from": "300",
+    "to": "700",
+    "wider": 1.1,
+    "label": "a little wider"
+   },
+   "steps": [
+    {
+     "step": "50",
+     "hex": "#F2F7FE",
+     "lightness": 0.974,
+     "curve": 0.974,
+     "linear": 0.974
+    },
+    {
+     "step": "100",
+     "hex": "#DBE5F3",
+     "lightness": 0.919,
+     "curve": 0.919,
+     "linear": 0.903
+    },
+    {
+     "step": "200",
+     "hex": "#AFC0D6",
+     "lightness": 0.802,
+     "curve": 0.802,
+     "linear": 0.773
+    },
+    {
+     "step": "300",
+     "hex": "#869BB7",
+     "lightness": 0.683,
+     "curve": 0.683,
+     "linear": 0.656
+    },
+    {
+     "step": "400",
+     "hex": "#617999",
+     "lightness": 0.57,
+     "curve": 0.57,
+     "linear": 0.549
+    },
+    {
+     "step": "500",
+     "hex": "#3F597C",
+     "lightness": 0.459,
+     "curve": 0.459,
+     "linear": 0.449
+    },
+    {
+     "step": "600",
+     "hex": "#1E3A5F",
+     "lightness": 0.346,
+     "curve": 0.346,
+     "linear": 0.346
+    },
+    {
+     "step": "700",
+     "hex": "#152D4E",
+     "lightness": 0.297,
+     "curve": 0.297,
+     "linear": 0.303
+    },
+    {
+     "step": "800",
+     "hex": "#0B1F3A",
+     "lightness": 0.239,
+     "curve": 0.239,
+     "linear": 0.248
+    },
+    {
+     "step": "900",
+     "hex": "#030F21",
+     "lightness": 0.168,
+     "curve": 0.168,
+     "linear": 0.177
+    },
+    {
+     "step": "950",
+     "hex": "#00030D",
+     "lightness": 0.099,
+     "curve": 0.099,
+     "linear": 0.099
+    }
+   ]
+  }
+ },
+ "scale-why": {
+  "key": {
+   "steps": [
+    {
+     "question": "content.q1",
+     "group": "Content and data",
+     "text": "What is the main content?",
+     "option": "long-text",
+     "answer": "Long-form text",
+     "why": "A skill page is mostly text: what the skill does and when to use it. Each claim carries a short run number inside the text as its evidence.",
+     "repeatsLabel": false
+    },
+    {
+     "question": "color.definition",
+     "group": "Color",
+     "text": "How is the palette defined?",
+     "option": "neutral-brand",
+     "answer": "Neutrals and one brand ramp",
+     "why": "A cool slate neutral and one navy ink ramp. Slate is borrowed from dense-data, not invented.",
+     "repeatsLabel": false
+    },
+    {
+     "question": "color.definition.steps",
+     "group": "Color",
+     "text": "How are the steps of a color scale spaced?",
+     "option": "light-ease",
+     "answer": "A light ease",
+     "why": "A light ease keeps the paper tints behind long text close together. The middle steps stay even.",
+     "repeatsLabel": false
+    }
+   ]
+  }
+ },
+ "scale-uses": {
+  "key": {
+   "hue": "navy",
+   "uses": [
+    {
+     "use": "button",
+     "sample": "Keep reading",
+     "fill": {
+      "step": "600",
+      "hex": "#1E3A5F"
+     },
+     "text": {
+      "name": "White",
+      "hex": "#FFFFFF"
+     },
+     "contrast": 11.5,
+     "level": "AAA",
+     "caption": "White text on navy 600. The main button."
+    },
+    {
+     "use": "highlight",
+     "sample": "Saved",
+     "fill": {
+      "step": "50",
+      "hex": "#F2F7FE"
+     },
+     "text": {
+      "step": "600",
+      "name": "navy 600",
+      "hex": "#1E3A5F"
+     },
+     "contrast": 10.69,
+     "level": "AAA",
+     "caption": "Navy 600 text on navy 50. A highlight."
+    },
+    {
+     "use": "banner",
+     "sample": "Your reading list",
+     "fill": {
+      "step": "100",
+      "hex": "#DBE5F3"
+     },
+     "text": {
+      "step": "950",
+      "name": "navy 950",
+      "hex": "#00030D"
+     },
+     "contrast": 16.21,
+     "level": "AAA",
+     "caption": "Navy 950 text on navy 100. A banner."
+    }
+   ]
+  }
+ },
+ "scale-options": {
+  "key": {
+   "hue": "navy",
+   "key": "600",
+   "options": [
+    {
+     "option": "linear",
+     "label": "Linear",
+     "description": "No ease. The same contrast for the same distance in steps, from end to end.",
+     "easing": 0,
+     "own": false,
+     "steps": [
+      {
+       "step": "50",
+       "hex": "#F2F7FE"
+      },
+      {
+       "step": "100",
+       "hex": "#D5E0EE"
+      },
+      {
+       "step": "200",
+       "hex": "#A5B7CE"
+      },
+      {
+       "step": "300",
+       "hex": "#7D93B0"
+      },
+      {
+       "step": "400",
+       "hex": "#5A7394"
+      },
+      {
+       "step": "500",
+       "hex": "#3C567A"
+      },
+      {
+       "step": "600",
+       "hex": "#1E3A5F"
+      },
+      {
+       "step": "700",
+       "hex": "#162F4F"
+      },
+      {
+       "step": "800",
+       "hex": "#0D213D"
+      },
+      {
+       "step": "900",
+       "hex": "#031124"
+      },
+      {
+       "step": "950",
+       "hex": "#00030D"
+      }
+     ]
+    },
+    {
+     "option": "light-ease",
+     "label": "A light ease",
+     "description": "A quarter of the ease. The ends sit a little closer together.",
+     "easing": 0.25,
+     "own": true,
+     "steps": [
+      {
+       "step": "50",
+       "hex": "#F2F7FE"
+      },
+      {
+       "step": "100",
+       "hex": "#DBE5F3"
+      },
+      {
+       "step": "200",
+       "hex": "#AFC0D6"
+      },
+      {
+       "step": "300",
+       "hex": "#869BB7"
+      },
+      {
+       "step": "400",
+       "hex": "#617999"
+      },
+      {
+       "step": "500",
+       "hex": "#3F597C"
+      },
+      {
+       "step": "600",
+       "hex": "#1E3A5F"
+      },
+      {
+       "step": "700",
+       "hex": "#152D4E"
+      },
+      {
+       "step": "800",
+       "hex": "#0B1F3A"
+      },
+      {
+       "step": "900",
+       "hex": "#030F21"
+      },
+      {
+       "step": "950",
+       "hex": "#00030D"
+      }
+     ]
+    },
+    {
+     "option": "strong-ease",
+     "label": "A strong ease",
+     "description": "More ease than linear. The middle steps stand furthest apart.",
+     "easing": 0.6,
+     "own": false,
+     "steps": [
+      {
+       "step": "50",
+       "hex": "#F2F7FE"
+      },
+      {
+       "step": "100",
+       "hex": "#E4ECF7"
+      },
+      {
+       "step": "200",
+       "hex": "#BECCE0"
+      },
+      {
+       "step": "300",
+       "hex": "#93A7C1"
+      },
+      {
+       "step": "400",
+       "hex": "#6980A0"
+      },
+      {
+       "step": "500",
+       "hex": "#435C7F"
+      },
+      {
+       "step": "600",
+       "hex": "#1E3A5F"
+      },
+      {
+       "step": "700",
+       "hex": "#132B4A"
+      },
+      {
+       "step": "800",
+       "hex": "#091B34"
+      },
+      {
+       "step": "900",
+       "hex": "#020A1B"
+      },
+      {
+       "step": "950",
+       "hex": "#00030D"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

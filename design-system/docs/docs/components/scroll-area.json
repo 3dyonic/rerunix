@@ -1,0 +1,298 @@
+{
+ "preview": {
+  "scroll-area/live": {
+   "title": "Scroll area examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-scroll-area--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-scroll-area--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Scroll area in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-scroll-area--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/scroll-area": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the scroll area, the job it does, and the decisions behind it. 4 parts.",
+     "href": "./scroll-area/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "scroll-area": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Shared",
+     "part": "Transition duration",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.transition.duration",
+      "alias": "motion.duration.feedback",
+      "variable": "transition-duration"
+     },
+     "values": [
+      {
+       "token": "duration.fast",
+       "text": "120ms"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Transition easing",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.transition.easing",
+      "alias": "motion.easing.standard",
+      "variable": "transition-easing"
+     },
+     "values": [
+      {
+       "token": "easing.standard",
+       "text": "cubic-bezier(0.2,0,0,1)"
+      }
+     ]
+    },
+    {
+     "group": "Viewport",
+     "part": "Focus",
+     "when": "on focus",
+     "themed": false,
+     "chain": {
+      "token": "component.scroll-area.viewport.focus",
+      "alias": "focus.ring.width",
+      "variable": "scroll-area-viewport-focus"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Viewport",
+     "part": "Focus ring focus",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.scroll-area.viewport.focus-ring-focus",
+      "alias": "color.border.focus",
+      "variable": "scroll-area-viewport-focus-ring-focus"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1E3A5F"
+       },
+       "token": "navy.light.600",
+       "text": "#1E3A5F"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#8FA6C4"
+       },
+       "token": "navy.dark.600",
+       "text": "#8FA6C4"
+      }
+     ]
+    },
+    {
+     "group": "Viewport",
+     "part": "Focus ring offset color",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.scroll-area.viewport.focus-ring-offset-color",
+      "alias": "color.surface.canvas",
+      "variable": "scroll-area-viewport-focus-ring-offset-color"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.light.50",
+       "text": "#F7F8FA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#0D1117"
+       },
+       "token": "slate.dark.0",
+       "text": "#0D1117"
+      }
+     ]
+    },
+    {
+     "group": "Viewport",
+     "part": "Focus offset",
+     "when": "on focus",
+     "themed": false,
+     "chain": {
+      "token": "component.scroll-area.viewport.focus-offset",
+      "alias": "focus.ring.offset",
+      "variable": "scroll-area-viewport-focus-offset"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Thumb",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.scroll-area.thumb.radius",
+      "alias": "radius.pill",
+      "variable": "scroll-area-thumb-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "calc(infinity * 1px)"
+       },
+       "token": "radius.pill",
+       "text": "calc(infinity * 1px)"
+      }
+     ]
+    },
+    {
+     "group": "Thumb",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.scroll-area.thumb.background",
+      "alias": "color.border.default",
+      "variable": "scroll-area-thumb-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Thumb",
+     "part": "Background hover",
+     "when": "on hover",
+     "themed": true,
+     "chain": {
+      "token": "component.scroll-area.thumb.background-hover",
+      "alias": "color.border.strong",
+      "variable": "scroll-area-thumb-background-hover"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    },
+    {
+     "group": "Thumb",
+     "part": "Background focus",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.scroll-area.thumb.background-focus",
+      "alias": "color.border.strong",
+      "variable": "scroll-area-thumb-background-focus"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    },
+    {
+     "group": "Scrollbar",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.scroll-area.scrollbar.border-width",
+      "alias": "border-width.default",
+      "variable": "scroll-area-scrollbar-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

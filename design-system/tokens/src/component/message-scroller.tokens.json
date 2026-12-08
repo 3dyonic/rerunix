@@ -1,0 +1,28 @@
+{
+  "message-scroller": {
+    "gap": {
+      "$value": "{space.gap.group}",
+      "$description": "Gap of the message scroller."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Corner of the message scroller: the region that holds a conversation is a container, not a control."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the message scroller."
+    },
+    "focus-ring-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring focus of the message scroller."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the message scroller and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the message scroller and its focus ring."
+    }
+  }
+}

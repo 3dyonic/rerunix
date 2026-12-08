@@ -1,0 +1,118 @@
+{
+  "alert-dialog": {
+    "overlay": {
+      "background": {
+        "$value": "{color.surface.scrim}",
+        "$description": "Overlay background of the alert dialog."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Content gap of the alert dialog."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content radius of the alert dialog."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Fill of the alert dialog panel: a fill that floats above content."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Padding inside the alert dialog panel: the padding inside cards and dialogs."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the alert dialog."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the alert dialog, like every floating panel's."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the alert dialog."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Text color in the alert dialog panel: main text."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Header gap of the alert dialog."
+      },
+      "gap-x": {
+        "$value": "{space.gap.section}",
+        "$description": "Header gap x of the alert dialog."
+      }
+    },
+    "footer": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Footer gap of the alert dialog."
+      }
+    },
+    "title": {
+      "font-size": {
+        "$value": "{type.heading.font-size}",
+        "$description": "Title font size of the alert dialog."
+      },
+      "line-height": {
+        "$value": "{type.heading.line-height}",
+        "$description": "Title line height of the alert dialog."
+      },
+      "font-weight": {
+        "$value": "{type.heading.font-weight}",
+        "$description": "Weight of the alert dialog title: a heading."
+      },
+      "font-family": {
+        "$value": "{type.heading.font-family}",
+        "$description": "Typeface of the alert dialog title: a heading."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the alert dialog."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Description line height of the alert dialog."
+      },
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Color of the alert dialog description: supporting text."
+      }
+    },
+    "media": {
+      "radius": {
+        "$value": "{radius.element}",
+        "$description": "Media radius of the alert dialog."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Media background of the alert dialog."
+      },
+      "size": {
+        "$value": "{size.control.default}",
+        "$description": "Media size of the alert dialog."
+      },
+      "margin-bottom": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Extra gap below the alert dialog media, on top of the header gap."
+      }
+    },
+    "layer": {
+      "$value": "{layer.modal}",
+      "$description": "Layer of the alert dialog, above its dimmed page."
+    },
+    "backdrop-layer": {
+      "$value": "{layer.backdrop}",
+      "$description": "Layer of the dimmed page behind the alert dialog."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "duration": {
+    "moderate": {
+      "$type": "duration",
+      "$value": "150ms",
+      "$description": "Moderate: a calm, easy-to-follow speed, about 150ms."
+    },
+    "relaxed": {
+      "$type": "duration",
+      "$value": "300ms",
+      "$description": "Relaxed: a slower speed for larger moves, about 300ms."
+    },
+    "fast": {
+      "$type": "duration",
+      "$value": "120ms",
+      "$description": "Fast: quick feedback, about 120ms.",
+      "$extensions": {
+        "open-ds": {
+          "why": "Short visits and rare actions want quick feedback.",
+          "because": [
+            "motion.values"
+          ]
+        }
+      }
+    }
+  }
+}

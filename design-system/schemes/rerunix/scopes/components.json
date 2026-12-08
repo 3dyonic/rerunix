@@ -1,0 +1,61 @@
+{
+  "description": "The components scope of Rerunix: its answers, its usage rules and the semantic tokens it owns. The loader joins it with scheme.json.",
+  "scope": "components",
+  "answers": [
+    {
+      "question": "components.roles",
+      "option": "core-content",
+      "why": "Readers need sections, navigation and little else.",
+      "because": [
+        "content.q1",
+        "tasks.q1"
+      ]
+    },
+    {
+      "question": "components.count",
+      "option": "few",
+      "why": "Actions are rare, so the components today's pages use cover them.",
+      "because": [
+        "tasks.q2",
+        "team.q1"
+      ]
+    },
+    {
+      "question": "components.definition",
+      "option": "scenario",
+      "why": "A component joins only when reading needs it.",
+      "because": [
+        "scenarios.q2",
+        "tasks.q1"
+      ]
+    },
+    {
+      "question": "components.values",
+      "option": "few",
+      "why": "Pages stay calm when a component changes only with its meaning.",
+      "because": [
+        "brand.q2",
+        "outcomes.q1"
+      ]
+    },
+    {
+      "question": "components.lands",
+      "option": "articles",
+      "why": "Components sit inside and around articles.",
+      "because": [
+        "content.q1"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "situation": "missing-component",
+      "use": "plain text, a link or a heading",
+      "not": "a new component for one article",
+      "why": "People come for the evidence; extra parts pull the eye away from it.",
+      "because": [
+        "human.q1"
+      ]
+    }
+  ]
+}

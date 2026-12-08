@@ -1,0 +1,200 @@
+{
+  "field": {
+    "set": {
+      "gap": {
+        "$value": "{space.gap.section}",
+        "$description": "Set gap of the field."
+      },
+      "gap-2": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Set gap 2 of the field."
+      }
+    },
+    "legend": {
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Legend font weight of the field."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Legend font size of the field."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Legend line height of the field."
+      },
+      "margin-bottom": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Space below the field set's legend, before its description or first field."
+      }
+    },
+    "group": {
+      "gap": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Group gap of the field."
+      },
+      "gap-2": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Group gap 2 of the field."
+      },
+      "gap-3": {
+        "$value": "{space.gap.group}",
+        "$description": "Group gap 3 of the field."
+      },
+      "hit-area": {
+        "$value": "{size.hit-area}",
+        "$description": "The least height of each row in a checkbox group, so two checkboxes' hit areas never overlap."
+      }
+    },
+    "gap": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Gap of the field."
+    },
+    "label-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Label invalid of the field."
+    },
+    "content": {
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Content gap of the field."
+      }
+    },
+    "label": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Label gap of the field."
+      },
+      "radius": {
+        "$value": "{radius.element}",
+        "$description": "Label radius of the field."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x4}",
+        "$description": "Label padding of the field."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Label font size of the field."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Label line height of the field."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Label font weight of the field."
+      },
+      "border": {
+        "checked": {
+          "$value": "{color.border.selected}",
+          "$description": "Border of a choice card (a field label that holds a field) when its checkbox or radio is checked: the edge that marks the choice beside its fill, so it is never color alone."
+        },
+        "@": {
+          "$value": "{color.border.default}",
+          "$description": "Border color of a choice card (a field label that holds a field) at rest: a quiet edge; the checkbox or radio inside carries the strong one."
+        }
+      },
+      "background": {
+        "checked": {
+          "$value": "{color.surface.selected}",
+          "$description": "Fill of a choice card (a field label that holds a field) when its checkbox or radio is checked: the selected fill, a toggle that is on."
+        }
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of a choice card (a field label that holds a field): the hairline the scheme draws edges with."
+      },
+      "disabled": {
+        "text": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a disabled field: muted, and still readable."
+        }
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the field."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Description line height of the field."
+      },
+      "font-weight": {
+        "$value": "{type.body.font-weight}",
+        "$description": "Description font weight of the field."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Description label of the field."
+      },
+      "label-2": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Description label 2 of the field."
+      },
+      "margin-top": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "How far a description followed by one more part pulls up toward the part above it, so a hint sits closer to what it describes than the field gap."
+      },
+      "legend-margin-top": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "How far a description right after a legend pulls up toward the legend, so the legend and its description read as one heading."
+      }
+    },
+    "separator": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Separator font size of the field."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Separator line height of the field."
+      },
+      "margin-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "How far the field separator pulls into the gaps above and below it, so a separator between fields does not double the group gap."
+      }
+    },
+    "gap-2": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap 2 of the field."
+    },
+    "error": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Error font size of the field."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Error line height of the field."
+      },
+      "font-weight": {
+        "$value": "{type.body.font-weight}",
+        "$description": "Error font weight of the field."
+      },
+      "label": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Error label of the field."
+      },
+      "indent": {
+        "$value": "{component-spacing-map.x4}",
+        "$description": "Indent of the list of errors when a field has more than one, so the bullets sit inside the field's edge."
+      }
+    },
+    "separator-content": {
+      "background": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Background of the field separator's content: the words on the line mask the line with the page behind them."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Padding x of the field separator's content: the space between the words and the line on each side."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Text color of the field separator's content: the quiet words on the line (Or continue with)."
+      }
+    }
+  }
+}

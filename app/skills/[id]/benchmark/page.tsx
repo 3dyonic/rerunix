@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
+import { Button } from "@/components/ui/button";
+import { Panel, Section, SkillMark, Stat } from "@/components/parts";
+import { NotYet } from "@/components/common/NotYet";
+import { k } from "@/components/jobs/parts";
+import { getSnapshot } from "@/lib/server";
+import { findSkill, jobsForSkill, PHASE_2 } from "@/src/core/data";
+
+export default async function Benchmark({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const snap = await getSnapshot();
+  const skill = findSkill(snap, id);
+  if (!skill) notFound();
+  const rows = jobsForSkill(snap, id)
+    .filter((j) => j.result?.sides.some((s) => s.skillId === id))
+    .map((j) => {
+      const r = j.result!;
+      const mine = r.sides.find((s) => s.skillId === id)!;
+      const none = r.sides.find((s) => s.skillId === null)!;
+      const best = [...r.sides].filter((s) => s.skillId).sort((a, b) => b.passed - a.passed || a.tokensPerRun - b.tokensPerRun)[0];
+      return { job: j, mine, none, best, helps: mine.passed > none.passed };
+    });
+  if (rows.length === 0) {
+    return (
+      <NotYet title="No benchmark yet">
+        {snap.sample ? "None of this skill's jobs has been run yet. Open a job and run it with and without the skill." : PHASE_2}
+      </NotYet>
+    );
+  }
+  const helps = rows.filter((r) => r.helps).length;
+  const bestOn = rows.filter((r) => r.best.skillId === id).length;
+  const agree = rows.reduce((n, r) => n + r.mine.runsAgree, 0);
+  const runs = rows.reduce((n, r) => n + r.mine.runs, 0);
+  const tokens = Math.round(rows.reduce((n, r) => n + r.mine.tokensPerRun, 0) / rows.length);
+  const lastRan = rows.map((r) => r.job.result!.ranAt).sort().at(-1)!;
+  const title =
+    helps === 0
+      ? "It shows no benefit on any job it was tested on"
+      : bestOn === rows.length
+        ? `It helps on ${helps} of ${rows.length} jobs, and it's the best on all of them`
+        : `It helps on ${helps} of ${rows.length} jobs${bestOn ? `, and it's the best on ${bestOn}` : ", but it's the best on none"}`;
+  const name = (sid: string | null) => (sid ? (findSkill(snap, sid)?.name ?? sid) : "No skill");
+  return (
+    <>
+      <Section title={title} note={`Verdict · tested ${new Date(lastRan).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`}>
+        <div className="grid gap-group rx-stats">
+          <Stat value={`${helps} of ${rows.length}`} label="jobs it helps" />
+          <Stat value={`${bestOn} of ${rows.length}`} label="jobs where it's the best" />
+          <Stat value={`${agree} of ${runs}`} label="runs agree" />
+          <Stat value={k(tokens).replace("about", "About")} label="tokens per run" />
+        </div>
+      </Section>
+      <Section title="Job by job">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Job</TableHead>
+              <TableHead>With it</TableHead>
+              <TableHead>Without</TableHead>
+              <TableHead>Best skill for this job</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={r.job.id}>
+                <TableCell>
+                  <Link href={`/jobs/${r.job.id}`} className="text-label hover:underline underline-offset-4">
+                    {r.job.title}
+                  </Link>
+                </TableCell>
+                <TableCell numeric>
+                  {r.mine.passed} of {r.mine.total}
+                </TableCell>
+                <TableCell numeric>
+                  {r.none.passed} of {r.none.total}
+                </TableCell>
+                <TableCell>
+                  <span className="flex items-center gap-tight">
+                    <SkillMark name={name(r.best.skillId)} size="small" />
+                    <span className="text-label">{name(r.best.skillId)}</span>
+                    <span className="text-data font-data rx-muted">
+                      {r.best.passed} of {r.best.total}
+                    </span>
+                  </span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Section>
+      <Panel>
+        <h2 className="text-heading">Keep {skill.name}?</h2>
+        <p className="text-body rx-measure">
+          Claude reads this skill whenever a job matches it, {k(skill.tokens)} tokens each time.
+          {bestOn < rows.length ? " Another skill does some of its jobs better." : " It is the best skill for every job it was tested on."}
+        </p>
+        <div className="flex flex-wrap items-center gap-default">
+          <Button variant="secondary" disabled title="Archiving changes your repo; it arrives after Phase 1">
+            Archive skill
+          </Button>
+          <span className="text-caption rx-muted rx-measure">
+            Archive moves it out of .claude/skills, so Claude stops loading it. You can bring it back at any time, and git keeps
+            its history. Phase 1 only reads your repo, so this button is off for now.
+          </span>
+        </div>
+      </Panel>
+    </>
+  );
+}

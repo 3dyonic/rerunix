@@ -1,0 +1,26 @@
+{
+  "toggle-group": {
+    "radius": {
+      "$value": "{radius.control}",
+      "$description": "Radius of the toggle group."
+    },
+    "shadow": {
+      "$value": "{elevation.card}",
+      "$description": "Shadow of the toggle group."
+    },
+    "item": {
+      "padding-x": {
+        "$value": "{space.inset.control-x}",
+        "$description": "Item padding x of the toggle group."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Outer corners of the first and last item of a joined toggle group: the toggle's own corner, so the joined group reads as one control."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Left border width of the first item of a joined outline toggle group, where the items between drop theirs."
+      }
+    }
+  }
+}

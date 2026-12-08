@@ -1,0 +1,74 @@
+{
+  "table": {
+    "header-background": {
+      "$value": "{color.surface.sunken}",
+      "$description": "Header row fill."
+    },
+    "row-height": {
+      "$value": "{size.row}",
+      "$description": "Height of one data row."
+    },
+    "cell-padding-x": {
+      "$value": "{space.inset.cell-x}",
+      "$description": "Horizontal padding inside a cell."
+    },
+    "row-border": {
+      "$value": "{color.border.default}",
+      "$description": "Line between rows."
+    },
+    "row-selected": {
+      "$value": "{color.surface.selected}",
+      "$description": "Fill of a selected row."
+    },
+    "font-size": {
+      "$value": "{type.data.font-size}",
+      "$description": "Cell text size."
+    },
+    "row-selected-edge": {
+      "$value": "{color.border.selected}",
+      "$description": "Edge that marks a selected row, beside its fill."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the table."
+    },
+    "row": {
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Row border width of the table."
+      },
+      "focus": {
+        "$value": "{focus.ring.width}",
+        "$description": "Row focus of the table."
+      }
+    },
+    "head": {
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Head label of the table."
+      },
+      "font-family": {
+        "$value": "{type.label.font-family}",
+        "$description": "Head font family of the table."
+      },
+      "font-size": {
+        "$value": "{type.label.font-size}",
+        "$description": "Head font size of the table."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Head font weight of the table."
+      },
+      "padding-x": {
+        "$value": "{space.inset.cell-x}",
+        "$description": "Horizontal padding inside a header cell: a table cell's inset, so headers line up with their columns."
+      }
+    },
+    "cell": {
+      "font-family": {
+        "$value": "{type.data.font-family}",
+        "$description": "Cell font family of the table."
+      }
+    }
+  }
+}

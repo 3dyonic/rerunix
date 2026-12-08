@@ -1,0 +1,118 @@
+{
+  "avatar": {
+    "size": {
+      "$value": "{size.control.default}",
+      "$description": "Size of the avatar."
+    },
+    "radius": {
+      "$value": "{radius.round}",
+      "$description": "Radius of the avatar."
+    },
+    "fallback": {
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Fallback radius of the avatar."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Fallback background of the avatar."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Fallback font size of the avatar."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Fallback line height of the avatar."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Fallback label of the avatar."
+      },
+      "sm": {
+        "font-size": {
+          "$value": "{type.caption.font-size}",
+          "$description": "Font size of the fallback initials in a small avatar."
+        },
+        "line-height": {
+          "$value": "{type.caption.line-height}",
+          "$description": "Line height of the fallback initials in a small avatar."
+        }
+      }
+    },
+    "badge": {
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Badge radius of the avatar."
+      },
+      "background": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Badge background of the avatar."
+      },
+      "label": {
+        "$value": "{color.text.on-action}",
+        "$description": "Badge label of the avatar."
+      },
+      "ring": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the ring that cuts the status badge out of the avatar: the page background, so the badge reads as a separate mark. Not a focus ring."
+      },
+      "ring-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the ring that cuts the status badge out of the avatar: a border, so it follows the scheme's border weight."
+      }
+    },
+    "group": {
+      "count": {
+        "size": {
+          "$value": "{size.control.default}",
+          "$description": "Group count size of the avatar."
+        },
+        "radius": {
+          "$value": "{radius.round}",
+          "$description": "Group count radius of the avatar."
+        },
+        "background": {
+          "$value": "{color.surface.sunken}",
+          "$description": "Group count background of the avatar."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Group count font size of the avatar."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Group count line height of the avatar."
+        },
+        "label": {
+          "$value": "{color.text.muted}",
+          "$description": "Group count label of the avatar."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Group count icon size of the avatar."
+        },
+        "ring": {
+          "$value": "{color.surface.canvas}",
+          "$description": "Color of the ring around the group count, which cuts it out of the avatar beneath: the page background. Not a focus ring."
+        },
+        "ring-width": {
+          "$value": "{border-width.default}",
+          "$description": "Width of the ring around the group count: a border, so it follows the scheme's border weight."
+        }
+      },
+      "ring": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the ring around each avatar in a group, which cuts it out of the one beneath: the page background. Not a focus ring."
+      },
+      "ring-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the ring around each avatar in a group: a border, so it follows the scheme's border weight."
+      },
+      "overlap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "How far each avatar in a group slides under the one before it: a step of the component spacing map."
+      }
+    }
+  }
+}

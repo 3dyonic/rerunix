@@ -1,0 +1,78 @@
+{
+  "dropdown-menu": {
+    "content": {
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Content padding of the dropdown menu."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the dropdown menu."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the dropdown menu."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the dropdown menu."
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the dropdown menu."
+      },
+      "padding-x": {
+        "$value": "{space.inset.cell-x}",
+        "$description": "Item padding x of the dropdown menu."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Item radius of the dropdown menu."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Item font size of the dropdown menu."
+      },
+      "icon": {
+        "$value": "{size.icon.@}",
+        "$description": "Item icon of the dropdown menu."
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Item background when highlighted, by the pointer or the keyboard, of the dropdown menu."
+        }
+      },
+      "label": {
+        "destructive": {
+          "$value": "{color.status.danger.@}",
+          "$description": "Item label when destructive, of the dropdown menu."
+        }
+      },
+      "disabled-label": {
+        "$value": "{color.disabled.text}",
+        "$description": "Label and icon of a disabled menu item."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Separator line of the dropdown menu."
+      },
+      "margin-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Space above and below the separator of the dropdown menu."
+      },
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the separator of the dropdown menu: the weight of every line."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the dropdown menu, above a dialog it opens in."
+    }
+  }
+}

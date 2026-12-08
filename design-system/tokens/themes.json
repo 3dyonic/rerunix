@@ -1,0 +1,23 @@
+{
+  "description": "The brands and themes tokens/build.mjs builds. The first brand is the default, on :root. theme is the name its theme tokens carry: --<theme>-theme-light-<key>.",
+  "name": "Content first",
+  "brands": [
+    {
+      "id": "default",
+      "label": "Content first",
+      "theme": "content-first"
+    }
+  ],
+  "themes": [
+    {
+      "id": "light",
+      "brand": "default",
+      "mode": "light"
+    },
+    {
+      "id": "dark",
+      "brand": "default",
+      "mode": "dark"
+    }
+  ]
+}

@@ -1,0 +1,4444 @@
+{
+  "$schema": "../schema/grammar.schema.json",
+  "id": "open-ds-grammar",
+  "version": "0.1.0",
+  "status": "draft",
+  "description": "The Open DS grammar: a finite set of questions a design system must answer. Reasons come first (business, people, content, tasks, human factors, outcomes, brand, use scenarios, team). Scopes follow, from typography to voice and tone. Every scope answers the same five method questions (roles, how many, how defined, values, lands in) and has the same parts: the tokens it owns, the components it lands in and its situations. Each scheme answers every question, and each answer says why and which earlier answers it follows from. Situations are the moments where people need to know what to use; each scheme answers them too. Component keys are the shared component API: every scheme fills every key its answers create.",
+  "scheme_order": {
+    "order": [
+      "dense-data",
+      "content-first",
+      "accessible-first",
+      "brand-expressive",
+      "multi-brand"
+    ],
+    "why": "The first three are shaped by what people do: scan and compare, read, finish the task. The last two are shaped by the brand: one loud brand, then many brands as themes, the most involved. Dense data comes first; it is the default everywhere."
+  },
+  "ai": {
+    "use_when": "You need the list of questions behind a design system, or the meaning of a question id such as typography.definition or a situation id such as number-in-table.",
+    "how_to_read": "Reasons are answered first. A scope answer lists in 'because' the answers that pulled it. Scope question ids are <scope>.<method>, so typography.values and voice.values answer the same kind of question. Tokens follow from the answers. Components read only component keys. Written text in a scheme (voice, scenarios) lists in 'follows' the answers it was written from."
+  },
+  "layers": [
+    {
+      "id": "reasons",
+      "description": "Why the system exists: product, people, content, tasks, human factors, outcomes, brand, use scenarios, team."
+    },
+    {
+      "id": "scopes",
+      "description": "The design decisions: typography, color, spacing, shape, elevation, motion, iconography, theming, accessibility, naming, voice and tone, components. Each answers the five method questions."
+    },
+    {
+      "id": "tokens",
+      "description": "Primitives are the options; each option looks clearly different from the others (see options). Semantics are the decisions, in light and dark. Brands and modes are themes."
+    },
+    {
+      "id": "component-api",
+      "description": "One key per component element, variant and state. Every scheme fills every key its answers create."
+    }
+  ],
+  "options": {
+    "description": "Rules every scheme's primitives follow. An option set exists to offer distinct choices, so each option looks clearly different from the others: two steps you cannot tell apart are one step. Prefer fewer steps that each do a job over one step per role. And keep only the options something reads: an option nothing reads is a choice nobody made.",
+    "used": {
+      "say": "outside color ramps, keep only the options a semantic, theme or component key reads",
+      "why": "An option nothing reads is a choice nobody made. Color ramps stay whole, because a ramp is one unit with meaning.",
+      "except": ["color"]
+    },
+    "rules": [
+      {
+        "id": "line-height",
+        "applies_to": "font.line-height",
+        "type": "number",
+        "min_gap": 0.2,
+        "say": "line heights are ratios of the text size, at least 0.2 apart",
+        "why": "A ratio follows each text's own size, and steps closer than 0.2 look the same."
+      }
+    ]
+  },
+  "shared_primitives": {
+    "description": "Primitives every scheme shares, written once. The loader adds each group to every scheme's primitives; a scheme does not store them.",
+    "tokens": {
+      "z-index": {
+        "100": {
+          "$type": "number",
+          "$value": 100
+        },
+        "1000": {
+          "$type": "number",
+          "$value": 1000
+        },
+        "1100": {
+          "$type": "number",
+          "$value": 1100
+        },
+        "1200": {
+          "$type": "number",
+          "$value": 1200
+        },
+        "1300": {
+          "$type": "number",
+          "$value": 1300
+        },
+        "1400": {
+          "$type": "number",
+          "$value": 1400
+        },
+        "$description": "The stack order steps every scheme shares. The layer tokens pick from them."
+      }
+    }
+  },
+  "methods": [
+    {
+      "id": "roles",
+      "title": "Roles",
+      "description": "Which roles the scope needs. Each role becomes a group of decisions."
+    },
+    {
+      "id": "count",
+      "title": "How many",
+      "description": "How many steps, levels or variants each role gets."
+    },
+    {
+      "id": "definition",
+      "title": "How defined",
+      "description": "The rule that produces the values: a scale, a base unit, a style or a policy."
+    },
+    {
+      "id": "values",
+      "title": "Values",
+      "description": "Where the values sit, as a word. The exact values live in the tokens."
+    },
+    {
+      "id": "lands",
+      "title": "Lands in",
+      "description": "Where the scope does its most visible work in the product."
+    }
+  ],
+  "reasons": [
+    {
+      "id": "business",
+      "kind": "reason",
+      "title": "Business and product",
+      "description": "Why the product exists and what it does for the business. It frames every later answer.",
+      "questions": [
+        {
+          "id": "business.q1",
+          "text": "What does the product do for the business?",
+          "description": "The main job of the product. Operating tools, publishing, selling and public services pull the system in different directions.",
+          "options": [
+            {
+              "id": "operate",
+              "label": "Runs daily operations"
+            },
+            {
+              "id": "inform",
+              "label": "Informs and publishes"
+            },
+            {
+              "id": "convert",
+              "label": "Sells and converts"
+            },
+            {
+              "id": "serve-public",
+              "label": "Serves the public"
+            }
+          ]
+        },
+        {
+          "id": "business.q2",
+          "text": "How many brands or products share the system?",
+          "description": "One brand keeps the system small. Many brands need a theming layer.",
+          "options": [
+            {
+              "id": "one",
+              "label": "One"
+            },
+            {
+              "id": "few",
+              "label": "A few"
+            },
+            {
+              "id": "many",
+              "label": "Many"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "kind": "reason",
+      "title": "People and work context",
+      "description": "Who uses the product, how often and with what abilities.",
+      "questions": [
+        {
+          "id": "people.q1",
+          "text": "Who uses it most?",
+          "description": "The main audience. Experts learn an interface; occasional visitors must understand it at first sight.",
+          "options": [
+            {
+              "id": "experts",
+              "label": "Daily experts"
+            },
+            {
+              "id": "occasional",
+              "label": "Occasional visitors"
+            },
+            {
+              "id": "everyone",
+              "label": "Everyone, including people with disabilities"
+            },
+            {
+              "id": "customers",
+              "label": "Customers who choose us"
+            }
+          ]
+        },
+        {
+          "id": "people.q2",
+          "text": "What accessibility level do we commit to?",
+          "description": "The accessibility promise. It sets floors for contrast, targets and states.",
+          "options": [
+            {
+              "id": "aa",
+              "label": "AA"
+            },
+            {
+              "id": "aa-plus",
+              "label": "AA, with AAA where it is cheap"
+            },
+            {
+              "id": "aaa",
+              "label": "AAA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "kind": "reason",
+      "title": "Content and data",
+      "description": "What fills the screen.",
+      "questions": [
+        {
+          "id": "content.q1",
+          "text": "What is the main content?",
+          "description": "Numbers, long text, forms and media each need different type, spacing and color.",
+          "options": [
+            {
+              "id": "numbers",
+              "label": "Numbers and records"
+            },
+            {
+              "id": "long-text",
+              "label": "Long-form text"
+            },
+            {
+              "id": "forms",
+              "label": "Forms and tasks"
+            },
+            {
+              "id": "media",
+              "label": "Images and campaigns"
+            }
+          ]
+        },
+        {
+          "id": "content.q2",
+          "text": "How much is on one screen?",
+          "description": "Information density. It drives spacing, type size and how groups separate.",
+          "options": [
+            {
+              "id": "a-lot",
+              "label": "A lot"
+            },
+            {
+              "id": "moderate",
+              "label": "A moderate amount"
+            },
+            {
+              "id": "one-idea",
+              "label": "One idea at a time"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "kind": "reason",
+      "title": "Tasks and flows",
+      "description": "What people do with the content.",
+      "questions": [
+        {
+          "id": "tasks.q1",
+          "text": "What is the main task?",
+          "description": "The task that must be fastest. Comparing, reading, completing and exploring need different layouts.",
+          "options": [
+            {
+              "id": "compare",
+              "label": "Scan and compare"
+            },
+            {
+              "id": "read",
+              "label": "Read start to end"
+            },
+            {
+              "id": "complete",
+              "label": "Complete a form"
+            },
+            {
+              "id": "explore",
+              "label": "Browse and explore"
+            }
+          ]
+        },
+        {
+          "id": "tasks.q2",
+          "text": "How often do people repeat actions?",
+          "description": "Repetition. Frequent actions must be quiet and fast; rare ones can be explicit.",
+          "options": [
+            {
+              "id": "constantly",
+              "label": "Constantly"
+            },
+            {
+              "id": "sometimes",
+              "label": "Sometimes"
+            },
+            {
+              "id": "rarely",
+              "label": "Rarely"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "kind": "reason",
+      "title": "Human factors",
+      "description": "Attention, memory and effort.",
+      "questions": [
+        {
+          "id": "human.q1",
+          "text": "What must the interface protect?",
+          "description": "The scarce human resource on this product.",
+          "options": [
+            {
+              "id": "place",
+              "label": "People keep their place"
+            },
+            {
+              "id": "attention",
+              "label": "Attention on the content"
+            },
+            {
+              "id": "effort",
+              "label": "Low effort to understand"
+            },
+            {
+              "id": "delight",
+              "label": "Delight"
+            }
+          ]
+        },
+        {
+          "id": "human.q2",
+          "text": "How do people recall the interface?",
+          "description": "Learned interfaces can rely on recognition. Fresh visits need explicit labels.",
+          "options": [
+            {
+              "id": "learned",
+              "label": "They learn it and recognize it"
+            },
+            {
+              "id": "fresh",
+              "label": "They see it fresh each time"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outcomes",
+      "kind": "reason",
+      "title": "Outcomes",
+      "description": "What success looks like and what failure costs.",
+      "questions": [
+        {
+          "id": "outcomes.q1",
+          "text": "Which outcome matters most?",
+          "description": "The measure the system optimises for.",
+          "options": [
+            {
+              "id": "time-on-task",
+              "label": "Time on task"
+            },
+            {
+              "id": "reading-comfort",
+              "label": "Reading comfort"
+            },
+            {
+              "id": "completion",
+              "label": "Completion without errors"
+            },
+            {
+              "id": "engagement",
+              "label": "Engagement"
+            }
+          ]
+        },
+        {
+          "id": "outcomes.q2",
+          "text": "What is a costly mistake?",
+          "description": "The error the system must make hard.",
+          "options": [
+            {
+              "id": "wrong-record",
+              "label": "Acting on the wrong record"
+            },
+            {
+              "id": "lost-place",
+              "label": "Losing your place"
+            },
+            {
+              "id": "failed-task",
+              "label": "A task that fails"
+            },
+            {
+              "id": "off-brand",
+              "label": "Looking off-brand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "kind": "reason",
+      "title": "Brand",
+      "description": "How the brand should feel in the interface.",
+      "questions": [
+        {
+          "id": "brand.q1",
+          "text": "What should the brand feel like?",
+          "description": "The feeling the interface carries.",
+          "options": [
+            {
+              "id": "precise",
+              "label": "Precise"
+            },
+            {
+              "id": "warm",
+              "label": "Warm"
+            },
+            {
+              "id": "calm-clear",
+              "label": "Calm and clear"
+            },
+            {
+              "id": "neutral",
+              "label": "Neutral and adaptable"
+            },
+            {
+              "id": "bold",
+              "label": "Bold"
+            }
+          ]
+        },
+        {
+          "id": "brand.q2",
+          "text": "How visible is the brand in the interface?",
+          "description": "How much brand expression the product carries.",
+          "options": [
+            {
+              "id": "quiet",
+              "label": "Quiet"
+            },
+            {
+              "id": "present",
+              "label": "Present"
+            },
+            {
+              "id": "loud",
+              "label": "Loud"
+            }
+          ]
+        },
+        {
+          "id": "brand.q3",
+          "text": "Which typefaces carry the product, and why?",
+          "description": "The faces for every text role, and how they meet what a typeface decision must consider: reading, range, brand and delivery.",
+          "options": [
+            {
+              "id": "grotesque-mono",
+              "label": "A neutral grotesque, with a monospace for data",
+              "description": "For products where numbers and records are the content.",
+              "creates": ["typeface"]
+            },
+            {
+              "id": "serif-sans",
+              "label": "A reading serif, with a sans for the interface",
+              "description": "For long-form reading; the interface steps back.",
+              "creates": ["typeface"]
+            },
+            {
+              "id": "hyperlegible",
+              "label": "One face drawn for legibility",
+              "description": "For products where nobody may be left out.",
+              "creates": ["typeface"]
+            },
+            {
+              "id": "display-text",
+              "label": "A display face for brand moments, with a sans for text",
+              "description": "For brands that lead with type.",
+              "creates": ["typeface"]
+            },
+            {
+              "id": "per-brand",
+              "label": "Each brand brings its own face, on one shared scale",
+              "description": "For several brands on one system.",
+              "creates": ["typeface"]
+            }
+          ],
+          "considers": [
+            {
+              "id": "readability",
+              "group": "Reading",
+              "label": "Readability",
+              "ask": "Does long text read easily at body size: open shapes, a comfortable x-height, even spacing?"
+            },
+            {
+              "id": "legibility",
+              "group": "Reading",
+              "label": "Legibility",
+              "ask": "Can people tell confusable characters apart, such as I, l and 1, or 0 and O, in data, codes and IDs?"
+            },
+            {
+              "id": "scalability",
+              "group": "Range",
+              "label": "Scalability",
+              "ask": "Does it hold from the smallest caption to display, with a weight or an optical size for every role in the scale?"
+            },
+            {
+              "id": "numerals",
+              "group": "Range",
+              "label": "Numerals",
+              "ask": "Do numbers read clearly and line up in tables?"
+            },
+            {
+              "id": "scripts",
+              "group": "Range",
+              "label": "Scripts and languages",
+              "ask": "Does it cover every language the product ships, and what fills the gaps?"
+            },
+            {
+              "id": "recognition",
+              "group": "Brand",
+              "label": "Recognition",
+              "ask": "Do people know the product by its type?"
+            },
+            {
+              "id": "familiarity",
+              "group": "Brand",
+              "label": "Familiarity",
+              "ask": "Does it feel known and trusted to its audience, not strange?"
+            },
+            {
+              "id": "personality",
+              "group": "Brand",
+              "label": "Personality",
+              "ask": "Does it sound like the voice the brand answers ask for?"
+            },
+            {
+              "id": "performance",
+              "group": "Delivery",
+              "label": "Performance",
+              "ask": "How many families and files load, and is that in proportion?"
+            },
+            {
+              "id": "licensing",
+              "group": "Delivery",
+              "label": "Licensing",
+              "ask": "Is it free to embed in apps and on the web, or what does it cost?"
+            },
+            {
+              "id": "fallback",
+              "group": "Delivery",
+              "label": "Fallback and pairing",
+              "ask": "What shows before it loads or where it can't, and which face pairs with it?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "kind": "reason",
+      "title": "Use scenarios",
+      "description": "Where and for how long people use the product. Written scenarios follow from these answers.",
+      "questions": [
+        {
+          "id": "scenarios.q1",
+          "text": "Where do people use it?",
+          "description": "The place and device. A desk with a mouse, a phone on the move, or anything at all.",
+          "options": [
+            {
+              "id": "desk",
+              "label": "At a desk"
+            },
+            {
+              "id": "on-the-move",
+              "label": "On the move"
+            },
+            {
+              "id": "anywhere",
+              "label": "Anywhere, on any device"
+            }
+          ]
+        },
+        {
+          "id": "scenarios.q2",
+          "text": "How long is one visit?",
+          "description": "Session length. All-day use rewards learning; short visits must work at first sight.",
+          "options": [
+            {
+              "id": "all-day",
+              "label": "All day"
+            },
+            {
+              "id": "one-sitting",
+              "label": "One sitting"
+            },
+            {
+              "id": "short",
+              "label": "A few minutes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "kind": "reason",
+      "title": "Team and delivery",
+      "description": "Who keeps the system right, and how fast it changes.",
+      "questions": [
+        {
+          "id": "team.q1",
+          "text": "Who maintains the system?",
+          "description": "Team size limits how many tokens and variants can stay correct.",
+          "options": [
+            {
+              "id": "small",
+              "label": "A small team"
+            },
+            {
+              "id": "platform",
+              "label": "A platform team"
+            },
+            {
+              "id": "agency",
+              "label": "An agency"
+            }
+          ]
+        },
+        {
+          "id": "team.q2",
+          "text": "How fast does it change?",
+          "description": "Change rate. Fast change needs a stable component API and a flexible theme.",
+          "options": [
+            {
+              "id": "stable",
+              "label": "Rarely"
+            },
+            {
+              "id": "monthly",
+              "label": "Every month"
+            },
+            {
+              "id": "campaign",
+              "label": "Every campaign"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "$ref": "grammar/scopes/typography.json"
+    },
+    {
+      "$ref": "grammar/scopes/color.json"
+    },
+    {
+      "$ref": "grammar/scopes/spacing.json"
+    },
+    {
+      "$ref": "grammar/scopes/shape.json"
+    },
+    {
+      "$ref": "grammar/scopes/elevation.json"
+    },
+    {
+      "$ref": "grammar/scopes/motion.json"
+    },
+    {
+      "$ref": "grammar/scopes/iconography.json"
+    },
+    {
+      "$ref": "grammar/scopes/theming.json"
+    },
+    {
+      "$ref": "grammar/scopes/accessibility.json"
+    },
+    {
+      "$ref": "grammar/scopes/naming.json"
+    },
+    {
+      "$ref": "grammar/scopes/voice.json"
+    },
+    {
+      "$ref": "grammar/scopes/components.json"
+    }
+  ],
+  "situations": [
+    {
+      "id": "page-title",
+      "scope": "typography",
+      "title": "Page title",
+      "description": "The title at the top of a page or view."
+    },
+    {
+      "id": "number-in-table",
+      "scope": "typography",
+      "title": "A number in a table",
+      "description": "A value people compare across rows."
+    },
+    {
+      "id": "paragraph",
+      "scope": "typography",
+      "title": "Paragraph or help text",
+      "description": "Running text: help, descriptions, articles."
+    },
+    {
+      "id": "field-label",
+      "scope": "typography",
+      "title": "Field label or column header",
+      "description": "The name of an input or a table column."
+    },
+    {
+      "id": "selected-row",
+      "scope": "color",
+      "title": "A selected row or item",
+      "description": "The item the user picked in a list or table."
+    },
+    {
+      "id": "error-message",
+      "scope": "color",
+      "title": "An error message",
+      "description": "Text that says something went wrong and how to fix it."
+    },
+    {
+      "id": "link",
+      "scope": "color",
+      "title": "A link",
+      "description": "Text that navigates."
+    },
+    {
+      "id": "status-label",
+      "scope": "color",
+      "title": "A status",
+      "description": "A short state such as paid, late or failed."
+    },
+    {
+      "id": "related-items",
+      "scope": "spacing",
+      "title": "Items that belong together",
+      "lead": "For items that belong together",
+      "description": "A label and its value, or controls in one toolbar."
+    },
+    {
+      "id": "between-sections",
+      "scope": "spacing",
+      "title": "Between page sections",
+      "description": "The break between two sections of a page."
+    },
+    {
+      "id": "table-row",
+      "scope": "spacing",
+      "title": "Table row height",
+      "description": "The vertical size of one row of data."
+    },
+    {
+      "id": "control-corner",
+      "scope": "shape",
+      "title": "Corners of buttons and inputs",
+      "lead": "For the corners of buttons and inputs",
+      "description": "The corner shape of interactive controls."
+    },
+    {
+      "id": "status-shape",
+      "scope": "shape",
+      "title": "Shape of a status badge",
+      "lead": "For the shape of a status badge",
+      "description": "The outline of a status label."
+    },
+    {
+      "id": "card",
+      "scope": "elevation",
+      "title": "A card on the page",
+      "description": "A container that groups content inside a page."
+    },
+    {
+      "id": "menu-or-dialog",
+      "scope": "elevation",
+      "title": "A menu or dialog",
+      "description": "Anything that floats above the page."
+    },
+    {
+      "id": "hover-feedback",
+      "scope": "motion",
+      "title": "Hover and press feedback",
+      "lead": "For hover and press feedback",
+      "description": "The response when a pointer or finger touches a control."
+    },
+    {
+      "id": "reduced-motion",
+      "scope": "motion",
+      "title": "Someone asked for less motion",
+      "lead": "When someone asks for less motion",
+      "description": "The operating system setting for reduced motion is on."
+    },
+    {
+      "id": "icon-alone",
+      "scope": "iconography",
+      "title": "An icon with no label",
+      "description": "An action shown only as an icon."
+    },
+    {
+      "id": "dark-mode",
+      "scope": "theming",
+      "title": "Someone switches to dark",
+      "lead": "When someone switches to dark",
+      "description": "The user or the system turns dark mode on."
+    },
+    {
+      "id": "keyboard-focus",
+      "scope": "accessibility",
+      "title": "Keyboard focus",
+      "lead": "For keyboard focus",
+      "description": "The control that keyboard input goes to."
+    },
+    {
+      "id": "smallest-target",
+      "scope": "accessibility",
+      "title": "The smallest clickable thing",
+      "description": "The minimum size of anything people can click or tap."
+    },
+    {
+      "id": "commit-action",
+      "scope": "color",
+      "title": "The action that completes the task",
+      "description": "Save, submit, pay: the step that finishes the job."
+    },
+    {
+      "id": "alternative-action",
+      "scope": "color",
+      "title": "An alternative or cancel",
+      "description": "The other way out next to the main action."
+    },
+    {
+      "id": "destructive-action",
+      "scope": "color",
+      "title": "Delete or remove",
+      "description": "An action that destroys data."
+    },
+    {
+      "id": "row-action",
+      "scope": "iconography",
+      "title": "An action on one row or item",
+      "description": "An action repeated on every row of a list."
+    },
+    {
+      "id": "missing-token",
+      "scope": "naming",
+      "title": "A value with no token",
+      "description": "You need a color, size or space that no token names."
+    },
+    {
+      "id": "button-label",
+      "scope": "voice",
+      "title": "A button label",
+      "description": "The words on a button."
+    },
+    {
+      "id": "error-words",
+      "scope": "voice",
+      "title": "The words of an error",
+      "description": "What an error message says, not how it looks."
+    },
+    {
+      "id": "success-words",
+      "scope": "voice",
+      "title": "A success message",
+      "description": "The confirmation after an action works."
+    },
+    {
+      "id": "empty-words",
+      "scope": "voice",
+      "title": "An empty state",
+      "description": "What a list or page says when it has nothing yet."
+    },
+    {
+      "id": "confirm-words",
+      "scope": "voice",
+      "title": "A confirmation question",
+      "description": "The question before something hard to undo."
+    },
+    {
+      "id": "first-visit",
+      "scope": "voice",
+      "title": "A first visit",
+      "description": "What the product says to someone new."
+    },
+    {
+      "id": "missing-component",
+      "scope": "components",
+      "title": "No component in the inventory fits",
+      "lead": "When no component in the inventory fits",
+      "description": "You need a component this design system does not carry."
+    },
+    {
+      "id": "hero-line",
+      "scope": "typography",
+      "title": "Hero line or key number",
+      "description": "The one biggest line on a screen: a landing headline or a dashboard total."
+    },
+    {
+      "id": "section-heading",
+      "scope": "typography",
+      "title": "Section heading",
+      "description": "The heading of a page section, a card or a dialog."
+    },
+    {
+      "id": "supporting-text",
+      "scope": "typography",
+      "title": "Supporting text",
+      "description": "A timestamp, a hint under a field or a footnote."
+    },
+    {
+      "id": "table-cell",
+      "scope": "typography",
+      "title": "Text in a table cell",
+      "description": "Every value in a table body: names, IDs, dates and numbers."
+    },
+    {
+      "id": "form-page-title",
+      "scope": "typography",
+      "title": "Title of a form page",
+      "description": "The title of a page that holds a task: sign-up, checkout, settings."
+    },
+    {
+      "id": "parts-of-one-item",
+      "scope": "spacing",
+      "title": "Parts of one item",
+      "description": "An icon and its word, or a title and the line under it."
+    },
+    {
+      "id": "siblings-in-a-row",
+      "scope": "spacing",
+      "title": "Items in a list or a form row",
+      "description": "The gap between items of the same kind, one after the other."
+    },
+    {
+      "id": "between-groups",
+      "scope": "spacing",
+      "title": "Between groups",
+      "description": "The gap between two groups inside one section."
+    },
+    {
+      "id": "inside-a-control",
+      "scope": "spacing",
+      "title": "Inside a button or input",
+      "description": "The space from the edge of a control to its text."
+    },
+    {
+      "id": "inside-a-container",
+      "scope": "spacing",
+      "title": "Inside a card, panel or dialog",
+      "description": "The space from the edge of a container to its content."
+    },
+    {
+      "id": "inside-a-cell",
+      "scope": "spacing",
+      "title": "Inside a table cell",
+      "description": "The space from the edge of a cell to its value."
+    },
+    {
+      "id": "option-in-list",
+      "scope": "shape",
+      "title": "An option in a menu or list",
+      "description": "One choice inside a menu, a select or a command list."
+    },
+    {
+      "id": "growing-element",
+      "scope": "shape",
+      "title": "Something that grows past one line",
+      "description": "A list item, an accordion row, a text area, a calendar or media."
+    },
+    {
+      "id": "surface-corner",
+      "scope": "shape",
+      "title": "Corners of cards, menus and dialogs",
+      "description": "The corner shape of a container."
+    },
+    {
+      "id": "edges-and-dividers",
+      "scope": "shape",
+      "title": "Edges and dividers",
+      "description": "The width of a border or a line between two parts."
+    },
+    {
+      "id": "focus-gap",
+      "scope": "shape",
+      "title": "The gap around a focus ring",
+      "description": "The space between a control and its focus ring."
+    },
+    {
+      "id": "panel-opens",
+      "scope": "motion",
+      "title": "A panel opens",
+      "description": "A dialog, sheet, popover or menu opens or closes."
+    },
+    {
+      "id": "any-transition",
+      "scope": "motion",
+      "title": "The curve of any move",
+      "description": "How a change speeds up and slows down."
+    },
+    {
+      "id": "hero-motion",
+      "scope": "motion",
+      "title": "A hero or launch moment",
+      "description": "The motion of a landing hero or a launch reveal."
+    },
+    {
+      "id": "icon-beside-text",
+      "scope": "iconography",
+      "title": "An icon beside text",
+      "description": "An icon next to a word, in a button or in a menu."
+    },
+    {
+      "id": "most-controls",
+      "scope": "accessibility",
+      "title": "Most buttons and inputs",
+      "description": "The height of a normal button or field."
+    },
+    {
+      "id": "main-action",
+      "scope": "accessibility",
+      "title": "The main action on a screen",
+      "description": "The one button the screen exists for."
+    },
+    {
+      "id": "control-inside-field",
+      "scope": "accessibility",
+      "title": "A button inside a field",
+      "description": "A clear, show-password or step button that sits inside an input."
+    },
+    {
+      "id": "unavailable-control",
+      "scope": "accessibility",
+      "title": "A control that is not available yet",
+      "description": "A control people cannot use until they do something first."
+    }
+  ],
+  "components": {
+    "$ref": "grammar/components.json#/components"
+  },
+  "component_keys": {
+    "$ref": "grammar/components.json#/component_keys"
+  },
+  "semantics": {
+    "description": "What each semantic key is for, written once for every scheme. Each entry says its intent, what to use it for, what not to use it for (and what to use instead) and, where it matters, which fills it may sit on and the contrast it must keep there. Words only; values come from each scheme. Every rule is checked.",
+    "key_colors": {
+      "description": "The page, its main surface and text, the main action at rest and on hover, and the focus ring: the colors that show a theme at a glance.",
+      "tokens": [
+        "color.surface.canvas",
+        "color.surface.default",
+        "color.text.primary",
+        "color.action.primary.@",
+        "color.action.primary.hover",
+        "color.border.focus"
+      ]
+    },
+    "urgency": {
+      "description": "Status colors go up in urgency: info, then warning, then danger. Pick the level that matches the real risk. Never go up a level to get attention. Success sits outside the order.",
+      "order": [
+        "color.status.info.@",
+        "color.status.warning.@",
+        "color.status.danger.@"
+      ]
+    },
+    "keys": [
+      {
+        "id": "color.surface.canvas",
+        "intent": "The page background behind everything.",
+        "use_for": ["Page and app background"],
+        "not_for": [
+          {
+            "when": "Cards and panels on the page",
+            "use": "color.surface.default"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.default",
+        "intent": "The base fill for content.",
+        "use_for": ["Cards", "Panels", "Inputs", "Table body"],
+        "not_for": [
+          {
+            "when": "The page behind content",
+            "use": "color.surface.canvas"
+          },
+          {
+            "when": "Menus and popovers above content",
+            "use": "color.surface.floating"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.raised",
+        "intent": "A fill one step above content, for parts that rise inside the page. In dark, one step lighter than content, so height reads by tone.",
+        "use_for": ["Raised cards", "Panels inside a page"],
+        "not_for": [
+          {
+            "when": "Cards in the page flow",
+            "use": "color.surface.default"
+          },
+          {
+            "when": "Menus, popovers, dialogs and sheets",
+            "use": "color.surface.floating"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.floating",
+        "intent": "The fill of layers that float above the page: menus, popovers, dialogs, sheets and toasts. In dark, one step lighter than raised, so text, dividers and the ring on it keep their contrast. In light, white like raised: the shadow lifts it.",
+        "use_for": [
+          "Menus",
+          "Popovers",
+          "Dialogs",
+          "Sheets",
+          "Select lists",
+          "Toasts"
+        ],
+        "not_for": [
+          {
+            "when": "A part that rises inside the page",
+            "use": "color.surface.raised"
+          },
+          {
+            "when": "Tooltips",
+            "use": "color.surface.inverse"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.sunken",
+        "intent": "A recessed fill, a step below content.",
+        "use_for": ["Table headers", "Wells"],
+        "not_for": [
+          {
+            "when": "A selected item",
+            "use": "color.surface.selected"
+          },
+          {
+            "when": "An item the pointer or the keyboard is on",
+            "use": "color.surface.highlight"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.highlight",
+        "intent": "The fill of the item the pointer or the keyboard is on, or whose submenu is open. A state shows on the item's background, one step from the surfaces it sits on: darker in light, and darker in dark too, as raised layers take the lighter step.",
+        "use_for": [
+          "Highlighted menu items",
+          "Highlighted options",
+          "Hover rows",
+          "Open submenu triggers"
+        ],
+        "not_for": [
+          {
+            "when": "Table headers and wells",
+            "use": "color.surface.sunken"
+          },
+          {
+            "when": "A selected or current item",
+            "use": "color.surface.selected"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.pressed",
+        "intent": "The fill of an item while it is pressed. Where the scheme gives pressed its own value, one step past the highlight; where pressed reuses hover, the highlight's step.",
+        "use_for": ["Pressed menu buttons", "Pressed list items"],
+        "not_for": [
+          {
+            "when": "The item the pointer or the keyboard is on",
+            "use": "color.surface.highlight"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.selected",
+        "intent": "The fill of a selected or current item, or a toggle that is on.",
+        "use_for": [
+          "Selected rows",
+          "Current menu item",
+          "Toggles that are on"
+        ],
+        "not_for": [
+          {
+            "when": "Hover",
+            "use": "color.surface.sunken"
+          },
+          {
+            "when": "The main action",
+            "use": "color.action.primary.@"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.inverse",
+        "intent": "A reversed fill for small, short-lived messages.",
+        "use_for": ["Tooltips", "Toasts"],
+        "not_for": [
+          {
+            "when": "Large areas",
+            "use": "color.surface.default"
+          }
+        ]
+      },
+      {
+        "id": "color.surface.scrim",
+        "intent": "The see-through layer behind a modal.",
+        "use_for": ["Behind dialogs and sheets"],
+        "not_for": [
+          {
+            "when": "A solid fill",
+            "use": "color.surface.raised"
+          }
+        ]
+      },
+      {
+        "id": "color.text.primary",
+        "intent": "Body text and headings.",
+        "use_for": ["Body text", "Headings", "Tag labels"],
+        "not_for": [
+          {
+            "when": "Text on the main action",
+            "use": "color.text.on-action"
+          },
+          {
+            "when": "Text on an inverse fill",
+            "use": "color.text.inverse"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.secondary",
+        "intent": "Supporting text.",
+        "use_for": ["Labels", "Descriptions", "Metadata"],
+        "not_for": [
+          {
+            "when": "The main content",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.muted",
+        "intent": "The quietest text.",
+        "use_for": ["Placeholders", "Hints", "Timestamps"],
+        "not_for": [
+          {
+            "when": "Anything people must read to act",
+            "use": "color.text.secondary"
+          },
+          {
+            "when": "A disabled control",
+            "use": "color.disabled.text"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.inverse",
+        "intent": "Text on an inverse fill.",
+        "use_for": ["Tooltip and toast text"],
+        "not_for": [
+          {
+            "when": "Text on the page",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.inverse"],
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.on-light",
+        "intent": "Text on any fill whose tone is light, in either mode: the light mode's body text.",
+        "use_for": [
+          "Labels on light fills",
+          "The danger and primary buttons in dark mode"
+        ],
+        "not_for": [
+          {
+            "when": "Text on the page's own surfaces",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.on-dark",
+        "intent": "Text on any fill whose tone is dark, in either mode: white.",
+        "use_for": [
+          "Labels on dark fills",
+          "The primary and danger buttons in light mode"
+        ],
+        "not_for": [
+          {
+            "when": "Text on the page's own surfaces",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.info-on-light",
+        "intent": "The label on a light info fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "use_for": ["The info badge"],
+        "not_for": [
+          {
+            "when": "Info text on the page",
+            "use": "color.status.info.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.info-on-dark",
+        "intent": "The label on a dark info fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "use_for": ["The info badge"],
+        "not_for": [
+          {
+            "when": "Info text on the page",
+            "use": "color.status.info.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.success-on-light",
+        "intent": "The label on a light success fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "use_for": ["The success badge"],
+        "not_for": [
+          {
+            "when": "Success text on the page",
+            "use": "color.status.success.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.success-on-dark",
+        "intent": "The label on a dark success fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "use_for": ["The success badge"],
+        "not_for": [
+          {
+            "when": "Success text on the page",
+            "use": "color.status.success.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.warning-on-light",
+        "intent": "The label on a light warning fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "use_for": ["The warning badge"],
+        "not_for": [
+          {
+            "when": "Warning text on the page",
+            "use": "color.status.warning.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.warning-on-dark",
+        "intent": "The label on a dark warning fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "use_for": ["The warning badge"],
+        "not_for": [
+          {
+            "when": "Warning text on the page",
+            "use": "color.status.warning.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.danger-on-light",
+        "intent": "The label on a light danger fill, such as its tint in light mode: a fixed color from the light scale (800).",
+        "use_for": [
+          "The danger badge",
+          "The label of a destructive menu item, on its danger tint"
+        ],
+        "not_for": [
+          {
+            "when": "Danger text on the page",
+            "use": "color.status.danger.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.danger-on-dark",
+        "intent": "The label on a dark danger fill, such as its tint in dark mode: a fixed color from the light scale (100, adjusted so its hue shows).",
+        "use_for": [
+          "The danger badge",
+          "The label of a destructive menu item, on its danger tint"
+        ],
+        "not_for": [
+          {
+            "when": "Danger text on the page",
+            "use": "color.status.danger.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.on-action",
+        "intent": "Text and icons on the main action's fill.",
+        "use_for": ["Primary button labels"],
+        "not_for": [
+          {
+            "when": "Text on the page",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.action.primary.@", "color.action.primary.hover"],
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.on-danger",
+        "intent": "Text on the danger fill: its tone's main text.",
+        "use_for": ["The danger button label"],
+        "not_for": [
+          {
+            "when": "Text on the main action",
+            "use": "color.text.on-action"
+          }
+        ],
+        "pairs": {
+          "on": ["color.action.danger.@", "color.action.danger.hover"],
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.text.link",
+        "intent": "Links in running text.",
+        "use_for": ["Inline links"],
+        "not_for": [
+          {
+            "when": "Buttons",
+            "use": "color.action.primary.@"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.border.default",
+        "intent": "Quiet edges and dividers. Decorative, so it has no contrast minimum.",
+        "use_for": ["Card edges", "Dividers", "Table rules"],
+        "not_for": [
+          {
+            "when": "The edge of a control people must find",
+            "use": "color.border.strong"
+          }
+        ]
+      },
+      {
+        "id": "color.border.raised",
+        "intent": "The 1px edge of a raised layer. In dark, a solid step lighter than the raised surface, so the edge shows where a shadow cannot.",
+        "use_for": ["Menus", "Popovers", "Dialogs", "Toasts", "Raised cards"],
+        "not_for": [
+          {
+            "when": "Dividers and card borders in the page flow",
+            "use": "color.border.default"
+          },
+          {
+            "when": "The edge of a control people must find",
+            "use": "color.border.strong"
+          }
+        ]
+      },
+      {
+        "id": "color.border.strong",
+        "intent": "The edge of a control people must find.",
+        "use_for": [
+          "Input borders",
+          "Checkbox borders",
+          "Secondary button borders",
+          "An edge under the pointer, like the sidebar rail line",
+          "A scroll thumb or a resize handle under the pointer or in keyboard focus"
+        ],
+        "not_for": [
+          {
+            "when": "A divider",
+            "use": "color.border.default"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.border.focus",
+        "intent": "The focus ring.",
+        "use_for": ["Keyboard focus on any control"],
+        "not_for": [
+          {
+            "when": "A selected item",
+            "use": "color.surface.selected"
+          }
+        ],
+        "pairs": {
+          "tone": true,
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.border.selected",
+        "intent": "The edge that marks a selected item, beside its fill, so selection is never color alone.",
+        "use_for": [
+          "A selected table row",
+          "The current item in a sidebar or menu",
+          "A choice that is checked or on, beside its fill"
+        ],
+        "not_for": [
+          {
+            "when": "Keyboard focus",
+            "use": "color.border.focus"
+          },
+          {
+            "when": "The fill of a selected item",
+            "use": "color.surface.selected"
+          }
+        ],
+        "pairs": {
+          "on": [
+            "color.surface.canvas",
+            "color.surface.default",
+            "color.surface.selected"
+          ],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.action.primary.@",
+        "intent": "The one main action in a view.",
+        "use_for": [
+          "Primary button fill",
+          "Checked controls",
+          "Active tab indicator"
+        ],
+        "not_for": [
+          {
+            "when": "A second action in the same view",
+            "use": "color.action.secondary.@"
+          },
+          {
+            "when": "Links in text",
+            "use": "color.text.link"
+          },
+          {
+            "when": "News or status",
+            "use": "color.status.info.@"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.action.primary.hover",
+        "intent": "The main action under the pointer.",
+        "use_for": ["Primary button hover"],
+        "not_for": [
+          {
+            "when": "The resting state",
+            "use": "color.action.primary.@"
+          }
+        ]
+      },
+      {
+        "id": "color.action.secondary.@",
+        "intent": "The fill of other actions.",
+        "use_for": ["Secondary buttons"],
+        "not_for": [
+          {
+            "when": "The main action",
+            "use": "color.action.primary.@"
+          }
+        ]
+      },
+      {
+        "id": "color.action.secondary.hover",
+        "intent": "Other actions under the pointer.",
+        "use_for": ["Secondary button hover"],
+        "not_for": [
+          {
+            "when": "The resting state",
+            "use": "color.action.secondary.@"
+          }
+        ]
+      },
+      {
+        "id": "color.action.danger.@",
+        "intent": "The fill of a destructive commit: the confirm of a delete.",
+        "use_for": ["The confirm button of a delete or remove"],
+        "not_for": [
+          {
+            "when": "The first step of a delete",
+            "use": "color.action.secondary.@"
+          },
+          {
+            "when": "An error message",
+            "use": "color.status.danger.@"
+          }
+        ]
+      },
+      {
+        "id": "color.action.danger.hover",
+        "intent": "The danger fill on hover.",
+        "use_for": ["Hover on the danger button"],
+        "not_for": [
+          {
+            "when": "The resting fill",
+            "use": "color.action.danger.@"
+          }
+        ]
+      },
+      {
+        "id": "color.status.info.@",
+        "intent": "Neutral news: something changed and no action is needed. The lowest level of the urgency order.",
+        "use_for": ["Status text and icons"],
+        "not_for": [
+          {
+            "when": "Something needs a check",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "The main action",
+            "use": "color.action.primary.@"
+          },
+          {
+            "when": "The info badge label",
+            "use": "color.text.info-on-light"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 4.5
+        },
+        "order": 1
+      },
+      {
+        "id": "color.status.info.subtle",
+        "intent": "The fill behind info status.",
+        "use_for": ["Info badges", "Banners"],
+        "not_for": [
+          {
+            "when": "Large page areas",
+            "use": "color.surface.default"
+          }
+        ]
+      },
+      {
+        "id": "color.status.warning.@",
+        "intent": "Caution: something may go wrong or needs a check, and it can be fixed.",
+        "use_for": ["Status text and icons"],
+        "not_for": [
+          {
+            "when": "An error, or an action that cannot be undone",
+            "use": "color.status.danger.@"
+          },
+          {
+            "when": "News that needs no action",
+            "use": "color.status.info.@"
+          },
+          {
+            "when": "The warning badge label",
+            "use": "color.text.warning-on-light"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 4.5
+        },
+        "order": 2
+      },
+      {
+        "id": "color.status.warning.subtle",
+        "intent": "The fill behind warning status.",
+        "use_for": ["Warning badges", "Banners"],
+        "not_for": [
+          {
+            "when": "Large page areas",
+            "use": "color.surface.default"
+          }
+        ]
+      },
+      {
+        "id": "color.status.danger.@",
+        "intent": "Real risk: errors, failed checks, actions that cannot be undone. The top of the urgency order. Overuse wears it out.",
+        "use_for": ["Error messages and status text", "Icons"],
+        "not_for": [
+          {
+            "when": "Caution or advice",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "Getting attention",
+            "use": "color.status.info.@"
+          },
+          {
+            "when": "The danger badge label",
+            "use": "color.text.danger-on-light"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 4.5
+        },
+        "order": 3
+      },
+      {
+        "id": "color.status.danger.subtle",
+        "intent": "The fill behind danger status.",
+        "use_for": [
+          "Danger badges",
+          "Banners",
+          "Destructive menu items, as the fill behind them",
+          "The halo around an invalid field"
+        ],
+        "not_for": [
+          {
+            "when": "Large page areas",
+            "use": "color.surface.default"
+          }
+        ]
+      },
+      {
+        "id": "color.status.success.@",
+        "intent": "Confirmation that something worked. It sits outside the urgency order.",
+        "use_for": ["Status text and icons"],
+        "not_for": [
+          {
+            "when": "The main action",
+            "use": "color.action.primary.@"
+          },
+          {
+            "when": "Brand color",
+            "use": "color.action.primary.@"
+          },
+          {
+            "when": "The success badge label",
+            "use": "color.text.success-on-light"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 4.5
+        }
+      },
+      {
+        "id": "color.status.success.subtle",
+        "intent": "The fill behind success status.",
+        "use_for": ["Success badges", "Banners"],
+        "not_for": [
+          {
+            "when": "Large page areas",
+            "use": "color.surface.default"
+          }
+        ]
+      },
+      {
+        "id": "color.category.1.@",
+        "intent": "Category 1: tells one item or series from another. It carries no meaning.",
+        "use_for": ["Chart series", "Tag dots and icons"],
+        "not_for": [
+          {
+            "when": "Status or risk",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "Tag text",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.category.1.subtle",
+        "intent": "Category 1: the fill of a tag.",
+        "use_for": ["Tag and label fills"],
+        "not_for": [
+          {
+            "when": "A status badge",
+            "use": "color.status.info.subtle"
+          }
+        ]
+      },
+      {
+        "id": "color.category.2.@",
+        "intent": "Category 2: tells one item or series from another. It carries no meaning.",
+        "use_for": ["Chart series", "Tag dots and icons"],
+        "not_for": [
+          {
+            "when": "Status or risk",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "Tag text",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.category.2.subtle",
+        "intent": "Category 2: the fill of a tag.",
+        "use_for": ["Tag and label fills"],
+        "not_for": [
+          {
+            "when": "A status badge",
+            "use": "color.status.info.subtle"
+          }
+        ]
+      },
+      {
+        "id": "color.category.3.@",
+        "intent": "Category 3: tells one item or series from another. It carries no meaning.",
+        "use_for": ["Chart series", "Tag dots and icons"],
+        "not_for": [
+          {
+            "when": "Status or risk",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "Tag text",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.category.3.subtle",
+        "intent": "Category 3: the fill of a tag.",
+        "use_for": ["Tag and label fills"],
+        "not_for": [
+          {
+            "when": "A status badge",
+            "use": "color.status.info.subtle"
+          }
+        ]
+      },
+      {
+        "id": "color.category.4.@",
+        "intent": "Category 4: tells one item or series from another. It carries no meaning.",
+        "use_for": ["Chart series", "Tag dots and icons"],
+        "not_for": [
+          {
+            "when": "Status or risk",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "Tag text",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.category.4.subtle",
+        "intent": "Category 4: the fill of a tag.",
+        "use_for": ["Tag and label fills"],
+        "not_for": [
+          {
+            "when": "A status badge",
+            "use": "color.status.info.subtle"
+          }
+        ]
+      },
+      {
+        "id": "color.category.5.@",
+        "intent": "Category 5: tells one item or series from another. It carries no meaning.",
+        "use_for": ["Chart series", "Tag dots and icons"],
+        "not_for": [
+          {
+            "when": "Status or risk",
+            "use": "color.status.warning.@"
+          },
+          {
+            "when": "Tag text",
+            "use": "color.text.primary"
+          }
+        ],
+        "pairs": {
+          "on": ["color.surface.canvas", "color.surface.default"],
+          "contrast": 3
+        }
+      },
+      {
+        "id": "color.category.5.subtle",
+        "intent": "Category 5: the fill of a tag.",
+        "use_for": ["Tag and label fills"],
+        "not_for": [
+          {
+            "when": "A status badge",
+            "use": "color.status.info.subtle"
+          }
+        ]
+      },
+      {
+        "id": "color.disabled.text",
+        "intent": "Text and icons of a control that cannot be used right now.",
+        "use_for": ["Disabled labels and icons"],
+        "not_for": [
+          {
+            "when": "Quiet text that still works",
+            "use": "color.text.muted"
+          }
+        ],
+        "pairs": {
+          "on": ["color.disabled.surface"],
+          "contrast": null
+        },
+        "exempt": "WCAG 1.4.3 does not ask for contrast on controls that cannot be used."
+      },
+      {
+        "id": "color.disabled.surface",
+        "intent": "The fill of a control that cannot be used right now.",
+        "use_for": ["Disabled buttons and inputs"],
+        "not_for": [
+          {
+            "when": "A quiet fill that still works",
+            "use": "color.surface.sunken"
+          }
+        ]
+      },
+      {
+        "id": "color.disabled.border",
+        "intent": "The edge of a control that cannot be used right now.",
+        "use_for": ["Disabled inputs and checkboxes"],
+        "not_for": [
+          {
+            "when": "An enabled control",
+            "use": "color.border.strong"
+          }
+        ]
+      }
+    ],
+    "tones": {
+      "description": "Text pairs with fills by tone. Every fill states its tone, light or dark, in each brand and mode: a decision, written on the fill as $extensions.open-ds.tone. Two text tokens serve every fill: color.text.on-light (the light mode's body text) on a light fill, color.text.on-dark (white) on a dark one, the same in both modes. Per-fill names (color.text.inverse, color.text.on-action, color.text.on-danger) point at the one their fill's tone picks. color.text.* and the page's own borders and focus ring are the mode's own set, for the page's own surfaces. Every fill is checked against what sits on it.",
+      "sets": [
+        {
+          "role": "text.primary",
+          "contrast": 4.5
+        },
+        {
+          "role": "text.secondary",
+          "contrast": 4.5
+        },
+        {
+          "role": "text.muted",
+          "contrast": 4.5
+        },
+        {
+          "role": "link",
+          "contrast": 4.5
+        },
+        {
+          "role": "icon",
+          "contrast": 3
+        },
+        {
+          "role": "border",
+          "contrast": 3
+        },
+        {
+          "role": "focus",
+          "contrast": 3
+        },
+        {
+          "role": "text.info",
+          "contrast": 4.5
+        },
+        {
+          "role": "text.success",
+          "contrast": 4.5
+        },
+        {
+          "role": "text.warning",
+          "contrast": 4.5
+        },
+        {
+          "role": "text.danger",
+          "contrast": 4.5
+        }
+      ],
+      "fills": [
+        {
+          "id": "color.surface.canvas",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.default",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.raised",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.floating",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.sunken",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.highlight",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.pressed",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.selected",
+          "carries": [
+            "text.primary",
+            "text.secondary",
+            "text.muted",
+            "link",
+            "icon",
+            "border",
+            "focus"
+          ]
+        },
+        {
+          "id": "color.surface.inverse",
+          "carries": ["text.primary", "icon", "focus"]
+        },
+        {
+          "id": "color.action.primary.@",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.action.primary.hover",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.action.danger.@",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.action.danger.hover",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.action.secondary.@",
+          "carries": ["text.primary", "icon"]
+        },
+        {
+          "id": "color.action.secondary.hover",
+          "carries": ["text.primary", "icon"]
+        },
+        {
+          "id": "color.status.info.subtle",
+          "carries": ["text.primary", "icon", "text.info"]
+        },
+        {
+          "id": "color.status.warning.subtle",
+          "carries": ["text.primary", "icon", "text.warning"]
+        },
+        {
+          "id": "color.status.danger.subtle",
+          "carries": ["text.primary", "icon", "text.danger"]
+        },
+        {
+          "id": "color.status.success.subtle",
+          "carries": ["text.primary", "icon", "text.success"]
+        },
+        {
+          "id": "color.category.1.subtle",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.category.2.subtle",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.category.3.subtle",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.category.4.subtle",
+          "carries": ["text.primary"]
+        },
+        {
+          "id": "color.category.5.subtle",
+          "carries": ["text.primary"]
+        }
+      ]
+    },
+    "connections": {
+      "description": "How the tokens of a scope connect. comes-from: a token takes its value from another, a scale or a rule. pairs-with: two tokens keep a floor together, such as a fill and its text, or a box and the line it holds. stays-apart: two sets must not look alike, or must keep an order or a distance. Each one is checked in every brand and mode.",
+      "items": [
+        {
+          "id": "subtle-from-hue",
+          "kind": "comes-from",
+          "tokens": ["color.status.*.subtle", "color.category.*.subtle"],
+          "from": "@",
+          "match": "hue",
+          "says": "A soft fill comes from the hue of its own color: the same hue scale as its @."
+        },
+        {
+          "id": "hover-from-fill",
+          "kind": "comes-from",
+          "tokens": ["color.action.*.hover"],
+          "from": "@",
+          "match": "hue",
+          "steps": 1,
+          "says": "A hover is the hue of its fill, one step on."
+        },
+        {
+          "id": "grays-from-neutral",
+          "kind": "comes-from",
+          "tokens": [
+            "color.surface.canvas",
+            "color.surface.default",
+            "color.surface.raised",
+            "color.surface.floating",
+            "color.surface.sunken",
+            "color.surface.highlight",
+            "color.surface.pressed",
+            "color.surface.inverse",
+            "color.text.primary",
+            "color.text.secondary",
+            "color.text.muted",
+            "color.border.default",
+            "color.border.raised",
+            "color.border.strong",
+            "color.action.secondary.*",
+            "color.disabled.*"
+          ],
+          "from": "color.neutral.*",
+          "match": "chain",
+          "says": "Surfaces, lines, page text, the secondary action and disabled read only steps of the neutral ramp."
+        },
+        {
+          "id": "fill-text-from-tone",
+          "kind": "comes-from",
+          "tokens": [
+            "color.text.inverse",
+            "color.text.on-action",
+            "color.text.on-danger"
+          ],
+          "from": ["color.text.on-light", "color.text.on-dark"],
+          "match": "chain",
+          "says": "The text on a fill is the text its fill's tone picks: on-light or on-dark."
+        },
+        {
+          "id": "selection-from-brand",
+          "kind": "comes-from",
+          "tokens": ["color.surface.selected", "color.border.selected"],
+          "from": "color.action.primary.@",
+          "match": "hue",
+          "says": "Selection takes the hue of the main action, so a selected item reads as the brand's."
+        },
+        {
+          "id": "scrim-from-black",
+          "kind": "comes-from",
+          "tokens": ["color.surface.scrim"],
+          "from": "color.black.*.*",
+          "match": "chain",
+          "says": "The scrim is the scheme's black, see-through, so it dims the page in both modes."
+        },
+        {
+          "id": "fill-pairs-with-text",
+          "kind": "pairs-with",
+          "pairs": "semantics.tones",
+          "promise": [
+            {
+              "apart": 400,
+              "contrast": 3
+            },
+            {
+              "apart": 500,
+              "contrast": 4.5
+            },
+            {
+              "apart": 700,
+              "contrast": 7
+            }
+          ],
+          "says": "Every fill pairs with the text on it, by tone, and the pair keeps its contrast floor. A step number makes a promise: steps 400 apart give 3:1, 500 apart give 4.5:1, 700 apart give 7:1, in every hue of a scheme."
+        },
+        {
+          "id": "category-apart-from-status",
+          "kind": "stays-apart",
+          "tokens": ["color.category.*.@"],
+          "from": ["color.status.*.@"],
+          "by": "hue",
+          "says": "A category color has no meaning, so it never takes a status hue: a category in the warning hue reads as a warning."
+        },
+        {
+          "id": "danger-apart-from-primary",
+          "kind": "stays-apart",
+          "tokens": ["color.action.danger.@"],
+          "from": ["color.action.primary.@"],
+          "by": "delta-e",
+          "min_delta_e": 10,
+          "says": "the primary and danger fills stay at least 10 apart (ΔE in OKLab, ×100) in every brand and mode",
+          "why": "A destructive commit must never look like the everyday one."
+        },
+        {
+          "id": "surface-ladder",
+          "kind": "stays-apart",
+          "tokens": [
+            "color.surface.sunken",
+            "color.surface.default",
+            "color.surface.raised",
+            "color.surface.floating"
+          ],
+          "by": "order",
+          "modes": ["dark"],
+          "says": "In dark mode the surfaces lighten as they rise: sunken, then default, then raised, then floating."
+        },
+        {
+          "id": "size-from-scale",
+          "kind": "comes-from",
+          "tokens": ["type.*.font-size"],
+          "from": "type scale",
+          "match": "scale",
+          "says": "Each text size comes from one base and one ratio: base × ratio^step. Display, title and heading snap to the 4px grid; other text rounds to whole px."
+        },
+        {
+          "id": "line-from-kind",
+          "kind": "comes-from",
+          "tokens": ["type.*.line-height"],
+          "from": "line kind",
+          "match": "line-kind",
+          "says": "Each line height comes from its role's line kind: the kind's ratio × the size, or a line box snapped to the kind's grid."
+        },
+        {
+          "id": "label-pairs-with-control",
+          "kind": "pairs-with",
+          "tokens": ["type.label.font-size", "type.label.line-height"],
+          "from": ["size.control.*"],
+          "by": "holds-line",
+          "says": "A control holds one label line: each control height is at least the label's line height, so the label never clips."
+        },
+        {
+          "id": "sizes-step-apart",
+          "kind": "stays-apart",
+          "tokens": ["type.*.font-size"],
+          "by": "ratio-step",
+          "says": "Each text size is at least one ratio step above the size on the step below it, so two roles never look almost alike."
+        },
+        {
+          "id": "line-kinds-apart",
+          "kind": "stays-apart",
+          "tokens": ["type.*.line-height"],
+          "by": "kind-gap",
+          "min_apart": 0.2,
+          "says": "The line kinds stay at least 0.2 apart (tight, snug, open), so each kind reads as its own.",
+          "why": "Line heights closer than 0.2 look the same."
+        },
+        {
+          "id": "space-from-base",
+          "kind": "comes-from",
+          "match": "base-multiple",
+          "tokens": ["space.gap.*", "space.inset.*"],
+          "from": "spacing base",
+          "says": "Each gap and inset comes from the spacing base: the base (4px for small steps, 8px for big ones) × the multiple of its use case."
+        },
+        {
+          "id": "map-from-rhythm",
+          "kind": "comes-from",
+          "match": "rhythm",
+          "tokens": ["component-spacing-map.*"],
+          "from": "spacing rhythm",
+          "says": "Each step of the component spacing map comes from 4px × its multiplier × the scheme's rhythm, rounded to 4px and at most 64px. Held steps and the hairline stay fixed."
+        },
+        {
+          "id": "group-gap-apart",
+          "kind": "stays-apart",
+          "by": "at-least",
+          "times": 2,
+          "tokens": ["space.gap.group"],
+          "from": ["space.gap.default"],
+          "says": "The gap between groups is at least twice the gap inside a group, so groups read as separate."
+        },
+        {
+          "id": "section-gap-apart",
+          "kind": "stays-apart",
+          "by": "at-least",
+          "times": 1.5,
+          "tokens": ["space.gap.section"],
+          "from": ["space.gap.group"],
+          "says": "The gap between sections is at least 1.5 times the gap between groups, so a section reads as a larger break."
+        },
+        {
+          "id": "group-gap-past-padding",
+          "kind": "stays-apart",
+          "by": "at-least",
+          "tokens": ["space.gap.group"],
+          "from": ["space.inset.container"],
+          "says": "The gap between groups is at least the padding of a container, so content sits nearer its own edge than the next box."
+        },
+        {
+          "id": "row-from-control",
+          "kind": "comes-from",
+          "match": "equals",
+          "tokens": ["size.row"],
+          "from": "size.control.default",
+          "says": "A row is one default control tall, so a control in a row fills its height."
+        },
+        {
+          "id": "row-holds-target",
+          "kind": "pairs-with",
+          "by": "at-least",
+          "tokens": ["size.row"],
+          "from": ["size.hit-area"],
+          "says": "A row is at least the scheme's smallest target, so a clickable row is easy to hit."
+        },
+        {
+          "id": "exit-from-feedback",
+          "kind": "comes-from",
+          "match": "chain",
+          "tokens": ["motion.duration.exit"],
+          "from": "motion.duration.feedback",
+          "says": "A closing layer takes the feedback time, so an exit is as quick as the answer to a click."
+        },
+        {
+          "id": "enter-from-standard",
+          "kind": "comes-from",
+          "match": "chain",
+          "tokens": ["motion.easing.enter"],
+          "from": "motion.easing.standard",
+          "says": "An arriving layer eases out on the standard curve, so it comes to rest the way a state change does."
+        },
+        {
+          "id": "panels-after-feedback",
+          "kind": "stays-apart",
+          "by": "at-least",
+          "tokens": ["motion.duration.panels"],
+          "from": ["motion.duration.feedback"],
+          "says": "A panel takes at least the feedback time, so the eye can follow it from its trigger."
+        },
+        {
+          "id": "hero-after-panels",
+          "kind": "stays-apart",
+          "by": "at-least",
+          "tokens": ["motion.duration.hero"],
+          "from": ["motion.duration.panels"],
+          "says": "A launch moment takes at least the panel time, the step above panels."
+        },
+        {
+          "id": "controls-from-scale",
+          "kind": "comes-from",
+          "match": "control-scale",
+          "tokens": ["size.control.*"],
+          "from": "control scale",
+          "says": "Each control height comes from the control scale: the default, and compact and large a whole step below or above it."
+        },
+        {
+          "id": "icon-matches-label",
+          "kind": "pairs-with",
+          "by": "holds-line",
+          "tokens": ["type.label.font-size", "type.label.line-height"],
+          "from": ["size.icon"],
+          "says": "An icon is at least one label line tall, so the icon and its label share one line."
+        },
+        {
+          "id": "stroke-renders",
+          "kind": "pairs-with",
+          "by": "rendered-stroke",
+          "tokens": ["icon.stroke-width"],
+          "from": ["size.icon"],
+          "grid": 24,
+          "min_px": 1,
+          "says": "The stroke, drawn on the icon set's 24px grid, renders at least 1px at the icon size, so thin lines do not break up."
+        }
+      ]
+    },
+    "neutral": {
+      "description": "The neutral scale. Primitives hold the grays below, each a whole ramp in light and dark. color.neutral.<step> is a semantic scale: each scheme or brand points it at one gray, recorded in its theme as neutral { gray, temperature, why, because }. Surfaces, borders, text, the secondary button and disabled read only color.neutral steps, never a gray directly. A scheme keeps only the gray it picked; this list is the menu.",
+      "steps": [
+        "0",
+        "50",
+        "100",
+        "150",
+        "200",
+        "300",
+        "400",
+        "500",
+        "600",
+        "700",
+        "800",
+        "900",
+        "950"
+      ],
+      "grays": [
+        {
+          "id": "slate",
+          "temperature": "cool",
+          "description": "A cool blue-gray, barely tinted: reads as precise."
+        },
+        {
+          "id": "slate-deep",
+          "temperature": "cool",
+          "description": "A deeper, bluer gray, about twice as tinted as slate: cool and firm."
+        },
+        {
+          "id": "gray",
+          "temperature": "pure",
+          "description": "No hue at all: nothing can lower contrast or carry a meaning."
+        },
+        {
+          "id": "stone",
+          "temperature": "warm",
+          "description": "A warm, yellowish gray, like paper."
+        },
+        {
+          "id": "taupe",
+          "temperature": "warm-rosy",
+          "description": "A warm, rosy gray that sits under a vivid brand."
+        }
+      ],
+      "floor": {
+        "step": "floor",
+        "description": "One step below 0, for a scheme whose dark canvas sits on step 0: in dark, wells and the hover band take it, so they sit below the page. It is step 0 at 0.04 lower OKLab lightness, hue and chroma kept. In light it names step 0, as nothing sits above white, and no light role reads it."
+      }
+    },
+    "variants": {
+      "description": "What the last part of a semantic name means, and the step it sits at on its hue scale. Every token ending in that part shares the meaning.",
+      "items": [
+        {
+          "id": "@",
+          "says": "The color itself, at full strength: the mark, line or text that carries the role.",
+          "step": "600"
+        },
+        {
+          "id": "subtle",
+          "says": "The soft, low-hierarchy version of a color: it sits quietly beside the other options and carries the palette's harmony into where it is used.",
+          "step": "100"
+        },
+        {
+          "id": "hover",
+          "says": "The same color one step on, so the pointer shows without a new meaning.",
+          "from": "@",
+          "steps": 1
+        }
+      ]
+    },
+    "groups": {
+      "description": "What each group of a semantic name means. A token takes the meaning of every group in its name.",
+      "items": [
+        {
+          "id": "color",
+          "says": "The colors a product uses, named by job, never by hue."
+        },
+        {
+          "id": "color.neutral",
+          "says": "The gray ramp. Surfaces, lines and text take their steps from it."
+        },
+        {
+          "id": "color.surface",
+          "says": "The fills content sits on. Their lightness shows what is above what."
+        },
+        {
+          "id": "color.text",
+          "says": "The colors of words and icons, each with the fill it sits on."
+        },
+        {
+          "id": "color.border",
+          "says": "The colors of lines: dividers, control edges, the focus ring and selection."
+        },
+        {
+          "id": "color.action",
+          "says": "The fills of things a person can do, by emphasis: primary, secondary and danger."
+        },
+        {
+          "id": "color.action.primary",
+          "says": "The main action of a view. One per view."
+        },
+        {
+          "id": "color.action.secondary",
+          "says": "An action beside the main one, with less weight."
+        },
+        {
+          "id": "color.action.danger",
+          "says": "An action that destroys or cannot be undone."
+        },
+        {
+          "id": "color.status",
+          "says": "Colors with a meaning: they tell a person the state of something."
+        },
+        {
+          "id": "color.status.info",
+          "says": "Neutral news: something a person should know."
+        },
+        {
+          "id": "color.status.success",
+          "says": "A task worked."
+        },
+        {
+          "id": "color.status.warning",
+          "says": "Something needs care before it goes wrong."
+        },
+        {
+          "id": "color.status.danger",
+          "says": "Something went wrong, or an action will destroy."
+        },
+        {
+          "id": "color.category",
+          "says": "Colors with no meaning, for content that needs telling apart: decorative accents and non-semantic blocks such as tags, labels and chart series."
+        },
+        {
+          "id": "color.disabled",
+          "says": "The shared look of controls that cannot be used right now."
+        },
+        {
+          "id": "type",
+          "says": "The text roles. Each role sets its size, line height, weight and typeface."
+        },
+        {
+          "id": "space",
+          "says": "The distances between and inside things."
+        },
+        {
+          "id": "space.gap",
+          "says": "The distance between items: it groups what is near and separates what is far."
+        },
+        {
+          "id": "space.inset",
+          "says": "The padding inside a box: it keeps content off the edge."
+        },
+        {
+          "id": "size",
+          "says": "The fixed sizes of controls, rows, icons and hit areas."
+        },
+        {
+          "id": "size.control",
+          "says": "The heights of controls: buttons, inputs and selects."
+        },
+        {
+          "id": "radius",
+          "says": "The corners: how round a shape is, by the job of the shape."
+        },
+        {
+          "id": "border-width",
+          "says": "The thickness of lines."
+        },
+        {
+          "id": "focus",
+          "says": "How the keyboard's place shows."
+        },
+        {
+          "id": "focus.ring",
+          "says": "The ring around the focused element: its width and its gap from the element."
+        },
+        {
+          "id": "elevation",
+          "says": "The shadows that lift a layer above the page."
+        },
+        {
+          "id": "layer",
+          "says": "The stack order of the layers above the page: which one paints on top where two overlap."
+        },
+        {
+          "id": "motion",
+          "says": "How things move: how long and on which curve."
+        },
+        {
+          "id": "motion.duration",
+          "says": "How long a movement takes, by its job."
+        },
+        {
+          "id": "motion.easing",
+          "says": "The curve of a movement: how it starts and how it stops."
+        },
+        {
+          "id": "opacity",
+          "says": "How much shows through."
+        },
+        {
+          "id": "icon",
+          "says": "How icons are drawn."
+        },
+        {
+          "id": "component-spacing-map",
+          "says": "The steps components space by: the base step times a multiplier, at this scheme's rhythm."
+        }
+      ]
+    }
+  },
+  "reason_form": {
+    "description": "Every reason in every scope takes this form, so a reader learns the job, how the property does it, what people get and which decision sets it.",
+    "form": "We use <value> for <role> in order to <job>. The <property> does this by <how it works>. So <what people get>, because <the decision in words> (<answer ids>).",
+    "from_above": "A value set from above names its mechanism in the job part: the scale it is a step of, the relation it follows, or the value it inherits.",
+    "parts": [
+      {
+        "id": "job",
+        "marker": "in order to",
+        "says": "The job the value does, named from its property's jobs."
+      },
+      {
+        "id": "how",
+        "marker": "does this by",
+        "says": "How the property itself does that job."
+      },
+      {
+        "id": "effect",
+        "marker": "so",
+        "says": "What people get from it."
+      },
+      {
+        "id": "decision",
+        "marker": "because",
+        "says": "The decision in words; the reason's because list cites the answer ids."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "tokens": ["type.*.font-size"],
+      "follows": ["typography.roles", "typography.count", "typography.values"],
+      "says": "A text size exists because the roles answer names its role; the count answer sets how many steps the scale takes; the values answer sets the body size the scale grows from."
+    },
+    {
+      "tokens": ["type.*.line-height"],
+      "follows": ["typography.definition"],
+      "says": "The definition answer sets how line heights follow the size: on the grid or in proportion."
+    },
+    {
+      "tokens": ["type.*.font-weight"],
+      "follows": ["typography.count", "brand.q3", "accessibility.definition"],
+      "says": "Weight carries the hierarchy between roles (the scale answer), uses a weight the typeface draws well (the typeface answer), and stays legible at its size (the contrast floor)."
+    },
+    {
+      "tokens": ["space.gap.*", "space.inset.*"],
+      "follows": [
+        "spacing.roles",
+        "spacing.definition",
+        "spacing.values",
+        "spacing.lands"
+      ],
+      "says": "Gaps and insets are the spacing roles; the definition answer sets the base step; the values answer sets the density, and so each use case's multiple of the base."
+    },
+    {
+      "tokens": ["size.row"],
+      "follows": ["spacing.roles", "spacing.values", "accessibility.values"],
+      "says": "Decided: a row is one default control tall in every scheme. A row holds controls, so a taller row only adds a gap around them, and a shorter one cuts them. The target size answer sets the control height; the roles answer says whether rows are a decision of their own, and the values answer sets the density they follow."
+    },
+    {
+      "tokens": ["radius.control"],
+      "follows": ["shape.values", "brand.q1", "content.q2"],
+      "says": "The control corner is a decision: the corner answer, the brand's feel (tone) and the density answer."
+    },
+    {
+      "tokens": ["radius.surface"],
+      "follows": ["shape.roles", "shape.count", "brand.q1"],
+      "says": "The surface corner is a decision: the roles and count answers give containers their own corner, so touching cards read as separate objects, and the brand's feel sets its size (tone)."
+    },
+    {
+      "tokens": ["radius.option"],
+      "follows": ["shape.roles", "shape.count", "brand.q1", "spacing.values"],
+      "says": "An option's corner is the surface corner minus the panel's padding (nesting), so it follows the surface's answers and the spacing answer."
+    },
+    {
+      "tokens": ["radius.element"],
+      "follows": ["shape.values", "brand.q1", "content.q2"],
+      "says": "A growing box takes the control corner, or the box corner when the control is a pill, so it follows the control corner's answers."
+    },
+    {
+      "tokens": ["radius.badge"],
+      "follows": ["shape.roles", "shape.values", "brand.q1"],
+      "says": "A badge takes the control corner unless the roles answer gives badges their own corner."
+    },
+    {
+      "tokens": ["border-width.default"],
+      "follows": ["elevation.definition", "accessibility.definition"],
+      "says": "The layering answer says whether lines separate groups; the contrast floor says how heavy a line must be to be seen."
+    },
+    {
+      "tokens": ["focus.ring.width"],
+      "follows": [
+        "accessibility.roles",
+        "elevation.definition",
+        "accessibility.definition"
+      ],
+      "says": "Focus is a state with its own look (roles answer); the ring is one step heavier than the default line, so it follows that line's answers too."
+    },
+    {
+      "tokens": ["focus.ring.offset"],
+      "follows": ["accessibility.roles"],
+      "says": "Focus is a state with its own look (roles answer); its gap is a fixed 2px in every scheme, for contrast: the page color between ring and control (W3C technique C40)."
+    },
+    {
+      "tokens": ["elevation.card", "elevation.overlay"],
+      "follows": ["elevation.roles", "elevation.values", "theming.values"],
+      "says": "The roles answer names the layers that rise, each one step up the scale; the values answer sets the size of a step."
+    },
+    {
+      "tokens": ["layer.*"],
+      "follows": ["elevation.lands"],
+      "says": "Decided: one layer order in every scheme, sticky < backdrop < modal < dropdown < toast < tooltip. The dropdown layer sits above the modal layer, so a menu or a select opened in a dialog shows. The lands answer says where layering is seen; no answer moves the order."
+    },
+    {
+      "tokens": ["motion.duration.feedback"],
+      "follows": ["motion.values", "motion.roles"],
+      "says": "The values answer names how fast feedback feels."
+    },
+    {
+      "tokens": ["motion.duration.*"],
+      "follows": ["motion.roles", "motion.count", "motion.lands"],
+      "says": "A speed exists because the roles answer names its job; the count answer sets how many speeds there are."
+    },
+    {
+      "tokens": ["motion.easing.*"],
+      "follows": ["motion.definition", "motion.roles"],
+      "says": "The definition answer sets the easing: a standard ease-out or a spring."
+    },
+    {
+      "tokens": ["size.hit-area"],
+      "follows": ["accessibility.values", "spacing.values"],
+      "says": "The target-size answer sets the hit area: 24px for a pointer, 44px for touch. A control drawn smaller keeps its size; its hit area grows past it. The density answer says how close neighbours sit."
+    },
+    {
+      "tokens": ["size.control.*"],
+      "follows": ["accessibility.values"],
+      "says": "The values answer sets the target size, and the default control height follows it; compact and large are steps on the control scale below and above the default."
+    },
+    {
+      "tokens": ["size.icon"],
+      "follows": ["iconography.values", "iconography.count"],
+      "says": "The values answer sets the icon size next to text; the count answer sets how many icon sizes exist."
+    },
+    {
+      "tokens": ["icon.stroke-width"],
+      "follows": ["iconography.definition"],
+      "says": "The definition answer sets the icon style, and it names the stroke width."
+    },
+    {
+      "tokens": ["color.surface.*"],
+      "follows": [
+        "elevation.roles",
+        "elevation.definition",
+        "color.definition",
+        "theming.values"
+      ],
+      "says": "A surface's step comes from the neutral ramp (the palette answer). The roles answer says what rises; the definition answer says if depth shows by tone or by lines; the modes answer sets the dark ladder."
+    },
+    {
+      "tokens": ["color.neutral.*"],
+      "follows": ["color.definition", "theming.values"],
+      "says": "A neutral step is a step of the neutral ramp (the palette answer); the modes answer sets the dark ramp."
+    },
+    {
+      "tokens": [
+        "color.border.default",
+        "color.border.strong",
+        "color.border.raised"
+      ],
+      "follows": [
+        "color.definition",
+        "elevation.definition",
+        "theming.values",
+        "accessibility.definition"
+      ],
+      "says": "A line's color is a neutral step (the palette answer). The definition answer says if lines separate groups; the modes answer sets the dark step; the contrast floor sets how strong a line that carries meaning is."
+    }
+  ],
+  "catalogue": {
+    "$ref": "grammar/components.json#/catalogue"
+  },
+  "anatomy": {
+    "description": "The parts layer: the jobs a part does for a person, as the questions it answers. A catalogue component that describes its parts gets an Anatomy reference page.",
+    "roles": [
+      {
+        "id": "containment",
+        "label": "Containment",
+        "ask": "What holds this?"
+      },
+      {
+        "id": "layering",
+        "label": "Layering",
+        "ask": "What sits on top?"
+      },
+      {
+        "id": "hierarchy",
+        "label": "Hierarchy",
+        "ask": "What do you read first?"
+      },
+      {
+        "id": "readability",
+        "label": "Readability",
+        "ask": "Can you read it?"
+      },
+      {
+        "id": "emphasis",
+        "label": "Emphasis",
+        "ask": "Where does the eye go?"
+      },
+      {
+        "id": "meaning",
+        "label": "Meaning",
+        "ask": "What state is it in?"
+      },
+      {
+        "id": "affordance",
+        "label": "Affordance",
+        "ask": "Can you act on it?"
+      },
+      {
+        "id": "feedback",
+        "label": "Feedback",
+        "ask": "Did it respond?"
+      },
+      {
+        "id": "focus",
+        "label": "Focus",
+        "ask": "Where is the keyboard?"
+      },
+      {
+        "id": "grouping",
+        "label": "Grouping",
+        "ask": "What belongs together?"
+      },
+      {
+        "id": "reach",
+        "label": "Reach",
+        "ask": "Can you hit it?"
+      }
+    ]
+  },
+  "mapping": [
+    {
+      "property": "font-size",
+      "title": "Font size",
+      "scope": "typography",
+      "question": "typography.values",
+      "tokens": ["type.*.font-size"],
+      "rule": "size = base × ratio^step; display, title and heading snap to the 4px grid, other text rounds to whole px; set in rem, so text grows with the reader",
+      "jobs": [
+        {
+          "id": "body-size",
+          "title": "Body size",
+          "how": "Visual acuity → Body text sits where long reading stays effortless for this audience."
+        },
+        {
+          "id": "other-sizes",
+          "title": "Other sizes",
+          "how": "follows body size: size(n) = body × ratio^n, rounded to whole px",
+          "also": [
+            "Weber's law → A ratio keeps each step equally easy to notice at any size."
+          ]
+        },
+        {
+          "id": "smallest-text",
+          "title": "Smallest text (dense data)",
+          "how": "Visual acuity → 12px resolves at desk distance; dense data trades size for rows."
+        },
+        {
+          "id": "contrast-floor-by-size",
+          "title": "Contrast floor by size",
+          "how": "Contrast sensitivity → From 24px, or 18.66px bold, text needs 3:1 instead of 4.5:1."
+        }
+      ],
+      "roles": [
+        {
+          "id": "body-size",
+          "role": "the body size",
+          "tokens": ["type.body.font-size"],
+          "jobs": ["body-size"],
+          "to": "set the size every other text steps from",
+          "gets": "long reading stays effortless"
+        },
+        {
+          "id": "heading-size",
+          "role": "a heading size",
+          "tokens": ["type.title.font-size", "type.heading.font-size"],
+          "jobs": ["other-sizes", "contrast-floor-by-size"],
+          "to": "rank titles and sections above the text by size",
+          "gets": "people see the order of a page before they read it"
+        },
+        {
+          "id": "display-size",
+          "role": "the display size",
+          "tokens": ["type.display.font-size"],
+          "jobs": ["other-sizes", "contrast-floor-by-size"],
+          "to": "give the one largest line on a page its own step",
+          "gets": "the key line or number is seen first",
+          "always_on": {
+            "why": "every scheme's type scale gives the display line a step of its own",
+            "shaped_by": [
+              "typography.roles",
+              "typography.count",
+              "typography.values"
+            ]
+          }
+        },
+        {
+          "id": "small-text-size",
+          "role": "a label or caption size",
+          "tokens": ["type.label.font-size", "type.caption.font-size"],
+          "jobs": ["other-sizes", "smallest-text"],
+          "to": "let names and secondary text step back from the body",
+          "gets": "labels and hints stay readable but quiet"
+        },
+        {
+          "id": "data-size",
+          "role": "the data size",
+          "tokens": ["type.data.font-size"],
+          "jobs": ["other-sizes", "smallest-text"],
+          "to": "set numbers and values on a step of the scale",
+          "gets": "values read at a size the scale chose",
+          "always_on": {
+            "why": "every scheme's type scale gives values a step of their own",
+            "shaped_by": [
+              "typography.roles",
+              "typography.count",
+              "typography.values"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "property": "line-height",
+      "title": "Line height",
+      "scope": "typography",
+      "question": "typography.definition",
+      "tokens": ["type.*.line-height"],
+      "rule": "line height = the ratio of the role's line kind (tight, snug or open) × its size; a kind with a grid snaps the line box to that grid",
+      "jobs": [
+        {
+          "id": "open",
+          "title": "Open (body, data, captions)",
+          "how": "Return sweep → Open leading lets the eye land on the right next line."
+        },
+        {
+          "id": "tight",
+          "title": "Tight (headings, labels)",
+          "how": "Proximity → Heading lines closer than the space around them read as one unit."
+        },
+        {
+          "id": "snug",
+          "title": "Snug (short text that wraps)",
+          "how": "Return sweep → Snug leading keeps a short block compact, with room enough to land on the next line."
+        },
+        {
+          "id": "follow-the-size",
+          "title": "Follow the size",
+          "how": "follows typography.definition: line height = size × the role kind's ratio"
+        },
+        {
+          "id": "survive-user-spacing",
+          "title": "Survive user spacing",
+          "how": "follows text content: text box height = its content; no fixed heights"
+        }
+      ],
+      "roles": [
+        {
+          "id": "heading-lines",
+          "role": "heading lines",
+          "tokens": [
+            "type.display.line-height",
+            "type.title.line-height",
+            "type.heading.line-height"
+          ],
+          "jobs": ["tight", "open", "follow-the-size"],
+          "to": "hold the lines of a heading together",
+          "gets": "a heading that wraps still reads as one unit"
+        },
+        {
+          "id": "label-lines",
+          "role": "label lines",
+          "tokens": ["type.label.line-height"],
+          "jobs": [
+            "tight",
+            "snug",
+            "open",
+            "follow-the-size",
+            "survive-user-spacing"
+          ],
+          "to": "keep a label close to the thing it names",
+          "gets": "a label stays with its field, even when it wraps"
+        },
+        {
+          "id": "text-lines",
+          "role": "lines of running text",
+          "tokens": [
+            "type.body.line-height",
+            "type.caption.line-height",
+            "type.data.line-height"
+          ],
+          "jobs": [
+            "open",
+            "snug",
+            "tight",
+            "follow-the-size",
+            "survive-user-spacing"
+          ],
+          "to": "let the eye find the next line",
+          "gets": "people keep their place in text that wraps"
+        }
+      ]
+    },
+    {
+      "property": "letter-spacing",
+      "title": "Letter spacing",
+      "scope": "typography",
+      "question": "typography.definition",
+      "tokens": ["type.*.letter-spacing"],
+      "rule": "letter spacing = extra space for uppercase labels only",
+      "jobs": [
+        {
+          "id": "uppercase-labels",
+          "title": "Uppercase labels",
+          "how": "Crowding → 5–12% extra space keeps capitals from crowding each other."
+        }
+      ]
+    },
+    {
+      "property": "font-weight",
+      "title": "Font weight",
+      "scope": "typography",
+      "question": "typography.count",
+      "tokens": ["type.*.font-weight"],
+      "rule": "weight shows rank, within the weights the typeface draws, and stays legible at its size",
+      "jobs": [
+        {
+          "id": "rank-the-roles",
+          "title": "Rank the roles",
+          "how": "Visual weight → Pair weight with size, so rank shows where sizes are close."
+        },
+        {
+          "id": "weights-the-family-draws",
+          "title": "Weights the family draws",
+          "how": "follows brand.q3 (typeface): weight steps = the family's drawn weights"
+        },
+        {
+          "id": "legible-at-small-sizes",
+          "title": "Legible at small sizes",
+          "how": "Visual acuity → Avoid thin weights at small sizes, where hairlines break up."
+        }
+      ],
+      "roles": [
+        {
+          "id": "heading-weight",
+          "role": "a heading weight",
+          "tokens": [
+            "type.display.font-weight",
+            "type.title.font-weight",
+            "type.heading.font-weight"
+          ],
+          "jobs": ["rank-the-roles", "weights-the-family-draws"],
+          "to": "show rank where sizes are close",
+          "gets": "headings stand out even one step above the text"
+        },
+        {
+          "id": "text-weight",
+          "role": "a text weight",
+          "tokens": [
+            "type.body.font-weight",
+            "type.label.font-weight",
+            "type.caption.font-weight",
+            "type.data.font-weight"
+          ],
+          "jobs": [
+            "rank-the-roles",
+            "legible-at-small-sizes",
+            "weights-the-family-draws"
+          ],
+          "to": "keep text legible at its size and below the headings in rank",
+          "gets": "small text keeps its strokes and its place in the order"
+        }
+      ]
+    },
+    {
+      "property": "color-step",
+      "title": "Color step",
+      "scope": "color",
+      "question": "color.definition",
+      "tokens": [
+        "color.neutral.*",
+        "color.text.primary",
+        "color.text.secondary",
+        "color.text.muted",
+        "color.text.link",
+        "color.text.inverse",
+        "color.text.on-action",
+        "color.text.on-danger",
+        "color.border.default",
+        "color.border.strong",
+        "color.action.*.hover",
+        "color.text.on-light",
+        "color.text.on-dark"
+      ],
+      "jobs": [
+        {
+          "id": "text-step",
+          "title": "Text step",
+          "how": "Luminance contrast → Text steps are picked by contrast with their surface, never by hue.",
+          "also": [
+            "follows accessibility.definition: first step with 4.5:1 (AA) or 7:1 (AAA) on its surface"
+          ]
+        },
+        {
+          "id": "control-edge-and-graphics",
+          "title": "Control edge and graphics",
+          "how": "follows accessibility.definition: first step with 3:1 against its neighbours"
+        },
+        {
+          "id": "hover-and-pressed",
+          "title": "Hover and pressed",
+          "how": "follows the resting step: hover and pressed move along the same ramp"
+        },
+        {
+          "id": "minimum-step-gap",
+          "title": "Minimum step gap",
+          "how": "Perceptual uniformity → A minimum OKLCH lightness gap keeps two steps from looking alike."
+        },
+        {
+          "id": "step-curve-convention",
+          "title": "Step curve convention",
+          "how": "follows accessibility.definition: 400 steps apart = 3:1, 500 = 4.5:1, 700 = 7:1",
+          "also": [
+            "Weber's law → Tight end steps give subtle tints; wide middle steps keep fills distinct."
+          ]
+        },
+        {
+          "id": "second-contrast-check",
+          "title": "Second contrast check",
+          "how": "Contrast sensitivity → APCA weighs size, weight and polarity; the WCAG 2 ratio does not."
+        }
+      ],
+      "roles": [
+        {
+          "id": "neutral-step",
+          "role": "a step of the neutral ramp",
+          "tokens": ["color.neutral.*"],
+          "jobs": ["step-curve-convention", "minimum-step-gap"],
+          "to": "give surfaces, lines and text one gray ramp to pick steps from",
+          "gets": "every gray in the product comes from one ramp, so no two grays clash"
+        },
+        {
+          "id": "page-text",
+          "role": "text on the page's own surfaces",
+          "tokens": [
+            "color.text.primary",
+            "color.text.secondary",
+            "color.text.muted",
+            "color.text.link"
+          ],
+          "jobs": ["text-step"],
+          "to": "keep words readable on every surface of the page",
+          "gets": "people read each line without strain"
+        },
+        {
+          "id": "text-on-fill",
+          "role": "the text on a filled color",
+          "tokens": [
+            "color.text.inverse",
+            "color.text.on-action",
+            "color.text.on-danger",
+            "color.text.on-light",
+            "color.text.on-dark"
+          ],
+          "jobs": ["text-step"],
+          "to": "keep a label readable on the fill it sits on",
+          "gets": "a label on a button or a banner reads as clearly as body text"
+        },
+        {
+          "id": "line",
+          "role": "a line or a control edge",
+          "tokens": ["color.border.default", "color.border.strong"],
+          "jobs": ["control-edge-and-graphics"],
+          "to": "show where a control or a group ends",
+          "gets": "people find the edge of each field and each group"
+        },
+        {
+          "id": "hover",
+          "role": "an action on hover",
+          "tokens": ["color.action.*.hover"],
+          "jobs": ["hover-and-pressed"],
+          "to": "show that the pointer is on an action",
+          "gets": "people see what they will press before they press it"
+        }
+      ]
+    },
+    {
+      "property": "chroma",
+      "title": "Chroma",
+      "scope": "color",
+      "question": "color.values",
+      "tokens": ["color.action.*.@"],
+      "jobs": [
+        {
+          "id": "main-action",
+          "title": "Main action",
+          "how": "Pre-attentive pop-out → High chroma on few elements finds them; overuse cancels it."
+        },
+        {
+          "id": "chroma-curve",
+          "title": "Chroma curve",
+          "how": "follows color.values: chroma per step follows the muted, balanced or vivid curve"
+        }
+      ],
+      "roles": [
+        {
+          "id": "action-fill",
+          "role": "the fill of an action",
+          "tokens": ["color.action.*.@"],
+          "jobs": ["main-action", "chroma-curve"],
+          "to": "make the action of a view easy to find",
+          "gets": "people find the next step at a glance"
+        }
+      ]
+    },
+    {
+      "property": "category-color",
+      "title": "Category color",
+      "scope": "color",
+      "question": "color.roles",
+      "tokens": ["color.category.*.@", "color.category.*.subtle"],
+      "jobs": [
+        {
+          "id": "hue-set",
+          "title": "Hue set",
+          "how": "follows brand hue: hues = brand hue + the scheme's harmony angles",
+          "also": [
+            "Hue harmony → Set angles keep a chart inside the brand's color family."
+          ]
+        },
+        {
+          "id": "tell-apart",
+          "title": "Tell apart",
+          "how": "Pre-attentive pop-out → A hue no other series uses lets the eye find a series at once."
+        },
+        {
+          "id": "lightness-steps",
+          "title": "Lightness steps (accessible first)",
+          "how": "Redundant coding → A lightness step keeps pairs apart when hue fails."
+        },
+        {
+          "id": "color-difference",
+          "title": "Color difference",
+          "how": "follows accent and status colors: ΔE ≥ threshold in 4 vision modes; measured, not set"
+        },
+        {
+          "id": "dashes-and-patterns",
+          "title": "Dashes and patterns",
+          "how": "Redundant coding → A dash and a pattern separate series without any color."
+        }
+      ],
+      "roles": [
+        {
+          "id": "category-mark",
+          "role": "a category mark",
+          "tokens": ["color.category.*.@"],
+          "jobs": ["hue-set", "tell-apart"],
+          "to": "tell series and tags apart with no meaning attached",
+          "gets": "people match a series to its legend at once",
+          "always_on": {
+            "why": "a design system ships category colors for the products teams build",
+            "shaped_by": ["color.definition", "accessibility.definition"]
+          }
+        },
+        {
+          "id": "category-tint",
+          "role": "a category tint",
+          "tokens": ["color.category.*.subtle"],
+          "jobs": ["hue-set", "tell-apart"],
+          "to": "group a tag or a block by color at low weight",
+          "gets": "tags stay quiet beside the content",
+          "always_on": {
+            "why": "a design system ships category colors for the products teams build",
+            "shaped_by": ["color.definition", "accessibility.definition"]
+          }
+        }
+      ]
+    },
+    {
+      "property": "status-color",
+      "title": "Status color",
+      "scope": "color",
+      "question": "color.lands",
+      "tokens": [
+        "color.status.*.@",
+        "color.status.*.subtle",
+        "color.text.info-on-light",
+        "color.text.info-on-dark",
+        "color.text.success-on-light",
+        "color.text.success-on-dark",
+        "color.text.warning-on-light",
+        "color.text.warning-on-dark",
+        "color.text.danger-on-light",
+        "color.text.danger-on-dark"
+      ],
+      "jobs": [
+        {
+          "id": "convention-hue",
+          "title": "Convention hue",
+          "how": "Learned convention → Red for danger and green for success register before the word."
+        },
+        {
+          "id": "second-cue",
+          "title": "Second cue",
+          "how": "Redundant coding → An icon or a word carries status when hue fails.",
+          "also": [
+            "follows accessibility.count: cues = color + word, or color + icon + word"
+          ]
+        },
+        {
+          "id": "status-steps",
+          "title": "Status steps",
+          "how": "follows color-step: status steps meet the text and edge contrast rules"
+        }
+      ],
+      "roles": [
+        {
+          "id": "status-mark",
+          "role": "a status mark",
+          "tokens": ["color.status.*.@"],
+          "jobs": ["convention-hue", "second-cue"],
+          "to": "show the state of something before the word is read",
+          "gets": "people see the risk at once, and an icon or a word carries it when hue fails"
+        },
+        {
+          "id": "status-tint",
+          "role": "the fill behind a status message",
+          "tokens": ["color.status.*.subtle"],
+          "jobs": ["convention-hue", "status-steps"],
+          "to": "mark the area of a message with its status",
+          "gets": "a banner reads as info, success, warning or danger at a glance"
+        },
+        {
+          "id": "status-text",
+          "role": "status text on its own tint",
+          "tokens": [
+            "color.text.info-on-light",
+            "color.text.info-on-dark",
+            "color.text.success-on-light",
+            "color.text.success-on-dark",
+            "color.text.warning-on-light",
+            "color.text.warning-on-dark",
+            "color.text.danger-on-light",
+            "color.text.danger-on-dark"
+          ],
+          "jobs": ["status-steps"],
+          "to": "keep status text readable on its tint",
+          "gets": "the words of a message read as clearly as body text"
+        }
+      ]
+    },
+    {
+      "property": "base-step",
+      "title": "Base step",
+      "scope": "spacing",
+      "question": "spacing.definition",
+      "tokens": [],
+      "jobs": [
+        {
+          "id": "shared-lines",
+          "title": "Shared lines",
+          "how": "Good continuation → One base step puts edges on shared lines, so layouts read ordered."
+        },
+        {
+          "id": "density",
+          "title": "Density",
+          "how": "Proximity → A smaller step fits more, until groups stop separating."
+        },
+        {
+          "id": "units",
+          "title": "Units",
+          "how": "follows the user's text size: text-bound values in rem; drawn detail in px"
+        }
+      ]
+    },
+    {
+      "property": "gap-inset-and-padding",
+      "title": "Gap, inset and padding",
+      "scope": "spacing",
+      "question": "spacing.values",
+      "tokens": ["space.gap.*", "space.inset.*", "component-spacing-map.*"],
+      "rule": "gap or inset = the spacing base × the multiple of its use case (the base is 4px for small steps, 8px for big ones); a component spacing step = 4px × its multiplier × the rhythm, rounded to 4px, at most 64px",
+      "jobs": [
+        {
+          "id": "gap-inside-a-group",
+          "title": "Gap inside a group",
+          "how": "follows base step: gap.default = base × k; k grows from compact to spacious"
+        },
+        {
+          "id": "gap-between-groups",
+          "title": "Gap between groups",
+          "how": "Proximity → The gap between groups is clearly larger than the gap inside one."
+        },
+        {
+          "id": "control-and-cell-inset",
+          "title": "Control and cell inset",
+          "how": "follows base step: inset = base × k, sized to the label's line height"
+        },
+        {
+          "id": "container-padding",
+          "title": "Container padding",
+          "how": "Common region → Content sits nearer its own edge than the next box."
+        },
+        {
+          "id": "inside-a-component",
+          "title": "Inside a component",
+          "how": "follows spacing.values: map step = 4px × multiplier × the rhythm; x1 and x2 hold still, so rows stay tight"
+        }
+      ],
+      "roles": [
+        {
+          "id": "item-gap",
+          "role": "the gap inside a group",
+          "tokens": ["space.gap.tight", "space.gap.default"],
+          "jobs": ["gap-inside-a-group"],
+          "to": "keep the parts of one group together",
+          "gets": "people see which things belong together"
+        },
+        {
+          "id": "group-gap",
+          "role": "the gap between groups",
+          "tokens": ["space.gap.group", "space.gap.section"],
+          "jobs": ["gap-between-groups", "gap-inside-a-group"],
+          "to": "set one group or section apart from the next",
+          "gets": "people see where one group ends and the next begins"
+        },
+        {
+          "id": "inset",
+          "role": "the inset inside a control or a cell",
+          "tokens": ["space.inset.control-x", "space.inset.cell-x"],
+          "jobs": ["control-and-cell-inset"],
+          "to": "give a label room inside its box",
+          "gets": "a label never touches the edge of its control or cell"
+        },
+        {
+          "id": "container-padding",
+          "role": "the padding of a container",
+          "tokens": ["space.inset.container"],
+          "jobs": ["container-padding"],
+          "to": "keep content nearer its own edge than the next box",
+          "gets": "content reads as part of its own box"
+        },
+        {
+          "id": "component-step",
+          "role": "a spacing step inside a component",
+          "tokens": ["component-spacing-map.*"],
+          "jobs": [
+            "inside-a-component",
+            "gap-inside-a-group",
+            "control-and-cell-inset"
+          ],
+          "to": "space the parts inside one component on one rhythm",
+          "gets": "every component spaces its parts the same way"
+        }
+      ]
+    },
+    {
+      "property": "row-height",
+      "title": "Row height",
+      "scope": "spacing",
+      "question": "spacing.roles",
+      "tokens": ["size.row"],
+      "rule": "row height = the default control height on the scheme's control scale",
+      "jobs": [
+        {
+          "id": "default-row",
+          "title": "Default row",
+          "how": "follows size.control.default: row = control default, unless the scheme sets its own"
+        },
+        {
+          "id": "compact-row",
+          "title": "Compact row (scanning)",
+          "how": "Working memory → Short rows put more records in view, so comparison needs no scroll."
+        },
+        {
+          "id": "stay-on-the-row",
+          "title": "Stay on the row",
+          "how": "Good continuation → A clear row band leads the eye along one record."
+        },
+        {
+          "id": "row-as-target",
+          "title": "Row as target",
+          "how": "follows hit area: a clickable row meets the scheme's minimum target"
+        }
+      ],
+      "roles": [
+        {
+          "id": "row",
+          "role": "a table row",
+          "tokens": ["size.row"],
+          "jobs": [
+            "default-row",
+            "stay-on-the-row",
+            "compact-row",
+            "row-as-target"
+          ],
+          "to": "keep the eye on one record",
+          "gets": "people follow one record across a table",
+          "always_on": {
+            "why": "every scheme ships a table row, and a scheme without row heights takes the default control height",
+            "shaped_by": [
+              "spacing.roles",
+              "spacing.values",
+              "accessibility.values"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "property": "control-corner",
+      "title": "Control corner",
+      "scope": "shape",
+      "question": "shape.values",
+      "tokens": ["radius.control"],
+      "jobs": [
+        {
+          "id": "mark-controls",
+          "title": "Mark controls",
+          "how": "Similarity → One corner per kind makes controls a family the eye spots."
+        },
+        {
+          "id": "tone",
+          "title": "Tone",
+          "how": "Curvature preference → Rounder controls read softer; the brand words are convention."
+        }
+      ],
+      "roles": [
+        {
+          "id": "control-corner",
+          "role": "the control corner",
+          "tokens": ["radius.control"],
+          "jobs": ["mark-controls", "tone"],
+          "to": "mark every control as one family",
+          "gets": "people spot what they can press or type in"
+        }
+      ]
+    },
+    {
+      "property": "surface-corner",
+      "title": "Surface corner",
+      "scope": "shape",
+      "question": "shape.roles",
+      "tokens": ["radius.surface"],
+      "jobs": [
+        {
+          "id": "object-or-cell",
+          "title": "Object or cell",
+          "how": "Uniform connectedness → Rounded surfaces read as separate objects; square ones tile."
+        }
+      ],
+      "roles": [
+        {
+          "id": "surface-corner",
+          "role": "the surface corner",
+          "tokens": ["radius.surface"],
+          "jobs": ["object-or-cell"],
+          "to": "show whether a surface is an object or a cell",
+          "gets": "cards and panels read as separate objects, or tile as one grid"
+        }
+      ]
+    },
+    {
+      "property": "option-element-and-badge-corners",
+      "title": "Option, element and badge corners",
+      "scope": "shape",
+      "question": "shape.roles",
+      "tokens": ["radius.badge", "radius.option", "radius.element"],
+      "jobs": [
+        {
+          "id": "option",
+          "title": "Option",
+          "how": "follows radius.surface: option = surface − panel padding − border, floor 0"
+        },
+        {
+          "id": "element",
+          "title": "Element",
+          "how": "follows radius.control: element = control; a moderate step if control is a pill"
+        },
+        {
+          "id": "badge",
+          "title": "Badge",
+          "how": "follows radius.control: badge = control, one step below, or pill"
+        },
+        {
+          "id": "nested-formula",
+          "title": "Nested formula",
+          "how": "follows radius.surface: outer = inner + padding + border; at 24px+ padding, own corner"
+        }
+      ],
+      "roles": [
+        {
+          "id": "option-corner",
+          "role": "the corner of an option in a menu",
+          "tokens": ["radius.option"],
+          "jobs": ["option", "nested-formula"],
+          "to": "keep an option's corner concentric with its menu",
+          "gets": "a highlighted option sits inside its menu as one shape"
+        },
+        {
+          "id": "element-corner",
+          "role": "the corner of a box inside a control",
+          "tokens": ["radius.element"],
+          "jobs": ["element"],
+          "to": "keep a box that grows in the control's corner family",
+          "gets": "inputs and boxes that grow look like the controls beside them"
+        },
+        {
+          "id": "badge-corner",
+          "role": "the badge corner",
+          "tokens": ["radius.badge"],
+          "jobs": ["badge"],
+          "to": "set a badge's corner from the control corner, or give it its own",
+          "gets": "badges belong to the same shape family as the controls",
+          "always_on": {
+            "why": "every scheme ships badges, and the roles answer decides whether the badge corner is its own or the control's",
+            "shaped_by": ["shape.roles", "shape.values"]
+          }
+        }
+      ]
+    },
+    {
+      "property": "line-width",
+      "title": "Line width",
+      "scope": "elevation",
+      "question": "elevation.definition",
+      "tokens": ["border-width.default"],
+      "jobs": [
+        {
+          "id": "default-line",
+          "title": "Default line",
+          "how": "Common region → Where lines group, the line must show; where space groups, it stays thin."
+        },
+        {
+          "id": "control-edge",
+          "title": "Control edge",
+          "how": "follows color-step (edge): a control's only edge takes the 3:1 edge step"
+        },
+        {
+          "id": "selected-and-invalid",
+          "title": "Selected and invalid",
+          "how": "Redundant coding → A thicker or colored edge adds a cue besides hue."
+        }
+      ],
+      "roles": [
+        {
+          "id": "line-width",
+          "role": "the width of a default line",
+          "tokens": ["border-width.default"],
+          "jobs": ["default-line", "control-edge", "selected-and-invalid"],
+          "to": "show a line where lines group, and keep it thin where space groups",
+          "gets": "dividers and edges show where they must, without heavy boxes",
+          "always_on": {
+            "why": "every scheme draws dividers and control edges, and the layering answer decides how much work lines do",
+            "shaped_by": ["elevation.definition", "accessibility.definition"]
+          }
+        }
+      ]
+    },
+    {
+      "property": "shadow",
+      "title": "Shadow",
+      "scope": "elevation",
+      "question": "elevation.count",
+      "tokens": ["elevation.*"],
+      "jobs": [
+        {
+          "id": "depth-order",
+          "title": "Depth order",
+          "how": "Light from above → A larger offset and blur read as a higher layer."
+        },
+        {
+          "id": "separate-same-color-surfaces",
+          "title": "Separate same-color surfaces",
+          "how": "Figure and ground → A shade makes a same-color card the figure on its ground."
+        }
+      ],
+      "roles": [
+        {
+          "id": "card-shadow",
+          "role": "the shadow of a card",
+          "tokens": ["elevation.card"],
+          "jobs": ["separate-same-color-surfaces", "depth-order"],
+          "to": "lift a card off a ground of the same color",
+          "gets": "a card reads as one object on its page",
+          "always_on": {
+            "why": "every scheme ships a card layer, and the roles answer decides whether it casts a shadow",
+            "shaped_by": ["elevation.roles", "elevation.values"]
+          }
+        },
+        {
+          "id": "overlay-shadow",
+          "role": "the shadow of a floating layer",
+          "tokens": ["elevation.overlay"],
+          "jobs": ["depth-order", "separate-same-color-surfaces"],
+          "to": "set a menu, popover or dialog above the page",
+          "gets": "people see what floats and what it covers",
+          "always_on": {
+            "why": "every scheme ships a floating layer, and the roles answer decides whether it casts a shadow",
+            "shaped_by": ["elevation.roles", "elevation.values"]
+          }
+        }
+      ]
+    },
+    {
+      "property": "surface-lightness",
+      "title": "Surface lightness",
+      "scope": "elevation",
+      "question": "elevation.roles",
+      "tokens": [
+        "color.surface.canvas",
+        "color.surface.default",
+        "color.surface.raised",
+        "color.surface.floating",
+        "color.surface.sunken",
+        "color.surface.inverse",
+        "color.border.raised"
+      ],
+      "jobs": [
+        {
+          "id": "lightness-ladder",
+          "title": "Lightness ladder",
+          "how": "follows surface.default: sunken < default < raised < floating, one step each",
+          "also": [
+            "Lit surfaces → In dark mode, each higher surface is one step lighter."
+          ]
+        },
+        {
+          "id": "dark-raised-edge",
+          "title": "Dark raised edge",
+          "how": "Luminance contrast → A 1px light ring draws the edge a dark shadow cannot."
+        },
+        {
+          "id": "dark-mode-shadow",
+          "title": "Dark-mode shadow",
+          "how": "follows shadow: dark mode keeps shadows on floating layers only"
+        }
+      ],
+      "roles": [
+        {
+          "id": "surface-ladder",
+          "role": "a rung of the surface ladder",
+          "tokens": [
+            "color.surface.canvas",
+            "color.surface.default",
+            "color.surface.raised",
+            "color.surface.floating",
+            "color.surface.sunken"
+          ],
+          "jobs": ["lightness-ladder"],
+          "to": "show what sits above what by lightness",
+          "gets": "people see the layers of a view without extra lines"
+        },
+        {
+          "id": "inverse-surface",
+          "role": "the reversed surface for short messages",
+          "tokens": ["color.surface.inverse"],
+          "jobs": ["lightness-ladder"],
+          "to": "set a short message apart from the page",
+          "gets": "a toast or a tooltip stands out from the page"
+        },
+        {
+          "id": "raised-edge",
+          "role": "the edge of a raised surface",
+          "tokens": ["color.border.raised"],
+          "jobs": ["dark-raised-edge"],
+          "to": "draw the edge of a raised surface where a shadow does not show",
+          "gets": "menus keep their shape in dark mode"
+        }
+      ]
+    },
+    {
+      "property": "layer-order-and-scrim",
+      "title": "Layer order and scrim",
+      "scope": "elevation",
+      "question": "elevation.lands",
+      "tokens": ["layer.*", "color.surface.scrim"],
+      "rule": "layer order = sticky < backdrop < modal < dropdown < toast < tooltip, the same in every scheme; the scrim fills the backdrop layer",
+      "jobs": [
+        {
+          "id": "layer-order",
+          "title": "Layer order",
+          "how": "follows layer order: sticky < backdrop < modal < dropdown < toast < tooltip; dropdown sits above modal, so a menu opened in a dialog shows"
+        },
+        {
+          "id": "scrim",
+          "title": "Scrim",
+          "how": "Figure and ground → A dim layer behind a modal makes the dialog the figure.",
+          "also": [
+            "follows surface ladder: scrim darkness comes from the scheme's surface ladder"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "layer-order",
+          "role": "a layer's place in the stack order",
+          "tokens": [
+            "layer.sticky",
+            "layer.backdrop",
+            "layer.modal",
+            "layer.dropdown",
+            "layer.toast",
+            "layer.tooltip"
+          ],
+          "jobs": ["layer-order"],
+          "to": "put each layer above every layer it can open over",
+          "gets": "a menu, a toast or a tooltip is never hidden behind what it opened over",
+          "always_on": {
+            "why": "every scheme stacks the same layers in the same order, and the lands answer says where layering is seen",
+            "shaped_by": ["elevation.lands"]
+          }
+        },
+        {
+          "id": "scrim",
+          "role": "the layer behind a modal",
+          "tokens": ["color.surface.scrim"],
+          "jobs": ["scrim"],
+          "to": "dim the page behind a dialog",
+          "gets": "the dialog is the one thing to act on"
+        }
+      ]
+    },
+    {
+      "property": "motion-family",
+      "title": "Motion family",
+      "scope": "motion",
+      "question": "motion.roles",
+      "tokens": ["motion.duration.*"],
+      "jobs": [
+        {
+          "id": "productive",
+          "title": "Productive",
+          "how": "Response-time limits → Productive motion confirms the action and gets out of the way."
+        },
+        {
+          "id": "expressive",
+          "title": "Expressive",
+          "how": "Motion capture → Expressive motion draws the eye, so it is kept for brand moments."
+        }
+      ],
+      "roles": [
+        {
+          "id": "panel-time",
+          "role": "the time a panel takes to open",
+          "tokens": ["motion.duration.panels"],
+          "jobs": ["productive", "expressive"],
+          "to": "let the eye follow a panel from its trigger to its place",
+          "gets": "people see where a menu or dialog comes from",
+          "always_on": {
+            "why": "every scheme opens panels, and with one speed a panel takes the feedback time",
+            "shaped_by": ["motion.roles", "motion.count", "motion.values"]
+          }
+        },
+        {
+          "id": "exit-time",
+          "role": "the time a closing layer takes",
+          "tokens": ["motion.duration.exit"],
+          "jobs": ["productive", "expressive"],
+          "to": "clear a closing layer out of the way fast",
+          "gets": "people get back to their work at once"
+        },
+        {
+          "id": "hero-time",
+          "role": "the time a launch moment takes",
+          "tokens": ["motion.duration.hero"],
+          "jobs": ["expressive", "productive"],
+          "to": "give a brand moment room to be seen",
+          "gets": "a launch moment draws the eye once"
+        }
+      ]
+    },
+    {
+      "property": "duration",
+      "title": "Duration",
+      "scope": "motion",
+      "question": "motion.values",
+      "tokens": ["motion.duration.feedback"],
+      "jobs": [
+        {
+          "id": "feedback",
+          "title": "Feedback",
+          "how": "Response-time limits → At 150ms or less, feedback still feels caused by the click."
+        },
+        {
+          "id": "panels",
+          "title": "Panels",
+          "how": "Object constancy → Up to 300ms lets the eye track a panel from origin to place."
+        },
+        {
+          "id": "expressive-moves",
+          "title": "Expressive moves",
+          "how": "follows panel duration: expressive ≤ 500ms, the step above panels"
+        }
+      ],
+      "roles": [
+        {
+          "id": "feedback-time",
+          "role": "the time feedback takes",
+          "tokens": ["motion.duration.feedback"],
+          "jobs": ["feedback"],
+          "to": "confirm an action while it still feels caused by the click",
+          "gets": "people see each action land and never wait for it"
+        }
+      ]
+    },
+    {
+      "property": "easing",
+      "title": "Easing",
+      "scope": "motion",
+      "question": "motion.definition",
+      "tokens": ["motion.easing.*"],
+      "jobs": [
+        {
+          "id": "enter",
+          "title": "Enter",
+          "how": "Physical motion → An arriving element decelerates to rest: ease-out."
+        },
+        {
+          "id": "exit",
+          "title": "Exit",
+          "how": "follows feedback duration: productive: ease-out ~150ms; expressive: ease-in off-screen",
+          "also": [
+            "Response-time limits → A strong ease-out does most of the move at once; it feels instant."
+          ]
+        },
+        {
+          "id": "transition",
+          "title": "Transition",
+          "how": "Object constancy → An ease-in-out keeps the element trackable from start to end."
+        },
+        {
+          "id": "emphasize",
+          "title": "Emphasize",
+          "how": "Motion capture → Overshoot draws the eye, so only the emphasize move uses it."
+        }
+      ],
+      "roles": [
+        {
+          "id": "transition-ease",
+          "role": "the easing of a change in place",
+          "tokens": ["motion.easing.standard"],
+          "jobs": ["transition"],
+          "to": "keep an element trackable while its state changes",
+          "gets": "people see a hover, a press or a toggle as one move"
+        },
+        {
+          "id": "enter-ease",
+          "role": "the easing of a layer that appears",
+          "tokens": ["motion.easing.enter"],
+          "jobs": ["enter"],
+          "to": "bring an arriving layer to rest",
+          "gets": "a menu or dialog settles where people expect it"
+        },
+        {
+          "id": "exit-ease",
+          "role": "the easing of a layer that leaves",
+          "tokens": ["motion.easing.exit", "motion.easing.exit-offscreen"],
+          "jobs": ["exit"],
+          "to": "move a closing layer out of the way at once",
+          "gets": "a closing layer never holds people up"
+        },
+        {
+          "id": "emphasize-ease",
+          "role": "the easing of a moment that calls for attention",
+          "tokens": ["motion.easing.emphasize"],
+          "jobs": ["emphasize"],
+          "to": "draw the eye to one moment, such as a success",
+          "gets": "people notice the moment that matters",
+          "always_on": {
+            "why": "every scheme names an emphasize move, and only the expressive family lets it overshoot",
+            "shaped_by": ["motion.roles", "motion.definition"]
+          }
+        }
+      ]
+    },
+    {
+      "property": "motion-safety",
+      "title": "Motion safety",
+      "scope": "motion",
+      "question": "motion.lands",
+      "tokens": [],
+      "jobs": [
+        {
+          "id": "reduced-motion",
+          "title": "Reduced motion",
+          "how": "Vestibular response → Remove travel and scale; fades and color changes stay."
+        },
+        {
+          "id": "frequency-gate",
+          "title": "Frequency gate",
+          "how": "Habituation → No motion on keyboard actions or actions used 100+ times a day."
+        }
+      ]
+    },
+    {
+      "property": "icon-size",
+      "title": "Icon size",
+      "scope": "iconography",
+      "question": "iconography.values",
+      "tokens": ["size.icon", "size.icon.large"],
+      "rule": "icon size = a size the icon set is drawn for (16, 20 or 24px), at least one label line tall; large icon size = larger than size.icon, where the scheme has two sizes",
+      "jobs": [
+        {
+          "id": "match-the-label",
+          "title": "Match the label",
+          "how": "follows label line height: icon = label line height, or the next size step"
+        },
+        {
+          "id": "recognize",
+          "title": "Recognize",
+          "how": "Optical size → Use icons near the grid sizes they are drawn for: 16, 20 or 24px."
+        },
+        {
+          "id": "meaningful-icon",
+          "title": "Meaningful icon",
+          "how": "follows color-step (edge): a meaningful icon takes a 3:1 step"
+        },
+        {
+          "id": "lead",
+          "title": "Lead a card",
+          "how": "follows size.icon: large icon > size.icon, so it leads a card and never sits beside text"
+        }
+      ],
+      "roles": [
+        {
+          "id": "icon",
+          "role": "the icon size next to text",
+          "tokens": ["size.icon"],
+          "jobs": ["match-the-label", "recognize", "meaningful-icon"],
+          "to": "set an icon on the same line as its label",
+          "gets": "an icon and its word read as one item"
+        },
+        {
+          "id": "icon-large",
+          "role": "the large icon size",
+          "tokens": ["size.icon.large"],
+          "jobs": ["lead"],
+          "to": "let an icon lead a card, a size above the icon beside text",
+          "gets": "the icon that leads a card stands apart from the icons beside words"
+        }
+      ]
+    },
+    {
+      "property": "icon-stroke",
+      "title": "Icon stroke",
+      "scope": "iconography",
+      "question": "iconography.definition",
+      "tokens": ["icon.stroke-width"],
+      "rule": "stroke width = the icon style's stroke on the icon set's 24px grid; it renders at stroke × icon size ÷ 24",
+      "jobs": [
+        {
+          "id": "one-family",
+          "title": "One family",
+          "how": "Similarity → One stroke, cap and join across the set make one family."
+        },
+        {
+          "id": "rendered-stroke",
+          "title": "Rendered stroke",
+          "how": "follows size.icon: rendered = stroke × icon size ÷ 24, never under 1px",
+          "also": [
+            "Visual acuity → Thinner rendered lines break up and lose contrast."
+          ]
+        },
+        {
+          "id": "stroke-by-text-weight",
+          "title": "Stroke by text weight",
+          "how": "follows text weight: 1.5px regular; 2px medium or semibold; 2.5px bold"
+        }
+      ],
+      "roles": [
+        {
+          "id": "icon-stroke",
+          "role": "the stroke of every icon",
+          "tokens": ["icon.stroke-width"],
+          "jobs": ["one-family", "rendered-stroke", "stroke-by-text-weight"],
+          "to": "draw every icon as one family",
+          "gets": "icons read as one set at every size"
+        }
+      ]
+    },
+    {
+      "property": "control-height",
+      "title": "Control height",
+      "scope": "accessibility",
+      "question": "accessibility.values",
+      "tokens": ["size.control.*", "size.hit-area"],
+      "rule": "default height = the target the scheme's main input needs; compact and large = the default ± a step of the control scale; hit area = 24px for a pointer, else 44px",
+      "jobs": [
+        {
+          "id": "default-height",
+          "title": "Default height",
+          "how": "Fitts's law → The default sets the target for the scheme's main input device."
+        },
+        {
+          "id": "compact",
+          "title": "Compact",
+          "how": "follows size.control.default: compact = one step below default on the control scale"
+        },
+        {
+          "id": "large",
+          "title": "Large",
+          "how": "follows size.control.default: large = one step above default, or equal"
+        },
+        {
+          "id": "hit-area",
+          "title": "Hit area",
+          "how": "follows drawn size: hit = max(drawn, min target), no overlap; ≥ 24px, touch-first 44px"
+        },
+        {
+          "id": "align-in-a-row",
+          "title": "Align in a row",
+          "how": "Good continuation → Controls of one height share edges, so a form row reads as one line."
+        },
+        {
+          "id": "hold-the-text",
+          "title": "Hold the text",
+          "how": "follows label line height: min-height, not height: box = label line + inset"
+        }
+      ],
+      "roles": [
+        {
+          "id": "control-height",
+          "role": "the default control height",
+          "tokens": ["size.control.default"],
+          "jobs": ["default-height", "align-in-a-row", "hold-the-text"],
+          "to": "give the main input device a target it hits",
+          "gets": "people hit a control on the first try"
+        },
+        {
+          "id": "compact-control",
+          "role": "the compact control height",
+          "tokens": ["size.control.compact"],
+          "jobs": ["compact", "hold-the-text"],
+          "to": "fit controls into dense places, one step below the default",
+          "gets": "toolbars and tables hold controls that people can still hit"
+        },
+        {
+          "id": "large-control",
+          "role": "the large control height",
+          "tokens": ["size.control.large"],
+          "jobs": ["large", "hold-the-text"],
+          "to": "give the main action one step more room, or the default",
+          "gets": "the main action is easy to find and to hit"
+        },
+        {
+          "id": "hit-area",
+          "role": "the hit area of a control",
+          "tokens": ["size.hit-area"],
+          "jobs": ["hit-area"],
+          "to": "keep a small control easy to hit",
+          "gets": "people hit small controls without a miss"
+        }
+      ]
+    },
+    {
+      "property": "state-channels",
+      "title": "State channels",
+      "scope": "accessibility",
+      "question": "accessibility.roles",
+      "tokens": [
+        "color.surface.selected",
+        "color.border.selected",
+        "color.surface.highlight",
+        "color.surface.pressed"
+      ],
+      "jobs": [
+        {
+          "id": "map-states-to-channels",
+          "title": "Map states to channels",
+          "how": "Redundant coding → Selected and invalid add weight, an edge or an icon to the hue."
+        },
+        {
+          "id": "read-only",
+          "title": "Read-only",
+          "how": "Luminance contrast → Read-only text keeps full contrast, because people still read it.",
+          "also": [
+            "Common region → No field fill, so the value no longer reads as an input."
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "state",
+          "role": "a state fill or edge",
+          "tokens": [
+            "color.surface.selected",
+            "color.border.selected",
+            "color.surface.highlight",
+            "color.surface.pressed"
+          ],
+          "jobs": ["map-states-to-channels"],
+          "to": "show selection, hover and press on more than one channel",
+          "gets": "people see a state even when they cannot tell the hue"
+        }
+      ]
+    },
+    {
+      "property": "disabled-and-opacity",
+      "title": "Disabled and opacity",
+      "scope": "accessibility",
+      "question": "accessibility.roles",
+      "tokens": ["color.disabled.*"],
+      "jobs": [
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "how": "Visual weight → Lower contrast reads as unavailable, with no opacity.",
+          "also": [
+            "follows color-step: disabled = fixed muted steps, checked once per surface"
+          ]
+        },
+        {
+          "id": "loading-and-dragging",
+          "title": "Loading and dragging",
+          "how": "Perceptual transparency → A see-through item reads as lifted above the page.",
+          "also": [
+            "follows opacity: size stays; progress shows; opacity allowed"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "disabled",
+          "role": "a control that cannot be used",
+          "tokens": ["color.disabled.*"],
+          "jobs": ["disabled"],
+          "to": "show that a control is unavailable",
+          "gets": "people do not try an action that cannot work"
+        }
+      ]
+    },
+    {
+      "property": "focus-ring",
+      "title": "Focus ring",
+      "scope": "accessibility",
+      "question": "accessibility.roles",
+      "tokens": ["color.border.focus", "focus.ring.width", "focus.ring.offset"],
+      "jobs": [
+        {
+          "id": "ring-width",
+          "title": "Ring width",
+          "how": "follows border-width.default: focus = one step heavier than the default line",
+          "also": [
+            "Visual weight → The heaviest edge on the page draws the eye to focus."
+          ]
+        },
+        {
+          "id": "two-color-gap",
+          "title": "Two-color gap",
+          "how": "Luminance contrast → The gap takes the page color, so the ring keeps 3:1 on any fill."
+        },
+        {
+          "id": "ring-corner",
+          "title": "Ring corner",
+          "how": "follows radius.control: ring radius = control radius + offset"
+        }
+      ],
+      "roles": [
+        {
+          "id": "focus",
+          "role": "the focus ring",
+          "tokens": ["color.border.focus"],
+          "jobs": ["two-color-gap"],
+          "to": "show where the keyboard is",
+          "gets": "keyboard users never lose their place"
+        },
+        {
+          "id": "focus-width",
+          "role": "the width of the focus ring",
+          "tokens": ["focus.ring.width"],
+          "jobs": ["ring-width"],
+          "to": "make focus the heaviest edge on the page",
+          "gets": "keyboard users see where they are"
+        },
+        {
+          "id": "focus-gap",
+          "role": "the gap between a control and its focus ring",
+          "tokens": ["focus.ring.offset"],
+          "jobs": ["two-color-gap", "ring-corner"],
+          "to": "keep the page color between the ring and the control",
+          "gets": "the ring keeps its contrast on any fill"
+        }
+      ]
+    },
+    {
+      "property": "typeface",
+      "title": "Typeface",
+      "scope": "typography",
+      "question": "brand.q3",
+      "tokens": ["type.*.font-family"],
+      "rule": "font family = the face the typeface answer names for the role",
+      "jobs": [
+        {
+          "id": "carry-the-product",
+          "title": "Carry the product",
+          "how": "Voice and legibility → The scheme's answer names the faces and why they fit its readers."
+        }
+      ],
+      "roles": [
+        {
+          "id": "typeface",
+          "role": "a text role's typeface",
+          "tokens": ["type.*.font-family"],
+          "jobs": ["carry-the-product"],
+          "to": "carry the product's voice in every text role",
+          "gets": "the product reads as itself on every screen"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "radio-group": {
+    "gap": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Gap of the radio group."
+    },
+    "item": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Item icon size of the radio group."
+      },
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Item radius of the radio group."
+      },
+      "border": {
+        "$value": "{color.border.strong}",
+        "$description": "Item border of the radio group."
+      },
+      "label": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Item label of the radio group."
+      },
+      "shadow": {
+        "$value": "{elevation.card}",
+        "$description": "Item shadow of the radio group."
+      },
+      "border-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Item border focus of the radio group."
+      },
+      "border-invalid": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Item border invalid of the radio group."
+      },
+      "focus-ring-invalid": {
+        "$value": "{color.status.danger.subtle}",
+        "$description": "Halo around an invalid radio: the rule for the halo around an invalid field, at full strength, never a faded danger color."
+      },
+      "focus": {
+        "$value": "{focus.ring.width}",
+        "$description": "Item focus of the radio group."
+      },
+      "focus-ring-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Item focus ring focus of the radio group."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the radio group item and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the radio group item and its focus ring."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the radio's edge: every border's width."
+      },
+      "hit-area": {
+        "$value": "{size.hit-area}",
+        "$description": "A radio's hit area, and the least height of each row in the group, so two hit areas never overlap."
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.disabled.surface}",
+          "$description": "Fill of a disabled radio."
+        },
+        "border": {
+          "$value": "{color.disabled.border}",
+          "$description": "Edge of a disabled radio."
+        },
+        "indicator": {
+          "$value": "{color.disabled.text}",
+          "$description": "Dot of a disabled, chosen radio."
+        }
+      }
+    },
+    "icon": {
+      "$value": "{color.action.primary.@}",
+      "$description": "Icon of the radio group."
+    }
+  }
+}

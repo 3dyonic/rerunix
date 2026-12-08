@@ -1,0 +1,18 @@
+{
+  "icon": {
+    "stroke-width": {
+      "$type": "number",
+      "$value": "{stroke-width.1_5}",
+      "$description": "The line weight of every icon, on Lucide's 24px grid.",
+      "$extensions": {
+        "open-ds": {
+          "why": "A 1.5px stroke width is the outline style the icon answer names; a thin line keeps icons quiet beside the text.",
+          "because": [
+            "iconography.definition",
+            "human.q1"
+          ]
+        }
+      }
+    }
+  }
+}

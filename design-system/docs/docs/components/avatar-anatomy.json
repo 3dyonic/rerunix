@@ -1,0 +1,396 @@
+{
+ "anatomy-legend": {
+  "avatar": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Avatar",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Meaning",
+      "Containment"
+     ]
+    },
+    {
+     "label": "Image",
+     "need": "optional",
+     "note": "not in this example",
+     "byScheme": false,
+     "roles": [
+      "Meaning"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Initials",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Readability",
+      "Meaning"
+     ]
+    },
+    {
+     "label": "Status badge",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Meaning"
+     ],
+     "children": [
+      {
+       "n": 3,
+       "label": "Badge",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Meaning"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Badge ring",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Layering"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Group",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ],
+     "children": [
+      {
+       "n": 5,
+       "label": "Overlap",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Grouping"
+       ]
+      },
+      {
+       "n": 6,
+       "label": "Group ring",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Layering"
+       ]
+      },
+      {
+       "label": "Count",
+       "need": "optional",
+       "note": "not in this example",
+       "byScheme": false,
+       "roles": [
+        "Meaning"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "avatar/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "size",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.round",
+     "key": "radius",
+     "value": "50%",
+     "byScheme": false,
+     "pick": [
+      "radius.round"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.sunken",
+     "key": "fallback.background",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "A recessed fill, a step below content.",
+     "pick": [
+      "neutral.100, a step below content (",
+      {
+       "ratio": 1.12
+      },
+      " on surface.default), so table headers and wells read as recessed."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the page's canvas, for table headers and wells in dark, in order to show depth by tone, ",
+      {
+       "ratio": 1.16
+      },
+      " under content and ",
+      {
+       "ratio": 1.06
+      },
+      " under the canvas. The darker fill does this by the depth rule turned downward: what sits lower is darker. So a well reads as recessed and never as a raised card, because dark ships as standard (theming.values) and depth reads from tone and lines (elevation.definition)."
+     ],
+     "shares": [
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.muted",
+     "key": "fallback.label",
+     "value": "#3D4655",
+     "darkValue": "#C4CBD6",
+     "byScheme": false,
+     "rule": "The quietest text.",
+     "pick": [
+      "neutral.700 holds ",
+      {
+       "ratio": 9.75
+      },
+      ", so supporting text also meets the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "darkPick": [
+      "neutral.500 holds ",
+      {
+       "ratio": 7
+      },
+      " or more on every dark surface, the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "shares": [
+      "text.secondary"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-size",
+     "key": "fallback.font-size",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.16"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "avatar/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "What separates groups on the page?",
+     "answer": "Space",
+     "why": "Space separates groups; lines would interrupt reading."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.action.primary",
+     "key": "badge.background",
+     "value": "#1E3A5F",
+     "darkValue": "#ACBDD5",
+     "byScheme": false,
+     "rule": "The one main action in a view.",
+     "pick": [
+      "navy.light.600: the primary action's fill, and its label reads ",
+      {
+       "ratio": 11.5
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark navy 700: the dark label on the primary button reaches ",
+      {
+       "ratio": 7
+      },
+      " (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "border.focus",
+      "border.selected",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.round",
+     "key": "badge.radius",
+     "value": "50%",
+     "byScheme": false,
+     "pick": [
+      "radius.round"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.canvas",
+     "key": "badge.ring",
+     "value": "#F7F8FA",
+     "darkValue": "#0D1117",
+     "byScheme": false,
+     "rule": "The page background behind everything.",
+     "pick": [
+      "neutral.50, under content: ",
+      {
+       "ratio": 1.02
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "darkPick": [
+      "neutral.0, under content: ",
+      {
+       "ratio": 1.1
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "border-width.default",
+     "key": "badge.ring-width",
+     "value": "1px",
+     "byScheme": false,
+     "pick": [
+      "border-width.1"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "avatar/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "What separates groups on the page?",
+     "answer": "Space",
+     "why": "Space separates groups; lines would interrupt reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "group.overlap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.canvas",
+     "key": "group.ring",
+     "value": "#F7F8FA",
+     "darkValue": "#0D1117",
+     "byScheme": false,
+     "rule": "The page background behind everything.",
+     "pick": [
+      "neutral.50, under content: ",
+      {
+       "ratio": 1.02
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "darkPick": [
+      "neutral.0, under content: ",
+      {
+       "ratio": 1.1
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "border-width.default",
+     "key": "group.ring-width",
+     "value": "1px",
+     "byScheme": false,
+     "pick": [
+      "border-width.1"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

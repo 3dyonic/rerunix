@@ -1,0 +1,86 @@
+{
+  "empty": {
+    "gap": {
+      "$value": "{space.gap.section}",
+      "$description": "Gap of the empty."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Radius of the empty."
+    },
+    "padding": {
+      "$value": "{component-spacing-map.x6}",
+      "$description": "Padding of the empty."
+    },
+    "padding-2": {
+      "$value": "{component-spacing-map.x12}",
+      "$description": "Padding 2 of the empty."
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Header gap of the empty."
+      }
+    },
+    "icon": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Icon radius of the empty."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Icon background of the empty."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Icon label of the empty."
+      },
+      "margin-bottom": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Space below the icon, before the title: a step of the component spacing, added to the header's gap."
+      }
+    },
+    "title": {
+      "font-size": {
+        "$value": "{type.heading.font-size}",
+        "$description": "Title font size of the empty."
+      },
+      "line-height": {
+        "$value": "{type.heading.line-height}",
+        "$description": "Title line height of the empty."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Title font weight of the empty."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the empty."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Description label of the empty."
+      },
+      "label-2": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Description label 2 of the empty."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Content gap of the empty."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Content font size of the empty."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Content line height of the empty."
+      }
+    }
+  }
+}

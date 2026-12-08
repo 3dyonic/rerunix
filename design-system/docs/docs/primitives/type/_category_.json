@@ -1,0 +1,8 @@
+{
+  "label": "Type",
+  "position": 4,
+  "link": {
+    "type": "doc",
+    "id": "primitives/type/index"
+  }
+}

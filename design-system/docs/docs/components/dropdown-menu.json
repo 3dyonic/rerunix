@@ -1,0 +1,504 @@
+{
+ "preview": {
+  "dropdown-menu/live": {
+   "title": "Dropdown menu examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-dropdown-menu--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-dropdown-menu--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Dropdown menu in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-dropdown-menu--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/dropdown-menu": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the menu, the job it does, and the decisions behind it. 12 parts.",
+     "href": "./dropdown-menu/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "dropdown-menu": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Shared",
+     "part": "Overlay background",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.overlay.background",
+      "alias": "color.surface.floating",
+      "variable": "overlay-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FFFFFF"
+       },
+       "token": "slate.light.0",
+       "text": "#FFFFFF"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#2D3541"
+       },
+       "token": "slate.dark.150",
+       "text": "#2D3541"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay radius",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.overlay.radius",
+      "alias": "radius.surface",
+      "variable": "overlay-radius"
+     },
+     "values": [
+      {
+       "token": "radius.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay shadow",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.overlay.shadow",
+      "alias": "elevation.overlay",
+      "variable": "overlay-shadow"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1F1B1629"
+       },
+       "token": "shadow.overlay",
+       "text": "0px 12px 32px 0px #1F1B1629"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#00000080"
+       },
+       "token": "shadow.overlay-dark",
+       "text": "0px 12px 32px 0px #00000080"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay item height",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.overlay.item-height",
+      "alias": "size.control.default",
+      "variable": "overlay-item-height"
+     },
+     "values": [
+      {
+       "token": "size.44",
+       "text": "2.75rem"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay offset",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.overlay.offset",
+      "alias": "space.gap.tight",
+      "variable": "overlay-offset"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Padding",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.content.padding",
+      "alias": "component-spacing-map.x1",
+      "variable": "dropdown-menu-content-padding"
+     },
+     "values": [
+      {
+       "token": "space.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.dropdown-menu.content.label",
+      "alias": "color.text.primary",
+      "variable": "dropdown-menu-content-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.content.border-width",
+      "alias": "border-width.default",
+      "variable": "dropdown-menu-content-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.dropdown-menu.content.border",
+      "alias": "color.border.raised",
+      "variable": "dropdown-menu-content-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.item.gap",
+      "alias": "space.gap.default",
+      "variable": "dropdown-menu-item-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Padding, left and right",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.item.padding-x",
+      "alias": "space.inset.cell-x",
+      "variable": "dropdown-menu-item-padding-x"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.item.radius",
+      "alias": "radius.option",
+      "variable": "dropdown-menu-item-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.25rem"
+       },
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.item.font-size",
+      "alias": "type.body.font-size",
+      "variable": "dropdown-menu-item-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Icon",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.item.icon",
+      "alias": "size.icon",
+      "variable": "dropdown-menu-item-icon"
+     },
+     "values": [
+      {
+       "token": "size.18",
+       "text": "1.125rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Background highlight",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.dropdown-menu.item.background.highlight",
+      "alias": "color.surface.highlight",
+      "variable": "dropdown-menu-item-background-highlight"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Label destructive",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.dropdown-menu.item.label.destructive",
+      "alias": "color.status.danger",
+      "variable": "dropdown-menu-item-label-destructive"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#9A161A"
+       },
+       "token": "red.light.700",
+       "text": "#9A161A"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F28B8B"
+       },
+       "token": "red.dark.600",
+       "text": "#F28B8B"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Disabled label",
+     "when": "when disabled",
+     "themed": true,
+     "chain": {
+      "token": "component.dropdown-menu.item.disabled-label",
+      "alias": "color.disabled.text",
+      "variable": "dropdown-menu-item-disabled-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    },
+    {
+     "group": "Separator",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.dropdown-menu.separator.background",
+      "alias": "color.border.default",
+      "variable": "dropdown-menu-separator-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Separator",
+     "part": "Margin y",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.separator.margin-y",
+      "alias": "component-spacing-map.x1",
+      "variable": "dropdown-menu-separator-margin-y"
+     },
+     "values": [
+      {
+       "token": "space.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Separator",
+     "part": "Thickness",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.separator.thickness",
+      "alias": "border-width.default",
+      "variable": "dropdown-menu-separator-thickness"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Dropdown menu",
+     "part": "Layer",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.dropdown-menu.layer",
+      "alias": "layer.dropdown",
+      "variable": "dropdown-menu-layer"
+     },
+     "values": [
+      {
+       "token": "z-index.1200",
+       "text": "1200"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

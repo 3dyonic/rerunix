@@ -1,0 +1,542 @@
+{
+ "preview": {
+  "empty/live": {
+   "title": "Empty examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-empty--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-empty--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Empty in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-empty--docs"
+    }
+   ]
+  },
+  "empty/variant/default": {
+   "title": "Empty default",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-empty--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=variant:default"
+   }
+  },
+  "empty/variant/icon": {
+   "title": "Empty icon",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-empty--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=variant:icon"
+   }
+  }
+ },
+ "card-grid": {
+  "anatomy-link/empty": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the empty state, the job it does, and the decisions behind it. 5 parts.",
+     "href": "./empty/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "reason-chain": {
+  "empty/human.q1": {
+   "anchor": "why-human-q1",
+   "question": "What must the interface protect?",
+   "key": "human.q1",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Low effort to understand",
+     "why": "A verdict must be understood on first read: what ran, what passed, against what. A misread verdict means trusting the wrong skill."
+    },
+    {
+     "kind": "decided",
+     "title": "So Empty",
+     "lines": [
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "default",
+       "text": "Attention belongs to the text: the invitation is in words, not a picture."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Button: large",
+       "Field: horizontal",
+       "Item: muted"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 2,
+     "caption": "Empty decisions would reopen",
+     "text": "and 8 answers that follow from it: Brand primary, surface, text and status, Only what floats, One, and 5 more."
+    }
+   ]
+  },
+  "empty/brand.q2": {
+   "anchor": "why-brand-q2",
+   "question": "How visible is the brand in the interface?",
+   "key": "brand.q2",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Quiet",
+     "why": "The evidence is the product; the brand stays out of its way."
+    },
+    {
+     "kind": "decided",
+     "title": "So Empty",
+     "lines": [
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "default",
+       "text": "Attention belongs to the text: the invitation is in words, not a picture."
+      }
+     ]
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Empty decision would reopen",
+     "text": "and 2 answers that follow from it: A neutral grotesque, with a monospace for data, Only when the meaning changes."
+    }
+   ]
+  },
+  "empty/iconography.definition": {
+   "anchor": "why-iconography-definition",
+   "question": "What icon style and stroke?",
+   "key": "iconography.definition",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Outline",
+     "why": "Outline icons stay quiet beside text, at a 1.5px stroke."
+    },
+    {
+     "kind": "decided",
+     "title": "So Empty",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "icon",
+       "text": "A quiet outline icon in a small tile, above a warm invitation to save an article."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Icon: plain",
+       "Icon: contained-tint",
+       "Icon: contained-solid"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Empty decision would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  },
+  "empty/voice.values": {
+   "anchor": "why-voice-values",
+   "question": "How does it sound?",
+   "key": "voice.values",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Plain and direct",
+     "why": "No theater: say what ran and what it showed, in plain words, with no warmth that the evidence did not earn."
+    },
+    {
+     "kind": "decided",
+     "title": "So Empty",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "icon",
+       "text": "A quiet outline icon in a small tile, above a warm invitation to save an article."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Toast: neutral",
+       "Toast: success",
+       "Toast: danger"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Empty decision would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "empty": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Empty",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.gap",
+      "alias": "space.gap.section",
+      "variable": "empty-gap"
+     },
+     "values": [
+      {
+       "token": "space.64",
+       "text": "4rem"
+      }
+     ]
+    },
+    {
+     "group": "Empty",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.radius",
+      "alias": "radius.surface",
+      "variable": "empty-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.5rem"
+       },
+       "token": "radius.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Empty",
+     "part": "Padding",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.padding",
+      "alias": "component-spacing-map.x6",
+      "variable": "empty-padding"
+     },
+     "values": [
+      {
+       "token": "space.36",
+       "text": "2.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Empty",
+     "part": "Padding 2",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.padding-2",
+      "alias": "component-spacing-map.x12",
+      "variable": "empty-padding-2"
+     },
+     "values": [
+      {
+       "token": "space.64",
+       "text": "4rem"
+      }
+     ]
+    },
+    {
+     "group": "Header",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.header.gap",
+      "alias": "space.gap.default",
+      "variable": "empty-header-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Icon",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.icon.radius",
+      "alias": "radius.surface",
+      "variable": "empty-icon-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.5rem"
+       },
+       "token": "radius.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Icon",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.empty.icon.background",
+      "alias": "color.surface.sunken",
+      "variable": "empty-icon-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Icon",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.empty.icon.label",
+      "alias": "color.text.primary",
+      "variable": "empty-icon-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Icon",
+     "part": "Margin bottom",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.icon.margin-bottom",
+      "alias": "component-spacing-map.x2",
+      "variable": "empty-icon-margin-bottom"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.title.font-size",
+      "alias": "type.heading.font-size",
+      "variable": "empty-title-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.20",
+       "text": "1.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.title.font-weight",
+      "alias": "type.label.font-weight",
+      "variable": "empty-title-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.description.font-size",
+      "alias": "type.body.font-size",
+      "variable": "empty-description-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.empty.description.label",
+      "alias": "color.text.muted",
+      "variable": "empty-description-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#C4CBD6"
+       },
+       "token": "slate.dark.500",
+       "text": "#C4CBD6"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Label 2",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.empty.description.label-2",
+      "alias": "color.action.primary",
+      "variable": "empty-description-label-2"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1E3A5F"
+       },
+       "token": "navy.light.600",
+       "text": "#1E3A5F"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#ACBDD5"
+       },
+       "token": "navy.dark.700",
+       "text": "#ACBDD5"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.content.gap",
+      "alias": "space.gap.group",
+      "variable": "empty-content-gap"
+     },
+     "values": [
+      {
+       "token": "space.32",
+       "text": "2rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.empty.content.font-size",
+      "alias": "type.body.font-size",
+      "variable": "empty-content-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

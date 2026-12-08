@@ -1,0 +1,68 @@
+{
+  "checkbox": {
+    "size": {
+      "$value": "{size.icon.@}",
+      "$description": "Size of the checkbox."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the checkbox."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the checkbox."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the checkbox and its focus ring."
+    },
+    "focus-ring": {
+      "$value": "{color.border.focus}",
+      "$description": "Color of the checkbox's focus ring: the focus ring at full strength."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the checkbox and its focus ring: the page background, so the ring reads on any fill."
+    },
+    "background": {
+      "@": {
+        "$value": "{color.surface.default}",
+        "$description": "Fill of an unchecked checkbox: the base fill, as inputs have."
+      },
+      "checked": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Fill of a checked checkbox: the rule for checked controls. The check mark says checked, so it is never color alone."
+      }
+    },
+    "border": {
+      "$value": "{color.border.strong}",
+      "$description": "Edge of an unchecked checkbox: the edge of a control people must find."
+    },
+    "indicator": {
+      "icon": {
+        "$value": "{color.text.on-action}",
+        "$description": "Color of the check mark: an icon on the checked fill, which is the main action's fill."
+      }
+    },
+    "radius": {
+      "$value": "{radius.badge}",
+      "$description": "Corner of the checkbox: the rule for badges and checkboxes."
+    },
+    "hit-area": {
+      "$value": "{size.hit-area}",
+      "$description": "The checkbox's hit area: it grows past the drawn box, which keeps its size."
+    },
+    "disabled-background": {
+      "$value": "{color.disabled.surface}",
+      "$description": "Fill of a disabled checkbox."
+    },
+    "disabled-border": {
+      "$value": "{color.disabled.border}",
+      "$description": "Edge of a disabled checkbox."
+    },
+    "disabled-indicator": {
+      "$value": "{color.disabled.text}",
+      "$description": "Check mark of a disabled, checked checkbox."
+    }
+  }
+}

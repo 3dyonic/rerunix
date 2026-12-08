@@ -1,0 +1,64 @@
+{
+  "data-table": {
+    "gap": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap of the data table."
+    },
+    "label-hover": {
+      "$value": "{color.text.primary}",
+      "$description": "Label hover of the data table."
+    },
+    "padding": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding of the data table."
+    },
+    "gap-2": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap 2 of the data table."
+    },
+    "radius": {
+      "$value": "{radius.badge}",
+      "$description": "Radius of the data table."
+    },
+    "padding-x": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding x of the data table."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.x1}",
+      "$description": "Padding y of the data table."
+    },
+    "label": {
+      "$value": "{color.text.muted}",
+      "$description": "Label of the data table."
+    },
+    "row": {
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Row background under the pointer, of the data table."
+        }
+      }
+    },
+    "container": {
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Edge of the table frame, of the data table."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the table frame's edge, of the data table."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Corner of the table frame, of the data table."
+      }
+    },
+    "header": {
+      "layer": {
+        "$value": "{layer.sticky}",
+        "$description": "Layer of the sticky header, above the rows that scroll under it, of the data table."
+      }
+    }
+  }
+}

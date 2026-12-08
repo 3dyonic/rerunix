@@ -1,0 +1,62 @@
+/* Tailwind 4 for the design system components the docs render. No preflight: Docusaurus keeps
+   its own base styles, and only the theme and the utilities the components use are loaded. Dark mode
+   follows the docs' own switch (data-theme), not the operating system. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../../src/components/ui/{badge,button,card,empty,icon,input,item,progress,separator,table,tabs}.tsx";
+@source "../composites";
+/* Every Lucide icon, in the components and in Icon, draws its line at the scheme's stroke.
+   A rule beats the stroke-width attribute Lucide writes, so no component has to pass it. The icon's
+   size comes from each component's own icon-size key, which points at size.icon. */
+@layer base {
+  .lucide {
+    stroke-width: var(--icon-stroke-width);
+  }
+}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Tailwind's own palette shares names with the scheme's tokens (--color-neutral-100 …) and would
+   replace them. The components read only Open DS tokens, so the palette is not needed. */
+@theme {
+  --color-*: initial;
+}
+/* "container" appears in component code; as a Tailwind class it would widen the docs' layout. */
+@source not inline("container");
+
+/* The ui components expect Tailwind's reset, which the docs leave out. Inside a composite only, the
+   few base rules they rely on put the browser's own button (on the ui components' buttons only), paragraph and list spacing back to none. */
+@layer base {
+  [data-composite] button[data-slot] {
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+/* Inside a composite the Card spaces its contents, so headings, paragraphs and lists add no margin.
+   Outside a layer, because the docs' own margins are outside one too. */
+[data-composite] :is(h1, h2, h3, h4, h5, h6, p, ul, ol) {
+  margin: 0;
+}
+
+/* A duration drawn as a dot that moves once, there and back, at that duration. Never a loop.
+   The composite sets --ods-d and uses animate-slide-dot; a hover on its card plays it again. */
+@theme {
+  --animate-slide-dot: slide-dot calc(var(--ods-d, 120ms) * 6) ease-in-out 2 alternate;
+  @keyframes slide-dot {
+    to {
+      transform: translateX(4rem);
+    }
+  }
+}
+/* The same move under another name, so a hover starts it again. */
+@keyframes slide-dot-again {
+  to {
+    transform: translateX(4rem);
+  }
+}

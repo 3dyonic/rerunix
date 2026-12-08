@@ -1,0 +1,106 @@
+{
+  "attachment": {
+    "gap": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Gap of the attachment."
+    },
+    "radius": {
+      "$value": "{radius.element}",
+      "$description": "Radius of the attachment."
+    },
+    "background": {
+      "@": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Background of the attachment."
+      },
+      "hover": {
+        "$value": "{color.surface.highlight}",
+        "$description": "Background under the pointer, of the attachment."
+      }
+    },
+    "padding-x": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Padding x of the attachment."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding y of the attachment."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the attachment."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the attachment."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the attachment."
+    },
+    "focus-ring-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring focus of the attachment."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the attachment and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the attachment and its focus ring."
+    },
+    "border": {
+      "$value": "{color.border.default}",
+      "$description": "The attachment's edge: a quiet line around the file."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "The width of the attachment's edge."
+    },
+    "media": {
+      "size": {
+        "$value": "{size.control.default}",
+        "$description": "The size of the square that holds the file icon."
+      },
+      "radius": {
+        "$value": "{radius.element}",
+        "$description": "Corner of the attachment's file tile: a media tile, like the item's."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "The fill of the square that holds the file icon: a recessed step below the attachment."
+      },
+      "icon": {
+        "size": {
+          "$value": "{size.icon.@}",
+          "$description": "The file icon's size."
+        },
+        "label": {
+          "$value": "{color.text.muted}",
+          "$description": "The file icon's color: quiet, like the type and size beside it."
+        }
+      }
+    },
+    "meta": {
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "The color of the file's type and size: the quietest text."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "The size of the file's type and size text."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "The line height of the file's type and size text."
+      }
+    },
+    "name": {
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "The weight of the file's name."
+      }
+    }
+  }
+}

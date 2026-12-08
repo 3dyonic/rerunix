@@ -1,0 +1,18 @@
+{
+  "border-width": {
+    "default": {
+      "$type": "dimension",
+      "$value": "{border-width.1}",
+      "$description": "Every border.",
+      "$extensions": {
+        "open-ds": {
+          "why": "We use a 1px default line for card and panel borders in order to give grouping where space alone does not, not separation: space separates groups here. A thin stroke does this by drawing a shared region with the least weight that still reads. So the lines stay quiet beside long text, because space separates groups (elevation.definition) and AA is the floor (accessibility.definition).",
+          "because": [
+            "elevation.definition",
+            "accessibility.definition"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,169 @@
+/**
+ * The rerunix command (RER-59, RER-60). No network calls and no telemetry: the app is served on
+ * localhost from the prebuilt files in this package, and the scan only reads files.
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { DataMode } from "../src/api/schema";
+import { defaultMode } from "../src/core/data";
+import { pretty } from "../src/core/paths";
+import { scan, writeScan } from "../src/core/scan";
+import { mcpConfig } from "../src/mcp/tools";
+
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const VERSION: string = JSON.parse(fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8")).version;
+
+const HELP = `rerunix ${VERSION}: does your skill really do the job?
+
+Usage
+  npx rerunix                 Open the app for the repo you are in
+  npx rerunix scan            Read the SKILL.md files here and list their jobs
+  npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
+
+Options for the app
+  --port <n>                  Port on localhost (default 6060)
+  --no-open                   Don't open the browser
+  --data <empty|sample|real>  Which data to show (default: empty until a scan, then real)
+
+Options for scan
+  --json                      Print the result as JSON
+
+Options for mcp
+  --print-config              Print the snippet that adds it to Claude Code, then exit
+
+Rerunix reads your repo and writes only .rerunix/ in it. It sends nothing anywhere.
+`;
+
+interface Args {
+  cmd: string;
+  flags: Record<string, string | boolean>;
+}
+
+export function parseArgs(argv: string[]): Args {
+  const flags: Record<string, string | boolean> = {};
+  let cmd = "ui";
+  let sawCmd = false;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "-h") flags.help = true;
+    else if (a === "-v") flags.version = true;
+    else if (a.startsWith("--")) {
+      const [k, inline] = a.slice(2).split("=", 2);
+      if (inline !== undefined) flags[k] = inline;
+      else if ((k === "port" || k === "data") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
+      else flags[k] = true;
+    } else if (!sawCmd) {
+      cmd = a;
+      sawCmd = true;
+    } else flags._extra = a;
+  }
+  return { cmd, flags };
+}
+
+function fail(message: string): never {
+  process.stderr.write(`rerunix: ${message}\n\n${HELP}`);
+  process.exit(1);
+}
+
+function dataMode(flags: Args["flags"]): DataMode {
+  if (flags.data === undefined) return defaultMode();
+  const parsed = DataMode.safeParse(flags.data);
+  if (!parsed.success) fail(`--data must be empty, sample or real, not "${String(flags.data)}".`);
+  return parsed.data;
+}
+
+function openBrowser(url: string) {
+  const [cmd, args] =
+    process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
+  try {
+    spawn(cmd, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+  } catch {
+    /* No browser here: the URL is printed anyway. */
+  }
+}
+
+function listen(server: http.Server, port: number, tries = 10): Promise<number> {
+  return new Promise((resolve, reject) => {
+    server.once("error", (e: NodeJS.ErrnoException) => {
+      if (e.code === "EADDRINUSE" && tries > 1) resolve(listen(server, port + 1, tries - 1));
+      else reject(e);
+    });
+    server.listen(port, "127.0.0.1", () => resolve(port));
+  });
+}
+
+async function ui(flags: Args["flags"]) {
+  const mode = dataMode(flags);
+  if (flags.data !== undefined) process.env.RERUNIX_DATA = mode;
+  const port = flags.port === undefined ? 6060 : Number(flags.port);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) fail(`--port must be a number from 1 to 65535.`);
+  if (!fs.existsSync(path.join(pkgRoot, ".next", "BUILD_ID"))) {
+    fail("this copy of rerunix has no built app. Run `npm run build` in the package first.");
+  }
+  process.stdout.write(`Rerunix ${VERSION} · reading ${pretty(process.cwd())}\nStarting the app…\n`);
+  const { default: next } = await import("next");
+  const app = next({ dev: false, dir: pkgRoot, quiet: true });
+  await app.prepare();
+  const handle = app.getRequestHandler();
+  const server = http.createServer((req, res) => void handle(req, res));
+  const used = await listen(server, port);
+  const url = `http://localhost:${used}`;
+  process.stdout.write(
+    `\nRerunix is running at ${url}${used !== port ? ` (port ${port} was busy)` : ""}\n` +
+      `Showing: ${mode === "sample" ? "sample data" : mode === "real" ? "your last scan" : "nothing yet. Scan from the app or run `npx rerunix scan`"}\n` +
+      `Press Ctrl+C to stop.\n`,
+  );
+  if (!flags["no-open"] && !process.env.CI) openBrowser(url);
+  const stop = () => server.close(() => process.exit(0));
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+}
+
+function scanCmd(flags: Args["flags"]) {
+  const result = scan();
+  const file = writeScan(result);
+  if (flags.json) {
+    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+    return;
+  }
+  const out = [`Scanned ${result.root}`, `${result.skills.length} skills · ${result.jobs.length} jobs · ${result.problems.length} can't be read`, ""];
+  for (const s of result.sources) out.push(`  ${s.label.padEnd(16)} ${String(s.skillCount).padStart(3)} skills  ${s.path}`);
+  if (result.jobs.length) {
+    out.push("", "Jobs your skills claim:");
+    for (const j of result.jobs.slice(0, 20)) out.push(`  ${j.title}  (${j.claims.map((c) => c.skillId).join(", ")})`);
+    if (result.jobs.length > 20) out.push(`  …and ${result.jobs.length - 20} more`);
+  }
+  if (result.problems.length) {
+    out.push("", "Can't read:");
+    for (const p of result.problems) out.push(`  ${p.path}: ${p.problem}`);
+  }
+  out.push("", `Saved ${pretty(file)}. Open it with: npx rerunix`);
+  process.stdout.write(out.join("\n") + "\n");
+}
+
+async function mcp(flags: Args["flags"]) {
+  if (flags["print-config"]) {
+    process.stdout.write(
+      `Add Rerunix to Claude Code in this repo:\n\n  claude mcp add rerunix -- npx rerunix mcp\n\nor put this in .mcp.json:\n\n${JSON.stringify(mcpConfig(), null, 2)}\n`,
+    );
+    return;
+  }
+  const { startMcp } = await import("../src/mcp/server");
+  await startMcp(dataMode(flags), VERSION);
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  process.env.NEXT_TELEMETRY_DISABLED = "1";
+  process.env.RERUNIX_ROOT ??= process.cwd();
+  const { cmd, flags } = parseArgs(argv);
+  if (flags.version) return void process.stdout.write(`${VERSION}\n`);
+  if (flags.help || cmd === "help") return void process.stdout.write(HELP);
+  if (flags._extra) fail(`unexpected "${String(flags._extra)}".`);
+  if (cmd === "ui") return ui(flags);
+  if (cmd === "scan") return scanCmd(flags);
+  if (cmd === "mcp") return mcp(flags);
+  fail(`unknown command "${cmd}".`);
+}

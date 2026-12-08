@@ -1,0 +1,20 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { DataMode } from "@/src/api/schema";
+import { defaultMode, PHASE_2, snapshot } from "@/src/core/data";
+
+export function modeOf(req: NextRequest): DataMode {
+  const parsed = DataMode.safeParse(req.cookies.get("rerunix-mode")?.value);
+  return parsed.success ? parsed.data : defaultMode();
+}
+
+export const snap = (req: NextRequest) => snapshot(modeOf(req));
+
+/** Every answer says whether it is sample data, so no caller can mistake it for a real result. */
+export function ok<T>(req: NextRequest, data: T, init?: ResponseInit) {
+  const mode = modeOf(req);
+  return NextResponse.json({ mode, sample: mode === "sample", data }, init);
+}
+
+export const notFound = (what: string) => NextResponse.json({ error: "not-found", message: `No ${what} with that id.` }, { status: 404 });
+export const notYet = () => NextResponse.json({ error: "not-yet", message: PHASE_2 }, { status: 501 });
+export const bad = (message: string, status = 400) => NextResponse.json({ error: "bad-request", message }, { status });

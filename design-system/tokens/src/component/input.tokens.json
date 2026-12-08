@@ -1,0 +1,88 @@
+{
+  "input": {
+    "background": {
+      "$value": "{color.surface.default}",
+      "$description": "Input fill."
+    },
+    "border": {
+      "@": {
+        "$value": "{color.border.strong}",
+        "$description": "Input border at rest."
+      },
+      "focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Input border when focused."
+      },
+      "invalid": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Input border when invalid."
+      }
+    },
+    "text": {
+      "$value": "{color.text.primary}",
+      "$description": "Typed text color."
+    },
+    "placeholder": {
+      "$value": "{color.text.muted}",
+      "$description": "Placeholder text color."
+    },
+    "height": {
+      "$value": "{size.control.default}",
+      "$description": "Input height."
+    },
+    "padding-x": {
+      "$value": "{space.inset.control-x}",
+      "$description": "Horizontal padding inside an input."
+    },
+    "radius": {
+      "$value": "{radius.control}",
+      "$description": "Input corner radius."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Typed text size."
+    },
+    "disabled": {
+      "background": {
+        "$value": "{color.disabled.surface}",
+        "$description": "Fill of a disabled input."
+      },
+      "border": {
+        "$value": "{color.disabled.border}",
+        "$description": "Border of a disabled input."
+      },
+      "text": {
+        "$value": "{color.disabled.text}",
+        "$description": "Text in a disabled input."
+      }
+    },
+    "font-family": {
+      "$value": "{type.body.font-family}",
+      "$description": "Font family of the input."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the input."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the input."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the input and its focus ring."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the input and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "How fast the input changes state: the feedback speed."
+    },
+    "easing": {
+      "$value": "{motion.easing.standard}",
+      "$description": "Easing of the input's state changes: the feedback easing."
+    }
+  }
+}

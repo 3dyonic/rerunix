@@ -1,0 +1,396 @@
+{
+  "type": {
+    "$extensions": {
+      "open-ds": {
+        "base": 16,
+        "ratio": 1.125,
+        "steps": {
+          "display": 6,
+          "title": 4,
+          "heading": 2,
+          "body": 0,
+          "label": -1,
+          "caption": -2,
+          "data": -1
+        },
+        "rounding": {
+          "grid": 4,
+          "roles": [
+            "display",
+            "title",
+            "heading"
+          ]
+        },
+        "line-height": {
+          "tight": {
+            "ratio": 1.15,
+            "roles": [
+              "display",
+              "title",
+              "heading",
+              "label"
+            ]
+          },
+          "snug": {
+            "ratio": 1.45,
+            "roles": [
+              "caption"
+            ]
+          },
+          "open": {
+            "ratio": 1.65,
+            "roles": [
+              "body",
+              "data"
+            ]
+          }
+        },
+        "follows": [
+          "typography.count",
+          "typography.values",
+          "typography.definition"
+        ],
+        "why": "A 16px body for desk reading (typography.values regular) and a 1.125 ratio, two steps between heading levels. Data sits one step down, in mono. Labels are one line (buttons, navigation, badges), so they take the tight line height."
+      }
+    },
+    "display": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.display.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.32}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Display text is 32px = 16 × 1.125⁶ = 32.44px, snapped to the 4px grid (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_15}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Display lines are 1.15 × the 32px size, the tight line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.600}",
+        "$extensions": {
+          "open-ds": {
+            "why": "600 lets the serif display carry the brand on the landing page, since the brand shows in type, not in color.",
+            "because": [
+              "brand.q2",
+              "brand.q3"
+            ]
+          }
+        }
+      },
+      "$description": "The display text role."
+    },
+    "title": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.title.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.24}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Title text is 24px = 16 × 1.125⁴ = 25.63px, snapped to the 4px grid (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_15}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Title lines are 1.15 × the 24px size, the tight line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.600}",
+        "$extensions": {
+          "open-ds": {
+            "why": "600 makes the serif article title the strongest line on an article page, without the landing-only display size.",
+            "because": [
+              "typography.roles",
+              "brand.q3"
+            ]
+          }
+        }
+      },
+      "$description": "The title text role."
+    },
+    "heading": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.heading.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.20}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Heading text is 20px = 16 × 1.125² = 20.25px, snapped to the 4px grid (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_15}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Heading lines are 1.15 × the 20px size, the tight line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.600}",
+        "$extensions": {
+          "open-ds": {
+            "why": "600 separates a serif section heading from 400 body text in the same family, so readers spot it while skimming.",
+            "because": [
+              "typography.count",
+              "outcomes.q2",
+              "brand.q3"
+            ]
+          }
+        }
+      },
+      "$description": "The heading text role."
+    },
+    "body": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.body.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.16}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Body text is 16px = 16 × 1.125⁰, the base of the type scale (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_65}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Body lines are 1.65 × the 16px size, the open line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.400}",
+        "$extensions": {
+          "open-ds": {
+            "why": "400 is Source Serif 4's regular reading weight, so long text stays even and open across a whole article.",
+            "because": [
+              "brand.q3",
+              "content.q1"
+            ]
+          }
+        }
+      },
+      "$description": "The body text role."
+    },
+    "label": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.label.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.14}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Label text is 14px = 16 × 1.125⁻¹ = 14.22px, rounded to whole px (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_15}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Label lines are 1.15 × the 14px size, the tight line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.600}",
+        "$extensions": {
+          "open-ds": {
+            "why": "600 makes Inter labels firm beside the serif text, so a field label reads clearly where a caption would be too faint.",
+            "because": [
+              "people.q2",
+              "brand.q3"
+            ]
+          }
+        }
+      },
+      "$description": "The label text role."
+    },
+    "caption": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.caption.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.13}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Caption text is 13px = 16 × 1.125⁻² = 12.64px, rounded to whole px (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_45}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Caption lines are 1.45 × the 13px size, the snug line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.400}",
+        "$extensions": {
+          "open-ds": {
+            "why": "400 keeps captions quiet: attention belongs to the article, so secondary notes take the regular weight.",
+            "because": [
+              "typography.count",
+              "brand.q3",
+              "accessibility.definition",
+              "human.q1"
+            ]
+          }
+        }
+      },
+      "$description": "The caption text role."
+    },
+    "data": {
+      "font-family": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.data.font-family}"
+      },
+      "font-size": {
+        "$type": "dimension",
+        "$value": "{font.size.14}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Data text is 14px = 16 × 1.125⁻¹ = 14.22px, rounded to whole px (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": "{font.line-height.1_65}",
+        "$extensions": {
+          "open-ds": {
+            "why": "Data lines are 1.65 × the 14px size, the open line kind (typography.count, typography.values, typography.definition).",
+            "because": [
+              "typography.count",
+              "typography.values",
+              "typography.definition"
+            ]
+          }
+        }
+      },
+      "font-weight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.400}",
+        "$extensions": {
+          "open-ds": {
+            "why": "400 matches the reading serif's regular weight; data is rare, and a bolder number would pull attention from the text.",
+            "because": [
+              "brand.q3",
+              "human.q1"
+            ]
+          }
+        }
+      },
+      "$description": "The data text role."
+    }
+  }
+}

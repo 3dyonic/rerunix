@@ -1,0 +1,111 @@
+{
+  "color": {
+    "navy": {
+      "$type": "color",
+      "$description": "The navy hue: a light ramp, a dark ramp and its base value.",
+      "light": {
+        "50": {
+          "$type": "color",
+          "$value": "#F2F7FE"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#DBE5F3"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#AFC0D6"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#869BB7"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#617999"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#3F597C"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#1E3A5F"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#152D4E"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#0B1F3A"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#030F21"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#00030D"
+        }
+      },
+      "dark": {
+        "50": {
+          "$type": "color",
+          "$value": "#131E2B"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#1D2938"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#313E50"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#455569"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#5B6D84"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#7388A2"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#8FA6C4"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#ACBDD5"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#C8D5E5"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#E4EBF5"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#F1F6FC"
+        }
+      },
+      "$extensions": {
+        "open-ds": {
+          "generated": true,
+          "light": {
+            "key": "#1E3A5F"
+          },
+          "dark": {
+            "key": "#8FA6C4"
+          }
+        }
+      }
+    }
+  }
+}

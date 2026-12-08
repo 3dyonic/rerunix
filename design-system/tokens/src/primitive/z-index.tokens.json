@@ -1,0 +1,29 @@
+{
+  "z-index": {
+    "100": {
+      "$type": "number",
+      "$value": 100
+    },
+    "1000": {
+      "$type": "number",
+      "$value": 1000
+    },
+    "1100": {
+      "$type": "number",
+      "$value": 1100
+    },
+    "1200": {
+      "$type": "number",
+      "$value": 1200
+    },
+    "1300": {
+      "$type": "number",
+      "$value": 1300
+    },
+    "1400": {
+      "$type": "number",
+      "$value": 1400
+    },
+    "$description": "The stack order steps every scheme shares. The layer tokens pick from them."
+  }
+}

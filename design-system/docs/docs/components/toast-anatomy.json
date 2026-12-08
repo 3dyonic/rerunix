@@ -1,0 +1,435 @@
+{
+ "anatomy-legend": {
+  "toast": {
+   "parts": [
+    {
+     "label": "Toast",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment"
+     ],
+     "children": [
+      {
+       "n": 1,
+       "label": "Surface",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Containment"
+       ]
+      },
+      {
+       "n": 2,
+       "label": "Shadow",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Layering"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Title",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Hierarchy",
+        "Readability"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Description",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "n": 5,
+       "label": "Tone edge",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Meaning"
+       ]
+      },
+      {
+       "label": "Action",
+       "need": "optional",
+       "note": "shown by Button",
+       "byScheme": false,
+       "roles": [
+        "Affordance"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "toast/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "What rises above the page?",
+     "answer": "Only what floats",
+     "why": "Only menus and dialogs float."
+    },
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "How soft are shadows?",
+     "answer": "Soft",
+     "why": "Only menus and dialogs float, and rarely; the one shadow step is enough."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "Which shape roles does it need?",
+     "answer": "Controls, badges and containers",
+     "why": "Pill badges differ from controls."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.floating",
+     "key": "background",
+     "value": "#FFFFFF",
+     "darkValue": "#2D3541",
+     "byScheme": false,
+     "rule": "The fill of layers that float above the page: menus, popovers, dialogs, sheets and toasts. In dark, one step lighter than raised, so text, dividers and the ring on it keep their contrast. In light, white like raised: the shadow lifts it.",
+     "pick": [
+      "neutral.0: We use white, as raised, for menus, dialogs, sheets and toasts in light, in order to keep a floating layer as plain as the content it covers. The fill does this by staying white while its shadow lifts it off the page. So readers see what floats without a tint of its own, because the roles answer names the layers that rise (elevation.roles)."
+     ],
+     "darkPick": [
+      "neutral.150: We use one step lighter than raised for menus, dialogs, sheets and toasts in dark, in order to show that they float above everything else, ",
+      {
+       "ratio": 1.1
+      },
+      " on surface.raised. The lighter fill does this by the dark-mode depth rule, and keeps what sits on it readable: body text reads ",
+      {
+       "ratio": 12.7
+      },
+      ", muted text ",
+      {
+       "ratio": 4.64
+      },
+      ", and dividers and the ring stay lighter at ",
+      {
+       "ratio": 1.32
+      },
+      ". So readers read a menu as well as the page under it, because dark ships as standard (theming.values) and the roles answer names the layers that rise (elevation.roles)."
+     ],
+     "shares": [
+      "surface.default",
+      "surface.raised",
+      "action.secondary"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.surface",
+     "key": "radius",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "8px: one step above controls, so cards and menus read as objects."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.raised",
+     "key": "neutral.border",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "The 1px edge of a raised layer. In dark, a solid step lighter than the raised surface, so the edge shows where a shadow cannot.",
+     "pick": [
+      "neutral.200: We use the default line's step for the edge of menus, dialogs and other raised layers, in order to give separation between a layer and what lies under it. The ring does this by a 1px line, ",
+      {
+       "ratio": 1.35
+      },
+      " on surface.raised, beside the light shadow that does most of the lift. So readers see where a menu ends on any page, because raised layers keep an edge (elevation.definition) and a decorative line has no contrast floor (accessibility.definition)."
+     ],
+     "darkPick": [
+      "neutral.200: We use the step above the raised surface for a 1px ring around raised and floating layers in dark, in order to give separation where a shadow barely shows. The ring does this by a solid, lighter line, ",
+      {
+       "ratio": 1.46
+      },
+      " on surface.raised and ",
+      {
+       "ratio": 1.32
+      },
+      " on surface.floating (#4A4339, no alpha), so its contrast can be checked. So readers see a dark menu's edge on any page, because dark ships as standard (theming.values), raised layers keep an edge (elevation.definition) and a decorative line has no contrast floor (accessibility.definition)."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.default",
+      "disabled.border"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "elevation.overlay",
+     "key": "shadow",
+     "value": "0px 12px 32px, #1F1B1629",
+     "darkValue": "0px 12px 32px, #00000080",
+     "byScheme": false,
+     "pick": [
+      "shadow.overlay: We use step 2 of the shadow scale for menus and dialogs in order to show their height as floating layers. The cast shade does this by a 12px offset and a 32px blur in a 16% warm brown. So a menu lifts off warm paper without a hard edge, because only what floats rises (elevation.roles) and shadows are soft (elevation.values)."
+     ],
+     "darkPick": [
+      "shadow.overlay-dark: We use the light shadow's shape for menus and dialogs in dark in order to show the same floating height by the dark-shade relation. The cast shade does this by the same 12px offset and 32px blur, at 50% black instead of 16% brown. So a menu still lifts off the dark page, though its shade reads weaker on dark than in light, because only what floats rises (elevation.roles) and dark ships for night reading (theming.values)."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "toast/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Voice and tone",
+     "question": "How is the voice defined?",
+     "answer": "Principles and examples",
+     "why": "Editors work from principles and examples, not word lists."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "rule",
+     "situation": "a success message",
+     "use": "Name what passed and the check that passed it",
+     "not": "praise",
+     "why": "A pass is only worth what checked it."
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "title.font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-size",
+     "key": "title.font-size",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.16"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    }
+   ]
+  },
+  "toast/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Voice and tone",
+     "question": "How is the voice defined?",
+     "answer": "Principles and examples",
+     "why": "Editors work from principles and examples, not word lists."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "rule",
+     "situation": "the words of an error",
+     "use": "Say what failed, in which run, and the next step",
+     "not": "an apology with no detail",
+     "why": "People need the failing run to decide; the detail is the help."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.secondary",
+     "key": "description.label",
+     "value": "#3D4655",
+     "darkValue": "#DDE2EA",
+     "byScheme": false,
+     "rule": "Supporting text.",
+     "pick": [
+      "neutral.700: supporting text, ",
+      {
+       "ratio": 9.75
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark slate 700: secondary text keeps ",
+      {
+       "ratio": 7
+      },
+      " on every dark surface, pressed included (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "text.muted"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.caption.font-size",
+     "key": "description.font-size",
+     "value": "0.8125rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.13"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.tight",
+     "key": "content.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "toast/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "How many signals carry each meaning?",
+     "answer": "Three: color, icon and word",
+     "why": "A verdict decides trust. Pass, Fail and Flaky each show a color, an icon and a word, so no one reads a verdict from color alone."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Where does color carry meaning first?",
+     "answer": "Links and actions",
+     "why": "Color marks links inside the text."
+    },
+    {
+     "kind": "rule",
+     "situation": "a status",
+     "use": "Badge with an icon, a word and its run count",
+     "not": "a color alone, or a verdict with no runs behind it",
+     "why": "A verdict decides trust; icon and word carry it without color, the count shows what backs it."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.success",
+     "key": "success.edge",
+     "value": "#0C5D27",
+     "darkValue": "#5CC283",
+     "byScheme": false,
+     "rule": "Confirmation that something worked. It sits outside the urgency order.",
+     "pick": [
+      "Step 700: Rerunix writes verdicts (Helps, No benefit shown) in the success colour on the canvas, so it keeps ",
+      {
+       "ratio": 7
+      },
+      " (people.q2 aa-plus)."
+     ],
+     "darkPick": [
+      "green.dark.600: success reads as text and icons, ",
+      {
+       "ratio": 7.74
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.danger",
+     "key": "danger.edge",
+     "value": "#9A161A",
+     "darkValue": "#F28B8B",
+     "byScheme": false,
+     "rule": "Real risk: errors, failed checks, actions that cannot be undone. The top of the urgency order. Overuse wears it out.",
+     "pick": [
+      "Step 700: Rerunix writes verdicts (Helps, No benefit shown) in the danger colour on the canvas, so it keeps ",
+      {
+       "ratio": 7
+      },
+      " (people.q2 aa-plus)."
+     ],
+     "darkPick": [
+      "red.dark.600: danger reads as text and icons, ",
+      {
+       "ratio": 7.21
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "action.danger.hover"
+     ]
+    }
+   ]
+  }
+ }
+}

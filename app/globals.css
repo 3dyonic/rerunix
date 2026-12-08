@@ -1,0 +1,60 @@
+/* The Rerunix scheme, built by open-ds 0.4.2 into design-system/ (npm run tokens). */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "../design-system/src/styles/index.css";
+
+@source "../app";
+@source "../components";
+
+/* Dark mode follows the system; the scheme's .dark mode carries the values. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+/* Short names for the scheme's semantic colours, so screens read token names, never values. */
+@utility rx-canvas { background-color: var(--color-surface-canvas); }
+@utility rx-surface { background-color: var(--color-surface-default); }
+@utility rx-sunken { background-color: var(--color-surface-sunken); }
+@utility rx-selected { background-color: var(--color-surface-selected); }
+@utility rx-highlight { background-color: var(--color-surface-highlight); }
+@utility rx-inverse { background-color: var(--color-surface-inverse); color: var(--color-text-inverse); }
+@utility rx-fg { color: var(--color-text-primary); }
+@utility rx-muted { color: var(--color-text-secondary); }
+@utility rx-link { color: var(--color-text-link); }
+@utility rx-success { color: var(--color-status-success); }
+@utility rx-warning { color: var(--color-status-warning); }
+@utility rx-danger { color: var(--color-status-danger); }
+@utility rx-info { color: var(--color-status-info); }
+@utility rx-success-bg { background-color: var(--color-status-success-subtle); }
+@utility rx-warning-bg { background-color: var(--color-status-warning-subtle); }
+@utility rx-info-bg { background-color: var(--color-status-info-subtle); }
+@utility rx-line { border-color: var(--color-border-default); }
+@utility rx-line-strong { border-color: var(--color-border-strong); }
+@utility rx-line-selected { border-color: var(--color-border-selected); }
+@utility rx-radius { border-radius: var(--radius-surface); }
+@utility rx-radius-control { border-radius: var(--radius-control); }
+@utility rx-row { min-height: var(--size-row); }
+@utility rx-control { min-height: var(--size-control-default); }
+@utility rx-hue-1 { background-color: var(--color-category-1-subtle); color: var(--color-category-1); }
+@utility rx-hue-2 { background-color: var(--color-category-2-subtle); color: var(--color-category-2); }
+@utility rx-hue-3 { background-color: var(--color-category-3-subtle); color: var(--color-category-3); }
+@utility rx-hue-4 { background-color: var(--color-category-4-subtle); color: var(--color-category-4); }
+@utility rx-hue-5 { background-color: var(--color-category-5-subtle); color: var(--color-category-5); }
+@utility rx-bar { background-color: var(--color-action-primary); }
+@utility rx-bar-quiet { background-color: var(--color-border-strong); }
+@utility rx-measure { max-width: 65ch; }
+
+/* Layout measures. Content first sets no page widths, so these are the app's own, kept in one place. */
+@utility rx-app { grid-template-columns: 16rem minmax(0, 1fr); }
+@utility rx-page { max-width: 80rem; }
+@utility rx-narrow { max-width: 48rem; }
+@utility rx-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+@utility rx-stats { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+@utility rx-num { width: 12ch; }
+@utility rx-art { width: 20rem; }
+@utility rx-lines { grid-template-columns: 4ch minmax(0, 1fr) auto; }
+@utility rx-ladder { grid-template-columns: 8rem minmax(0, 1fr) auto; }

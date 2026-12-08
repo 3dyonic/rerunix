@@ -1,0 +1,138 @@
+{
+  "dialog": {
+    "content": {
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Content gap of the dialog."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Content padding of the dialog."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the dialog."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Edge of the dialog panel: a floating panel has a border of its own."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the dialog panel's edge."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Corner of the dialog panel: a floating panel takes the container corner, like menus and popovers."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Shadow of the dialog panel: it floats over the page."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Fill of the dialog panel: a fill that floats above content."
+      }
+    },
+    "close": {
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Close button background under the pointer, of the dialog."
+        }
+      },
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Color of the dialog close icon: supporting, not the main action."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Corner of the dialog close button: a button's corner."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Padding around the dialog close icon."
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the dialog close icon: an icon next to text."
+      },
+      "focus-ring": {
+        "width": {
+          "$value": "{focus.ring.width}",
+          "$description": "Width of the focus ring on the dialog close button."
+        },
+        "color": {
+          "$value": "{color.border.focus}",
+          "$description": "Color of the focus ring on the dialog close button, at full strength."
+        }
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the dialog close button and its focus ring."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the dialog close button and its focus ring."
+      }
+    },
+    "overlay": {
+      "background": {
+        "$value": "{color.surface.scrim}",
+        "$description": "The scrim behind the dialog: the see-through layer behind a modal."
+      }
+    },
+    "title": {
+      "font-family": {
+        "$value": "{type.heading.font-family}",
+        "$description": "Typeface of the dialog title: a heading."
+      },
+      "font-size": {
+        "$value": "{type.heading.font-size}",
+        "$description": "Size of the dialog title: a heading."
+      },
+      "font-weight": {
+        "$value": "{type.heading.font-weight}",
+        "$description": "Weight of the dialog title: a heading."
+      },
+      "line-height": {
+        "$value": "{type.heading.line-height}",
+        "$description": "Line height of the dialog title: a heading."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Size of the dialog description: body text."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Line height of the dialog description: body text."
+      },
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Color of the dialog description: supporting text."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Gap between the dialog title and its description."
+      }
+    },
+    "footer": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Gap between the dialog footer's buttons."
+      }
+    },
+    "layer": {
+      "$value": "{layer.modal}",
+      "$description": "Layer of the dialog, above its dimmed page."
+    },
+    "backdrop-layer": {
+      "$value": "{layer.backdrop}",
+      "$description": "Layer of the dimmed page behind the dialog."
+    }
+  }
+}

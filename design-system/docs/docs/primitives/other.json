@@ -1,0 +1,68 @@
+{
+ "primitive-table": {
+  "other": {
+   "rows": [
+    {
+     "primitive": "z-index.100",
+     "value": "100",
+     "usedBy": [
+      {
+       "token": "layer.sticky",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "z-index.1000",
+     "value": "1000",
+     "usedBy": [
+      {
+       "token": "layer.backdrop",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "z-index.1100",
+     "value": "1100",
+     "usedBy": [
+      {
+       "token": "layer.modal",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "z-index.1200",
+     "value": "1200",
+     "usedBy": [
+      {
+       "token": "layer.dropdown",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "z-index.1300",
+     "value": "1300",
+     "usedBy": [
+      {
+       "token": "layer.toast",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "z-index.1400",
+     "value": "1400",
+     "usedBy": [
+      {
+       "token": "layer.tooltip",
+       "where": "semantic"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,195 @@
+{
+  "description": "The elevation scope of Rerunix: its answers, its usage rules and the semantic tokens it owns. The loader joins it with scheme.json.",
+  "scope": "elevation",
+  "answers": [
+    {
+      "question": "elevation.roles",
+      "option": "floating-only",
+      "why": "Only menus and dialogs float.",
+      "because": [
+        "human.q1"
+      ]
+    },
+    {
+      "question": "elevation.count",
+      "option": "one",
+      "why": "One shadow for floating things.",
+      "because": [
+        "elevation.roles"
+      ]
+    },
+    {
+      "question": "elevation.definition",
+      "option": "space",
+      "why": "Space separates groups; lines would interrupt reading.",
+      "because": [
+        "outcomes.q1"
+      ]
+    },
+    {
+      "question": "elevation.values",
+      "option": "soft",
+      "why": "Only menus and dialogs float, and rarely; the one shadow step is enough.",
+      "because": [
+        "brand.q1"
+      ]
+    },
+    {
+      "question": "elevation.lands",
+      "option": "menus-dialogs",
+      "why": "Menus and dialogs are the only layers.",
+      "because": [
+        "elevation.roles"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "situation": "card",
+      "use": "A border, no shadow",
+      "not": "A strong shadow",
+      "why": "Cards stay flat on the page; shadows are for floating things.",
+      "because": [
+        "elevation.roles"
+      ]
+    },
+    {
+      "situation": "menu-or-dialog",
+      "use": "elevation.overlay and a dimmed page",
+      "not": "No shadow",
+      "why": "The dimmed page keeps attention on the one decision in the dialog.",
+      "because": [
+        "outcomes.q1"
+      ]
+    }
+  ],
+  "tokens": {
+    "semantic": {
+      "elevation": {
+        "card": {
+          "$type": "shadow",
+          "$description": "No shadow in this scheme.",
+          "$value": "{theme.elevation.card}"
+        },
+        "overlay": {
+          "$type": "shadow",
+          "$value": "{theme.elevation.overlay}"
+        }
+      },
+      "layer": {
+        "sticky": {
+          "$type": "number",
+          "$value": "{z-index.100}",
+          "$description": "Layer of a part that stays in view while the page scrolls: a sticky table header, the sidebar.",
+          "$extensions": {
+            "open-ds": {
+              "why": "We use 100 for the sticky layer, a part that stays in view while the page scrolls, such as a table header or the sidebar, in order to stack it above the content that scrolls under it. The layer order does this by giving the sticky layer the lowest number of the order, so every floating layer still paints above it. So the column names stay in view over a long table, and a menu opened from the header is not hidden behind it, because the order is decided once for every scheme, and here menus and dialogs are the only layers that rise above the text (elevation.lands).",
+              "because": [
+                "elevation.lands"
+              ]
+            }
+          }
+        },
+        "backdrop": {
+          "$type": "number",
+          "$value": "{z-index.1000}",
+          "$description": "Layer of the dimmed page behind a dialog, an alert dialog, a sheet or a drawer.",
+          "$extensions": {
+            "open-ds": {
+              "why": "We use 1000 for the backdrop layer, the dimmed page behind a dialog, an alert dialog, a sheet or a drawer, in order to stack it above the page and every sticky part. The layer order does this by placing the backdrop one step below the modal layer and far above the sticky layer at 100. So the whole page dims behind a dialog, its sticky header and sidebar too, because the order is decided once for every scheme, and here menus and dialogs are the only layers that rise above the text (elevation.lands).",
+              "because": [
+                "elevation.lands"
+              ]
+            }
+          }
+        },
+        "modal": {
+          "$type": "number",
+          "$value": "{z-index.1100}",
+          "$description": "Layer of a dialog, an alert dialog, a sheet or a drawer, above its dimmed page.",
+          "$extensions": {
+            "open-ds": {
+              "why": "We use 1100 for the modal layer, a dialog, an alert dialog, a sheet or a drawer, in order to stack it right above its own dimmed page. The layer order does this by putting the modal one step above the backdrop and one step below the dropdown layer. So the dialog is the one thing to act on while the page behind it waits, because the order is decided once for every scheme, and here menus and dialogs are the only layers that rise above the text (elevation.lands).",
+              "because": [
+                "elevation.lands"
+              ]
+            }
+          }
+        },
+        "dropdown": {
+          "$type": "number",
+          "$value": "{z-index.1200}",
+          "$description": "Layer of menus, popovers, hover cards and select lists, above a dialog they open in.",
+          "$extensions": {
+            "open-ds": {
+              "why": "We use 1200 for the dropdown layer, menus, popovers, hover cards and select lists, in order to nest them: a list opened inside a dialog shows above it. The layer order does this by putting the dropdown one step above the modal layer, so a list never opens behind the dialog that holds it. So a select or a menu in a form inside a dialog stays usable, because the order is decided once for every scheme, and here menus and dialogs are the only layers that rise above the text (elevation.lands).",
+              "because": [
+                "elevation.lands"
+              ]
+            }
+          }
+        },
+        "toast": {
+          "$type": "number",
+          "$value": "{z-index.1300}",
+          "$description": "Layer of toasts, above dialogs and menus.",
+          "$extensions": {
+            "open-ds": {
+              "why": "We use 1300 for the toast layer in order to stack a short confirmation above dialogs and menus. The layer order does this by putting toasts one step above the dropdown layer, so an open menu or dialog does not cover the message. So people read that a change worked while a dialog is still open, because the order is decided once for every scheme, and here menus and dialogs are the only layers that rise above the text (elevation.lands).",
+              "because": [
+                "elevation.lands"
+              ]
+            }
+          }
+        },
+        "tooltip": {
+          "$type": "number",
+          "$value": "{z-index.1400}",
+          "$description": "Layer of tooltips, above every other layer.",
+          "$extensions": {
+            "open-ds": {
+              "why": "We use 1400 for the tooltip layer, the top of the order, in order to stack a short label above every other layer. The layer order does this by giving the tooltip the highest number, so nothing that opens can cover it. So the label of a control in a dialog, in a menu or beside a toast stays readable, because the order is decided once for every scheme, and here menus and dialogs are the only layers that rise above the text (elevation.lands).",
+              "because": [
+                "elevation.lands"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "shorthand": {
+    "elevation.card": {
+      "headline": "Space, not shadows.",
+      "line": "Cards sit flat; the space around them does the work."
+    },
+    "elevation.overlay": {
+      "headline": "A soft lift.",
+      "line": "Menus and dialogs rise gently above the page."
+    },
+    "layer.backdrop": {
+      "headline": "The page waits.",
+      "line": "The dimmed page behind a dialog says: deal with this first."
+    },
+    "layer.dropdown": {
+      "headline": "Menus open over dialogs.",
+      "line": "A select inside a dialog still shows in full."
+    },
+    "layer.modal": {
+      "headline": "The dialog comes first.",
+      "line": "A dialog sits right above its dimmed page."
+    },
+    "layer.sticky": {
+      "headline": "Stays on top while you scroll.",
+      "line": "The sidebar and table headers stay over the scrolling content."
+    },
+    "layer.toast": {
+      "headline": "Messages show over menus.",
+      "line": "A toast stays readable over an open dialog or menu."
+    },
+    "layer.tooltip": {
+      "headline": "Always in front.",
+      "line": "A tooltip explains what is under the pointer, wherever it sits."
+    }
+  }
+}

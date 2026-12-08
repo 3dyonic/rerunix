@@ -1,0 +1,52 @@
+{
+  "kbd": {
+    "gap": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap of the kbd."
+    },
+    "radius": {
+      "$value": "{radius.badge}",
+      "$description": "Radius of the kbd."
+    },
+    "background": {
+      "$value": "{color.surface.sunken}",
+      "$description": "Background of the kbd."
+    },
+    "padding-x": {
+      "$value": "{component-spacing-map.x1}",
+      "$description": "Padding x of the kbd."
+    },
+    "font-size": {
+      "$value": "{type.caption.font-size}",
+      "$description": "Font size of the kbd."
+    },
+    "line-height": {
+      "$value": "{type.caption.line-height}",
+      "$description": "Line height of the kbd."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the kbd."
+    },
+    "label": {
+      "$value": "{color.text.muted}",
+      "$description": "Label of the kbd."
+    },
+    "group": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Group gap of the kbd."
+      }
+    },
+    "inverse": {
+      "label": {
+        "$value": "{color.text.inverse}",
+        "$description": "The key's text when it sits on an inverse fill, as in a tooltip: text on an inverse fill."
+      },
+      "background": {
+        "$value": "{color.surface.inverse}",
+        "$description": "The key's fill when it sits on an inverse fill, as in a tooltip: the same inverse fill, so the key reads by its text."
+      }
+    }
+  }
+}
