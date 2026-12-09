@@ -1,6 +1,26 @@
-# Rerunix
+<p align="center">
+  <a href="https://rerunix.dev"><img src="https://raw.githubusercontent.com/3dyonic/rerunix/main/.github/rerunix-hero.png" alt="Rerunix: does your skill really do the job? A pixel-art unicorn weighs a skill on a scale." width="100%"></a>
+</p>
 
-**Does your skill really do the job it needs to? What impact does it give?**
+<h1 align="center">Rerunix</h1>
+
+<p align="center">
+  <strong>Does your skill really do the job? What impact does it give?</strong><br>
+  Rerunix checks the Claude Code skills in your repo, locally.
+</p>
+
+<p align="center">
+  <a href="https://rerunix.dev"><strong>rerunix.dev</strong></a> ·
+  <a href="#try-it">Try it</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
+
+```sh
+npx --yes --package https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz rerunix
+```
+
+---
 
 Rerunix reads the Claude skills in your repo, lists the jobs each one says it does, and shows them in a local app and a local MCP server. Jobs come first: when two skills claim the same job, you see them side by side.
 
