@@ -22,3 +22,10 @@ export function pretty(p: string): string {
   const home = process.env.HOME;
   return home && p.startsWith(home) ? "~" + p.slice(home.length) : p;
 }
+
+/** The reverse of pretty: a path as the file system needs it. Scan results keep the ~ form (RER-89). */
+export function absolute(p: string): string {
+  const home = process.env.HOME;
+  if (home && (p === "~" || p.startsWith("~/"))) return path.join(home, p.slice(1));
+  return p;
+}
