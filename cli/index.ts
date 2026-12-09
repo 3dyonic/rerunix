@@ -290,9 +290,17 @@ async function observeCmd(flags: Args["flags"]) {
   for (const [reason, n] of why) out.push(`  Not judged: ${times(n)}, ${reason === "skill changed since" ? "the SKILL.md changed after they ran" : "the skill was loaded after a compaction"}`);
   if (copies > 1) out.push("  Two scanned skills share this name. Which copy Claude loaded is unknown, so nothing is counted.");
   out.push("");
-  if (!r.lines.length) out.push("No line of this skill names a command, a script or a tool, so no check fits yet.");
+  if (!r.lines.length) out.push("No check fits any line of this skill yet.");
   for (const l of r.lines) {
     out.push(`line ${l.n}  ${l.text.length > 96 ? l.text.slice(0, 95) + "…" : l.text}`);
+    if (l.check === "never-written") {
+      out.push(`  must never be written: ${l.target}`);
+      if (r.judged) {
+        out.push(`  Broken in ${l.counts.broken} of ${r.judged} · Not written in ${l.counts.followed} of ${r.judged} · Did not come up in ${l.counts["did-not-come-up"]} of ${r.judged} (no edits)`);
+        for (const s of l.sessions) if (s.state === "broken") out.push(`    ${s.date}, turn ${s.turn}, ${s.file}: ${s.proof}`);
+      }
+      continue;
+    }
     out.push(`  looks for: ${l.target}${l.conditional ? " (the line has a condition, so it is never counted as Skipped)" : ""}`);
     if (r.judged) {
       out.push(`  ${(["followed", "skipped", "did-not-come-up"] as LineState[]).map((st) => `${STATE_WORD[st]} in ${l.counts[st]} of ${r.judged}`).join(" · ")}`);

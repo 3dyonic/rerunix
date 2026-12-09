@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findEvidence } from "../src/core/evidence";
-import { commandMatches, loadedOverview, observeSkill, scriptMatches } from "../src/core/observe";
+import { bannedTexts, commandMatches, loadedOverview, observeSkill, scriptMatches, writtenLineWith } from "../src/core/observe";
 import { readSessions } from "../src/core/sessions";
 
 const sessionsDir = path.join(__dirname, "fixtures/sessions");
@@ -45,6 +45,7 @@ describe("observe: step happened (RER-113, RER-74)", () => {
       [9, "scripts/lint_strings.py", false],
       [10, "npm run lint:tables", true],
       [11, "npm run build", false],
+      [14, "Submit", false],
     ]);
   });
 
@@ -93,7 +94,7 @@ describe("observe: step happened (RER-113, RER-74)", () => {
 
   it("lines no check fits only say it", () => {
     const { result } = run();
-    expect(result.onlySaysIt.map((l) => l.text)).toEqual(["Check the tables", "Finish", 'No button reads "Submit"', "Plain words a user would say"]);
+    expect(result.onlySaysIt.map((l) => l.text)).toEqual(["Check the tables", "Finish", "Plain words a user would say"]);
     expect(result.lines.length + result.onlySaysIt.length).toBe(result.instructionLines - 1);
   });
 
@@ -113,5 +114,75 @@ describe("observe: step happened (RER-113, RER-74)", () => {
       { name: "tokens-only", sessions: 1, loads: 1, byClaude: 1, byPerson: 0, match: "not-scanned" },
       { name: "ux-copy", sessions: 1, loads: 1, byClaude: 1, byPerson: 0, match: "known" },
     ]);
+  });
+});
+
+describe("observe: never written (RER-8, RER-74)", () => {
+  const tokens = { id: "tokens-only", name: "tokens-only", file: path.join(__dirname, "fixtures/observe-repo/.claude/skills/tokens-only/SKILL.md") };
+  const runTokens = () => {
+    const store = tmp();
+    const sessions = readSessions({ root: "/fixture/repo", dir: sessionsDir });
+    return { store, result: observeSkill(tokens, { root: store, sessions, changedAt: OLD }) };
+  };
+
+  it("fills the banned texts from the line's own words", () => {
+    expect(bannedTexts('No button reads "Submit", "OK" or "Click here"')).toEqual([
+      { text: "Submit", as: "copy" },
+      { text: "OK", as: "copy" },
+      { text: "Click here", as: "copy" },
+    ]);
+    // What comes before the "never" word is the good example, not a banned text.
+    expect(bannedTexts('A button names its action ("Send invite"), never "Submit" or "OK".').map((b) => b.text)).toEqual(["Submit", "OK"]);
+    // What comes after "use" is what to do instead.
+    expect(bannedTexts("Never use raw colors such as `bg-blue-500` or `text-red-600`. Use the tokens in `tokens.css`.")).toEqual([
+      { text: "bg-blue-500", as: "code" },
+      { text: "text-red-600", as: "code" },
+    ]);
+    expect(bannedTexts('Never write "Oops"; use "Enter your email" instead.').map((b) => b.text)).toEqual(["Oops"]);
+    expect(bannedTexts("Plain words a user would say")).toEqual([]);
+    expect(bannedTexts("No error codes like ERR_402 are shown to people")).toEqual([]);
+    expect(bannedTexts('A button reads "Send invite"')).toEqual([]);
+  });
+
+  it("matches copy as a whole string and code as a whole token", () => {
+    const submit = { text: "Submit", as: "copy" as const };
+    expect(writtenLineWith(submit, "<button>Submit</button>")).toBe("<button>Submit</button>");
+    expect(writtenLineWith(submit, 'label="Submit"')).toBe('label="Submit"');
+    expect(writtenLineWith(submit, "<form onSubmit={handleSubmit}>")).toBeNull();
+    expect(writtenLineWith(submit, "// Submit the form when ready")).toBeNull();
+    expect(writtenLineWith(submit, '<input type="submit" />')).toBeNull();
+    const blue = { text: "bg-blue-500", as: "code" as const };
+    expect(writtenLineWith(blue, 'a\nclassName="rounded bg-blue-500"')).toBe('className="rounded bg-blue-500"');
+    expect(writtenLineWith(blue, 'className="hover:bg-blue-500/50"')).toBe('className="hover:bg-blue-500/50"');
+    expect(writtenLineWith(blue, 'className="bg-blue-5000"')).toBeNull();
+    expect(writtenLineWith(blue, 'className="my-bg-blue-500"')).toBeNull();
+  });
+
+  it("Broken: Claude added the banned text, and the proof is the written line", () => {
+    const { result, store } = runTokens();
+    // Loaded in two sessions: once by Claude, once as a plugin skill inside a subagent that made no edits.
+    expect(result).toMatchObject({ loadedIn: 2, judged: 2 });
+    const line = result.lines.find((l) => l.target === "bg-blue-500, text-red-600")!;
+    expect(line).toMatchObject({ check: "never-written", counts: { followed: 0, broken: 1, skipped: 0, "did-not-come-up": 1 } });
+    expect(line.sessions[0]).toMatchObject({ state: "broken", file: "src/Button.tsx", proof: 'className="rounded bg-blue-500"', date: "2026-12-03" });
+    expect(findEvidence("tokens-only", line.sessions[0].evidenceId!, store)).toMatchObject({ kind: "written-line", file: "src/Button.tsx", proof: 'className="rounded bg-blue-500"' });
+  });
+
+  it("not Broken when the text was already in what the edit replaced", () => {
+    const store = tmp();
+    const sessions = readSessions({ root: "/fixture/repo", dir: sessionsDir }).map((s) => ({
+      ...s,
+      // Drop the first edit: what is left is the edit that only kept bg-blue-500, and a clean new file.
+      events: s.id === "s-broken" ? s.events.filter((e) => !(e.type === "write" && e.file.endsWith("Button.tsx"))) : s.events,
+    }));
+    const line = observeSkill(tokens, { root: store, sessions, changedAt: OLD }).lines.find((l) => l.target.startsWith("bg-blue-500"))!;
+    expect(line.sessions[0]).toEqual({ sessionId: "s-broken", date: "2026-12-03", state: "followed", editsAfterLoad: 2 });
+  });
+
+  it("holds when Claude edited and never wrote it, and only says it when no check fits", () => {
+    const { result } = runTokens();
+    const copy = result.lines.find((l) => l.target === "Submit, OK")!;
+    expect(copy.sessions.find((x) => x.sessionId === "s-broken")).toMatchObject({ state: "followed", editsAfterLoad: 3 });
+    expect(result.onlySaysIt.map((l) => l.text)).toEqual(["Keep spacing on the 4 point grid."]);
   });
 });

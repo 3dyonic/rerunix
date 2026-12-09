@@ -5,7 +5,9 @@
  * Read only, no model, no network. No check is written for one skill: a check kind either fits a
  * line by rule, or the line "only says it".
  *
- * Check kinds so far: "step happened" (RER-113).
+ * Check kinds so far:
+ * - "step happened" (RER-113): the line names a command, a script or a tool. Did it run after the load?
+ * - "never written" (RER-8): the line says never to write a quoted or code-marked text. Did Claude add it?
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -28,11 +30,13 @@ export interface LineInSession {
   sessionId: string;
   date: string;
   state: LineState;
-  /** For Followed: the command or tool call that proves it, and its item in the evidence store. */
+  /** For Followed (step happened) or Broken: the command, tool call or written line that proves it. */
   proof?: string;
   evidenceId?: string;
   turn?: number;
-  /** For Skipped: how many edits Claude made after the load, without the step. */
+  /** For Broken: the file the line was written to. */
+  file?: string;
+  /** For Skipped, and for a "never written" line that held: how many edits Claude made after the load. */
   editsAfterLoad?: number;
 }
 
@@ -41,8 +45,8 @@ export interface ObservedLine {
   n: number;
   text: string;
   kind: AnatomyEntry["kind"];
-  check: "step-happened";
-  /** What the check looks for, in the line's own words. */
+  check: "step-happened" | "never-written";
+  /** What the check looks for, in the line's own words. For "never written": the banned texts. */
   target: string;
   /** True when "if", "when", "unless", "for" or "only" comes before the target: never Skipped. */
   conditional: boolean;
@@ -103,6 +107,47 @@ export function commandMatches(named: string, command: string): boolean {
 /** Does this Bash command name the script, as a whole path? `scripts/a.py` matches `python .claude/skills/x/scripts/a.py`. */
 export function scriptMatches(script: string, command: string): boolean {
   return new RegExp(`(?:^|[\\s"'=/])${escapeRe(script.replace(/^\.\//, ""))}(?=$|[\\s"';|&)])`).test(command);
+}
+
+/** Words that make a sentence a "never" sentence. Fixed list. */
+const NEVER = /\b(?:never|no|not|don't|do not|avoid|without)\b/i;
+/** After one of these words the sentence says what to do instead: texts named there are not banned. */
+const INSTEAD = /\b(?:instead|but|use|prefer|rather)\b/i;
+
+export interface Banned {
+  text: string;
+  /** "copy": text in quotes, matched as a whole string or a whole piece of visible text. "code": text in backticks, matched as a whole token. */
+  as: "copy" | "code";
+}
+
+/**
+ * The texts a line says never to write, filled from the line's own words. A text counts when it is
+ * in quotes or backticks, in a sentence with a "never" word, after that word and before any "use … instead".
+ */
+export function bannedTexts(lineText: string): Banned[] {
+  const out: Banned[] = [];
+  for (const sentence of lineText.split(/(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
+    const neg = sentence.match(NEVER);
+    if (!neg || neg.index === undefined) continue;
+    let rest = sentence.slice(neg.index + neg[0].length);
+    // "Never use X" names what is banned: an "instead" word right after the "never" word is skipped.
+    const lead = rest.match(/^\s*(?:use|prefer)\b/i);
+    const from = lead ? lead[0].length : 0;
+    const stop = rest.slice(from).match(INSTEAD);
+    if (stop && stop.index !== undefined) rest = rest.slice(0, from + stop.index);
+    for (const m of rest.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
+      const text = (m[1] ?? m[2] ?? m[3]).trim();
+      if (text) out.push({ text, as: m[3] !== undefined ? "code" : "copy" });
+    }
+  }
+  return out.filter((b, i) => out.findIndex((x) => x.text === b.text) === i);
+}
+
+/** The first line of `added` that holds the banned text, or null. */
+export function writtenLineWith(banned: Banned, added: string): string | null {
+  const t = escapeRe(banned.text);
+  const re = banned.as === "code" ? new RegExp(`(?<![\\w-])${t}(?![\\w-])`) : new RegExp(`(?:["'\`>]\\s*)${t}(?:\\s*["'\`<])`);
+  return added.split(/\r?\n/).find((l) => re.test(l)) ?? null;
 }
 
 interface Target {
@@ -198,6 +243,41 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
   for (const line of anatomy.lines) {
     if (line.kind === "unsorted" || line.kind === "when") continue;
     const target = targetsOf(line)[0];
+    const banned = target ? [] : bannedTexts(line.text);
+    if (!target && banned.length) {
+      const counts: Record<LineState, number> = { followed: 0, broken: 0, skipped: 0, "did-not-come-up": 0 };
+      const per: LineInSession[] = [];
+      for (const { session, events } of judgedSessions) {
+        const date = session.startedAt.slice(0, 10);
+        const writes = events.filter((e) => e.type === "write");
+        let row: LineInSession = writes.length
+          ? { sessionId: session.id, date, state: "followed", editsAfterLoad: writes.length }
+          : { sessionId: session.id, date, state: "did-not-come-up" };
+        search: for (const e of writes) {
+          if (e.type !== "write") continue;
+          for (const b of banned) {
+            const proof = writtenLineWith(b, e.added);
+            // Broken counts only what Claude added: not when the text was already in what the edit replaced.
+            if (!proof || (e.replaced !== undefined && writtenLineWith(b, e.replaced))) continue;
+            const rel = path.relative(session.cwd, e.file);
+            const file = rel.startsWith("..") ? e.file : rel;
+            row = { sessionId: session.id, date, state: "broken", proof: proof.trim(), file, turn: e.turn };
+            evidence.push({
+              at: row,
+              input: {
+                skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "written-line", proof, file,
+                session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
+              },
+            });
+            break search;
+          }
+        }
+        counts[row.state] += 1;
+        per.push(row);
+      }
+      lines.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0], kind: line.kind, check: "never-written", target: banned.map((b) => b.text).join(", "), conditional: false, counts, sessions: per });
+      continue;
+    }
     if (!target) {
       onlySaysIt.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0] });
       continue;
