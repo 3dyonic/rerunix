@@ -28,7 +28,7 @@
     "build:app": "next build",
     "build:cli": "tsup",
     "build": "npm run tokens && npm run build:app && npm run build:cli",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:ui": "node scripts/check-ui.mjs",
@@ -68,6 +68,11 @@
     "tsup": "^9.0.0",
     "typescript": "5.9",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@bundled-es-modules/glob": {
+      "glob": "^14.0.9"
+    }
   },
   "keywords": [
     "claude",
