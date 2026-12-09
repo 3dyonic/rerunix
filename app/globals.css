@@ -72,3 +72,13 @@
 /* Figma draws tables inside white cards with a plain header row, so the header takes the card's colour. */
 :root, .dark { --table-header-background: var(--color-surface-default); }
 @utility rx-info-solid { background-color: var(--color-status-info); }
+
+/* Filter selects (shadcn Select from the kit): sized to their text, long lists scroll. */
+[data-slot="select-trigger"].rx-select { width: auto; min-width: 10rem; max-width: 22rem; }
+[data-slot="select-content"].rx-select-list {
+  width: auto;
+  min-width: var(--radix-select-trigger-width);
+  max-width: 28rem;
+  max-height: min(24rem, var(--radix-select-content-available-height));
+  overflow-y: auto;
+}
