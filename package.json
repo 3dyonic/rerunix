@@ -28,7 +28,7 @@
     "build:app": "next build",
     "build:cli": "tsup",
     "build": "npm run tokens && npm run build:app && npm run build:cli",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:ui": "node scripts/check-ui.mjs",
