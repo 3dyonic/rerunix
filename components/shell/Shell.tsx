@@ -76,7 +76,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           </nav>
           {ov.counts.skills > 0 && (
             <nav aria-label="Sources" className="flex flex-col gap-map-x1">
-              <p className="text-caption rx-muted pb-map-x1">Sources</p>
+              <h2 className="text-label px-map-x2 pb-map-x1">Sources</h2>
               {ov.makers.length > 0 && (
                 <div className="flex flex-col gap-map-x1">
                   {ov.makers.slice(0, TOP).map((m) => (
@@ -104,14 +104,8 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
               )}
             </nav>
           )}
-          {ov.counts.skills === 0 && (
-            <div className="flex flex-col gap-map-x1">
-              <p className="text-caption rx-muted">Sources</p>
-              <p className="text-caption rx-muted">Sources appear after a scan</p>
-            </div>
-          )}
           <nav aria-label="More" className="flex flex-col gap-map-x1 mt-auto">
-            <p className="text-caption rx-muted pb-map-x1">More</p>
+            <h2 className="text-label px-map-x2 pb-map-x1">More</h2>
             <NavLink href="/tests">Test runs</NavLink>
             <NavLink href="/impact">Impact</NavLink>
             <NavLink href="/create">Create a skill</NavLink>
