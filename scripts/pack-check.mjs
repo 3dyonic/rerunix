@@ -74,11 +74,15 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 7, "MCP lists 7 tools");
+ok(tools.tools.length === 9, "MCP lists 9 tools");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
-ok(prompts.prompts.length === 7, "MCP lists 7 prompts");
+ok(prompts.prompts.length === 8, "MCP lists 8 prompts");
+const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0, "MCP get_anatomy returns the lines of a skill");
+const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");
 const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });
 ok(/get_job/.test(got.messages[0].content.text) && /fix-error-messages/.test(got.messages[0].content.text), "MCP skills_for_job prompt names the job and the tools");
 const plain = await client.getPrompt({ name: "skill_sources" });

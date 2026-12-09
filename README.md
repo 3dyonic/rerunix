@@ -64,7 +64,7 @@ npm i -D https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
-Its tools: `list_sources`, `list_skills`, `get_skill`, `list_jobs`, `get_job`, `get_results`. All of them only read.
+Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_real_use`, `list_jobs`, `get_job`, `get_results` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
 
 ## What it reads and writes
 

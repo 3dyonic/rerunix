@@ -57,6 +57,14 @@ export const MCP_PROMPTS: McpPrompt[] = [
       `Use the rerunix tool get_skill for "${skill}" and explain in plain words what it says it does, which jobs it claims, and the exact lines behind each claim. ${SAMPLE_NOTE}`,
   },
   {
+    name: "skill_in_real_use",
+    title: "Does Claude follow this skill?",
+    description: "Shows what happened to a skill's lines in your own past sessions: followed, skipped or broken, and which lines only words hold.",
+    arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
+    text: ({ skill }) =>
+      `Use the rerunix tools get_real_use and get_anatomy for "${skill}". Tell me in how many sessions it was loaded, then list the lines that were skipped or broken with how many sessions each count comes from, and the lines that only words hold. Give the counts as they are and do not add a score or a verdict of your own. If the answer says reading sessions is not allowed, tell me where to allow it. ${SAMPLE_NOTE}`,
+  },
+  {
     name: "skill_sources",
     title: "Where do my skills come from?",
     description: "Groups the skills in this repo by where they came from, with a count for each source.",
