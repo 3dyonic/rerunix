@@ -194,6 +194,7 @@ export function readSourcesManifest(root: string): Map<string, Origin> {
   const fi = head.indexOf("folder");
   const ri = head.findIndex((c) => c === "resource" || c === "pack" || c === "origin");
   const si = head.findIndex((c) => c === "source" || c === "url" || c === "repo");
+  const pi = head.indexOf("path");
   if (fi < 0 || ri < 0) return out;
   for (const r of rows.slice(1)) {
     if (/^:?-+:?$/.test(r[fi] ?? "")) continue;
@@ -201,9 +202,19 @@ export function readSourcesManifest(root: string): Map<string, Origin> {
     const label = r[ri];
     if (!folder || !label) continue;
     const url = si >= 0 && /^https?:\/\//.test(r[si] ?? "") ? r[si] : undefined;
-    out.set(folder, { label, ...(url ? { url } : {}), how: "manifest" });
+    const pack = packFolder(r[pi] ?? "");
+    out.set(folder, { label, ...(url ? { url } : {}), ...(pack ? { path: pack } : {}), how: "manifest" });
   }
   return out;
+}
+
+/** The pack folder in the source repo: "packs/ux-research-pack/skills/x" gives "packs/ux-research-pack". */
+export function packFolder(p: string): string | undefined {
+  const clean = p.replace(/^\.?\/+|\/+$/g, "");
+  const i = clean.indexOf("/skills/");
+  if (i > 0) return clean.slice(0, i);
+  const parent = clean.split("/").slice(0, -1).join("/");
+  return parent && parent !== "skills" && parent !== "." ? parent : undefined;
 }
 
 /** "owner/repo" from a GitHub or other git URL, or undefined. */

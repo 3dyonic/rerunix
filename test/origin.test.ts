@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { frontMatterSource, originOf, readSourcesManifest, repoFromUrl, scan } from "../src/core/scan";
+import { frontMatterSource, originOf, packFolder, readSourcesManifest, repoFromUrl, scan } from "../src/core/scan";
 import { pageWindow } from "../lib/pages";
 
 function repo(files: Record<string, string>): string {
@@ -24,6 +24,21 @@ describe("where a skill came from", () => {
     const m = readSourcesManifest(root);
     expect(m.get("ux-copy")).toEqual({ label: "UX pack (90n)", url: "https://github.com/90n/ux", how: "manifest" });
     expect(scan(root).skills[0].origin?.label).toBe("UX pack (90n)");
+  });
+
+  it("keeps the pack folder from the manifest's Path column, so packs from one repo stay apart", () => {
+    const root = repo({
+      "SKILLS-SOURCES.md":
+        "| Folder | Resource | Source | Commit | Path |\n|---|---|---|---|---|\n" +
+        "| uxr-a | UX Research pack (90n) | https://github.com/o/claude-skills | 1 | packs/ux-research-pack/skills/uxr-a |\n" +
+        "| dlead-a | Design Leaders pack (90n) | https://github.com/o/claude-skills | 1 | packs/design-leaders-pack/skills/dlead-a |\n",
+    });
+    const m = readSourcesManifest(root);
+    expect(m.get("uxr-a")?.path).toBe("packs/ux-research-pack");
+    expect(m.get("dlead-a")?.path).toBe("packs/design-leaders-pack");
+    expect(packFolder("skills/shadcn")).toBeUndefined();
+    expect(packFolder(".")).toBeUndefined();
+    expect(packFolder("design-ops/skills/handoff-spec")).toBe("design-ops");
   });
 
   it("then a plugin above it, then the pack folder, then the author", () => {

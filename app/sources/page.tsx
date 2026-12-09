@@ -26,10 +26,21 @@ const HOW: Record<NonNullable<Skill["origin"]>["how"], string> = {
 export default async function Sources() {
   const snap = await getSnapshot();
   const origins = overview(snap).sources.map((o) => {
-    const first = snap.skills.find((sk) => originLabel(sk) === o.label)?.origin;
+    const mine = snap.skills.filter((sk) => originLabel(sk) === o.label);
+    const first = mine[0]?.origin;
     const how = first ? HOW[first.how] : o.label === NOT_GROUPED ? HOW.none : HOW.author;
-    return { ...o, line: [how, first?.url?.replace(/^https?:\/\/(www\.)?(github\.com\/)?/, "")].filter(Boolean).join(" · ") };
+    const repo = first?.url?.replace(/^https?:\/\/(www\.)?(github\.com\/)?/, "").replace(/\.git$|\/$/g, "");
+    const paths = new Set(mine.map((sk) => sk.origin?.path).filter(Boolean));
+    const path = paths.size === 1 ? [...paths][0] : undefined;
+    return { ...o, how, repo, path, line: [how, repo].filter(Boolean).join(" · ") };
   });
+  // Several origins from one repo (packs) sit under one repo heading, so the rows don't read as copies.
+  const groups: { repo?: string; items: typeof origins }[] = [];
+  for (const o of origins) {
+    const g = o.repo ? groups.find((x) => x.repo === o.repo) : undefined;
+    if (g) g.items.push(o);
+    else groups.push({ repo: o.repo, items: [o] });
+  }
   return (
     <>
       <PageHeader
@@ -47,21 +58,50 @@ export default async function Sources() {
       {origins.length > 0 && (
         <section aria-label="Origins" className="rx-card p-container">
           <ul className="flex flex-col">
-            {origins.map((o) => (
-              <li key={o.label} className="border-b rx-line last:border-b-0">
-                <Link href={`/skills?origin=${encodeURIComponent(o.label)}`} className="flex items-center gap-default py-tight rx-fg hover:rx-highlight">
-                  <span className="flex flex-col flex-1 min-w-0">
-                    <span className="text-label">{o.label}</span>
-                    <span className="text-caption font-data rx-muted truncate">{o.line}</span>
-                  </span>
-                  <span className="rx-chip rx-info-bg rx-link text-caption font-semibold">{o.count} {o.count === 1 ? "skill" : "skills"}</span>
-                </Link>
-              </li>
-            ))}
+            {groups.map((g) =>
+              g.items.length === 1 ? (
+                <OriginRow key={g.items[0].label} o={g.items[0]} sub={g.items[0].line} />
+              ) : (
+                <li key={g.repo} className="border-b rx-line last:border-b-0 py-tight">
+                  <div className="flex items-center gap-default">
+                    <span className="flex flex-col flex-1 min-w-0">
+                      <span className="text-label">{g.repo}</span>
+                      <span className="text-caption rx-muted">
+                        {g.items.length} sources from one repo · {g.items[0].how}
+                      </span>
+                    </span>
+                    <span className="text-caption rx-muted font-semibold whitespace-nowrap">
+                      {g.items.reduce((n, o) => n + o.count, 0)} skills in all
+                    </span>
+                  </div>
+                  <ul className="flex flex-col mt-tight pl-default border-l rx-line">
+                    {g.items.map((o) => (
+                      <OriginRow key={o.label} o={o} sub={o.path} />
+                    ))}
+                  </ul>
+                </li>
+              ),
+            )}
           </ul>
         </section>
       )}
       <SourcesManager sources={snap.sources} sample={snap.sample} />
     </>
+  );
+}
+
+function OriginRow({ o, sub }: { o: { label: string; count: number }; sub?: string }) {
+  return (
+    <li className="border-b rx-line last:border-b-0">
+      <Link href={`/skills?origin=${encodeURIComponent(o.label)}`} className="flex items-center gap-default py-tight rx-fg hover:rx-highlight">
+        <span className="flex flex-col flex-1 min-w-0">
+          <span className="text-label">{o.label}</span>
+          {sub && <span className="text-caption font-data rx-muted truncate">{sub}</span>}
+        </span>
+        <span className="rx-chip rx-info-bg rx-link text-caption font-semibold">
+          {o.count} {o.count === 1 ? "skill" : "skills"}
+        </span>
+      </Link>
+    </li>
   );
 }
