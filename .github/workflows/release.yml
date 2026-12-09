@@ -1,21 +1,31 @@
 name: Release
 
-# Push a tag like v0.2.0 to build the package and attach it to a GitHub release.
-# The README install line downloads the newest release's rerunix.tgz.
-# The same tarball then goes to npm through Trusted Publishing: no npm token is stored.
-# NPM_RELEASE below picks how, and must match what the Trusted Publisher on npmjs.com allows:
-#   stage    the version waits on npmjs.com until a maintainer approves it with 2FA
-#   publish  the version is public as soon as this workflow finishes
+# The merge is the release decision.
+# Every push to main runs this. If the version in package.json has no v<version> tag yet,
+# the package is built, checked, published on npm, tagged, and attached to a GitHub release.
+# A merge that does not change the version publishes nothing.
+# npm trusts this workflow file through Trusted Publishing, so no npm token is stored.
+# Keep the file name: the Trusted Publisher on npmjs.com is tied to release.yml.
+# "Run workflow" by hand is a rehearsal unless "dry run" is switched off.
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build and check, but publish nothing"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
-  # Lets npm trust this workflow run, so the stage step needs no token.
+  # Lets npm trust this workflow run, so publishing needs no token.
   id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -23,56 +33,69 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      NPM_RELEASE: stage
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Is this version new?
+        id: plan
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "v$version is already released. Nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v$version has no tag yet. Releasing it."
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.plan.outputs.release == 'true'
         with:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
-      - run: npm ci
-      - run: npm run build
+      - if: steps.plan.outputs.release == 'true'
+        run: npm ci
+      - if: steps.plan.outputs.release == 'true'
+        run: npm run build
       - name: Install the packed tarball and use it
+        if: steps.plan.outputs.release == 'true'
         run: npm run pack:check
       - name: Pack
         id: pack
+        if: steps.plan.outputs.release == 'true'
         run: |
           file=$(npm pack --silent | tail -1)
           cp "$file" rerunix.tgz
           echo "file=$file" >> "$GITHUB_OUTPUT"
-          echo "version=v$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_OUTPUT"
-      - name: Publish the release
+      # npm goes first. If it refuses, no tag is made and the next run tries again.
+      # Trusted Publishing needs a newer npm than the one that ships with Node.
+      # It is installed here, after the build, so the build uses the npm that ships with Node.
+      - name: Publish on npm
+        if: steps.plan.outputs.release == 'true'
+        env:
+          FILE: ${{ steps.pack.outputs.file }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          if npm view "rerunix@$VERSION" version >/dev/null 2>&1; then
+            echo "rerunix@$VERSION is already on npm. Nothing to send."
+            exit 0
+          fi
+          npm install -g npm@latest
+          if [ "$DRY_RUN" = "1" ]; then
+            npm publish "$FILE" --access public --dry-run
+            echo "Dry run. rerunix@$VERSION was not published."
+          else
+            npm publish "$FILE" --access public --provenance
+            echo "Published rerunix@$VERSION."
+          fi
+      - name: Tag and publish the GitHub release
+        if: steps.plan.outputs.release == 'true' && env.DRY_RUN == '0'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || steps.pack.outputs.version }}
+          TAG: ${{ steps.plan.outputs.tag }}
           FILE: ${{ steps.pack.outputs.file }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA"
           gh release upload "$TAG" "$FILE" rerunix.tgz --clobber
-      # Trusted Publishing and staging need a newer npm than the one that ships with Node.
-      # It is installed here, after the build, so the build uses the npm that ships with Node.
-      - name: Send the same tarball to npm
-        env:
-          FILE: ${{ steps.pack.outputs.file }}
-        run: |
-          version=$(node -p 'require("./package.json").version')
-          if npm view "rerunix@$version" version >/dev/null 2>&1; then
-            echo "rerunix@$version is already on npm. Nothing to send."
-            exit 0
-          fi
-          npm install -g npm@latest
-          case "$NPM_RELEASE" in
-            stage)
-              npm stage publish "$FILE" --access public
-              echo "Staged rerunix@$version. Approve it on npmjs.com (Staged Packages) to make it public."
-              ;;
-            publish)
-              npm publish "$FILE" --access public
-              echo "Published rerunix@$version."
-              ;;
-            *)
-              echo "NPM_RELEASE must be stage or publish, not '$NPM_RELEASE'." >&2
-              exit 1
-              ;;
-          esac
