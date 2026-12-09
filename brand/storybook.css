@@ -39,6 +39,7 @@
   --color-status-success-subtle: #E6F4EA;
   --color-status-warning-subtle: #FDF3E1;
   --color-status-info-subtle: #E9EFFC;
+  --color-status-danger-subtle: #FDEEF2;
   --color-category-1-subtle: #FDEEF2;
 
   /* Cards are set apart by a soft line and space, never a shadow (the scheme's elevation answer). */

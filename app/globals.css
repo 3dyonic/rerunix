@@ -32,6 +32,7 @@
 @utility rx-info { color: var(--color-status-info); }
 @utility rx-success-bg { background-color: var(--color-status-success-subtle); }
 @utility rx-warning-bg { background-color: var(--color-status-warning-subtle); }
+@utility rx-danger-bg { background-color: var(--color-status-danger-subtle); }
 @utility rx-info-bg { background-color: var(--color-status-info-subtle); }
 @utility rx-line { border-color: var(--color-border-default); }
 @utility rx-line-strong { border-color: var(--color-border-strong); }
@@ -77,6 +78,9 @@
   .rx-art-wide { width: 15rem; height: 8.4375rem; }
 }
 @utility rx-lines { grid-template-columns: 4ch minmax(0, 1fr) auto; }
+/* Real use line rows: a fixed column for where the line is, then the text takes the room. */
+@utility rx-observe-where { width: 6rem; flex-shrink: 0; }
+@utility rx-observe-text { min-width: 16rem; }
 @utility rx-ladder { grid-template-columns: 8rem minmax(0, 1fr) auto; }
 
 /* Category ink: the "# Category" tag and the rule under a card's head take the category's hue. */

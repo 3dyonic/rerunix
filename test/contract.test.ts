@@ -10,7 +10,7 @@ describe("sample data follows the API contract", () => {
     ["jobs", z.array(S.Job), sample.jobs],
     ["ratingLoops", z.array(S.RatingLoop), sample.ratingLoops],
     ["promises", z.array(S.Promises), sample.promises],
-    ["realUse", z.array(S.RealUse), sample.realUse],
+    ["observed", z.array(S.ObservedUse), sample.observed],
     ["testRuns", z.array(S.TestRunSummary), sample.testRuns],
     ["impact", S.Impact, sample.impact],
     ["anatomies", z.array(S.Anatomy), sample.anatomies],

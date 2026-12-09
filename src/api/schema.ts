@@ -217,27 +217,51 @@ export const Promises = z.object({
 });
 export type Promises = z.infer<typeof Promises>;
 
-export const Use = z.object({
-  id: z.string(),
-  skillId: z.string().nullable(),
-  at: z.string(),
-  session: z.string(),
-  asked: z.string(),
-  kept: z.number().int(),
-  total: z.number().int(),
-  next: z.enum(["kept", "rewritten", "reverted", "unknown"]),
-});
-export type Use = z.infer<typeof Use>;
+export const LineState = z.enum(["followed", "broken", "skipped", "did-not-come-up"]);
+export type LineState = z.infer<typeof LineState>;
 
-export const RealUse = z.object({
-  skillId: z.string(),
-  title: z.string(),
-  testScore: z.object({ withSkill: z.number(), noSkill: z.number(), note: z.string() }),
-  useScore: z.object({ withSkill: z.number(), noSkill: z.number(), usesWith: z.number(), usesWithout: z.number() }),
-  uses: z.array(Use),
-  timeZone: z.string(),
+/** One instruction line of a skill, set against the sessions where Claude loaded the skill. */
+export const ObservedLine = z.object({
+  lineId: z.string(),
+  n: z.number().int(),
+  kind: z.string(),
+  text: z.string(),
+  /** "never-written": the line bans a text. A session where it held counts as followed, shown as "Not written". */
+  check: z.enum(["step-happened", "never-written"]),
+  conditional: z.boolean(),
+  counts: z.object({ followed: z.number().int(), broken: z.number().int(), skipped: z.number().int(), "did-not-come-up": z.number().int() }),
+  sessions: z.array(
+    z.object({
+      date: z.string(),
+      state: LineState,
+      /** The one command or written line that proves the state. Never a prompt or a reply. */
+      proof: z.string().optional(),
+      turn: z.number().int().optional(),
+      file: z.string().optional(),
+    }),
+  ),
 });
-export type RealUse = z.infer<typeof RealUse>;
+export type ObservedLine = z.infer<typeof ObservedLine>;
+
+/** What Claude did with a skill in the person's own sessions (4.7 Real use, 5.3 one line). Counts, never a score. */
+export const ObservedUse = z.object({
+  skillId: z.string(),
+  /** not-allowed: the person has not let Rerunix read session logs. never-loaded: read, and the skill was not loaded. */
+  state: z.enum(["not-allowed", "never-loaded", "seen"]),
+  sessionsRead: z.number().int(),
+  /** Sessions where Claude was offered the skill. */
+  listedIn: z.number().int(),
+  loadedIn: z.number().int(),
+  /** The sample size of every count below. */
+  judged: z.number().int(),
+  notJudged: z.array(z.object({ reason: z.enum(["skill changed since", "loaded after a compaction"]), sessions: z.number().int() })),
+  instructionLines: z.number().int(),
+  lines: z.array(ObservedLine),
+  onlySaysIt: z.array(z.object({ lineId: z.string(), n: z.number().int(), text: z.string() })),
+  /** Where the skill itself promises more than it holds. */
+  skillSide: z.array(z.object({ where: z.string(), kind: z.string(), text: z.string() })),
+});
+export type ObservedUse = z.infer<typeof ObservedUse>;
 
 export const TestRunSummary = z.object({
   skillId: z.string(),

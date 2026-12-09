@@ -1,107 +1,110 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck, CircleX } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
-import { Button } from "@/components/ui/button";
 import { Panel, Section } from "@/components/parts";
-import { MEANING } from "@/components/anatomy/parts";
+import { LineRow, Proof, StateChip, chipsOf, lineHeadline, type Tone } from "@/components/observe/parts";
 import { getSnapshot } from "@/lib/server";
+import { dayOnly, plural } from "@/lib/format";
 import { findSkill } from "@/src/core/data";
+import { observedUse } from "@/src/core/real-use";
+import type { LineState, ObservedLine } from "@/src/api/schema";
 
-export default async function LineCheckPage({ params }: { params: Promise<{ id: string; line: string }> }) {
+const SHOWN = 5;
+const WORD: Record<LineState, { word: string; tone: Tone }> = {
+  followed: { word: "Followed", tone: "followed" },
+  broken: { word: "Broken", tone: "broken" },
+  skipped: { word: "Skipped", tone: "skipped" },
+  "did-not-come-up": { word: "Did not come up", tone: "none" },
+};
+
+function noteOf(line: ObservedLine, s: ObservedLine["sessions"][number]): string {
+  const turn = s.turn !== undefined ? `Turn ${s.turn}. ` : "";
+  if (s.state === "broken") return `${turn}Written by Claude${s.file ? ` in ${s.file}` : ""}.`;
+  if (s.state === "skipped") return "It never happened after the skill was loaded.";
+  if (s.state === "did-not-come-up") return "The line did not apply in this session.";
+  return line.check === "never-written" ? "Claude wrote nothing the line bans." : `${turn}Run by Claude.`;
+}
+
+export default async function LinePage({ params }: { params: Promise<{ id: string; line: string }> }) {
   const { id, line } = await params;
   const snap = await getSnapshot();
   const skill = findSkill(snap, id);
-  const a = snap.anatomies.find((x) => x.skillId === id);
-  const check = a?.lineChecks.find((c) => c.lineId === line);
-  if (!skill || !a || !check) notFound();
-  const focus = line === a.focusLine;
-  const kept = (rs: { kept: boolean }[]) => rs.filter((r) => r.kept).length;
-  const runs = a.runs;
+  const o = skill ? observedUse(snap, id) : null;
+  if (!skill || !o) notFound();
+  const found = o.lines.find((l) => l.lineId === line);
+  const words = o.onlySaysIt.find((l) => l.lineId === line) ?? snap.anatomies.find((a) => a.skillId === id)?.lines.find((l) => l.id === line);
+  if (!found && !words) notFound();
+  const base = `/skills/${skill.id}/anatomy/lines`;
+  const n = found?.n ?? words!.n;
+  const text = found?.text ?? words!.text;
   return (
     <>
       <Section
         title={
-          focus
-            ? `Line ${check.n}: kept in ${kept(runs.withSkill)} of ${runs.withSkill.length} runs with the skill. Only ${kept(runs.noSkill)} of ${runs.noSkill.length} without it.`
-            : `Line ${check.n}: ${check.withSkill} with the skill, ${check.noSkill} without`
+          !found
+            ? `Line ${n} only says it`
+            : o.state !== "seen" || !o.judged
+              ? `Line ${n} has no session to count yet`
+              : `Line ${n}: ${lineHeadline(found, o.judged)}`
         }
-        note={`Job “${runs.job}” · ${runs.withSkill.length} runs with ${skill.name}, ${runs.noSkill.length} with no skill · same model, same repo. “Kept” only says the output follows the line. The No skill column says whether the skill was the reason.`}
+        note={
+          !found
+            ? "Nothing in a session can show whether Claude kept this line. It waits on your rating list."
+            : found.check === "never-written"
+              ? "A rule that bans a text. Rerunix looks at what Claude wrote to files after the skill was loaded and before the session was compacted."
+              : "A step that names a command. Rerunix looks for it after the skill was loaded and before the session was compacted."
+        }
       >
-        <p className="text-heading">“{check.text}”</p>
-        {focus && (
-          <div className="grid gap-default md:grid-cols-2">
-            {[
-              { title: `With ${skill.name}`, rs: runs.withSkill, rows: runs.sampleWith },
-              { title: "No skill", rs: runs.noSkill, rows: runs.sampleWithout },
-            ].map((side) => (
-              <Panel key={side.title}>
-                <h3 className="text-heading">{side.title}</h3>
-                <ul className="flex flex-col gap-map-x1">
-                  {side.rs.map((r) => (
-                    <li key={r.run} className="flex items-center gap-tight text-body">
-                      {r.kept ? (
-                        <CircleCheck className="size-[var(--size-icon)] rx-success" aria-hidden />
-                      ) : (
-                        <CircleX className="size-[var(--size-icon)] rx-danger" aria-hidden />
-                      )}
-                      <span className="text-label">Run {r.run}</span>
-                      <span className={r.kept ? "" : "rx-danger"}>{r.kept ? "Kept" : "Broken"}</span>
-                      <span className="rx-muted">· {r.note}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-caption rx-muted">Button rows from run 2</p>
-                <pre className="rx-sunken rx-radius-box p-default text-data font-data overflow-x-auto">
-                  {side.rows.map((row) => `| ${row.join(" | ")} |`).join("\n")}
-                </pre>
-              </Panel>
-            ))}
-          </div>
+        <p className="text-heading">“{text}”</p>
+        {found && o.judged > 0 && (
+          <>
+            <ul className="flex flex-col gap-tight">
+              {found.sessions.slice(0, SHOWN).map((s, i) => (
+                <li key={s.date + i} className="border rx-line rx-radius-box p-default flex flex-wrap items-center gap-default">
+                  <span className="rx-observe-where text-data font-data rx-muted">{dayOnly(s.date)}</span>
+                  <span className="flex flex-col gap-map-x1 flex-1 rx-observe-text">
+                    {s.proof && <Proof line={s.proof} />}
+                    <span className="text-caption rx-muted">{noteOf(found, s)}</span>
+                  </span>
+                  <StateChip tone={WORD[s.state].tone}>{found.check === "never-written" && s.state === "followed" ? "Not written" : WORD[s.state].word}</StateChip>
+                </li>
+              ))}
+            </ul>
+            <p className="text-caption rx-muted">
+              Showing {Math.min(SHOWN, found.sessions.length)} of {plural(found.sessions.length, "session")}, newest first.
+              {o.notJudged.length > 0 && ` ${plural(o.notJudged.reduce((a, x) => a + x.sessions, 0), "session")} left out: the skill changed afterwards or was loaded after a compaction.`}
+            </p>
+          </>
         )}
-      </Section>
-      <Section title="The other checked lines, same runs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Line</TableHead>
-              <TableHead>What it asks</TableHead>
-              <TableHead>With skill</TableHead>
-              <TableHead>No skill</TableHead>
-              <TableHead>What it means</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {a.lineChecks.map((c) => (
-              <TableRow key={c.lineId}>
-                <TableCell numeric>{c.n}</TableCell>
-                <TableCell className="text-body py-map-x2">
-                  <Link href={`/skills/${id}/anatomy/lines/${c.lineId}`} className="hover:underline underline-offset-4">
-                    {c.text}
-                  </Link>
-                </TableCell>
-                <TableCell numeric>{c.withSkill}</TableCell>
-                <TableCell numeric>{c.noSkill}</TableCell>
-                <TableCell className="text-body py-map-x2">{MEANING[c.meaning]}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <p className="text-caption rx-muted">
-          Showing {a.lineChecks.length} of {a.ladder.words} words-only lines.
-        </p>
-      </Section>
-      {focus && (
-        <Panel>
-          <h2 className="text-heading">Hold this line with a script?</h2>
-          <p className="text-body rx-measure">
-            Rerunix can add its Banned words test to the skill as a script, so Claude runs it in real use too, not only in Rerunix
-            tests.
+        <Panel className="rx-sunken">
+          <h3 className="text-heading">With the skill and without it</h3>
+          <p className="text-body rx-muted rx-measure">
+            Not run yet. A run uses your own Claude and your own plan, only when you press Run, and shows the token estimate first.
           </p>
-          <Button asChild className="w-fit">
-            <Link href={`/skills/${id}/anatomy/held`}>See the change</Link>
-          </Button>
+          <StateChip tone="says">Comes with the runner</StateChip>
         </Panel>
+      </Section>
+      {o.lines.length + o.onlySaysIt.length > 1 && (
+        <Section title={o.judged ? `The other lines, same ${plural(o.judged, "session")}` : "The other lines"}>
+          <ul className="flex flex-col gap-tight">
+            {o.lines.map((l) => (
+              <LineRow key={l.lineId} where={`Line ${l.n}`} kind={l.kind} text={l.text} href={`${base}/${l.lineId}`} selected={l.lineId === line} chips={chipsOf(l, o.judged)} />
+            ))}
+            {o.onlySaysIt.slice(0, SHOWN).map((l) => (
+              <LineRow
+                key={l.lineId}
+                where={`Line ${l.n}`}
+                kind="Words"
+                text={l.text}
+                href={`${base}/${l.lineId}`}
+                selected={l.lineId === line}
+                chips={[{ label: "Only says it", tone: "says" }]}
+              />
+            ))}
+          </ul>
+          <p className="text-caption rx-muted">
+            Showing {o.lines.length + Math.min(SHOWN, o.onlySaysIt.length)} of {plural(o.lines.length + o.onlySaysIt.length, "line")}. “Followed” only says the
+            session shows it. It does not say the skill was the reason.
+          </p>
+        </Section>
       )}
     </>
   );

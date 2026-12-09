@@ -12,7 +12,7 @@ import type {
   Job,
   Promises,
   RatingLoop,
-  RealUse,
+  ObservedUse,
   Skill,
   Source,
   TestRunSummary,
@@ -487,29 +487,55 @@ export const promises: Promises[] = [
   },
 ];
 
-export const realUse: RealUse[] = [
+const SEVEN = ["2026-12-09T11:40:00+02:00", "2026-12-09T09:12:00+02:00", "2026-12-08T16:30:00+02:00", "2026-12-08T10:05:00+02:00", "2026-12-07T14:48:00+02:00", "2026-12-05T12:20:00+02:00", "2026-12-04T09:30:00+02:00"];
+
+/** Sample of what Observe finds: five lines a check fits, in 7 sessions. The rest of the skill only says it. */
+export const observed: ObservedUse[] = [
   {
     skillId: "pdes-ux-writing",
-    title: "In real work, it kept its promises in 11 of 12 uses",
-    testScore: { withSkill: 0.86, noSkill: 0.45, note: "General score, with vs without, worst vs best of 3 runs. 5 real files, 3 runs per side." },
-    useScore: { withSkill: 0.92, noSkill: 0.64, usesWith: 12, usesWithout: 7 },
-    timeZone: "Asia/Jerusalem",
-    uses: [
-      { id: "u1", skillId: "pdes-ux-writing", at: "2026-12-08T11:40:00+02:00", session: "s-7f21", asked: "tighten the checkout error copy", kept: 6, total: 6, next: "kept" },
-      { id: "u2", skillId: "pdes-ux-writing", at: "2026-12-08T09:12:00+02:00", session: "s-7e90", asked: "rewrite empty states on the dashboard", kept: 5, total: 6, next: "rewritten" },
-      { id: "u3", skillId: "pdes-ux-writing", at: "2026-12-05T16:30:00+02:00", session: "s-7c11", asked: "fix the signup errors", kept: 6, total: 6, next: "kept" },
-      { id: "u4", skillId: "pdes-ux-writing", at: "2026-12-04T10:05:00+02:00", session: "s-7b02", asked: "error messages for file upload", kept: 4, total: 6, next: "reverted" },
-      { id: "u5", skillId: "pdes-ux-writing", at: "2026-12-03T14:48:00+02:00", session: "s-7a77", asked: "button labels on settings", kept: 6, total: 6, next: "kept" },
-      { id: "u6", skillId: "pdes-ux-writing", at: "2026-12-02T12:20:00+02:00", session: "s-7a10", asked: "copy deck for the invite flow", kept: 6, total: 6, next: "unknown" },
+    state: "seen",
+    sessionsRead: 20,
+    listedIn: 14,
+    loadedIn: 9,
+    judged: 7,
+    notJudged: [
+      { reason: "skill changed since", sessions: 1 },
+      { reason: "loaded after a compaction", sessions: 1 },
+    ],
+    instructionLines: 37,
+    lines: [
+      {
+        lineId: "l56", n: 56, kind: "Rule", text: 'No button reads "Submit", "OK" or "Click here"', check: "never-written", conditional: false,
+        counts: { followed: 6, broken: 1, skipped: 0, "did-not-come-up": 0 },
+        sessions: SEVEN.map((date, i) => (i === 2 ? { date, state: "broken" as const, proof: '+ <Button type="submit">Submit</Button>', turn: 14, file: "src/signup/Form.tsx" } : { date, state: "followed" as const })),
+      },
+      {
+        lineId: "o21", n: 21, kind: "Step", text: "Run scripts/lint-copy.mjs before you finish.", check: "step-happened", conditional: false,
+        counts: { followed: 5, broken: 0, skipped: 2, "did-not-come-up": 0 },
+        sessions: SEVEN.map((date, i) => (i === 2 || i === 4 ? { date, state: "skipped" as const } : { date, state: "followed" as const, proof: "$ node scripts/lint-copy.mjs src/errors", turn: 12 + i * 3 })),
+      },
+      {
+        lineId: "o9", n: 9, kind: "Step", text: "Run scripts/check-length.mjs on every changed file.", check: "step-happened", conditional: false,
+        counts: { followed: 7, broken: 0, skipped: 0, "did-not-come-up": 0 },
+        sessions: SEVEN.map((date, i) => ({ date, state: "followed" as const, proof: "$ node scripts/check-length.mjs", turn: 9 + i * 2 })),
+      },
+      {
+        lineId: "o17", n: 17, kind: "Rule", text: 'Never use "please" in a button label.', check: "never-written", conditional: false,
+        counts: { followed: 7, broken: 0, skipped: 0, "did-not-come-up": 0 },
+        sessions: SEVEN.map((date) => ({ date, state: "followed" as const })),
+      },
+      {
+        lineId: "o23", n: 23, kind: "Step", text: "If a string has a placeholder, run scripts/check-vars.mjs.", check: "step-happened", conditional: true,
+        counts: { followed: 0, broken: 0, skipped: 0, "did-not-come-up": 7 },
+        sessions: SEVEN.map((date) => ({ date, state: "did-not-come-up" as const })),
+      },
+    ],
+    onlySaysIt: [],
+    skillSide: [
+      { where: "Line 55", kind: "Rule", text: "“Every error must name the next step.” The line says “must”, but no script or tool in the skill checks it." },
+      { where: "Whole file", kind: "Size", text: "The skill is about 6,200 tokens. After a session is compacted only the first 5,000 are put back, so its last 6 instruction lines can be lost." },
     ],
   },
-];
-
-export const liveEvents: string[] = [
-  "pdes-ux-writing loaded in session s-7f33 · \"error copy for password reset\"",
-  "shadcn loaded in session s-7f34 · \"add a dialog to /settings\"",
-  "ux-copy loaded in session s-7f35 · \"empty state for invoices\"",
-  "web-design-guidelines loaded in session s-7f36 · \"review the checkout before handoff\"",
 ];
 
 export const testRuns: TestRunSummary[] = [
@@ -725,3 +751,11 @@ export const drafts: Draft[] = [
     ],
   },
 ];
+
+// The sample skill's other instruction lines: no check fits them, so they only say it.
+{
+  const o = observed[0];
+  const checked = new Set(o.lines.map((l) => l.lineId));
+  o.onlySaysIt = anatomies[0].lines.filter((l) => l.kind !== "when" && l.kind !== "input" && !checked.has(l.id)).map((l) => ({ lineId: l.id, n: l.n, text: l.text }));
+  o.instructionLines = o.lines.length + o.onlySaysIt.length;
+}

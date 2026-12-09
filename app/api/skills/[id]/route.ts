@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { findSkill, jobsForSkill } from "@/src/core/data";
+import { observedUse } from "@/src/core/real-use";
 import { notFound, ok, snap } from "../../_lib";
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     jobs: jobsForSkill(s, id).map((j) => ({ id: j.id, title: j.title, state: j.state })),
     promises: s.promises.find((p) => p.skillId === id) ?? null,
     anatomy: s.anatomies.find((a) => a.skillId === id) ?? null,
-    realUse: s.realUse.find((r) => r.skillId === id) ?? null,
+    observed: observedUse(s, id),
     testRun: s.testRuns.find((t) => t.skillId === id) ?? null,
   });
 }
