@@ -1,0 +1,80 @@
+/**
+ * The anatomy as the screens show it (5.1 summary, 5.2 line by line). Sample mode has a made-up one;
+ * in your repo it is read from the SKILL.md itself, one skill at a time, when its page opens.
+ */
+import fs from "node:fs";
+import type { Anatomy, HeldBy } from "../api/schema";
+import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
+import type { Snapshot } from "./data";
+import { bannedTexts } from "./observe";
+import { absolute } from "./paths";
+
+const KIND: Record<AnatomyEntry["kind"], { word: string; tells: string }> = {
+  when: { word: "When", tells: "When to use the skill, and when not to" },
+  input: { word: "Input", tells: "What Claude needs before it starts" },
+  step: { word: "Step", tells: "What to do, in order" },
+  rule: { word: "Rule", tells: "What must always or never happen" },
+  output: { word: "Output", tells: "The shape of what Claude hands back" },
+  promise: { word: "Promise", tells: "What the result will be like" },
+  unsorted: { word: "Unsorted", tells: "Lines under a heading Rerunix does not know" },
+};
+const HOLD: Record<HeldBy, string> = { script: "script", tool: "tool", template: "template", words: "words only" };
+const HOLDS: HeldBy[] = ["script", "tool", "template", "words"];
+
+function holdsToday(l: AnatomyEntry): string {
+  if (l.heldBy === "script") return `The line names ${l.scripts.join(", ")}, a file in the skill folder. The file is there; only a session shows whether it ran.`;
+  if (l.heldBy === "tool") return `The line names the tool ${l.tools.join(", ")}. Only a session shows whether Claude called it.`;
+  if (l.heldBy === "template") return "A fixed shape the output fills. Nothing checks it here.";
+  return "Words only. Claude may follow it or skip it.";
+}
+
+function canCheck(l: AnatomyEntry): string {
+  if (l.scripts.length || l.commands.length || l.tools.length) return "Whether it happened in your sessions, after the skill was loaded.";
+  if (bannedTexts(l.text).length) return "Whether Claude wrote the text this line bans, in your sessions.";
+  return "No check fits this line. It waits on your rating list.";
+}
+
+/** Turns the reader's record into what the anatomy screens show. Counts come straight from the record. */
+export function anatomyView(r: AnatomyRecord): Anatomy {
+  const words = r.heldBy.words ?? 0;
+  const parts = (Object.keys(KIND) as AnatomyEntry["kind"][])
+    .map((k) => {
+      const mine = r.lines.filter((l) => l.kind === k);
+      const held = HOLDS.map((h) => ({ h, n: mine.filter((l) => l.heldBy === h).length })).filter((x) => x.n);
+      return { part: KIND[k].word, lines: mine.length, tells: KIND[k].tells, heldBy: held.length === 1 ? cap(HOLD[held[0].h]) : held.map((x) => `${x.n} ${HOLD[x.h]}`).join(" · ") };
+    })
+    .filter((p) => p.lines > 0);
+  const checkable = r.lines.find((l) => l.scripts.length || l.commands.length || l.tools.length || bannedTexts(l.text).length);
+  return {
+    skillId: r.skillId,
+    totalLines: r.totalLines,
+    instructionLines: r.instructionLines,
+    headline: `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${words} ${words === 1 ? "is" : "are"} held by words only.`,
+    summary: `Read from the SKILL.md, ${r.totalLines} lines long. ${r.heldBy.script ?? 0} held by a script, ${r.heldBy.tool ?? 0} by a tool, ${r.heldBy.template ?? 0} by a template.`,
+    ladder: { script: r.heldBy.script ?? 0, tool: r.heldBy.tool ?? 0, template: r.heldBy.template ?? 0, words },
+    parts,
+    notInstructions: r.notJudged.length
+      ? `Left out of every count, because they tell Claude nothing to do: ${r.notJudged.map((s) => `${s.section} (${s.lines} ${s.lines === 1 ? "line" : "lines"})`).join(", ")}.`
+      : "Every section of the file is counted.",
+    comparison: "What holds a line is a fact about the file. It is not a score.",
+    lines: r.lines.map((l) => ({ id: l.id, n: l.n, section: l.section, text: l.text, kind: l.kind, heldBy: l.heldBy, holdsToday: holdsToday(l), canCheck: canCheck(l) })),
+    focusLine: (checkable ?? r.lines[0])?.id ?? "",
+    lineChecks: [],
+  };
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** One skill's anatomy for the mode the person is in. Null when there is none to show. */
+export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
+  if (snap.mode !== "real") return snap.anatomies.find((a) => a.skillId === skillId) ?? null;
+  const skill = snap.skills.find((s) => s.id === skillId);
+  if (!skill || skill.problem) return null;
+  const file = absolute(skill.path);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return anatomyView(anatomyOfFile(skill.id, file));
+  } catch {
+    return null;
+  }
+}

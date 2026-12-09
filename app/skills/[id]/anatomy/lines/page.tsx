@@ -7,6 +7,7 @@ import { Badge } from "@ds/badge";
 import { ArrowRight, Check, CircleAlert, Hash, LayoutTemplate } from "lucide-react";
 import { getSnapshot } from "@/lib/server";
 import { findSkill } from "@/src/core/data";
+import { anatomyFor } from "@/src/core/anatomy-view";
 import { cn } from "@/design-system/src/lib/utils";
 
 const KIND = {
@@ -16,12 +17,14 @@ const KIND = {
   rule: { word: "Rule", icon: CircleAlert },
   output: { word: "Output", icon: LayoutTemplate },
   promise: { word: "Promise", icon: Check },
+  unsorted: { word: "Unsorted", icon: ArrowRight },
 } as const;
 
 const FILTERS = [
   { key: "", word: "All" },
   { key: "words", word: "Words only" },
   { key: "template", word: "Template" },
+  { key: "tool", word: "Tool" },
   { key: "script", word: "Script" },
 ] as const;
 
@@ -29,7 +32,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
   const { id } = await params;
   const { line, held } = await searchParams;
   const snap = await getSnapshot();
-  const a = snap.anatomies.find((x) => x.skillId === id);
+  const a = anatomyFor(snap, id);
   if (!findSkill(snap, id) || !a) notFound();
   const every = [...a.lines].sort((x, y) => x.n - y.n);
   const lines = held ? every.filter((l) => l.heldBy === held) : every;
@@ -130,7 +133,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
               <dd className="text-body">{sel.canCheck ?? "Not matched to a check kind yet."}</dd>
             </div>
           </dl>
-          {a.lineChecks.some((c) => c.lineId === sel.id) && (
+          {(snap.mode === "real" || a.lineChecks.some((c) => c.lineId === sel.id)) && (
             <Button asChild>
               <Link href={`/skills/${id}/anatomy/lines/${sel.id}`}>Check what really happens</Link>
             </Button>

@@ -176,7 +176,10 @@
   border-radius: var(--sb-radius-box);
   padding: var(--space-gap-tight) var(--space-inset-cell-x);
 }
-@utility rx-tab-on { background-color: var(--color-action-primary); color: var(--color-text-on-action); }
+/* Tabs read as tabs, not buttons (Yonatan, Dec 10): plain words on one hairline, the current one in cobalt with a line under it. */
+@utility rx-tabs { display: flex; flex-wrap: wrap; gap: var(--space-gap-default); border-bottom: var(--sb-card-border-width) solid var(--color-border-default); }
+@utility rx-tab { display: inline-flex; align-items: center; gap: var(--space-gap-tight); padding: var(--component-spacing-map-x2) 0; margin-bottom: calc(-1 * var(--sb-card-border-width)); border-bottom: var(--sb-tab-line-width) solid transparent; color: var(--color-text-secondary); }
+@utility rx-tab-on { border-bottom-color: var(--color-action-primary); color: var(--color-text-link); }
 @utility rx-chapter { font: var(--sb-chapter-font); font-stretch: var(--sb-heading-stretch); color: var(--color-text-link); }
 @utility rx-serif { font-family: var(--type-heading-font-family); font-weight: var(--type-heading-font-weight); font-stretch: var(--sb-heading-stretch); letter-spacing: var(--sb-heading-tracking); }
 @utility rx-chip {

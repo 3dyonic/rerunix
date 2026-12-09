@@ -44,6 +44,8 @@
 
   /* Cards are set apart by a soft line and space, never a shadow (the scheme's elevation answer). */
   --sb-card-border-width: 1.5px;
+  /* Tabs: a row on a hairline, the current one marked by a thicker cobalt line under it. */
+  --sb-tab-line-width: 2.5px;
 
   /* Big rounded cards frame the illustrations; buttons and fields echo the pill badges. */
   --radius-surface: 1.5rem;

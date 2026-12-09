@@ -4,6 +4,7 @@ import { LineRow, Proof, StateChip, chipsOf, lineHeadline, type Tone } from "@/c
 import { getSnapshot } from "@/lib/server";
 import { dayOnly, plural } from "@/lib/format";
 import { findSkill } from "@/src/core/data";
+import { anatomyFor } from "@/src/core/anatomy-view";
 import { observedUse } from "@/src/core/real-use";
 import type { LineState, ObservedLine } from "@/src/api/schema";
 
@@ -30,7 +31,7 @@ export default async function LinePage({ params }: { params: Promise<{ id: strin
   const o = skill ? observedUse(snap, id) : null;
   if (!skill || !o) notFound();
   const found = o.lines.find((l) => l.lineId === line);
-  const words = o.onlySaysIt.find((l) => l.lineId === line) ?? snap.anatomies.find((a) => a.skillId === id)?.lines.find((l) => l.id === line);
+  const words = o.onlySaysIt.find((l) => l.lineId === line) ?? anatomyFor(snap, id)?.lines.find((l) => l.id === line);
   if (!found && !words) notFound();
   const base = `/skills/${skill.id}/anatomy/lines`;
   const n = found?.n ?? words!.n;
