@@ -61,3 +61,42 @@ describe("read-only skill scan", () => {
     expect(readConfig(tmp).sources).toEqual([]);
   });
 });
+
+describe("what the scan follows and what it skips (RER-96)", () => {
+  const skill = (dir: string, name: string) => {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "SKILL.md"), `---\nname: ${name}\ndescription: Use for "${name} job".\n---\n# ${name}\n`);
+  };
+
+  it("reads linked folders and agent folders, once each", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-walk-"));
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-linked-"));
+    skill(path.join(tmp, ".claude", "skills", "one"), "one");
+    skill(path.join(tmp, ".claude", "skills", "two"), "two");
+    skill(path.join(tmp, ".agents", "skills", "three"), "three");
+    skill(path.join(outside, "four"), "four");
+    fs.symlinkSync(path.join(outside, "four"), path.join(tmp, ".claude", "skills", "four"), "dir");
+    // The same folder linked twice, and a link back to the repo, must not double or loop.
+    fs.symlinkSync(path.join(outside, "four"), path.join(tmp, ".claude", "skills", "four-again"), "dir");
+    fs.symlinkSync(tmp, path.join(tmp, ".claude", "skills", "loop"), "dir");
+    const r = scan(tmp);
+    expect(r.skills.map((s) => s.name).sort()).toEqual(["four", "one", "three", "two"]);
+    expect(r.skipped).toEqual([]);
+  });
+
+  it("names a skipped folder and why", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-skip-"));
+    skill(path.join(tmp, ".claude", "skills", "one"), "one");
+    skill(path.join(tmp, ".secret-tool", "skills", "hidden"), "hidden");
+    skill(path.join(tmp, "a", "b", "c", "d", "e", "f", "g", "deep"), "deep");
+    fs.mkdirSync(path.join(tmp, ".vscode"));
+    fs.symlinkSync(path.join(tmp, "gone"), path.join(tmp, "dangling"), "dir");
+    const r = scan(tmp);
+    expect(r.skills.map((s) => s.name)).toEqual(["one"]);
+    const by = Object.fromEntries((r.skipped ?? []).map((k) => [path.basename(k.path), k.reason]));
+    expect(Object.keys(by).sort()).toEqual([".secret-tool", "dangling", "g"]);
+    expect(by[".secret-tool"]).toMatch(/hidden folder/);
+    expect(by.g).toMatch(/6 folders deep/);
+    expect(by.dangling).toMatch(/not there/);
+  });
+});
