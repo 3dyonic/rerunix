@@ -41,6 +41,10 @@ export const Skill = z.object({
   /** Set when the front matter could not be read. */
   problem: z.string().optional(),
   addedAt: z.string().optional(),
+  /** Where the skill came from: a pack, plugin or repo. "how" says which rule found it. */
+  origin: z
+    .object({ label: z.string(), url: z.string().optional(), how: z.enum(["manifest", "plugin", "folder", "author"]) })
+    .optional(),
 });
 export type Skill = z.infer<typeof Skill>;
 

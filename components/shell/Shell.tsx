@@ -14,6 +14,9 @@ import { ModeSwitch } from "./ModeSwitch";
  * The frame every screen sits in, as drawn in Figma (1.3 Jobs · home): a toolbar across the top,
  * a 280px sidebar with search, Jobs and Skills, and the skill sources; screens below in cards.
  */
+/** How many sources show before "N other sources". */
+const TOP = 6;
+
 export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: string; mcp: boolean; children: ReactNode }) {
   const ov = overview(snap);
   const top = [...snap.jobs].sort((a, b) => b.claims.length - a.claims.length || b.uses - a.uses)[0];
@@ -71,7 +74,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
               Skills
             </NavLink>
           </nav>
-          {snap.sources.length > 0 && ov.counts.skills > 0 && (
+          {ov.counts.skills > 0 && (
             <nav aria-label="Sources" className="flex flex-col gap-map-x1">
               <p className="text-caption rx-muted pb-map-x1">Sources</p>
               {snap.sources.map((s) => (
@@ -79,6 +82,31 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
                   {s.label}
                 </NavLink>
               ))}
+              {ov.makers.length > 1 && (
+                <div className="flex flex-col gap-map-x1 pl-default border-l rx-line ml-map-x2">
+                  {ov.makers.slice(0, TOP).map((m) => (
+                    <NavLink key={m.maker} href={`/skills?origin=${encodeURIComponent(m.maker)}`} count={m.count}>
+                      {m.maker}
+                    </NavLink>
+                  ))}
+                  {ov.makers.length > TOP && (
+                    <details className="group">
+                      <summary className="text-body rx-muted px-map-x2 py-map-x1 cursor-pointer list-none flex justify-between hover:rx-highlight rx-radius-control">
+                        <span className="group-open:hidden">{ov.makers.length - TOP} other sources</span>
+                        <span className="hidden group-open:inline">Fewer</span>
+                        <span className="text-caption group-open:hidden">{ov.makers.slice(TOP).reduce((n, m) => n + m.count, 0)}</span>
+                      </summary>
+                      <div className="flex flex-col gap-map-x1">
+                        {ov.makers.slice(TOP).map((m) => (
+                          <NavLink key={m.maker} href={`/skills?origin=${encodeURIComponent(m.maker)}`} count={m.count}>
+                            {m.maker}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </div>
+              )}
             </nav>
           )}
           {ov.counts.skills === 0 && (

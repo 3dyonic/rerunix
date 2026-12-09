@@ -8,9 +8,10 @@ export function NavLink({ href, children, count }: { href: string; children: Rea
   const path = usePathname();
   const params = useSearchParams();
   const [base, query] = href.split("?");
+  const want = new URLSearchParams(query ?? "");
   const current = query
-    ? path === base && params.toString() === query
-    : (path === base || path.startsWith(base + "/")) && !(base === "/skills" && params.has("source"));
+    ? path === base && [...want].every(([k, v]) => params.get(k) === v)
+    : (path === base || path.startsWith(base + "/")) && !(base === "/skills" && (params.has("source") || params.has("origin")));
   return (
     <Link
       href={href}
@@ -20,7 +21,9 @@ export function NavLink({ href, children, count }: { href: string; children: Rea
         current ? "rx-selected rx-fg" : "rx-muted hover:rx-highlight",
       )}
     >
-      <span className="truncate">{children}</span>
+      <span className="truncate" title={typeof children === "string" ? children : undefined}>
+        {children}
+      </span>
       {count !== undefined && <span className="text-caption rx-muted">{count}</span>}
     </Link>
   );

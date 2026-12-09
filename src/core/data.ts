@@ -26,6 +26,14 @@ import type {
 import { readScan } from "./scan";
 import { pretty, repoRoot, scanFile } from "./paths";
 
+/** The origin label for skills no rule could place. */
+export const NOT_GROUPED = "Not grouped";
+
+/** The group a skill shows under in Sources: its origin, else its maker, else "Not grouped". */
+export function originLabel(sk: Skill): string {
+  return sk.origin?.label ?? (sk.maker && sk.maker !== "Unknown" ? sk.maker : NOT_GROUPED);
+}
+
 export const PHASE_2 = "Runs, scores and results arrive in Phase 2. This screen shows sample data until then.";
 
 export interface Snapshot {
@@ -116,7 +124,10 @@ export function snapshot(mode: DataMode, root = repoRoot()): Snapshot {
 
 export function overview(s: Snapshot): Overview {
   const makers = new Map<string, number>();
-  for (const sk of s.skills) makers.set(sk.maker, (makers.get(sk.maker) ?? 0) + 1);
+  for (const sk of s.skills) {
+    const o = originLabel(sk);
+    makers.set(o, (makers.get(o) ?? 0) + 1);
+  }
   return {
     mode: s.mode,
     repo: s.repo,

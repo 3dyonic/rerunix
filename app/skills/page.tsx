@@ -9,6 +9,7 @@ import { SkillCard } from "@/components/skills/SkillCard";
 import { AddSkillField } from "@/components/common/AddSkillField";
 import { PageHeader } from "@/components/parts";
 import { getSnapshot } from "@/lib/server";
+import { originLabel } from "@/src/core/data";
 import { ago, plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Skills" };
@@ -36,9 +37,11 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
     );
   }
   const source = snap.sources.find((s) => s.id === q.source);
+  const origins = [...new Set(snap.skills.map(originLabel))].sort((a, b) => a.localeCompare(b));
   let list = snap.skills.filter(
     (s) =>
       (!q.source || s.sourceId === q.source) &&
+      (!q.origin || originLabel(s) === q.origin) &&
       (!q.state || s.state === q.state) &&
       (!q.jobs || (q.jobs === "shared" ? s.jobIds.some((id) => (snap.jobs.find((j) => j.id === id)?.claims.length ?? 0) > 1) : s.jobIds.length === 0)),
   );
@@ -57,7 +60,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader
-        title={source ? `Skills from ${source.label}` : "Skills in this repo"}
+        title={q.origin ? `Skills from ${q.origin}` : source ? `Skills from ${source.label}` : "Skills in this repo"}
         lead={
           <>
             {plural(snap.skills.length, "skill")} · {count("proven")} proven to help · {count("changed")} changed since proof ·{" "}
@@ -81,7 +84,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           <FilterBar
             count={`Showing ${shown.length} of ${list.length}`}
             filters={[
-              { key: "source", label: "Source", options: [{ value: "", label: "All" }, ...snap.sources.map((s) => ({ value: s.id, label: s.label }))] },
+              { key: "origin", label: "Source", options: [{ value: "", label: "All" }, ...origins.map((o) => ({ value: o, label: o }))] },
               {
                 key: "state",
                 label: "State",

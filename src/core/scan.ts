@@ -169,6 +169,67 @@ export function readSkill(file: string, sourceId: string): { skill: Skill; jobs:
   };
 }
 
+type Origin = NonNullable<Skill["origin"]>;
+
+/**
+ * Reads SKILLS-SOURCES.md at the repo root when there is one: a markdown table with a Folder column
+ * and a Resource (or Pack) column, and optionally a Source column with a URL. Returns folder → origin.
+ */
+export function readSourcesManifest(root: string): Map<string, Origin> {
+  const out = new Map<string, Origin>();
+  const file = path.join(root, "SKILLS-SOURCES.md");
+  if (!fs.existsSync(file)) return out;
+  const rows = fs
+    .readFileSync(file, "utf8")
+    .split("\n")
+    .filter((l) => l.trim().startsWith("|"))
+    .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+  const head = rows[0]?.map((c) => c.toLowerCase()) ?? [];
+  const fi = head.indexOf("folder");
+  const ri = head.findIndex((c) => c === "resource" || c === "pack" || c === "origin");
+  const si = head.findIndex((c) => c === "source" || c === "url" || c === "repo");
+  if (fi < 0 || ri < 0) return out;
+  for (const r of rows.slice(1)) {
+    if (/^:?-+:?$/.test(r[fi] ?? "")) continue;
+    const folder = r[fi];
+    const label = r[ri];
+    if (!folder || !label) continue;
+    const url = si >= 0 && /^https?:\/\//.test(r[si] ?? "") ? r[si] : undefined;
+    out.set(folder, { label, ...(url ? { url } : {}), how: "manifest" });
+  }
+  return out;
+}
+
+/**
+ * Where a skill came from, by fixed rules in this order: the repo's SKILLS-SOURCES.md; a Claude Code
+ * plugin above it (.claude-plugin/plugin.json); the pack folder it sits in (…/<pack>/skills/<skill>);
+ * the author in its front matter. Otherwise none, and it shows as "Not grouped".
+ */
+export function originOf(file: string, root: string, manifest: Map<string, Origin>, maker: string): Origin | undefined {
+  const folder = path.basename(path.dirname(file));
+  const listed = manifest.get(folder);
+  if (listed) return listed;
+  let dir = path.dirname(path.dirname(file));
+  while (dir.startsWith(root) && dir !== root) {
+    const plugin = path.join(dir, ".claude-plugin", "plugin.json");
+    if (fs.existsSync(plugin)) {
+      try {
+        const name = (JSON.parse(fs.readFileSync(plugin, "utf8")) as { name?: string }).name;
+        if (name) return { label: name, how: "plugin" };
+      } catch {
+        /* an unreadable plugin.json is skipped */
+      }
+    }
+    dir = path.dirname(dir);
+  }
+  const parts = path.relative(root, file).split(path.sep);
+  const at = parts.lastIndexOf("skills");
+  const pack = at > 0 ? parts[at - 1] : undefined;
+  if (pack && pack !== ".claude") return { label: pack, how: "folder" };
+  if (maker && maker !== "Unknown") return { label: maker, how: "author" };
+  return undefined;
+}
+
 /** Scans the repo and the configured folders. Pure: returns the result and writes nothing. */
 export function scan(root = repoRoot(), now = new Date()): ScanResult {
   const config = readConfig(root);
@@ -184,6 +245,7 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
   const jobMap = new Map<string, Job>();
   const sources: Source[] = [];
   const seenFiles = new Set<string>();
+  const manifest = readSourcesManifest(root);
   for (const { source, dir } of roots) {
     let count = 0;
     for (const file of findSkillFiles(dir)) {
@@ -191,6 +253,11 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
       if (seenFiles.has(real)) continue;
       seenFiles.add(real);
       const { skill, jobs } = readSkill(file, source.id);
+      const origin = originOf(file, dir, manifest, skill.maker);
+      if (origin) {
+        skill.origin = origin;
+        if (skill.maker === "Unknown") skill.maker = origin.label;
+      }
       count++;
       if (skill.problem) problems.push({ path: skill.path, problem: skill.problem });
       if (skills.some((s) => s.id === skill.id)) skill.id = `${skill.id}-${source.id}`;
