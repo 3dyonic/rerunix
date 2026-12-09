@@ -1,0 +1,11 @@
+# The maintainer reviews every change. The lines below name the paths that decide what ships
+# and how it is built, so they stand out in a review.
+*                        @3dyonic
+
+/.github/                @3dyonic
+/package.json            @3dyonic
+/package-lock.json       @3dyonic
+/bin/                    @3dyonic
+/scripts/pack-check.mjs  @3dyonic
+/SECURITY.md             @3dyonic
+/.gitleaks.toml          @3dyonic
