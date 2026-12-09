@@ -14,15 +14,14 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
   const mine = jobs.filter((j) => j.claims.some((c) => c.skillId === skill.id));
   const source = namedSource(skill.origin?.label ?? (skill.maker !== "Unknown" ? skill.maker : undefined));
   return (
-    <article className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
+    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
       <div className="flex flex-col gap-map-x1 min-w-0">
-        <div className="flex items-start justify-between gap-tight">
-          <p className="text-caption rx-muted pt-map-x1">{source ?? ""}</p>
-          <span className="flex items-center gap-tight shrink-0">
-            {skill.uses > 0 && <span className="text-caption rx-muted">{plural(skill.uses, "use")}</span>}
-            <StateBadge state={skill.state} />
-          </span>
-        </div>
+        <span className="absolute rx-corner">
+          <StateBadge state={skill.state} />
+        </span>
+        <p className="text-caption rx-muted rx-clear-badge truncate">
+          {[source, skill.uses > 0 ? plural(skill.uses, "use") : null].filter(Boolean).join(" · ")}
+        </p>
         <h3 className="text-heading font-data break-all">
           <Link href={`/skills/${skill.id}`} className="rx-fg hover:underline underline-offset-4">
             {skill.name}

@@ -30,15 +30,14 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   const source = namedSource(job.category);
   const none = sideLabel(job, null);
   return (
-    <article className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
+    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
       <div className="flex flex-col gap-map-x1">
-        <div className="flex items-start justify-between gap-tight">
-          <p className="text-caption rx-muted pt-map-x1">{source ?? ""}</p>
-          <span className="flex items-center gap-tight shrink-0">
-            {job.uses > 0 && <span className="text-caption rx-muted">{plural(job.uses, "use")}</span>}
-            <StateBadge state={job.state} count={job.state === "needs-rating" ? job.pendingRatings : undefined} />
-          </span>
-        </div>
+        <span className="absolute rx-corner">
+          <StateBadge state={job.state} count={job.state === "needs-rating" ? job.pendingRatings : undefined} />
+        </span>
+        <p className="text-caption rx-muted rx-clear-badge truncate">
+          {[source, job.uses > 0 ? plural(job.uses, "use") : null].filter(Boolean).join(" · ")}
+        </p>
         <h3 className="text-heading">
           <Link href={`/jobs/${job.id}`} className="rx-fg hover:underline underline-offset-4">
             {job.title}

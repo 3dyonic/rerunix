@@ -95,3 +95,8 @@
   .rx-grow { transition: none; }
 }
 [data-slot="dialog-content"].rx-scan-dialog { max-width: min(60rem, calc(100% - 2rem)); padding: 0; border: 0; }
+
+/* A card's status badge sits in its top-right corner, half the card padding from the edges.
+   The caption row under it keeps clear of the badge and holds the title below it. */
+@utility rx-corner { top: calc(var(--space-inset-container) / 2); right: calc(var(--space-inset-container) / 2); }
+@utility rx-clear-badge { padding-right: 9rem; min-height: 1.25rem; }
