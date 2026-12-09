@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag like v0.1.30 to build the package and attach it to a GitHub release.
+# The README install line downloads the newest release's rerunix.tgz.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install the packed tarball and use it
+        run: npm run pack:check
+      - name: Pack
+        id: pack
+        run: |
+          file=$(npm pack --silent | tail -1)
+          cp "$file" rerunix.tgz
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "version=v$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_OUTPUT"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || steps.pack.outputs.version }}
+          FILE: ${{ steps.pack.outputs.file }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA"
+          gh release upload "$TAG" "$FILE" rerunix.tgz --clobber
