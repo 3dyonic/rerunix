@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { BarChart3, Check, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StateBadge } from "@/components/parts";
 import { cn } from "@/design-system/src/lib/utils";
@@ -21,7 +21,7 @@ export function namedSource(label: string | undefined): string | null {
 /**
  * One job: its title, a plain line on what it is (the first claiming skill's own purpose), the
  * skills that claim it in full, one status, and the next step. Scores and the no-skill side only
- * appear once the job has run.
+ * appear once the job has run. The whole card opens the job; Compare is its one button.
  */
 export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   const ran = Boolean(job.result);
@@ -30,7 +30,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   const source = namedSource(job.category);
   const none = sideLabel(job, null);
   return (
-    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
+    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1">
         <span className="absolute rx-corner">
           <StateBadge state={job.state} count={job.state === "needs-rating" ? job.pendingRatings : undefined} />
@@ -39,7 +39,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
           {[source, job.uses > 0 ? plural(job.uses, "use") : null].filter(Boolean).join(" · ")}
         </p>
         <h3 className="text-heading">
-          <Link href={`/jobs/${job.id}`} className="rx-fg hover:underline underline-offset-4">
+          <Link href={`/jobs/${job.id}`} className="rx-fg rx-stretched">
             {job.title}
           </Link>
         </h3>
@@ -52,7 +52,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
             const r = sideLabel(job, c.skillId);
             return (
               <li key={c.skillId} className="flex items-start justify-between gap-tight">
-                <Link href={`/skills/${c.skillId}`} className="text-data font-data break-all hover:underline underline-offset-4">
+                <Link href={`/skills/${c.skillId}`} className="relative text-data font-data break-all hover:underline underline-offset-4">
                   {sk?.name ?? c.skillId}
                 </Link>
                 {ran && (
@@ -72,20 +72,19 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
           )}
         </ul>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-tight mt-auto pt-map-x2 border-t rx-line">
+      <div className="relative flex items-center justify-end mt-auto pt-map-x2 border-t rx-line">
         {ran ? (
-          <Button variant="primary" asChild>
-            <Link href={`/jobs/${job.id}`}>See results</Link>
+          <Button variant="secondary" asChild>
+            <Link href={`/jobs/${job.id}`}>
+              <BarChart3 aria-hidden /> Results
+            </Link>
           </Button>
         ) : (
-          <>
-            <Button variant="ghost" asChild>
-              <Link href={`/jobs/${job.id}`}>Open job</Link>
-            </Button>
-            <Button variant="primary" asChild>
-              <Link href={`/jobs/${job.id}/run`}>Run with and without</Link>
-            </Button>
-          </>
+          <Button variant="secondary" asChild>
+            <Link href={`/jobs/${job.id}/run`} title="Run this job with each skill and without one, then compare">
+              <Play aria-hidden /> Compare
+            </Link>
+          </Button>
         )}
       </div>
     </article>

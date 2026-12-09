@@ -100,3 +100,11 @@
    The caption row under it keeps clear of the badge and holds the title below it. */
 @utility rx-corner { top: calc(var(--space-inset-container) / 2); right: calc(var(--space-inset-container) / 2); }
 @utility rx-clear-badge { padding-right: 9rem; min-height: 1.25rem; }
+
+/* Clickable cards: the title link covers the card; buttons and other links sit above it. */
+@utility rx-stretched { &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } }
+@utility rx-card-link {
+  transition: border-color 150ms ease-out;
+  &:hover { border-color: var(--color-border-strong); }
+  &:has(a:focus-visible) { border-color: var(--color-border-focus); }
+}

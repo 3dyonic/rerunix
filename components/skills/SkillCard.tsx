@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@ds/badge";
-import { Check } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StateBadge } from "@/components/parts";
 import { namedSource } from "@/components/jobs/JobCard";
@@ -14,7 +14,7 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
   const mine = jobs.filter((j) => j.claims.some((c) => c.skillId === skill.id));
   const source = namedSource(skill.origin?.label ?? (skill.maker !== "Unknown" ? skill.maker : undefined));
   return (
-    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
+    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1 min-w-0">
         <span className="absolute rx-corner">
           <StateBadge state={skill.state} />
@@ -23,7 +23,7 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
           {[source, skill.uses > 0 ? plural(skill.uses, "use") : null].filter(Boolean).join(" · ")}
         </p>
         <h3 className="text-heading font-data break-all">
-          <Link href={`/skills/${skill.id}`} className="rx-fg hover:underline underline-offset-4">
+          <Link href={`/skills/${skill.id}`} className="rx-fg rx-stretched">
             {skill.name}
           </Link>
         </h3>
@@ -51,9 +51,11 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
       ) : (
         <p className="text-caption rx-muted">{skill.problem ? "Fix the front matter, then rescan." : "Names no job in its description."}</p>
       )}
-      <div className="flex items-center justify-end gap-tight mt-auto pt-map-x2 border-t rx-line">
+      <div className="relative flex items-center justify-end mt-auto pt-map-x2 border-t rx-line">
         <Button variant="secondary" asChild>
-          <Link href={`/skills/${skill.id}`}>Open skill</Link>
+          <Link href={`/skills/${skill.id}/benchmark`} title="Run this skill's jobs with it and without it, then compare">
+            <Play aria-hidden /> Compare
+          </Link>
         </Button>
       </div>
     </article>
