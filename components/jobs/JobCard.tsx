@@ -75,7 +75,11 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
         </ul>
       </div>
       <div className="relative flex items-center justify-end mt-auto pt-map-x2">
-        {ran ? (
+        {job.pendingRatings > 0 ? (
+          <Button size="compact" className="rx-btn-sm" asChild>
+            <Link href={`/jobs/${job.id}#rate`}>Rate now</Link>
+          </Button>
+        ) : ran ? (
           <Button variant="secondary" size="compact" className="rx-btn-sm" asChild>
             <Link href={`/jobs/${job.id}`}>
               <BarChart3 aria-hidden /> Results

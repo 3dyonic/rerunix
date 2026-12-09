@@ -27,7 +27,7 @@ export default async function McpPage() {
         eyebrow="Local MCP"
         title="Ask Claude about your skills"
         art="mcp"
-        lead="Rerunix runs a local MCP server over stdio. Claude Code can then list your skills and jobs, and read results, without leaving the chat. It reads only; it never runs a job."
+        lead="Rerunix runs a local MCP server over stdio. Claude Code can then list your skills and jobs, and read results, without leaving the chat. It reads your skills and jobs. The one thing it saves is a with-and-without run your Claude records for you to rate, into .rerunix/loops/."
       />
       <Section title="Add it to Claude Code" note="Run this once in your repo. Or put the JSON below in .mcp.json.">
         <pre className="rx-well text-data font-data overflow-x-auto">claude mcp add rerunix -- npx rerunix mcp</pre>

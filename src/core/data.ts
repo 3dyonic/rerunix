@@ -24,6 +24,7 @@ import type {
   TestRunSummary,
 } from "../api/schema";
 import { readScan } from "./scan";
+import { readLoops, writeLoop } from "./loops";
 import { pretty, repoRoot, scanFile } from "./paths";
 
 /** The origin label for skills no rule could place. */
@@ -121,7 +122,15 @@ export function snapshot(mode: DataMode, root = repoRoot()): Snapshot {
       jobs: [],
     };
   }
-  return { ...base, sources: scan.sources, skills: scan.skills, jobs: scan.jobs };
+  // Pairs your Claude recorded with record_pair: they put a job in "needs your rating".
+  const ratingLoops = readLoops(root).map(scoreLoop);
+  const jobs = scan.jobs.map((j) => {
+    const loop = ratingLoops.find((l) => l.jobId === j.id);
+    if (!loop) return j;
+    const pending = loop.pairs.filter((p) => !p.done).length;
+    return { ...j, pendingRatings: pending, state: pending > 0 ? ("needs-rating" as const) : j.state };
+  });
+  return { ...base, ratingLoops, sources: scan.sources, skills: scan.skills, jobs };
 }
 
 export function overview(s: Snapshot): Overview {
@@ -196,27 +205,34 @@ export function ratePair(
   criterionId: string,
   side: "skill" | "none",
   value: RatingValue,
+  root = repoRoot(),
 ): ActionResult {
-  if (mode !== "sample") return notSample;
-  const st = sampleState();
-  const loop = st.ratingLoops.find((l) => l.jobId === jobId);
+  if (mode === "empty") return notSample;
+  const loops = mode === "sample" ? sampleState().ratingLoops : readLoops(root);
+  const loop = loops.find((l) => l.jobId === jobId);
   const pair = loop?.pairs.find((p) => p.id === pairId);
   if (!loop || !pair) return { ok: false, status: 404, message: "No such pair to rate." };
   if (!pair.criteria.some((c) => c.id === criterionId)) return { ok: false, status: 400, message: "No such criterion." };
   pair.answers[criterionId] = { ...pair.answers[criterionId], [side]: value };
+  if (mode === "real") writeLoop(root, loop);
   return { ok: true };
 }
 
-export function finishPair(mode: DataMode, jobId: string, pairId: string): ActionResult {
-  if (mode !== "sample") return notSample;
-  const st = sampleState();
-  const i = st.ratingLoops.findIndex((l) => l.jobId === jobId);
-  const pair = st.ratingLoops[i]?.pairs.find((p) => p.id === pairId);
+export function finishPair(mode: DataMode, jobId: string, pairId: string, root = repoRoot()): ActionResult {
+  if (mode === "empty") return notSample;
+  const loops = mode === "sample" ? sampleState().ratingLoops : readLoops(root);
+  const i = loops.findIndex((l) => l.jobId === jobId);
+  const pair = loops[i]?.pairs.find((p) => p.id === pairId);
   if (!pair) return { ok: false, status: 404, message: "No such pair to rate." };
   const complete = pair.criteria.every((c) => pair.answers[c.id]?.skill && pair.answers[c.id]?.none);
   if (!complete) return { ok: false, status: 400, message: "Rate both sides on every line first." };
   pair.done = true;
-  st.ratingLoops[i] = scoreLoop(st.ratingLoops[i]);
+  loops[i] = scoreLoop(loops[i]);
+  if (mode === "real") {
+    writeLoop(root, loops[i]);
+    return { ok: true };
+  }
+  const st = sampleState();
   const job = st.jobs.find((j) => j.id === jobId);
   if (job) {
     job.pendingRatings = st.ratingLoops[i].pairs.filter((p) => !p.done).length;

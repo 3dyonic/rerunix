@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
+import { PencilLine } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/common/Hero";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Pager } from "@/components/common/Pager";
@@ -78,6 +81,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     q.state && { key: "state", label: "State", value: (STATES as Record<string, string>)[q.state] ?? q.state },
     q.skills && { key: "skills", label: "Skills", value: q.skills === "shared" ? "2 or more" : "1" },
   ].filter((f): f is ActiveFilter => !!f);
+  // Figma 4.1: jobs with pairs waiting for your rating get a banner above the list.
+  const waiting = snap.jobs.filter((j) => j.pendingRatings > 0);
+  const pairsWaiting = waiting.reduce((n, j) => n + j.pendingRatings, 0);
   return (
     <>
       <PageHeader
@@ -99,6 +105,19 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         }
         art="jobs"
       />
+      {waiting.length > 0 && (
+        <section aria-label="Needs your rating" className="rx-info-bg rx-radius-box p-container flex flex-wrap items-center gap-default">
+          <span className="text-label flex items-center gap-map-x1 whitespace-nowrap">
+            <PencilLine aria-hidden className="size-[var(--size-icon)]" /> Needs your rating
+          </span>
+          <p className="text-body flex-1 min-w-0">
+            {plural(waiting.length, "job")} {waiting.length === 1 ? "is" : "are"} waiting for you: {plural(pairsWaiting, "pair")}. Until then {waiting.length === 1 ? "its verdict says" : "their verdicts say"} “waiting for your rating”.
+          </p>
+          <Button asChild>
+            <Link href={`/jobs/${waiting[0].id}#rate`}>Rate now</Link>
+          </Button>
+        </section>
+      )}
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
           <FilterBar

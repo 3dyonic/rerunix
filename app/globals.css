@@ -208,3 +208,15 @@
   & img { width: 10rem; height: 5.625rem; }
   @container (width >= 36rem) { & img { width: 20rem; height: 11.25rem; } }
 }
+/* Rating stars (RatePair): small cobalt stars, outlined until chosen. */
+@utility rx-star {
+  display: inline-flex;
+  padding: var(--component-spacing-map-x1);
+  border-radius: var(--radius-control);
+  color: var(--color-text-link);
+  cursor: pointer;
+  &:focus-visible { outline: var(--component-spacing-map-hairline) solid var(--color-border-focus); }
+}
+@utility rx-star-icon { width: var(--size-icon); height: var(--size-icon); fill: transparent; }
+@utility rx-star-on { fill: currentColor; }
+@utility rx-star-word { min-width: 6ch; }

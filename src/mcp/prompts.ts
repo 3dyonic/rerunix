@@ -17,6 +17,22 @@ const SAMPLE_NOTE = "If an answer says it is sample data, tell me so first.";
 
 export const MCP_PROMPTS: McpPrompt[] = [
   {
+    name: "rate_job",
+    title: "Run a job with and without its skill, then rate it",
+    description: "Your Claude runs the job on a file twice, with the skill and with no skill, and saves both for you to rate in the app.",
+    arg: { name: "job", description: "A job id, such as fix-error-messages" },
+    text: ({ job }) =>
+      [
+        `Run the job "${job}" with and without each skill that claims it, so I can rate the outputs in Rerunix.`,
+        `1. Use the rerunix tool get_job for "${job}" to see the skills that claim it. Pick one or two real files in this repo where the job applies.`,
+        "2. For each skill and file, start a fresh subagent that first reads that skill's SKILL.md and follows it to do the job on the file. Do not change the file; return the output as short items (a key and its text).",
+        "3. Start a second fresh subagent with the same job and file but no skill: tell it not to open any SKILL.md or use any skill. Same output shape, same keys where they match.",
+        "4. Call the rerunix tool record_pair once per skill and file with both outputs, how each side ran, and noSkillLoaded false.",
+        "5. Tell me how many pairs are waiting, and that I can rate them on the job page in the Rerunix app.",
+        "Never write a rating or a verdict yourself: the person rates.",
+      ].join("\n"),
+  },
+  {
     name: "skills_for_job",
     title: "Which skills do this job?",
     description: "Finds the skills in this repo that say they do a job, with the line in each SKILL.md that says so.",

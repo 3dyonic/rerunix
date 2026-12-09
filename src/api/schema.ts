@@ -144,6 +144,8 @@ export const RatingPair = z.object({
   /** criterion id -> { skill, none } */
   answers: z.record(z.string(), z.object({ skill: RatingValue.optional(), none: RatingValue.optional() })),
   done: z.boolean(),
+  /** How each side ran, as Claude reported it to record_pair. The no-skill side must run without the skill. */
+  run: z.object({ withSkill: z.string(), noSkill: z.string(), noSkillLoaded: z.literal(false) }).optional(),
 });
 export type RatingPair = z.infer<typeof RatingPair>;
 

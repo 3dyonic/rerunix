@@ -5,11 +5,12 @@ import { notFound } from "next/navigation";
 import { Circle, CircleDashed, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
-import { NoSkillMark, PageHeader, Panel, Section, SkillMark, SkillName, StateBadge } from "@/components/parts";
+import { NoSkillMark, PageHeader, Section, SkillMark, SkillName, StateBadge } from "@/components/parts";
 import { k, PassFail, Segments, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
-import { findJob, findSkill, originLabel, PHASE_2 } from "@/src/core/data";
+import { findJob, findLoop, findSkill, originLabel, PHASE_2 } from "@/src/core/data";
+import { OpenRatings } from "@/components/rating/OpenRatings";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const snap = await getSnapshot();
@@ -54,7 +55,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <>
             {job.pendingRatings > 0 && (
               <Button asChild>
-                <Link href={`/jobs/${job.id}/rate`}>Rate {plural(job.pendingRatings, "pair")}</Link>
+                <a href="#rate">Rate {plural(job.pendingRatings, "pair")}</a>
               </Button>
             )}
             {runButton}
@@ -71,13 +72,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         }
       />
 
-      {job.pendingRatings > 0 && (
-        <Panel className="rx-sunken">
-          <p className="text-label">
-            {plural(job.pendingRatings, "pair")} need your rating. Until you rate them, the verdict counts scripts only.
-          </p>
-        </Panel>
-      )}
+      <OpenRatings snap={snap} pairs={findLoop(snap, job.id)?.pairs ?? []} jobId={job.id} scoreHref={`/jobs/${job.id}/score`} />
 
       {r && (
         <Section title="Each skill vs no skill" note="Checks passed is the same in every run unless Runs agree says otherwise. Every number links to the runs behind it.">
