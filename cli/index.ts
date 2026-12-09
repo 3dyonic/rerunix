@@ -7,7 +7,10 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import readline from "node:readline/promises";
 import { DataMode } from "../src/api/schema";
+import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
+import { countOf, loadedSkills, readSessions, sessionsDir } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { absolute, pretty } from "../src/core/paths";
@@ -23,6 +26,7 @@ Usage
   npx rerunix                 Open the app for the repo you are in
   npx rerunix scan            Read the SKILL.md files here and list their jobs
   npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
+  npx rerunix sessions        List this repo's Claude Code sessions: skills loaded, commands, edits
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -37,10 +41,16 @@ Options for anatomy
   --lines                     List every line with its tags
   --json                      Print the result as JSON
 
+Options for sessions
+  --yes                       Allow reading this repo's session logs without being asked
+  --forget                    Take that permission back
+  --json                      Print the counts as JSON
+
 Options for mcp
   --print-config              Print the snippet that adds it to Claude Code, then exit
 
 Rerunix reads your repo and writes only .rerunix/ in it. It sends nothing anywhere.
+With your OK, asked once, it also reads this repo's Claude Code session logs.
 `;
 
 interface Args {
@@ -200,6 +210,85 @@ function anatomyCmd(flags: Args["flags"]) {
   process.stdout.write(out.join("\n") + "\n");
 }
 
+/** Session logs are outside the repo, so Rerunix asks once before it reads them, and remembers the answer. */
+async function maySeeSessions(flags: Args["flags"]): Promise<boolean> {
+  if (flags.yes) {
+    answerSessionLogs(true);
+    return true;
+  }
+  const saved = sessionLogsAllowed();
+  if (saved !== undefined) return saved;
+  const what =
+    `Rerunix wants to read your Claude Code session logs in ${pretty(sessionsDir())}.\n` +
+    `  It reads only the sessions that ran in this repo.\n` +
+    `  It keeps nothing from them yet, and nothing leaves this machine.\n`;
+  if (!process.stdin.isTTY) {
+    process.stdout.write(`${what}Say yes with: npx rerunix sessions --yes\n`);
+    return false;
+  }
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answer = (await rl.question(`${what}Read them? [y/N] `)).trim().toLowerCase();
+  rl.close();
+  const allowed = answer === "y" || answer === "yes";
+  answerSessionLogs(allowed);
+  return allowed;
+}
+
+async function sessionsCmd(flags: Args["flags"]) {
+  if (flags.forget) {
+    answerSessionLogs(false);
+    process.stdout.write("Done. Rerunix will not read your session logs. Allow it again with: npx rerunix sessions --yes\n");
+    return;
+  }
+  if (!(await maySeeSessions(flags))) {
+    if (sessionLogsAllowed() === false) process.stdout.write("Not read: you said no. Change it with: npx rerunix sessions --yes\n");
+    return;
+  }
+  const names = scan().skills.map((s) => s.name);
+  const sessions = readSessions({ root: process.cwd() });
+  const rows = sessions.map((s) => ({
+    date: s.startedAt.slice(0, 10),
+    skillsListed: s.skillsListed.length,
+    loaded: loadedSkills(s, names),
+    commands: countOf(s, "command"),
+    edits: countOf(s, "write"),
+    compactions: s.compactions,
+    subagentFiles: s.subagentFiles.length,
+    models: s.models,
+    versions: s.versions,
+    lines: s.lines,
+    notRead: s.notRead,
+  }));
+  if (flags.json) {
+    process.stdout.write(JSON.stringify(rows, null, 2) + "\n");
+    return;
+  }
+  if (!rows.length) {
+    process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.\n`);
+    return;
+  }
+  const out = [`${rows.length} sessions of ${pretty(process.cwd())}`, ""];
+  const unknown = new Set<string>();
+  for (const r of rows) {
+    const loaded = r.loaded.length
+      ? r.loaded
+          .map((l) => {
+            if (l.match === "not-scanned") unknown.add(l.name);
+            const note = l.match === "not-scanned" ? ", not scanned" : l.match === "which-copy-unknown" ? ", which copy is unknown" : "";
+            return `${l.name} (${l.by === "claude" ? "by Claude" : "by you"}${l.loads > 1 ? `, ${l.loads} times` : ""}${note})`;
+          })
+          .join(", ")
+      : "none";
+    out.push(
+      `${r.date}  ${r.models.join(", ") || "model unknown"} · Claude Code ${r.versions.join(", ") || "unknown"}`,
+      `  Skills listed ${r.skillsListed} · loaded: ${loaded}`,
+      `  Commands ${r.commands} · edits ${r.edits}${r.compactions ? ` · compactions ${r.compactions}` : ""}${r.subagentFiles ? ` · subagent files ${r.subagentFiles}` : ""}${r.notRead ? ` · lines not read ${r.notRead} of ${r.lines}` : ""}`,
+    );
+  }
+  if (unknown.size) out.push("", `Loaded, not scanned: ${[...unknown].sort().join(", ")}. Add the folder they live in as a source to see them.`);
+  process.stdout.write(out.join("\n") + "\n");
+}
+
 async function mcp(flags: Args["flags"]) {
   if (flags["print-config"]) {
     process.stdout.write(
@@ -221,6 +310,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "ui") return ui(flags);
   if (cmd === "scan") return scanCmd(flags);
   if (cmd === "anatomy") return anatomyCmd(flags);
+  if (cmd === "sessions") return sessionsCmd(flags);
   if (cmd === "mcp") return mcp(flags);
   fail(`unknown command "${cmd}".`);
 }
