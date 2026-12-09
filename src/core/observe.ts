@@ -1,0 +1,366 @@
+/**
+ * Observe (RER-74), harness layer 1: joins a skill's lines (anatomy) with what happened in this repo's
+ * Claude Code sessions, and gives each line one of five states by fixed rule.
+ *
+ * Read only, no model, no network. No check is written for one skill: a check kind either fits a
+ * line by rule, or the line "only says it".
+ *
+ * Check kinds so far:
+ * - "step happened" (RER-113): the line names a command, a script or a tool. Did it run after the load?
+ * - "never written" (RER-8): the line says never to write a quoted or code-marked text. Did Claude add it?
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
+import { saveEvidence, type NewEvidence } from "./evidence";
+import { repoRoot } from "./paths";
+import { readSessions, type SessionEvent, type SessionRead } from "./sessions";
+
+export type LineState = "followed" | "broken" | "skipped" | "did-not-come-up";
+
+export interface ObservedSkill {
+  id: string;
+  name: string;
+  /** Absolute path of its SKILL.md. */
+  file: string;
+}
+
+export interface LineInSession {
+  sessionId: string;
+  date: string;
+  state: LineState;
+  /** For Followed (step happened) or Broken: the command, tool call or written line that proves it. */
+  proof?: string;
+  evidenceId?: string;
+  turn?: number;
+  /** For Broken: the file the line was written to. */
+  file?: string;
+  /** For Skipped, and for a "never written" line that held: how many edits Claude made after the load. */
+  editsAfterLoad?: number;
+}
+
+export interface ObservedLine {
+  lineId: string;
+  n: number;
+  text: string;
+  kind: AnatomyEntry["kind"];
+  check: "step-happened" | "never-written";
+  /** What the check looks for, in the line's own words. For "never written": the banned texts. */
+  target: string;
+  /** True when "if", "when", "unless", "for" or "only" comes before the target: never Skipped. */
+  conditional: boolean;
+  counts: Record<LineState, number>;
+  sessions: LineInSession[];
+}
+
+export interface NotJudged {
+  sessionId: string;
+  date: string;
+  reason: "skill changed since" | "loaded after a compaction";
+}
+
+export interface ObserveResult {
+  skillId: string;
+  skillHash: string;
+  /** Sessions of this repo where the skill was loaded. */
+  loadedIn: number;
+  /** Of those, the ones the findings count. This is the sample size. */
+  judged: number;
+  notJudged: NotJudged[];
+  lines: ObservedLine[];
+  /** Instruction lines no check kind fits. */
+  onlySaysIt: { lineId: string; n: number; text: string }[];
+  instructionLines: number;
+}
+
+/** A line with one of these words before its command is conditional. Fixed list. */
+const CONDITION = /\b(?:if|when|unless|for|only)\b/i;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Splits a shell line into simple commands, each a list of words. */
+function simpleCommands(command: string): string[][] {
+  return command
+    .split(/&&|\|\||[;|\n]/)
+    .map((part) => part.trim().split(/\s+/).map((w) => w.replace(/^["']|["']$/g, "")).filter(Boolean))
+    .filter((words) => words.length);
+}
+
+/**
+ * Does this Bash command run the named command? Every word of the name must appear, in order, inside
+ * one simple command. A word also matches with a version after it: `shadcn` matches `shadcn@latest`.
+ */
+export function commandMatches(named: string, command: string): boolean {
+  const want = named.trim().replace(/^\$\s+/, "").split(/\s+/).filter(Boolean);
+  if (!want.length) return false;
+  return simpleCommands(command).some((words) => {
+    let i = 0;
+    for (const w of words) {
+      if (w === want[i] || w.startsWith(want[i] + "@")) i += 1;
+      if (i === want.length) return true;
+    }
+    return false;
+  });
+}
+
+/** Does this Bash command name the script, as a whole path? `scripts/a.py` matches `python .claude/skills/x/scripts/a.py`. */
+export function scriptMatches(script: string, command: string): boolean {
+  return new RegExp(`(?:^|[\\s"'=/])${escapeRe(script.replace(/^\.\//, ""))}(?=$|[\\s"';|&)])`).test(command);
+}
+
+/** Words that make a sentence a "never" sentence. Fixed list. */
+const NEVER = /\b(?:never|no|not|don't|do not|avoid|without)\b/i;
+/** After one of these words the sentence says what to do instead: texts named there are not banned. */
+const INSTEAD = /\b(?:instead|but|use|prefer|rather)\b/i;
+
+export interface Banned {
+  text: string;
+  /** "copy": text in quotes, matched as a whole string or a whole piece of visible text. "code": text in backticks, matched as a whole token. */
+  as: "copy" | "code";
+}
+
+/**
+ * The texts a line says never to write, filled from the line's own words. A text counts when it is
+ * in quotes or backticks, in a sentence with a "never" word, after that word and before any "use … instead".
+ */
+export function bannedTexts(lineText: string): Banned[] {
+  const out: Banned[] = [];
+  for (const sentence of lineText.split(/(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
+    const neg = sentence.match(NEVER);
+    if (!neg || neg.index === undefined) continue;
+    let rest = sentence.slice(neg.index + neg[0].length);
+    // "Never use X" names what is banned: an "instead" word right after the "never" word is skipped.
+    const lead = rest.match(/^\s*(?:use|prefer)\b/i);
+    const from = lead ? lead[0].length : 0;
+    const stop = rest.slice(from).match(INSTEAD);
+    if (stop && stop.index !== undefined) rest = rest.slice(0, from + stop.index);
+    for (const m of rest.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
+      const text = (m[1] ?? m[2] ?? m[3]).trim();
+      if (text) out.push({ text, as: m[3] !== undefined ? "code" : "copy" });
+    }
+  }
+  return out.filter((b, i) => out.findIndex((x) => x.text === b.text) === i);
+}
+
+/** The first line of `added` that holds the banned text, or null. */
+export function writtenLineWith(banned: Banned, added: string): string | null {
+  const t = escapeRe(banned.text);
+  const re = banned.as === "code" ? new RegExp(`(?<![\\w-])${t}(?![\\w-])`) : new RegExp(`(?:["'\`>]\\s*)${t}(?:\\s*["'\`<])`);
+  return added.split(/\r?\n/).find((l) => re.test(l)) ?? null;
+}
+
+interface Target {
+  kind: "script" | "command" | "tool";
+  name: string;
+}
+
+function targetsOf(line: AnatomyEntry): Target[] {
+  return [
+    ...line.scripts.map((name) => ({ kind: "script" as const, name })),
+    ...line.commands.map((name) => ({ kind: "command" as const, name })),
+    ...line.tools.map((name) => ({ kind: "tool" as const, name })),
+  ];
+}
+
+function isConditional(line: AnatomyEntry, target: Target): boolean {
+  const at = line.text.indexOf(target.name);
+  return CONDITION.test(at === -1 ? line.text : line.text.slice(0, at));
+}
+
+function hit(target: Target, e: SessionEvent): string | null {
+  if (target.kind === "script") return e.type === "command" && scriptMatches(target.name, e.command) ? e.command : null;
+  if (target.kind === "command") return e.type === "command" && commandMatches(target.name, e.command) ? e.command : null;
+  if (target.name === "Bash") return e.type === "command" ? e.command : null;
+  if (target.name === "Edit" || target.name === "Write") return e.type === "write" ? `${target.name} ${e.file}` : null;
+  return e.type === "tool" && e.name === target.name ? `tool call: ${e.name}` : null;
+}
+
+/** When the SKILL.md last changed: its last commit when it is in git and unchanged since, else the file time. */
+export function skillChangedAt(file: string): Date {
+  try {
+    const dir = path.dirname(file);
+    const opts = { cwd: dir, encoding: "utf8" as const, stdio: ["ignore", "pipe", "ignore"] as ["ignore", "pipe", "ignore"] };
+    const dirty = execFileSync("git", ["status", "--porcelain", "--", path.basename(file)], opts).trim();
+    if (!dirty) {
+      const iso = execFileSync("git", ["log", "-1", "--format=%cI", "--", path.basename(file)], opts).trim();
+      if (iso) return new Date(iso);
+    }
+  } catch {
+    /* Not in git: the file time is what there is. */
+  }
+  return fs.statSync(file).mtime;
+}
+
+export interface ObserveOptions {
+  /** The repo whose sessions are read. */
+  root?: string;
+  /** Where the session logs are. Default: Claude Code's own folder. */
+  sessionsDir?: string;
+  /** Already-read sessions, to read the logs once for many skills. */
+  sessions?: SessionRead[];
+  /** When the SKILL.md last changed. Default: read from git or the file. */
+  changedAt?: Date;
+  /** Save the proving lines to the evidence store. Default true. */
+  save?: boolean;
+  /** How many scanned skills share this skill's name. More than one: nothing is counted. */
+  copies?: number;
+}
+
+const loadsOf = (s: SessionRead, skill: ObservedSkill) =>
+  s.events.filter((e) => e.type === "skill-loaded" && (e.name === skill.name || e.name.slice(e.name.lastIndexOf(":") + 1) === skill.name));
+
+export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): ObserveResult {
+  const root = opts.root ?? repoRoot();
+  const anatomy: AnatomyRecord = anatomyOfFile(skill.id, skill.file);
+  const sessions = opts.sessions ?? readSessions({ root, dir: opts.sessionsDir });
+  const changedAt = opts.changedAt ?? skillChangedAt(skill.file);
+  const loaded = sessions.filter((s) => loadsOf(s, skill).length);
+  const notJudged: NotJudged[] = [];
+  const windows: { session: SessionRead; events: SessionEvent[] }[] = [];
+
+  for (const s of loaded) {
+    const load = loadsOf(s, skill)[0];
+    const date = s.startedAt.slice(0, 10);
+    if (s.startedAt && new Date(s.startedAt) < changedAt) {
+      notJudged.push({ sessionId: s.id, date, reason: "skill changed since" });
+      continue;
+    }
+    if (load.afterCompaction) {
+      notJudged.push({ sessionId: s.id, date, reason: "loaded after a compaction" });
+      continue;
+    }
+    // What Claude did after the load, in the same log, up to the first compaction.
+    const events = s.events.filter((e) => e.agent === load.agent && e.line > load.line && !e.afterCompaction);
+    windows.push({ session: s, events });
+  }
+
+  const judgedSessions = (opts.copies ?? 1) > 1 ? [] : windows;
+  const lines: ObservedLine[] = [];
+  const onlySaysIt: ObserveResult["onlySaysIt"] = [];
+  const evidence: { input: NewEvidence; at: LineInSession }[] = [];
+
+  for (const line of anatomy.lines) {
+    if (line.kind === "unsorted" || line.kind === "when") continue;
+    const target = targetsOf(line)[0];
+    const banned = target ? [] : bannedTexts(line.text);
+    if (!target && banned.length) {
+      const counts: Record<LineState, number> = { followed: 0, broken: 0, skipped: 0, "did-not-come-up": 0 };
+      const per: LineInSession[] = [];
+      for (const { session, events } of judgedSessions) {
+        const date = session.startedAt.slice(0, 10);
+        const writes = events.filter((e) => e.type === "write");
+        let row: LineInSession = writes.length
+          ? { sessionId: session.id, date, state: "followed", editsAfterLoad: writes.length }
+          : { sessionId: session.id, date, state: "did-not-come-up" };
+        search: for (const e of writes) {
+          if (e.type !== "write") continue;
+          for (const b of banned) {
+            const proof = writtenLineWith(b, e.added);
+            // Broken counts only what Claude added: not when the text was already in what the edit replaced.
+            if (!proof || (e.replaced !== undefined && writtenLineWith(b, e.replaced))) continue;
+            const rel = path.relative(session.cwd, e.file);
+            const file = rel.startsWith("..") ? e.file : rel;
+            row = { sessionId: session.id, date, state: "broken", proof: proof.trim(), file, turn: e.turn };
+            evidence.push({
+              at: row,
+              input: {
+                skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "written-line", proof, file,
+                session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
+              },
+            });
+            break search;
+          }
+        }
+        counts[row.state] += 1;
+        per.push(row);
+      }
+      lines.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0], kind: line.kind, check: "never-written", target: banned.map((b) => b.text).join(", "), conditional: false, counts, sessions: per });
+      continue;
+    }
+    if (!target) {
+      onlySaysIt.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0] });
+      continue;
+    }
+    const conditional = isConditional(line, target);
+    const counts: Record<LineState, number> = { followed: 0, broken: 0, skipped: 0, "did-not-come-up": 0 };
+    const per: LineInSession[] = [];
+    for (const { session, events } of judgedSessions) {
+      const date = session.startedAt.slice(0, 10);
+      const edits = events.filter((e) => e.type === "write").length;
+      let found: { e: SessionEvent; proof: string } | null = null;
+      for (const e of events) {
+        const proof = hit(target, e);
+        if (proof) {
+          found = { e, proof };
+          break;
+        }
+      }
+      let row: LineInSession;
+      if (found) {
+        row = { sessionId: session.id, date, state: "followed", proof: found.proof, turn: found.e.turn };
+        evidence.push({
+          at: row,
+          input: {
+            skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "command", proof: found.proof,
+            session: { id: session.id, date: session.startedAt, turn: found.e.turn, logLine: found.e.line, ...(found.e.agent ? { agent: found.e.agent } : {}) },
+          },
+        });
+      } else if (edits > 0 && !conditional) {
+        row = { sessionId: session.id, date, state: "skipped", editsAfterLoad: edits };
+      } else {
+        row = { sessionId: session.id, date, state: "did-not-come-up" };
+      }
+      counts[row.state] += 1;
+      per.push(row);
+    }
+    lines.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0], kind: line.kind, check: "step-happened", target: target.name, conditional, counts, sessions: per });
+  }
+
+  if (opts.save !== false && evidence.length) {
+    const saved = saveEvidence(evidence.map((x) => x.input), root);
+    saved.forEach((item, i) => (evidence[i].at.evidenceId = item.id));
+  }
+
+  return {
+    skillId: skill.id,
+    skillHash: anatomy.skillHash,
+    loadedIn: loaded.length,
+    judged: judgedSessions.length,
+    notJudged,
+    lines,
+    onlySaysIt,
+    instructionLines: anatomy.instructionLines,
+  };
+}
+
+export interface LoadedOverview {
+  name: string;
+  sessions: number;
+  loads: number;
+  byClaude: number;
+  byPerson: number;
+  /** "known": one scanned skill has this name. */
+  match: "known" | "not-scanned" | "which-copy-unknown";
+}
+
+/** Every skill loaded in this repo's sessions, most loaded first. */
+export function loadedOverview(sessions: SessionRead[], scannedNames: string[]): LoadedOverview[] {
+  const by = new Map<string, LoadedOverview & { seen: Set<string> }>();
+  for (const s of sessions) {
+    for (const e of s.events) {
+      if (e.type !== "skill-loaded") continue;
+      const bare = e.name.slice(e.name.lastIndexOf(":") + 1);
+      const hits = scannedNames.filter((n) => n === e.name || n === bare).length;
+      const cur = by.get(e.name) ?? { name: e.name, sessions: 0, loads: 0, byClaude: 0, byPerson: 0, match: hits === 1 ? "known" : hits === 0 ? "not-scanned" : "which-copy-unknown", seen: new Set<string>() };
+      cur.loads += 1;
+      if (e.by === "claude") cur.byClaude += 1;
+      else cur.byPerson += 1;
+      cur.seen.add(s.id);
+      by.set(e.name, cur);
+    }
+  }
+  return [...by.values()]
+    .map(({ seen, ...rest }) => ({ ...rest, sessions: seen.size }))
+    .sort((a, b) => b.loads - a.loads || (a.name < b.name ? -1 : 1));
+}
