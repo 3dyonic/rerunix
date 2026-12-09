@@ -1,0 +1,157 @@
+{
+ "token-groups": {
+  "accessibility": {
+   "groups": [
+    {
+     "title": "size.control.default",
+     "sample": {
+      "kind": "target",
+      "value": "var(--size-control-default)"
+     },
+     "api": [
+      {
+       "token": "size.control.default",
+       "value": "44px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "The smallest clickable thing",
+       "detail": "size.control.default (touch)",
+       "why": "The stored control size is touch size; it only helps people using a trackpad."
+      },
+      {
+       "kind": "use",
+       "situation": "Most buttons and inputs",
+       "why": "One control height keeps actions in line; at a desk 48px is generous, never too small."
+      },
+      {
+       "kind": "not",
+       "situation": "A button inside a field",
+       "detail": "use size.control.compact",
+       "why": "A clear or show button must fit inside the field around it."
+      }
+     ]
+    },
+    {
+     "title": "size.control.compact",
+     "sample": {
+      "kind": "target",
+      "value": "var(--size-control-compact)"
+     },
+     "api": [
+      {
+       "token": "size.control.compact",
+       "value": "40px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "A button inside a field",
+       "why": "A clear or show button must fit inside the field around it."
+      },
+      {
+       "kind": "not",
+       "situation": "Most buttons and inputs",
+       "detail": "use size.control.default",
+       "why": "One control height keeps actions in line; at a desk 48px is generous, never too small."
+      }
+     ]
+    },
+    {
+     "title": "size.control.large",
+     "sample": {
+      "kind": "target",
+      "value": "var(--size-control-large)"
+     },
+     "api": [
+      {
+       "token": "size.control.large",
+       "value": "44px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "The main action on a screen",
+       "why": "It is the same height as the default here. Actions are rare and calm. Color marks the main one; a bigger button would shout over the text."
+      }
+     ]
+    },
+    {
+     "title": "color.border.focus",
+     "sample": {
+      "kind": "color",
+      "value": "var(--color-border-focus)"
+     },
+     "api": [
+      {
+       "token": "color.border.focus",
+       "primitive": "color.navy.light.600",
+       "value": "#1E3A5F",
+       "dark": "#8FA6C4"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "focus.ring.width",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--focus-ring-width)"
+     },
+     "api": [
+      {
+       "token": "focus.ring.width",
+       "value": "2px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Keyboard focus",
+       "detail": "button/focus-ring at focus.ring.width",
+       "why": "Keyboard users must always see where they are."
+      }
+     ]
+    },
+    {
+     "title": "focus.ring.offset",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--focus-ring-offset)"
+     },
+     "api": [
+      {
+       "token": "focus.ring.offset",
+       "value": "2px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "The gap around a focus ring",
+       "why": "The ring stands clear of the control, so keyboard users see focus on any fill."
+      }
+     ]
+    },
+    {
+     "title": "size.hit-area",
+     "sample": {
+      "kind": "bar",
+      "value": "var(--size-hit-area)"
+     },
+     "api": [
+      {
+       "token": "size.hit-area",
+       "value": "44px"
+      }
+     ],
+     "rules": []
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "date-picker": {
+    "font-weight": {
+      "$value": "{type.body.font-weight}",
+      "$description": "Font weight of the date picker."
+    },
+    "label": {
+      "$value": "{color.text.muted}",
+      "$description": "Label of the date picker."
+    }
+  }
+}

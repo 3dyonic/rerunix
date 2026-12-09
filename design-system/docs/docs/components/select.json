@@ -1,0 +1,904 @@
+{
+ "preview": {
+  "select/live": {
+   "title": "Select examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-select--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-select--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Select in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-select--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/select": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the select, the job it does, and the decisions behind it. 11 parts.",
+     "href": "./select/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "select": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Shared",
+     "part": "Overlay background",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.overlay.background",
+      "alias": "color.surface.floating",
+      "variable": "overlay-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FFFFFF"
+       },
+       "token": "slate.light.0",
+       "text": "#FFFFFF"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#2D3541"
+       },
+       "token": "slate.dark.150",
+       "text": "#2D3541"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay radius",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.overlay.radius",
+      "alias": "radius.surface",
+      "variable": "overlay-radius"
+     },
+     "values": [
+      {
+       "token": "radius.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay shadow",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.overlay.shadow",
+      "alias": "elevation.overlay",
+      "variable": "overlay-shadow"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1F1B1629"
+       },
+       "token": "shadow.overlay",
+       "text": "0px 12px 32px 0px #1F1B1629"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#00000080"
+       },
+       "token": "shadow.overlay-dark",
+       "text": "0px 12px 32px 0px #00000080"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay item height",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.overlay.item-height",
+      "alias": "size.control.default",
+      "variable": "overlay-item-height"
+     },
+     "values": [
+      {
+       "token": "size.44",
+       "text": "2.75rem"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Overlay offset",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.overlay.offset",
+      "alias": "space.gap.tight",
+      "variable": "overlay-offset"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.gap",
+      "alias": "space.gap.default",
+      "variable": "select-trigger-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Font family",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.font-family",
+      "alias": "type.body.font-family",
+      "variable": "select-trigger-font-family"
+     },
+     "values": [
+      {
+       "token": "font.family.inter",
+       "text": "Inter, system-ui, sans-serif"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.border-width",
+      "alias": "border-width.default",
+      "variable": "select-trigger-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.background",
+      "alias": "color.surface.default",
+      "variable": "select-trigger-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FFFFFF"
+       },
+       "token": "slate.light.0",
+       "text": "#FFFFFF"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.dark.50",
+       "text": "#161B23"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.border",
+      "alias": "color.border.strong",
+      "variable": "select-trigger-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Border focus",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.border.focus",
+      "alias": "color.border.focus",
+      "variable": "select-trigger-border-focus"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1E3A5F"
+       },
+       "token": "navy.light.600",
+       "text": "#1E3A5F"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#8FA6C4"
+       },
+       "token": "navy.dark.600",
+       "text": "#8FA6C4"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Border invalid",
+     "when": "when invalid",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.border.invalid",
+      "alias": "color.status.danger",
+      "variable": "select-trigger-border-invalid"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#9A161A"
+       },
+       "token": "red.light.700",
+       "text": "#9A161A"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F28B8B"
+       },
+       "token": "red.dark.600",
+       "text": "#F28B8B"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.font-size",
+      "alias": "type.body.font-size",
+      "variable": "select-trigger-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Height",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.height",
+      "alias": "size.control.default",
+      "variable": "select-trigger-height"
+     },
+     "values": [
+      {
+       "token": "size.44",
+       "text": "2.75rem"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Padding, left and right",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.padding-x",
+      "alias": "space.inset.control-x",
+      "variable": "select-trigger-padding-x"
+     },
+     "values": [
+      {
+       "token": "space.20",
+       "text": "1.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Placeholder",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.placeholder",
+      "alias": "color.text.muted",
+      "variable": "select-trigger-placeholder"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#C4CBD6"
+       },
+       "token": "slate.dark.500",
+       "text": "#C4CBD6"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.radius",
+      "alias": "radius.control",
+      "variable": "select-trigger-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.25rem"
+       },
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.text",
+      "alias": "color.text.primary",
+      "variable": "select-trigger-text"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Focus ring offset color",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.focus-ring-offset-color",
+      "alias": "color.surface.canvas",
+      "variable": "select-trigger-focus-ring-offset-color"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.light.50",
+       "text": "#F7F8FA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#0D1117"
+       },
+       "token": "slate.dark.0",
+       "text": "#0D1117"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Focus width",
+     "when": "on focus",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.focus-width",
+      "alias": "focus.ring.width",
+      "variable": "select-trigger-focus-width"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Focus offset",
+     "when": "on focus",
+     "themed": false,
+     "chain": {
+      "token": "component.select.trigger.focus-offset",
+      "alias": "focus.ring.offset",
+      "variable": "select-trigger-focus-offset"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Icon",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.icon",
+      "alias": "color.text.muted",
+      "variable": "select-trigger-icon"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#C4CBD6"
+       },
+       "token": "slate.dark.500",
+       "text": "#C4CBD6"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Disabled background",
+     "when": "when disabled",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.disabled.background",
+      "alias": "color.disabled.surface",
+      "variable": "select-trigger-disabled-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#262D38"
+       },
+       "token": "slate.dark.100",
+       "text": "#262D38"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Disabled border",
+     "when": "when disabled",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.disabled.border",
+      "alias": "color.disabled.border",
+      "variable": "select-trigger-disabled-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Trigger",
+     "part": "Disabled text",
+     "when": "when disabled",
+     "themed": true,
+     "chain": {
+      "token": "component.select.trigger.disabled.text",
+      "alias": "color.disabled.text",
+      "variable": "select-trigger-disabled-text"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    },
+    {
+     "group": "Select",
+     "part": "Size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.size",
+      "alias": "size.icon",
+      "variable": "select-size"
+     },
+     "values": [
+      {
+       "token": "size.18",
+       "text": "1.125rem"
+      }
+     ]
+    },
+    {
+     "group": "Select",
+     "part": "Layer",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.layer",
+      "alias": "layer.dropdown",
+      "variable": "select-layer"
+     },
+     "values": [
+      {
+       "token": "z-index.1200",
+       "text": "1200"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Padding",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.content.padding",
+      "alias": "component-spacing-map.x1",
+      "variable": "select-content-padding"
+     },
+     "values": [
+      {
+       "token": "space.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.content.label",
+      "alias": "color.text.primary",
+      "variable": "select-content-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.content.border-width",
+      "alias": "border-width.default",
+      "variable": "select-content-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.select.content.border",
+      "alias": "color.border.raised",
+      "variable": "select-content-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.item.gap",
+      "alias": "space.gap.default",
+      "variable": "select-item-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Padding left",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.item.padding-left",
+      "alias": "component-spacing-map.x2",
+      "variable": "select-item-padding-left"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Padding right",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.item.padding-right",
+      "alias": "component-spacing-map.x8",
+      "variable": "select-item-padding-right"
+     },
+     "values": [
+      {
+       "token": "space.48",
+       "text": "3rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.item.radius",
+      "alias": "radius.option",
+      "variable": "select-item-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.25rem"
+       },
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.select.item.font-size",
+      "alias": "type.body.font-size",
+      "variable": "select-item-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Background highlight",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.select.item.background.highlight",
+      "alias": "color.surface.highlight",
+      "variable": "select-item-background-highlight"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Disabled label",
+     "when": "when disabled",
+     "themed": true,
+     "chain": {
+      "token": "component.select.item.disabled-label",
+      "alias": "color.disabled.text",
+      "variable": "select-item-disabled-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

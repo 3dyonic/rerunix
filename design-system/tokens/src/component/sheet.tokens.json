@@ -1,0 +1,138 @@
+{
+  "sheet": {
+    "overlay": {
+      "background": {
+        "$value": "{color.surface.scrim}",
+        "$description": "Overlay background of the sheet."
+      }
+    },
+    "content": {
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Content gap of the sheet."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Fill of the sheet panel: a panel that floats over the page takes the floating fill."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the sheet."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Edge of the sheet panel, on the side that faces the page."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the sheet panel's edge."
+      }
+    },
+    "header": {
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Header gap of the sheet."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Header padding of the sheet."
+      }
+    },
+    "footer": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Footer gap of the sheet."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Footer padding of the sheet."
+      }
+    },
+    "title": {
+      "font-weight": {
+        "$value": "{type.heading.font-weight}",
+        "$description": "Weight of the sheet title: a heading."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Title label of the sheet."
+      },
+      "font-family": {
+        "$value": "{type.heading.font-family}",
+        "$description": "Typeface of the sheet title: a heading."
+      },
+      "font-size": {
+        "$value": "{type.heading.font-size}",
+        "$description": "Size of the sheet title: a heading."
+      },
+      "line-height": {
+        "$value": "{type.heading.line-height}",
+        "$description": "Line height of the sheet title: a heading."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the sheet."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Description line height of the sheet."
+      },
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Color of the sheet description: supporting text."
+      }
+    },
+    "close": {
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the sheet close and its focus ring."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Corner of the sheet close button: a button's corner."
+      },
+      "focus-ring": {
+        "width": {
+          "$value": "{focus.ring.width}",
+          "$description": "Width of the focus ring on the sheet close button."
+        },
+        "color": {
+          "$value": "{color.border.focus}",
+          "$description": "Color of the focus ring on the sheet close button, at full strength."
+        }
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the sheet close button and its focus ring."
+      },
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Close button background under the pointer, of the sheet."
+        }
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the sheet close icon: an icon next to text."
+      },
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Color of the sheet close icon: supporting, not the main action."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Padding around the sheet close icon."
+      }
+    },
+    "layer": {
+      "$value": "{layer.modal}",
+      "$description": "Layer of the sheet, above its dimmed page."
+    },
+    "backdrop-layer": {
+      "$value": "{layer.backdrop}",
+      "$description": "Layer of the dimmed page behind the sheet."
+    }
+  }
+}

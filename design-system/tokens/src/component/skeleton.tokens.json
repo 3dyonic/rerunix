@@ -1,0 +1,12 @@
+{
+  "skeleton": {
+    "radius": {
+      "$value": "{radius.element}",
+      "$description": "Radius of the skeleton."
+    },
+    "background": {
+      "$value": "{color.neutral.200}",
+      "$description": "Fill of the skeleton: neutral step 200, the nearest scale step to the chosen look. A placeholder shows content to come, so it does not take the sunken fill of a well."
+    }
+  }
+}

@@ -1,0 +1,204 @@
+{
+ "anatomy-legend": {
+  "label": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Label text",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Readability",
+      "Hierarchy"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Gap to its mark",
+     "need": "optional",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ]
+    },
+    {
+     "label": "Field",
+     "need": "required",
+     "note": "shown by Input",
+     "byScheme": false,
+     "roles": [
+      "Affordance"
+     ]
+    },
+    {
+     "label": "Checkbox",
+     "need": "optional",
+     "note": "shown by Checkbox",
+     "byScheme": false,
+     "roles": [
+      "Affordance"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "label/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "rule",
+     "situation": "field label or column header",
+     "use": "type.label",
+     "not": "type.caption",
+     "why": "Caption is too faint for a label people must read."
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-size",
+     "key": "font-size",
+     "value": "0.875rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.14"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-family",
+     "key": "font-family",
+     "value": "Inter, system-ui, sans-serif",
+     "byScheme": false,
+     "pick": [
+      "Inter: one plain sans for text and interface."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.line-height",
+     "key": "line-height",
+     "value": "1.15",
+     "byScheme": false,
+     "pick": [
+      "font.line-height.1_15"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "label/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What contrast floor do we hold?",
+     "answer": "AAA for text",
+     "why": "Evidence is read closely and once: text holds 7:1, which this palette already reaches at little cost (people.q2 aa-plus)."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "rule",
+     "situation": "field label or column header",
+     "use": "type.label",
+     "not": "type.caption",
+     "why": "Caption is too faint for a label people must read."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    }
+   ]
+  },
+  "label/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.default",
+     "key": "gap",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "space.16"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

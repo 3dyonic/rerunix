@@ -1,0 +1,832 @@
+{
+ "mode-preview": {
+  "default": {
+   "name": "Rerunix",
+   "scenario": "A reader arrives from search on a phone and reads a long guide in one sitting.",
+   "actions": {
+    "commit": "Save",
+    "cancel": "Not now"
+   },
+   "statuses": [
+    {
+     "label": "Finished",
+     "meaning": "success"
+    },
+    {
+     "label": "Out of date",
+     "meaning": "warning"
+    }
+   ],
+   "modes": [
+    "light",
+    "dark"
+   ]
+  }
+ },
+ "mode-changes": {
+  "default": {
+   "modes": [
+    "light",
+    "dark"
+   ],
+   "groups": [
+    {
+     "group": "color.surface",
+     "rows": [
+      {
+       "token": "color.surface.canvas",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.50",
+         "via": "color.neutral.50"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.0",
+         "via": "color.neutral.0"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.default",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0",
+         "via": "color.neutral.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.50",
+         "via": "color.neutral.50"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.raised",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0",
+         "via": "color.neutral.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.100",
+         "via": "color.neutral.100"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.floating",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0",
+         "via": "color.neutral.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.150",
+         "via": "color.neutral.150"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.sunken",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.100",
+         "via": "color.neutral.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.floor"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.highlight",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.100",
+         "via": "color.neutral.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.floor"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.pressed",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.200",
+         "via": "color.neutral.200"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.200",
+         "via": "color.neutral.200"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.selected",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.inverse",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.900",
+         "via": "color.neutral.900"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.900",
+         "via": "color.neutral.900"
+        }
+       ]
+      },
+      {
+       "token": "color.surface.scrim",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.black.light.scrim"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.black.dark.scrim"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "color.text",
+     "rows": [
+      {
+       "token": "color.text.primary",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.900",
+         "via": "color.neutral.900"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.900",
+         "via": "color.neutral.900"
+        }
+       ]
+      },
+      {
+       "token": "color.text.secondary",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.700",
+         "via": "color.neutral.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.700",
+         "via": "color.neutral.700"
+        }
+       ]
+      },
+      {
+       "token": "color.text.muted",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.700",
+         "via": "color.neutral.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.500",
+         "via": "color.neutral.500"
+        }
+       ]
+      },
+      {
+       "token": "color.text.inverse",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.light.900"
+        }
+       ]
+      },
+      {
+       "token": "color.text.on-action",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.light.900"
+        }
+       ]
+      },
+      {
+       "token": "color.text.link",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.800"
+        }
+       ]
+      },
+      {
+       "token": "color.text.on-danger",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.light.900"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "color.border",
+     "rows": [
+      {
+       "token": "color.border.default",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.200",
+         "via": "color.neutral.200"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.200",
+         "via": "color.neutral.200"
+        }
+       ]
+      },
+      {
+       "token": "color.border.raised",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.200",
+         "via": "color.neutral.200"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.200",
+         "via": "color.neutral.200"
+        }
+       ]
+      },
+      {
+       "token": "color.border.strong",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.500",
+         "via": "color.neutral.500"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.400",
+         "via": "color.neutral.400"
+        }
+       ]
+      },
+      {
+       "token": "color.border.focus",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.border.selected",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.600"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "color.action",
+     "rows": [
+      {
+       "token": "color.action.primary",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.700"
+        }
+       ]
+      },
+      {
+       "token": "color.action.primary.hover",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.800"
+        }
+       ]
+      },
+      {
+       "token": "color.action.secondary",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.0",
+         "via": "color.neutral.0"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.50",
+         "via": "color.neutral.50"
+        }
+       ]
+      },
+      {
+       "token": "color.action.secondary.hover",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.100",
+         "via": "color.neutral.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.100",
+         "via": "color.neutral.100"
+        }
+       ]
+      },
+      {
+       "token": "color.action.danger",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.red.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.red.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.action.danger.hover",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.red.light.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.red.dark.700"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "color.status",
+     "rows": [
+      {
+       "token": "color.status.info",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.blue.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.blue.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.status.info.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.blue.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.blue.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.status.success",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.green.light.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.green.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.status.success.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.green.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.green.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.status.warning",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.amber.light.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.amber.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.status.warning.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.amber.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.amber.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.status.danger",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.red.light.700"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.red.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.status.danger.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.red.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.red.dark.100"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "color.category",
+     "rows": [
+      {
+       "token": "color.category.1",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.category.1.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.navy.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.navy.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.category.2",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.blue.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.blue.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.category.2.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.blue.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.blue.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.category.3",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.green.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.green.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.category.3.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.green.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.green.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.category.4",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.amber.light.600"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.amber.dark.600"
+        }
+       ]
+      },
+      {
+       "token": "color.category.4.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.amber.light.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.amber.dark.100"
+        }
+       ]
+      },
+      {
+       "token": "color.category.5",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.500",
+         "via": "color.neutral.500"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.700",
+         "via": "color.neutral.700"
+        }
+       ]
+      },
+      {
+       "token": "color.category.5.subtle",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.100",
+         "via": "color.neutral.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.100",
+         "via": "color.neutral.100"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "color.disabled",
+     "rows": [
+      {
+       "token": "color.disabled.text",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.500",
+         "via": "color.neutral.500"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.400",
+         "via": "color.neutral.400"
+        }
+       ]
+      },
+      {
+       "token": "color.disabled.surface",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.100",
+         "via": "color.neutral.100"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.100",
+         "via": "color.neutral.100"
+        }
+       ]
+      },
+      {
+       "token": "color.disabled.border",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "color.slate.light.200",
+         "via": "color.neutral.200"
+        },
+        {
+         "mode": "dark",
+         "primitive": "color.slate.dark.200",
+         "via": "color.neutral.200"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "group": "elevation",
+     "rows": [
+      {
+       "token": "elevation.card",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "shadow.none",
+         "value": "0px 0px 0px 0px #00000000"
+        },
+        {
+         "mode": "dark",
+         "primitive": "shadow.none",
+         "value": "0px 0px 0px 0px #00000000"
+        }
+       ]
+      },
+      {
+       "token": "elevation.overlay",
+       "cells": [
+        {
+         "mode": "light",
+         "primitive": "shadow.overlay",
+         "value": "0px 12px 32px 0px #1F1B1629"
+        },
+        {
+         "mode": "dark",
+         "primitive": "shadow.overlay-dark",
+         "value": "0px 12px 32px 0px #00000080"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "mode-constants": {
+  "default": {
+   "corners": [
+    {
+     "token": "control",
+     "value": "0.25rem",
+     "px": "4px"
+    },
+    {
+     "token": "badge",
+     "value": "calc(infinity * 1px)"
+    },
+    {
+     "token": "option",
+     "value": "0.25rem",
+     "px": "4px"
+    },
+    {
+     "token": "element",
+     "value": "0.25rem",
+     "px": "4px"
+    },
+    {
+     "token": "surface",
+     "value": "0.5rem",
+     "px": "8px"
+    }
+   ],
+   "families": [
+    {
+     "family": "Inter",
+     "roles": [
+      "display",
+      "title",
+      "heading",
+      "body",
+      "label",
+      "caption"
+     ]
+    },
+    {
+     "family": "IBM Plex Mono",
+     "roles": [
+      "data"
+     ]
+    }
+   ]
+  }
+ }
+}

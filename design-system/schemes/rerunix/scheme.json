@@ -1,0 +1,2185 @@
+{
+  "$schema": "../schema/scheme.schema.json",
+  "id": "rerunix",
+  "name": "Rerunix",
+  "version": "1.0.0",
+  "status": "draft",
+  "summary": "Large, calm type and generous space, for people who come to read.",
+  "description": "Content first is an Open DS scheme: a full set of answers to the Open DS grammar, with the reasons behind each, usage rules, voice and tone, and the tokens that follow. Large, calm type and generous space, for people who come to read.",
+  "ai": {
+    "use_when": "Publications, documentation, blogs, guides and help centers.",
+    "avoid_when": "Data-heavy tools or screens with many actions.",
+    "example_products": [
+      "Magazine",
+      "Documentation site",
+      "Help center",
+      "Long-form guide"
+    ]
+  },
+  "scenarios": [
+    {
+      "text": "A reader arrives from search on a phone and reads a long guide in one sitting.",
+      "follows": [
+        "scenarios.q1",
+        "scenarios.q2",
+        "people.q1"
+      ]
+    },
+    {
+      "text": "A returning reader saves an article to finish on the train.",
+      "follows": [
+        "scenarios.q1",
+        "content.q1"
+      ]
+    }
+  ],
+  "voice": {
+    "summary": {
+      "text": "Conversational and warm. Talk to one reader, like a good editor would.",
+      "follows": [
+        "voice.values",
+        "voice.roles"
+      ]
+    },
+    "principles": [
+      {
+        "text": "Write to one person: \"you\", not \"users\".",
+        "follows": [
+          "voice.values"
+        ]
+      },
+      {
+        "text": "Short sentences with room to breathe.",
+        "follows": [
+          "outcomes.q1"
+        ]
+      },
+      {
+        "text": "Explain why before asking for anything.",
+        "follows": [
+          "people.q1",
+          "voice.definition"
+        ]
+      },
+      {
+        "text": "A button label stays on one line: it never breaks onto two.",
+        "follows": [
+          "voice.values",
+          "voice.definition"
+        ]
+      }
+    ],
+    "words": {
+      "use": [
+        "Read",
+        "Save for later",
+        "You",
+        "Next issue"
+      ],
+      "avoid": [
+        "Click here",
+        "Submit",
+        "Users",
+        "Content"
+      ],
+      "follows": [
+        "voice.values"
+      ]
+    }
+  },
+  "inventory": {
+    "description": "The components this system carries, picked from the grammar catalogue by the components answers. Anything not listed is out.",
+    "follows": [
+      "components.roles",
+      "components.count",
+      "components.definition"
+    ],
+    "in": [
+      {
+        "id": "button",
+        "why": "Subscribe, share and save.",
+        "variants": {
+          "variant": {
+            "primary": {
+              "use": "One clear action per section.",
+              "because": [
+                "tasks.q2"
+              ]
+            },
+            "secondary": {
+              "use": "The first step of a delete, with the full verb, before the confirm.",
+              "because": [
+                "outcomes.q2"
+              ]
+            },
+            "danger": {
+              "use": "The confirm of a delete, with the full verb. Deleting a draft is rare and final.",
+              "because": [
+                "outcomes.q2"
+              ]
+            },
+            "ghost": {
+              "use": "Alternatives as a text link, and row actions with a word.",
+              "because": [
+                "brand.q1",
+                "human.q2"
+              ]
+            }
+          },
+          "size": {
+            "default": {
+              "use": "Every button, at touch size: many readers are on phones.",
+              "because": [
+                "accessibility.values"
+              ]
+            },
+            "compact": {
+              "not_used": true,
+              "why": "Many readers are on phones: no compact controls.",
+              "because": [
+                "accessibility.values"
+              ]
+            },
+            "icon": {
+              "not_used": true,
+              "why": "Occasional visitors do not know icons: always add a word.",
+              "because": [
+                "iconography.roles",
+                "human.q2"
+              ]
+            },
+            "large": {
+              "not_used": true,
+              "why": "Attention belongs to the text: one clear action per section, at the normal size.",
+              "because": [
+                "human.q1",
+                "tasks.q2"
+              ]
+            }
+          },
+          "state": {
+            "hover": {
+              "use": "Moderate feedback that feels calm.",
+              "because": [
+                "motion.values"
+              ]
+            },
+            "focus": {
+              "use": "Always visible.",
+              "because": [
+                "people.q2"
+              ]
+            },
+            "disabled": {
+              "not_used": true,
+              "why": "Keep it enabled and explain on press: visitors see the interface fresh each time.",
+              "because": [
+                "human.q2",
+                "people.q2"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "input",
+        "why": "Search and the newsletter field."
+      },
+      {
+        "id": "label",
+        "why": "Names every field."
+      },
+      {
+        "id": "field",
+        "why": "Lays out the newsletter and search forms.",
+        "variants": {
+          "orientation": {
+            "vertical": {
+              "use": "Newsletter and search forms: the label above.",
+              "because": [
+                "people.q2"
+              ]
+            },
+            "horizontal": {
+              "not_used": true,
+              "why": "Forms are rare and short; stacking keeps the reading column.",
+              "because": [
+                "tasks.q2",
+                "human.q1"
+              ]
+            },
+            "responsive": {
+              "not_used": true,
+              "why": "One stacked layout reads the same on phones and laptops.",
+              "because": [
+                "scenarios.q1"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "alert",
+        "why": "A note or warning inside an article.",
+        "variants": {
+          "variant": {
+            "default": {
+              "use": "A note or a warning inside an article.",
+              "because": [
+                "content.q1"
+              ]
+            },
+            "destructive": {
+              "use": "A failed save or sign-up: calm, take the blame, offer the way forward.",
+              "because": [
+                "accessibility.count",
+                "voice.count"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "toast",
+        "why": "Confirms a saved article.",
+        "variants": {
+          "tone": {
+            "neutral": {
+              "use": "A calm note: You're all caught up.",
+              "because": [
+                "voice.values"
+              ]
+            },
+            "success": {
+              "use": "Warm and brief, with what happens next.",
+              "because": [
+                "voice.values"
+              ]
+            },
+            "danger": {
+              "use": "Calm and helpful: take the blame, offer the way forward.",
+              "because": [
+                "voice.count",
+                "voice.values"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "dialog",
+        "why": "Sign-up without leaving the page."
+      },
+      {
+        "id": "card",
+        "why": "Article previews."
+      },
+      {
+        "id": "separator",
+        "why": "Breaks between parts of a page."
+      },
+      {
+        "id": "accordion",
+        "why": "Questions and answers in guides."
+      },
+      {
+        "id": "collapsible",
+        "why": "A long aside the reader can open."
+      },
+      {
+        "id": "breadcrumb",
+        "why": "Shows where a guide sits."
+      },
+      {
+        "id": "navigation-menu",
+        "why": "The site sections."
+      },
+      {
+        "id": "pagination",
+        "why": "Moves through article lists."
+      },
+      {
+        "id": "aspect-ratio",
+        "why": "Keeps images in shape."
+      },
+      {
+        "id": "avatar",
+        "why": "The author of an article."
+      },
+      {
+        "id": "badge",
+        "why": "The topic of an article.",
+        "variants": {
+          "tone": {
+            "neutral": {
+              "use": "Saved: waiting for you; nothing is wrong.",
+              "because": [
+                "accessibility.count"
+              ]
+            },
+            "info": {
+              "not_used": true,
+              "why": "Topics and reading states need no news tone; status is rare.",
+              "because": [
+                "accessibility.count"
+              ]
+            },
+            "success": {
+              "use": "Finished: you read it to the end.",
+              "because": [
+                "accessibility.count"
+              ]
+            },
+            "warning": {
+              "use": "Out of date: the facts may have changed since it was written.",
+              "because": [
+                "accessibility.count"
+              ]
+            },
+            "danger": {
+              "not_used": true,
+              "why": "Nothing in an article fails; errors are calm sentences, not labels.",
+              "because": [
+                "accessibility.count",
+                "voice.count"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "sheet",
+        "why": "The menu on a phone."
+      },
+      {
+        "id": "skeleton",
+        "why": "Article text while it loads."
+      },
+      {
+        "id": "alert-dialog",
+        "why": "The confirm after a delete that cannot be undone. Not for unsubscribing, which readers can undo."
+      },
+      {
+        "id": "carousel",
+        "why": "A few images people browse for pleasure, where missing some is fine. Not for anything readers must see."
+      },
+      {
+        "id": "checkbox",
+        "why": "Picking topics, where many may be true and the choice waits for the form. Not for a setting that applies at once."
+      },
+      {
+        "id": "dropdown-menu",
+        "why": "A short menu of rare actions on a guide, such as save and share. Not for the one main action."
+      },
+      {
+        "id": "empty",
+        "why": "An empty reading list, as an invitation to save an article. Not while article text is loading.",
+        "variants": {
+          "variant": {
+            "default": {
+              "not_used": true,
+              "why": "Attention belongs to the text: the invitation is in words, not a picture.",
+              "because": [
+                "human.q1",
+                "brand.q2"
+              ]
+            },
+            "icon": {
+              "use": "A quiet outline icon in a small tile, above a warm invitation to save an article.",
+              "because": [
+                "iconography.definition",
+                "voice.values"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "form",
+        "why": "The newsletter and search forms, with a plain sentence that says what to fix. Not for a single control."
+      },
+      {
+        "id": "input-group",
+        "why": "The search field, with a clear button and any icon beside a visible word. Not for separate fields.",
+        "variants": {
+          "align": {
+            "inline-start": {
+              "use": "The search icon before the text, with the visible label above the field.",
+              "because": [
+                "iconography.roles",
+                "human.q2"
+              ]
+            },
+            "inline-end": {
+              "use": "The clear button after the text, with a word: occasional visitors do not know icons.",
+              "because": [
+                "human.q2"
+              ]
+            },
+            "block-start": {
+              "not_used": true,
+              "why": "Search is one line, and forms are rare and short.",
+              "because": [
+                "tasks.q2"
+              ]
+            },
+            "block-end": {
+              "not_used": true,
+              "why": "Search is one line, and forms are rare and short.",
+              "because": [
+                "tasks.q2"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "item",
+        "why": "Rows in the reading list, each with an action named in a word. Not where cards preview articles.",
+        "variants": {
+          "variant": {
+            "default": {
+              "use": "Rows in the reading list, separated by space, not lines.",
+              "because": [
+                "elevation.definition",
+                "spacing.values"
+              ]
+            },
+            "outline": {
+              "not_used": true,
+              "why": "Borders would interrupt reading; space separates the rows.",
+              "because": [
+                "elevation.definition"
+              ]
+            },
+            "muted": {
+              "not_used": true,
+              "why": "Every row in the reading list weighs the same; attention belongs to the text.",
+              "because": [
+                "human.q1"
+              ]
+            }
+          },
+          "size": {
+            "default": {
+              "use": "Every row, at touch size: many readers are on phones.",
+              "because": [
+                "accessibility.values"
+              ]
+            },
+            "sm": {
+              "not_used": true,
+              "why": "Many readers are on phones, and rows are read, not scanned.",
+              "because": [
+                "accessibility.values",
+                "tasks.q1"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "native-select",
+        "why": "A plain closed choice on a phone, such as sorting the reading list. Not for options that need icons."
+      },
+      {
+        "id": "radio-group",
+        "why": "Two to five choices readers should see at once, such as how to sort the list. Not for many options."
+      },
+      {
+        "id": "scroll-area",
+        "why": "A fixed-height panel inside a page, such as the phone menu in a sheet. Not the article: let the page scroll."
+      },
+      {
+        "id": "select",
+        "why": "A closed list whose options need more than plain text. Not for a short list readers should see at once."
+      },
+      {
+        "id": "spinner",
+        "why": "A short wait that is not article text or the button itself. Not while article text loads; skeleton keeps that layout."
+      },
+      {
+        "id": "switch",
+        "why": "A setting that applies at once, such as emailing the weekly letter. Not for a choice that waits for a form."
+      },
+      {
+        "id": "tabs",
+        "why": "Views of the reading list, such as saved and finished. Not to move between site sections."
+      },
+      {
+        "id": "chart",
+        "why": "A figure inside an article when the story is a relationship in numbers. Not as decoration."
+      },
+      {
+        "id": "table",
+        "why": "The rare table inside an article, read row by row at a comfortable height. Not for records people scan or sort."
+      },
+      {
+        "id": "icon",
+        "why": "Navigation and actions beside their words.",
+        "variants": {
+          "size": {
+            "default": {
+              "use": "The size of the text beside it.",
+              "because": [
+                "iconography.count",
+                "iconography.values"
+              ]
+            },
+            "large": {
+              "not_used": true,
+              "why": "Content first has one icon size.",
+              "because": [
+                "iconography.count"
+              ]
+            }
+          },
+          "variant": {
+            "plain": {
+              "use": "Every icon: outline at a 1.5px stroke, quiet beside text.",
+              "because": [
+                "iconography.definition"
+              ]
+            },
+            "contained-tint": {
+              "not_used": true,
+              "why": "Icons stay quiet beside reading text.",
+              "because": [
+                "iconography.definition"
+              ]
+            },
+            "contained-solid": {
+              "not_used": true,
+              "why": "Icons stay quiet beside reading text.",
+              "because": [
+                "iconography.definition"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "out": [
+      {
+        "id": "attachment",
+        "why": "Readers need sections, navigation and little else. Files attach to messages, and Content first carries no conversations: people read from start to end.",
+        "instead": [
+          "button"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q1"
+        ]
+      },
+      {
+        "id": "bubble",
+        "why": "Readers need sections, navigation and little else. Bubbles are for back-and-forth chat, and the catalogue rules them out for long text.",
+        "instead": [
+          "card"
+        ],
+        "because": [
+          "components.roles",
+          "content.q1"
+        ]
+      },
+      {
+        "id": "button-group",
+        "why": "Content first keeps one clear action per section, and alternatives are text links so they do not compete. Joined buttons work against that.",
+        "instead": [
+          "button",
+          "pagination"
+        ],
+        "because": [
+          "tasks.q2",
+          "brand.q1"
+        ]
+      },
+      {
+        "id": "calendar",
+        "why": "Readers need sections, navigation and little else. Actions are rare: subscribe, share, save. Picking dates is not one of them.",
+        "instead": [
+          "input"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "combobox",
+        "why": "Readers need sections, navigation and little else. Actions are rare: subscribe, share, save. The catalogue rules combobox out for searching a whole site; search is a plain input.",
+        "instead": [
+          "input"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "command",
+        "why": "Command suits expert users who type to jump anywhere. Most readers visit now and then, and the catalogue rules it out for them.",
+        "instead": [
+          "navigation-menu",
+          "input"
+        ],
+        "because": [
+          "people.q1",
+          "human.q2"
+        ]
+      },
+      {
+        "id": "context-menu",
+        "why": "Right-click menus suit power users. Readers are occasional visitors who see the interface fresh each time, and arrive on phones too.",
+        "instead": [
+          "button"
+        ],
+        "because": [
+          "people.q1",
+          "human.q2",
+          "scenarios.q1"
+        ]
+      },
+      {
+        "id": "data-table",
+        "why": "Content first avoids data-heavy tools. It has no dense tables, and its rows are read, not scanned.",
+        "instead": [
+          "card",
+          "pagination"
+        ],
+        "because": [
+          "spacing.roles",
+          "tasks.q1"
+        ]
+      },
+      {
+        "id": "date-picker",
+        "why": "Readers need sections, navigation and little else. Actions are rare: subscribe, share, save. Picking a date or range is not one of them.",
+        "instead": [
+          "input"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "drawer",
+        "why": "Content first keeps few components, covered by today's pages. Sheet already holds the phone menu, and forms are rare and short.",
+        "instead": [
+          "sheet",
+          "dialog"
+        ],
+        "because": [
+          "components.count",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "hover-card",
+        "why": "Readers arrive on phones and laptops alike, and touch screens have no hover. Occasional visitors need visible words, not hidden previews.",
+        "instead": [
+          "card",
+          "collapsible"
+        ],
+        "because": [
+          "scenarios.q1",
+          "human.q2"
+        ]
+      },
+      {
+        "id": "input-otp",
+        "why": "Forms are rare and short: newsletter and search. Actions are rare: subscribe, share, save. No step asks for a one-time code.",
+        "instead": [
+          "input"
+        ],
+        "because": [
+          "tasks.q2",
+          "components.roles"
+        ]
+      },
+      {
+        "id": "kbd",
+        "why": "Most readers visit now and then and see the interface fresh each time. Shortcuts serve repeat experts, and command is left out too.",
+        "instead": [
+          "button"
+        ],
+        "because": [
+          "people.q1",
+          "human.q2"
+        ]
+      },
+      {
+        "id": "marker",
+        "why": "Readers need sections, navigation and little else. Markers split conversations, and Content first separates sections with space, not lines.",
+        "instead": [
+          "separator"
+        ],
+        "because": [
+          "components.roles",
+          "elevation.definition"
+        ]
+      },
+      {
+        "id": "menubar",
+        "why": "Menubar is for dense desktop-style tools, not website navigation or phones. Content first avoids screens with many actions, and readers arrive on phones.",
+        "instead": [
+          "navigation-menu",
+          "sheet"
+        ],
+        "because": [
+          "tasks.q2",
+          "scenarios.q1"
+        ]
+      },
+      {
+        "id": "message",
+        "why": "Readers need sections, navigation and little else. People read from start to end; actions are rare: subscribe, share, save. No comments or feeds are among them.",
+        "instead": [
+          "card",
+          "alert"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "message-scroller",
+        "why": "Readers need sections, navigation and little else. It keeps live chat in view, and people here read from start to end.",
+        "instead": [
+          "pagination"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q1"
+        ]
+      },
+      {
+        "id": "popover",
+        "why": "Only menus and dialogs float in Content first. A long aside opens in place with collapsible instead.",
+        "instead": [
+          "collapsible",
+          "dialog"
+        ],
+        "because": [
+          "elevation.roles",
+          "elevation.lands"
+        ]
+      },
+      {
+        "id": "progress",
+        "why": "Forms are rare and short, so there are no steps to count. Skeleton already holds article text while it loads.",
+        "instead": [
+          "skeleton"
+        ],
+        "because": [
+          "tasks.q2",
+          "components.count"
+        ]
+      },
+      {
+        "id": "resizable",
+        "why": "Resizable panels are for desktop tools, not phones. Content first readers arrive on phones and laptops alike, and it avoids data-heavy tools.",
+        "instead": [
+          "sheet"
+        ],
+        "because": [
+          "scenarios.q1",
+          "accessibility.values"
+        ]
+      },
+      {
+        "id": "sidebar",
+        "why": "Sidebar is app navigation, not a website's main navigation. Content first is a public site; navigation menu carries the site sections and sheet the phone menu.",
+        "instead": [
+          "navigation-menu",
+          "sheet"
+        ],
+        "because": [
+          "people.q2",
+          "components.roles"
+        ]
+      },
+      {
+        "id": "slider",
+        "why": "Readers need sections, navigation and little else. Actions are rare: subscribe, share, save. Dragging a value is not one of them.",
+        "instead": [
+          "input"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "textarea",
+        "why": "Forms are rare and short: newsletter and search, both one line. Actions are rare: subscribe, share, save. None calls for long text entry.",
+        "instead": [
+          "input"
+        ],
+        "because": [
+          "tasks.q2",
+          "components.roles"
+        ]
+      },
+      {
+        "id": "toggle",
+        "why": "Readers need sections, navigation and little else. Toggles format text in a toolbar, and Content first avoids screens with many actions.",
+        "instead": [
+          "button"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "toggle-group",
+        "why": "Readers need sections, navigation and little else. Actions are rare: subscribe, share, save. Switching views between modes is not one of them.",
+        "instead": [
+          "button"
+        ],
+        "because": [
+          "components.roles",
+          "tasks.q2"
+        ]
+      },
+      {
+        "id": "tooltip",
+        "why": "Readers arrive on any device, and on touch screens hover hints never show. Icons always carry a visible word instead.",
+        "instead": [
+          "button",
+          "label"
+        ],
+        "because": [
+          "scenarios.q1",
+          "iconography.roles",
+          "human.q2"
+        ]
+      }
+    ]
+  },
+  "samples": {
+    "description": "Sample content for showing this system: written from its use scenarios, in its voice, with every status mapped to a meaning. Storybook, the site and the docs read it; it is never shared between schemes.",
+    "follows": [
+      "scenarios.q1",
+      "scenarios.q2",
+      "content.q1",
+      "voice.values"
+    ],
+    "screen": "Your reading list",
+    "conversation": {
+      "title": "Comments on Planting a winter garden",
+      "marker": "Yesterday",
+      "messages": [
+        {
+          "author": "A reader",
+          "time": "18:40",
+          "text": "Do the bulbs need sun in winter?"
+        },
+        {
+          "author": "The editor",
+          "time": "19:05",
+          "text": "A few hours a day is enough. The second section has a planting calendar."
+        },
+        {
+          "author": "You",
+          "time": "19:10",
+          "text": "Thanks, saved it for the weekend.",
+          "mine": true
+        }
+      ],
+      "attachment": {
+        "name": "winter-planting-calendar.pdf",
+        "type": "PDF",
+        "size": "1.2 MB"
+      }
+    },
+    "actions": {
+      "primary": "Keep reading",
+      "secondary": "Save for later"
+    },
+    "statuses": [
+      {
+        "label": "Saved",
+        "meaning": "neutral",
+        "why": "Waiting for you; nothing is wrong."
+      },
+      {
+        "label": "Finished",
+        "meaning": "success",
+        "why": "You read it to the end."
+      },
+      {
+        "label": "Out of date",
+        "meaning": "warning",
+        "why": "The facts may have changed since it was written."
+      }
+    ],
+    "table": {
+      "caption": "Saved guides",
+      "columns": [
+        {
+          "label": "Guide"
+        },
+        {
+          "label": "Section"
+        },
+        {
+          "label": "Minutes",
+          "numeric": true
+        },
+        {
+          "label": "Status"
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Planting a winter garden",
+            "Home and garden",
+            "12"
+          ],
+          "status": "Saved"
+        },
+        {
+          "cells": [
+            "Bread without a mixer",
+            "Food",
+            "9"
+          ],
+          "status": "Finished"
+        },
+        {
+          "cells": [
+            "Fixing a dripping tap",
+            "Home and garden",
+            "6"
+          ],
+          "status": "Out of date"
+        },
+        {
+          "cells": [
+            "A weekend in Lisbon",
+            "Travel",
+            "14"
+          ],
+          "status": "Saved"
+        },
+        {
+          "cells": [
+            "Starting to run at 40",
+            "Health",
+            "11"
+          ],
+          "status": "Finished"
+        },
+        {
+          "cells": [
+            "Keeping basil alive",
+            "Home and garden",
+            "5"
+          ],
+          "status": "Finished"
+        },
+        {
+          "cells": [
+            "The quiet history of maps",
+            "Ideas",
+            "18"
+          ],
+          "status": "Saved"
+        },
+        {
+          "cells": [
+            "Choosing a first bike",
+            "Health",
+            "8"
+          ],
+          "status": "Out of date"
+        }
+      ]
+    },
+    "metrics": [
+      {
+        "label": "Guides saved",
+        "value": "4"
+      },
+      {
+        "label": "Finished this month",
+        "value": "11"
+      },
+      {
+        "label": "Minutes read",
+        "value": "186"
+      },
+      {
+        "label": "Next issue",
+        "value": "Friday"
+      }
+    ],
+    "field": {
+      "label": "Email address",
+      "placeholder": "you@example.com",
+      "hint": "One letter a week. Leave any time.",
+      "error": "We could not save your email. Check it and try again.",
+      "invalid": "reader-at-home",
+      "value": "reader@example.com"
+    },
+    "checkbox": [
+      "Home and garden",
+      "Food",
+      "Travel"
+    ],
+    "select": {
+      "label": "Sort your list",
+      "options": [
+        "Newest first",
+        "Shortest read first",
+        "By topic"
+      ],
+      "value": "Newest first"
+    },
+    "switches": [
+      "Larger text",
+      "Email me the weekly letter",
+      "Show reading time"
+    ],
+    "messages": {
+      "success": "You're in. The next issue arrives on Friday.",
+      "error": {
+        "title": "We could not save that guide.",
+        "description": "Check your connection and try again."
+      },
+      "neutral": "You're all caught up."
+    },
+    "confirm": {
+      "trigger": "Unsubscribe",
+      "title": "Unsubscribe from the weekly letter?",
+      "body": "You can come back any time.",
+      "confirm": "Unsubscribe",
+      "cancel": "Stay subscribed",
+      "destroys": false
+    },
+    "card": {
+      "title": "Planting a winter garden",
+      "description": "Home and garden · 12 min read",
+      "status": "Saved",
+      "primary": "Keep reading",
+      "secondary": "Share"
+    },
+    "tabs": [
+      {
+        "label": "Saved",
+        "content": "4 guides are waiting for you."
+      },
+      {
+        "label": "Finished",
+        "content": "You read 11 this month."
+      },
+      {
+        "label": "Topics",
+        "content": "Home and garden, food and travel."
+      }
+    ],
+    "menu": {
+      "trigger": "Options for this guide",
+      "items": [
+        "Save for later",
+        "Share"
+      ],
+      "destructive": "Remove from your list"
+    },
+    "icon_action": "Save for later",
+    "choices": [
+      {
+        "label": "Weekly letter",
+        "description": "One email on Friday with new guides."
+      },
+      {
+        "label": "Reading reminders",
+        "description": "A note when a saved guide waits a week."
+      }
+    ],
+    "search": {
+      "placeholder": "Search your guides",
+      "query": "garden",
+      "total": "4 guides",
+      "results": "1 guide",
+      "none": "No guides"
+    },
+    "chart": {
+      "series": [
+        "Saved",
+        "Finished"
+      ],
+      "ticks": [
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov"
+      ],
+      "point": {
+        "label": "Aug",
+        "values": [
+          "9",
+          "6"
+        ]
+      }
+    }
+  },
+  "themes": [
+    {
+      "id": "light",
+      "brand": "default",
+      "mode": "light"
+    },
+    {
+      "id": "dark",
+      "brand": "default",
+      "mode": "dark"
+    }
+  ],
+  "answers": [
+    {
+      "question": "business.q1",
+      "option": "inform",
+      "why": "Rerunix informs one decision: use this skill or not, with the runs behind every claim.",
+      "because": []
+    },
+    {
+      "question": "business.q2",
+      "option": "one",
+      "why": "One product, rerunix.dev.",
+      "because": []
+    },
+    {
+      "question": "people.q1",
+      "option": "occasional",
+      "why": "Developers come now and then, to pick a skill or check a PR; they live in their editor, not here.",
+      "because": [
+        "business.q1"
+      ]
+    },
+    {
+      "question": "people.q2",
+      "option": "aa-plus",
+      "why": "A public developer tool: AA is the floor, and AAA for body text costs little.",
+      "because": [
+        "people.q1"
+      ]
+    },
+    {
+      "question": "content.q1",
+      "option": "long-text",
+      "why": "A skill page is mostly text: what the skill does and when to use it. Each claim carries a short run number inside the text as its evidence.",
+      "because": [
+        "business.q1"
+      ]
+    },
+    {
+      "question": "content.q2",
+      "option": "moderate",
+      "why": "One skill per page: its claim, its four measures and its runs. More than one idea, never a wall.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "tasks.q1",
+      "option": "read",
+      "why": "People read the claim and its evidence top to bottom, then decide.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "tasks.q2",
+      "option": "rarely",
+      "why": "One action per visit: copy the install or pin line. Curators approve now and then.",
+      "because": [
+        "tasks.q1"
+      ]
+    },
+    {
+      "question": "human.q1",
+      "option": "effort",
+      "why": "A verdict must be understood on first read: what ran, what passed, against what. A misread verdict means trusting the wrong skill.",
+      "because": [
+        "tasks.q1"
+      ]
+    },
+    {
+      "question": "human.q2",
+      "option": "fresh",
+      "why": "Occasional visits, so people see the interface fresh each time.",
+      "because": [
+        "people.q1"
+      ]
+    },
+    {
+      "question": "outcomes.q1",
+      "option": "completion",
+      "why": "The measure is a right decision made without error: use the skill or not, and know why.",
+      "because": [
+        "tasks.q1"
+      ]
+    },
+    {
+      "question": "outcomes.q2",
+      "option": "wrong-record",
+      "why": "The costly mistake is trusting a skill whose runs do not back its claim: acting on the wrong record.",
+      "because": [
+        "tasks.q1"
+      ]
+    },
+    {
+      "question": "brand.q1",
+      "option": "precise",
+      "why": "No theater: exact and plain, every number traceable to a run.",
+      "because": [
+        "business.q1"
+      ]
+    },
+    {
+      "question": "brand.q2",
+      "option": "quiet",
+      "why": "The evidence is the product; the brand stays out of its way.",
+      "because": [
+        "brand.q1"
+      ]
+    },
+    {
+      "question": "brand.q3",
+      "option": "grotesque-mono",
+      "why": "Inter for text and interface; IBM Plex Mono for commands, versions, hashes and counts, which are code.",
+      "because": [
+        "brand.q1",
+        "brand.q2",
+        "content.q1"
+      ],
+      "considers": {
+        "readability": "Source Serif 4 is a reading serif made for long text; its optical sizes keep body text open and even.",
+        "legibility": "Labels and captions sit in Inter, a sans with a tall x-height that stays clear at small sizes.",
+        "scalability": "Source Serif 4's optical sizes adjust the design from caption to display, so one family spans the scale.",
+        "numerals": "Data is rare here; numbers sit in the reading serif, set in running text rather than tables.",
+        "scripts": "Both cover Latin, Cyrillic and Greek; Hebrew and Arabic need another face, chosen to match.",
+        "recognition": "The brand shows in type, not in color, so the serif is the brand.",
+        "familiarity": "Serif text reads like a book or an article, which long-form readers know.",
+        "personality": "Warm and considered, as the brand answer asks.",
+        "performance": "Two variable families, one file each.",
+        "licensing": "SIL Open Font License, both: free to embed in apps and on the web.",
+        "fallback": "Falls back to Georgia and system-ui, as its tokens say; Inter is the serif's interface pair."
+      }
+    },
+    {
+      "question": "scenarios.q1",
+      "option": "desk",
+      "why": "At a desk, next to the editor.",
+      "because": [
+        "people.q1"
+      ]
+    },
+    {
+      "question": "scenarios.q2",
+      "option": "short",
+      "why": "A few minutes to pick or check one skill.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "team.q1",
+      "option": "small",
+      "why": "Maintained by one person with Claude.",
+      "because": []
+    },
+    {
+      "question": "team.q2",
+      "option": "monthly",
+      "why": "An early product that changes often.",
+      "because": []
+    }
+  ],
+  "relations": [
+    {
+      "token": "radius.control",
+      "relation": "control-corner"
+    },
+    {
+      "token": "radius.surface",
+      "relation": "surface-corner"
+    },
+    {
+      "token": "radius.option",
+      "relation": "option-nests",
+      "from": "radius.surface",
+      "minus": "component.dropdown-menu.content.padding"
+    },
+    {
+      "token": "radius.element",
+      "relation": "element-box",
+      "from": "radius.control"
+    },
+    {
+      "token": "radius.badge",
+      "relation": "badge-corner",
+      "from": "radius.control"
+    },
+    {
+      "token": "border-width.default",
+      "relation": "default-line"
+    },
+    {
+      "token": "focus.ring.width",
+      "relation": "focus-heavier",
+      "from": "border-width.default"
+    },
+    {
+      "token": "focus.ring.offset",
+      "relation": "focus-gap"
+    },
+    {
+      "token": "elevation.card",
+      "relation": "layer-step"
+    },
+    {
+      "token": "elevation.overlay",
+      "relation": "layer-step"
+    },
+    {
+      "token": "elevation.card",
+      "relation": "dark-shade",
+      "on": "color.surface.canvas"
+    },
+    {
+      "token": "elevation.overlay",
+      "relation": "dark-shade",
+      "on": "color.surface.default"
+    }
+  ],
+  "usage": [],
+  "tokens": {
+    "primitive": {
+      "color": {
+        "$description": "Color options: raw hue ramps. Each hue has a light ramp and a dark ramp (the same steps tuned for dark backgrounds). Steps only: each theme decides its own base (@). Themes pick from these; components never read them.",
+        "navy": {
+          "$type": "color",
+          "$description": "The navy hue: a light ramp, a dark ramp and its base value.",
+          "$extensions": {
+            "open-ds": {
+              "generated": true,
+              "light": {
+                "key": "#1E3A5F"
+              },
+              "dark": {
+                "key": "#8FA6C4"
+              }
+            }
+          }
+        },
+        "green": {
+          "$type": "color",
+          "$description": "The green hue: a light ramp, a dark ramp and its base value.",
+          "$extensions": {
+            "open-ds": {
+              "generated": true,
+              "light": {
+                "key": "#1F7A3A",
+                "adjust": {
+                  "100": {
+                    "C": 0.008,
+                    "why": "This step is the soft background of status messages in light mode and the status text in dark mode. As generated, the text looked white on dark backgrounds, so the step got a little more color, and blue and red a touch darker, until the color showed."
+                  }
+                }
+              },
+              "dark": {
+                "key": "#5CC283",
+                "held": {
+                  "900": "relation",
+                  "950": "relation"
+                }
+              }
+            }
+          }
+        },
+        "amber": {
+          "$type": "color",
+          "$description": "The amber hue: a light ramp, a dark ramp and its base value.",
+          "$extensions": {
+            "open-ds": {
+              "generated": true,
+              "light": {
+                "key": "#8A5600",
+                "adjust": {
+                  "100": {
+                    "L": -0.005,
+                    "C": 0.013,
+                    "why": "This step is the soft background of status messages in light mode and the status text in dark mode. As generated, the text looked white on dark backgrounds, so the step got a little more color, and blue and red a touch darker, until the color showed."
+                  }
+                }
+              },
+              "dark": {
+                "key": "#F2B84B",
+                "held": {
+                  "800": "relation",
+                  "900": "relation",
+                  "950": "relation"
+                }
+              }
+            }
+          }
+        },
+        "red": {
+          "$type": "color",
+          "$description": "The red hue: a light ramp, a dark ramp and its base value.",
+          "$extensions": {
+            "open-ds": {
+              "generated": true,
+              "light": {
+                "key": "#C42B2B",
+                "adjust": {
+                  "100": {
+                    "L": -0.03,
+                    "C": 0.017,
+                    "why": "This step is the soft background of status messages in light mode and the status text in dark mode. As generated, the text looked white on dark backgrounds, so the step got a little more color, and blue and red a touch darker, until the color showed."
+                  }
+                }
+              },
+              "dark": {
+                "key": "#F28B8B"
+              }
+            }
+          }
+        },
+        "black": {
+          "$type": "color",
+          "$description": "See-through black for scrims behind dialogs, light and dark.",
+          "light": {
+            "scrim": {
+              "$value": "#0000008C"
+            }
+          },
+          "dark": {
+            "scrim": {
+              "$value": "#000000B3"
+            }
+          }
+        },
+        "blue": {
+          "$type": "color",
+          "$description": "Blue ramp for the info status and categories. Same values as the accessible-first blue ramp: borrowed, not invented.",
+          "$extensions": {
+            "open-ds": {
+              "generated": true,
+              "light": {
+                "key": "#083C93",
+                "adjust": {
+                  "100": {
+                    "L": -0.02,
+                    "C": 0.011,
+                    "why": "This step is the soft background of status messages in light mode and the status text in dark mode. As generated, the text looked white on dark backgrounds, so the step got a little more color, and blue and red a touch darker, until the color showed."
+                  }
+                }
+              },
+              "dark": {
+                "key": "#8AB4F8",
+                "held": {
+                  "900": "relation",
+                  "950": "relation"
+                }
+              }
+            }
+          }
+        },
+        "slate": {
+          "$type": "color",
+          "$description": "The slate hue, borrowed from dense-data: a cool neutral for a precise tool.",
+          "light": {
+            "0": {
+              "$value": "#FFFFFF",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 0, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "50": {
+              "$value": "#F7F8FA",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 50, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "100": {
+              "$value": "#EEF1F5",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 100, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "150": {
+              "$value": "#E7EAF0",
+              "$description": "Derived: the step between 100 and 200 on the scheme's step curve (strong-ease), even in contrast. Added so a floating layer sits one step above raised in dark.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 150, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "200": {
+              "$value": "#DDE2EA",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 200, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "300": {
+              "$value": "#C4CBD6",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 300, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "400": {
+              "$value": "#969FAD",
+              "$description": "Derived: the OKLab midpoint of 300 and 500. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 400, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "500": {
+              "$value": "#6B7585",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 500, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "600": {
+              "$value": "#535D6D",
+              "$description": "Derived: the OKLab midpoint of 500 and 700. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 600, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "700": {
+              "$value": "#3D4655",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 700, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "800": {
+              "$value": "#262D38",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 800, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "900": {
+              "$value": "#161B23",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 900, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "950": {
+              "$value": "#0D1117",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate light 950, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            }
+          },
+          "dark": {
+            "0": {
+              "$value": "#0D1117",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 0, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "50": {
+              "$value": "#161B23",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 50, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "100": {
+              "$value": "#262D38",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 100, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "150": {
+              "$value": "#2D3541",
+              "$description": "Derived: the step between 100 and 200 on the scheme's step curve (strong-ease), even in contrast. Added so a floating layer sits one step above raised in dark. Moved 0.015 darker in OKLab lightness, so muted text keeps its 4.5:1 floor on a floating layer, with a 0.1 margin.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 150, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "200": {
+              "$value": "#3D4655",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 200, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "300": {
+              "$value": "#6B7585",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 300, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "400": {
+              "$value": "#969FAD",
+              "$description": "Derived: the OKLab midpoint of 300 and 500. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 400, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "500": {
+              "$value": "#C4CBD6",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 500, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "600": {
+              "$value": "#D0D6E0",
+              "$description": "Derived: the OKLab midpoint of 500 and 700. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 600, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "700": {
+              "$value": "#DDE2EA",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 700, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "800": {
+              "$value": "#EEF1F5",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 800, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "900": {
+              "$value": "#F7F8FA",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 900, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "950": {
+              "$value": "#FFFFFF",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark 950, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            },
+            "floor": {
+              "$value": "#06090E",
+              "$description": "Derived: step 0 at 0.04 lower OKLab lightness, its hue and chroma kept. Added so a dark well sits below a canvas on 0.",
+              "$extensions": {
+                "open-ds": {
+                  "why": "Slate dark floor, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+                  "because": [
+                    "color.definition"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "space": {
+        "2": {
+          "$type": "dimension",
+          "$value": "0.125rem"
+        },
+        "4": {
+          "$type": "dimension",
+          "$value": "0.25rem"
+        },
+        "8": {
+          "$type": "dimension",
+          "$value": "0.5rem"
+        },
+        "16": {
+          "$type": "dimension",
+          "$value": "1rem"
+        },
+        "20": {
+          "$type": "dimension",
+          "$value": "1.25rem"
+        },
+        "24": {
+          "$type": "dimension",
+          "$value": "1.5rem"
+        },
+        "32": {
+          "$type": "dimension",
+          "$value": "2rem"
+        },
+        "36": {
+          "$type": "dimension",
+          "$value": "2.25rem"
+        },
+        "48": {
+          "$type": "dimension",
+          "$value": "3rem"
+        },
+        "64": {
+          "$type": "dimension",
+          "$value": "4rem"
+        },
+        "$description": "Space options. Names give the size in pixels at the default text size; values are rem."
+      },
+      "size": {
+        "16": {
+          "$type": "dimension",
+          "$value": "1rem"
+        },
+        "18": {
+          "$type": "dimension",
+          "$value": "1.125rem",
+          "$extensions": {
+            "open-ds": {
+              "why": "18px: one label line, so an icon sits the height of the words beside it.",
+              "because": [
+                "iconography.values"
+              ]
+            }
+          }
+        },
+        "44": {
+          "$type": "dimension",
+          "$value": "2.75rem"
+        },
+        "48": {
+          "$type": "dimension",
+          "$value": "3rem"
+        },
+        "$description": "Size options for controls, rows and icons."
+      },
+      "radius": {
+        "4": {
+          "$type": "dimension",
+          "$value": "0.25rem",
+          "$extensions": {
+            "open-ds": {
+              "why": "A slight corner for a precise tool.",
+              "because": [
+                "shape.values"
+              ]
+            }
+          }
+        },
+        "8": {
+          "$type": "dimension",
+          "$value": "0.5rem"
+        },
+        "12": {
+          "$type": "dimension",
+          "$value": "0.75rem"
+        },
+        "$description": "Corner options.",
+        "round": {
+          "$type": "dimension",
+          "$value": "50%",
+          "$description": "A circle of a square: avatars, radio dots, thumbs and round buttons."
+        },
+        "pill": {
+          "$type": "dimension",
+          "$value": "calc(infinity * 1px)",
+          "$description": "A capsule of any box: tracks, progress, the scroll thumb and pill controls."
+        }
+      },
+      "border-width": {
+        "1": {
+          "$type": "dimension",
+          "$value": "1px"
+        },
+        "2": {
+          "$type": "dimension",
+          "$value": "2px"
+        },
+        "$description": "Border width options."
+      },
+      "font": {
+        "size": {
+          "$description": "Type size options. Names are pixels at the default text size; values are rem, so text grows with the user's setting."
+        },
+        "weight": {
+          "400": {
+            "$type": "fontWeight",
+            "$value": 400
+          },
+          "600": {
+            "$type": "fontWeight",
+            "$value": 600
+          }
+        },
+        "line-height": {
+          "$description": "Line height options: ratios of the text size. The type scale generates them."
+        },
+        "family": {
+          "$description": "Font family options. Each brand's theme picks its display, body, interface and data fonts from these.",
+          "source-serif-4": {
+            "$type": "fontFamily",
+            "$value": "\"Source Serif 4\", Georgia, serif"
+          },
+          "inter": {
+            "$type": "fontFamily",
+            "$value": "Inter, system-ui, sans-serif"
+          },
+          "ibm-plex-mono": {
+            "$type": "fontFamily",
+            "$value": "\"IBM Plex Mono\", ui-monospace, monospace",
+            "$extensions": {
+              "open-ds": {
+                "why": "Commands, versions, hashes and counts are code: a mono face people know from their editor.",
+                "because": [
+                  "brand.q3"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "duration": {
+        "moderate": {
+          "$type": "duration",
+          "$value": "150ms",
+          "$description": "Moderate: a calm, easy-to-follow speed, about 150ms."
+        },
+        "relaxed": {
+          "$type": "duration",
+          "$value": "300ms",
+          "$description": "Relaxed: a slower speed for larger moves, about 300ms."
+        },
+        "fast": {
+          "$type": "duration",
+          "$value": "120ms",
+          "$description": "Fast: quick feedback, about 120ms.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Short visits and rare actions want quick feedback.",
+              "because": [
+                "motion.values"
+              ]
+            }
+          }
+        }
+      },
+      "easing": {
+        "standard": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.2,
+            0,
+            0,
+            1
+          ],
+          "$description": "A standard ease-out: fast at the start, settling slowly, with no overshoot."
+        },
+        "strong-out": {
+          "$type": "cubicBezier",
+          "$value": [
+            0.23,
+            1,
+            0.32,
+            1
+          ],
+          "$description": "A strong ease-out: most of the way in the first third of the time, then a soft stop. For exits."
+        }
+      },
+      "shadow": {
+        "$description": "Raw shadows. Elevation semantics point at these.",
+        "none": {
+          "$type": "shadow",
+          "$value": {
+            "color": "#00000000",
+            "offsetX": "0px",
+            "offsetY": "0px",
+            "blur": "0px",
+            "spread": "0px"
+          },
+          "$description": "No shadow: flat surfaces."
+        },
+        "overlay": {
+          "$type": "shadow",
+          "$value": {
+            "color": "#1F1B1629",
+            "offsetX": "0px",
+            "offsetY": "12px",
+            "blur": "32px",
+            "spread": "0px"
+          },
+          "$description": "Raw shadow for overlay in light mode."
+        },
+        "overlay-dark": {
+          "$type": "shadow",
+          "$value": {
+            "color": "#00000080",
+            "offsetX": "0px",
+            "offsetY": "12px",
+            "blur": "32px",
+            "spread": "0px"
+          },
+          "$description": "Raw shadow for overlay in dark mode."
+        }
+      },
+      "stroke-width": {
+        "$description": "Icon stroke width options.",
+        "1_5": {
+          "$type": "number",
+          "$value": 1.5,
+          "$description": "An icon stroke width option, on Lucide's 24px grid."
+        }
+      }
+    },
+    "brands": {
+      "default": {
+        "$ref": "brands/default.json#/tokens/brands/default"
+      }
+    },
+    "semantic": {
+      "space": {
+        "$ref": "scopes/spacing.json#/tokens/semantic/space"
+      },
+      "size": {
+        "$extensions": {
+          "open-ds": {
+            "default": 44,
+            "step": 4,
+            "steps": {
+              "compact": -1,
+              "large": 0
+            },
+            "follows": [
+              "accessibility.values",
+              "spacing.roles"
+            ],
+            "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text."
+          }
+        },
+        "control": {
+          "$ref": "scopes/accessibility.json#/tokens/semantic/size/control"
+        },
+        "row": {
+          "$ref": "scopes/spacing.json#/tokens/semantic/size/row"
+        },
+        "icon": {
+          "$ref": "scopes/iconography.json#/tokens/semantic/size/icon"
+        },
+        "hit-area": {
+          "$ref": "scopes/accessibility.json#/tokens/semantic/size/hit-area"
+        }
+      },
+      "radius": {
+        "$ref": "scopes/shape.json#/tokens/semantic/radius"
+      },
+      "border-width": {
+        "$ref": "scopes/shape.json#/tokens/semantic/border-width"
+      },
+      "focus": {
+        "$ref": "scopes/accessibility.json#/tokens/semantic/focus"
+      },
+      "type": {
+        "$ref": "scopes/typography.json#/tokens/semantic/type"
+      },
+      "motion": {
+        "$ref": "scopes/motion.json#/tokens/semantic/motion"
+      },
+      "color": {
+        "$ref": "scopes/color.json#/tokens/semantic/color"
+      },
+      "elevation": {
+        "$ref": "scopes/elevation.json#/tokens/semantic/elevation"
+      },
+      "layer": {
+        "$ref": "scopes/elevation.json#/tokens/semantic/layer"
+      },
+      "component-spacing-map": {
+        "$extensions": {
+          "open-ds": {
+            "rhythm": 1.5,
+            "fixed": [
+              "x1",
+              "x2"
+            ],
+            "because": [
+              "spacing.values"
+            ],
+            "why": "Spacious: room around the text helps reading, so panels and fields breathe; rows stay tight."
+          }
+        }
+      },
+      "icon": {
+        "stroke-width": {
+          "$ref": "scopes/iconography.json#/tokens/semantic/icon/stroke-width"
+        }
+      }
+    },
+    "component": {
+      "$ref": "components.json#/tokens/component"
+    },
+    "content": {
+      "$ref": "scopes/voice.json#/tokens/content"
+    }
+  },
+  "shorthand": {
+    "description": "What each semantic token does for people in this scheme, in a headline and one line. The token map card shows it.",
+    "tokens": {
+      "component-spacing-map.hairline": {
+        "headline": "A tiny nudge.",
+        "line": "Two pixels that line things up by eye."
+      },
+      "component-spacing-map.x1": {
+        "headline": "One step.",
+        "line": "The base step of the spacious rhythm inside a component."
+      },
+      "component-spacing-map.x12": {
+        "headline": "Twelve steps.",
+        "line": "Twelve steps of the spacious rhythm inside a component."
+      },
+      "component-spacing-map.x2": {
+        "headline": "Two steps.",
+        "line": "Two steps of the spacious rhythm inside a component."
+      },
+      "component-spacing-map.x3": {
+        "headline": "Three steps.",
+        "line": "Three steps of the spacious rhythm inside a component."
+      },
+      "component-spacing-map.x4": {
+        "headline": "Four steps.",
+        "line": "Four steps of the spacious rhythm inside a component."
+      },
+      "component-spacing-map.x6": {
+        "headline": "Six steps.",
+        "line": "Six steps of the spacious rhythm inside a component."
+      },
+      "component-spacing-map.x8": {
+        "headline": "Eight steps.",
+        "line": "Eight steps of the spacious rhythm inside a component."
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "resizable": {
+    "handle": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Fill of the resize handle's line at rest: the faint line, so the panels read as one surface while you work."
+      },
+      "focus": {
+        "$value": "{focus.ring.width}",
+        "$description": "Handle focus of the resizable."
+      },
+      "focus-ring-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Handle focus ring focus of the resizable."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the resizable handle and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the resizable handle's line between panels: the weight of every line."
+      },
+      "background-hover": {
+        "$value": "{color.border.strong}",
+        "$description": "Fill of the resize handle's line under the pointer: the strong border, so the line you are about to drag is clear (3:1)."
+      },
+      "background-focus": {
+        "$value": "{color.border.strong}",
+        "$description": "Fill of the resize handle's line in keyboard focus: the strong border, the same as under the pointer, with the focus ring around it."
+      }
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the resizable and its focus ring."
+    },
+    "grip": {
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of the resizable grip, like every border."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Border of the resizable grip: a quiet edge on the line it sits on."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Corner of the resizable grip, the part people drag: a control's corner."
+      },
+      "height": {
+        "$value": "{size.icon.@}",
+        "$description": "Height of the resizable grip."
+      },
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Fill of the resizable grip: the line's color, so the grip reads as part of the line."
+      }
+    }
+  }
+}

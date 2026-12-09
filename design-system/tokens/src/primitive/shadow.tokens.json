@@ -1,0 +1,38 @@
+{
+  "shadow": {
+    "$description": "Raw shadows. Elevation semantics point at these.",
+    "none": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#00000000",
+        "offsetX": "0px",
+        "offsetY": "0px",
+        "blur": "0px",
+        "spread": "0px"
+      },
+      "$description": "No shadow: flat surfaces."
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#1F1B1629",
+        "offsetX": "0px",
+        "offsetY": "12px",
+        "blur": "32px",
+        "spread": "0px"
+      },
+      "$description": "Raw shadow for overlay in light mode."
+    },
+    "overlay-dark": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#00000080",
+        "offsetX": "0px",
+        "offsetY": "12px",
+        "blur": "32px",
+        "spread": "0px"
+      },
+      "$description": "Raw shadow for overlay in dark mode."
+    }
+  }
+}

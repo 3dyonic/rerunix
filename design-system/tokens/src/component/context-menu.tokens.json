@@ -1,0 +1,361 @@
+{
+  "context-menu": {
+    "sub": {
+      "trigger": {
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Sub trigger radius of the context menu."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Sub trigger padding x of the context menu."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Sub trigger padding y of the context menu."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Sub trigger font size of the context menu."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Sub trigger line height of the context menu."
+        },
+        "label-focus": {
+          "$value": "{color.text.primary}",
+          "$description": "Sub trigger label focus of the context menu."
+        },
+        "padding-left": {
+          "$value": "{component-spacing-map.x8}",
+          "$description": "Sub trigger padding left of the context menu."
+        },
+        "label-open": {
+          "$value": "{color.text.primary}",
+          "$description": "Sub trigger label open of the context menu."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Sub trigger icon size of the context menu."
+        },
+        "background": {
+          "highlight": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Submenu trigger background when highlighted, by the pointer or the keyboard, of the context menu."
+          },
+          "open": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Submenu trigger background while its submenu is open, of the context menu."
+          }
+        },
+        "icon": {
+          "$value": "{color.text.muted}",
+          "$description": "Color of the icons in a context menu sub-trigger, its chevron among them: muted."
+        }
+      },
+      "content": {
+        "radius": {
+          "$value": "{radius.surface}",
+          "$description": "Sub content radius of the context menu."
+        },
+        "background": {
+          "$value": "{color.surface.floating}",
+          "$description": "Sub content background of the context menu."
+        },
+        "padding": {
+          "$value": "{component-spacing-map.x1}",
+          "$description": "Sub content padding of the context menu."
+        },
+        "label": {
+          "$value": "{color.text.primary}",
+          "$description": "Sub content label of the context menu."
+        },
+        "shadow": {
+          "$value": "{elevation.overlay}",
+          "$description": "Sub content shadow of the context menu."
+        },
+        "border": {
+          "$value": "{color.border.raised}",
+          "$description": "Border of the context menu submenu."
+        },
+        "border-width": {
+          "$value": "{border-width.default}",
+          "$description": "Border width of the context menu submenu."
+        }
+      }
+    },
+    "content": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content radius of the context menu."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Content background of the context menu."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Content padding of the context menu."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the context menu."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the context menu."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Border of the context menu content."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of the context menu content."
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the context menu."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Item radius of the context menu."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding x of the context menu."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding y of the context menu."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Item font size of the context menu."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Item line height of the context menu."
+      },
+      "label-focus": {
+        "$value": "{color.text.primary}",
+        "$description": "Item label focus of the context menu."
+      },
+      "padding-left": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Item padding left of the context menu."
+      },
+      "label": {
+        "destructive": {
+          "$value": "{color.status.danger.@}",
+          "$description": "Item label when destructive, of the context menu."
+        },
+        "destructive-highlight": {
+          "$value": "{color.text.danger-on-light}",
+          "$description": "Item label of a destructive item when highlighted, of the context menu.",
+          "$extensions": {
+            "open-ds": {
+              "on": "color.status.danger.subtle"
+            }
+          }
+        }
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Item icon size of the context menu."
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Item background when highlighted, by the pointer or the keyboard, of the context menu."
+        },
+        "destructive-highlight": {
+          "$value": "{color.status.danger.subtle}",
+          "$description": "Item background of a destructive item when highlighted, of the context menu."
+        }
+      },
+      "icon": {
+        "$value": "{color.text.muted}",
+        "$description": "Color of an icon in a context menu item: muted, so the icon supports the item's text."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label and icon of a disabled menu item."
+        }
+      }
+    },
+    "checkbox": {
+      "item": {
+        "gap": {
+          "$value": "{space.gap.default}",
+          "$description": "Checkbox item gap of the context menu."
+        },
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Checkbox item radius of the context menu."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Checkbox item padding y of the context menu."
+        },
+        "padding-right": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Checkbox item padding right of the context menu."
+        },
+        "padding-left": {
+          "$value": "{component-spacing-map.x8}",
+          "$description": "Checkbox item padding left of the context menu."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Checkbox item font size of the context menu."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Checkbox item line height of the context menu."
+        },
+        "label-focus": {
+          "$value": "{color.text.primary}",
+          "$description": "Checkbox item label focus of the context menu."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Checkbox item icon size of the context menu."
+        },
+        "background": {
+          "highlight": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Checkbox item background when highlighted, by the pointer or the keyboard, of the context menu."
+          }
+        },
+        "disabled": {
+          "label": {
+            "$value": "{color.disabled.text}",
+            "$description": "Label and mark of a disabled checkbox item."
+          }
+        }
+      }
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the context menu."
+    },
+    "radio": {
+      "item": {
+        "gap": {
+          "$value": "{space.gap.default}",
+          "$description": "Radio item gap of the context menu."
+        },
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Radio item radius of the context menu."
+        },
+        "padding-y": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Radio item padding y of the context menu."
+        },
+        "padding-right": {
+          "$value": "{component-spacing-map.x2}",
+          "$description": "Radio item padding right of the context menu."
+        },
+        "padding-left": {
+          "$value": "{component-spacing-map.x8}",
+          "$description": "Radio item padding left of the context menu."
+        },
+        "font-size": {
+          "$value": "{type.body.font-size}",
+          "$description": "Radio item font size of the context menu."
+        },
+        "line-height": {
+          "$value": "{type.body.line-height}",
+          "$description": "Radio item line height of the context menu."
+        },
+        "label-focus": {
+          "$value": "{color.text.primary}",
+          "$description": "Radio item label focus of the context menu."
+        },
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Radio item icon size of the context menu."
+        },
+        "background": {
+          "highlight": {
+            "$value": "{color.surface.highlight}",
+            "$description": "Radio item background when highlighted, by the pointer or the keyboard, of the context menu."
+          }
+        },
+        "disabled": {
+          "label": {
+            "$value": "{color.disabled.text}",
+            "$description": "Label and mark of a disabled radio item."
+          }
+        }
+      }
+    },
+    "label": {
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Label padding x of the context menu."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Label padding y of the context menu."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Label font size of the context menu."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Label line height of the context menu."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Label font weight of the context menu."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Label label of the context menu."
+      },
+      "padding-left": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Label padding left of the context menu."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Separator background of the context menu."
+      },
+      "margin-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Space above and below the separator of the context menu."
+      },
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the separator of the context menu: the weight of every line."
+      }
+    },
+    "shortcut": {
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Shortcut font size of the context menu."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Shortcut line height of the context menu."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Shortcut label of the context menu."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the context menu, above a dialog it opens in."
+    }
+  }
+}

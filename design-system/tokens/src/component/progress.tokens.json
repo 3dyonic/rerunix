@@ -1,0 +1,18 @@
+{
+  "progress": {
+    "radius": {
+      "$value": "{radius.pill}",
+      "$description": "Radius of the progress."
+    },
+    "background": {
+      "$value": "{color.surface.sunken}",
+      "$description": "Track of the progress bar: a recessed fill, a step below content, as the slider's track is. The indicator carries the value."
+    },
+    "indicator": {
+      "background": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Indicator background of the progress."
+      }
+    }
+  }
+}

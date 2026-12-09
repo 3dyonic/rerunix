@@ -1,0 +1,46 @@
+{
+  "scroll-area": {
+    "viewport": {
+      "focus": {
+        "$value": "{focus.ring.width}",
+        "$description": "Viewport focus of the scroll area."
+      },
+      "focus-ring-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Viewport focus ring focus of the scroll area."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the scroll area viewport and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the scroll area viewport and its focus ring."
+      }
+    },
+    "thumb": {
+      "radius": {
+        "$value": "{radius.pill}",
+        "$description": "Thumb radius of the scroll area."
+      },
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Fill of the scroll thumb at rest: the faint line, so a handle stays quiet while you read."
+      },
+      "background-hover": {
+        "$value": "{color.border.strong}",
+        "$description": "Fill of the scroll thumb under the pointer: the strong border, so the handle you are about to drag is clear (3:1)."
+      },
+      "background-focus": {
+        "$value": "{color.border.strong}",
+        "$description": "Fill of the scroll thumb while its scroll area has keyboard focus: the strong border, the same as under the pointer. The area also shows the focus ring."
+      }
+    },
+    "scrollbar": {
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the scrollbar's clear edge toward the content, the weight of every line, so the thumb sits off the edge."
+      }
+    }
+  }
+}

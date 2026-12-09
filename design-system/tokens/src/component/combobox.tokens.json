@@ -1,0 +1,332 @@
+{
+  "combobox": {
+    "trigger": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Trigger icon size of the combobox."
+      },
+      "icon": {
+        "icon-size": {
+          "$value": "{size.icon.@}",
+          "$description": "Trigger icon icon size of the combobox."
+        },
+        "label": {
+          "$value": "{color.text.muted}",
+          "$description": "Trigger icon label of the combobox."
+        }
+      }
+    },
+    "content": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content radius of the combobox."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Content background of the combobox."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the combobox."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the combobox."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the combobox."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the combobox, like every menu's."
+      }
+    },
+    "list": {
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "List padding of the combobox."
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the combobox."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Item radius of the combobox."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding y of the combobox."
+      },
+      "padding-right": {
+        "$value": "{component-spacing-map.x8}",
+        "$description": "Item padding right of the combobox."
+      },
+      "padding-left": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding left of the combobox."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Item font size of the combobox."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Item line height of the combobox."
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Fill of the combobox item the pointer or the keyboard is on."
+        }
+      },
+      "label": {
+        "highlight": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the combobox item the pointer or the keyboard is on."
+        }
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Item icon size of the combobox."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a disabled combobox option."
+        }
+      }
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the combobox."
+    },
+    "label": {
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Label padding x of the combobox."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Label padding y of the combobox."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Label font size of the combobox."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Label line height of the combobox."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Label label of the combobox."
+      },
+      "padding-x-2": {
+        "$value": "{space.inset.control-x}",
+        "$description": "Label padding x 2 of the combobox."
+      },
+      "font-size-2": {
+        "$value": "{type.body.font-size}",
+        "$description": "Label font size 2 of the combobox."
+      },
+      "line-height-2": {
+        "$value": "{type.body.line-height}",
+        "$description": "Label line height 2 of the combobox."
+      }
+    },
+    "empty": {
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Empty padding y of the combobox."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Empty font size of the combobox."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Empty line height of the combobox."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Empty label of the combobox."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Separator background of the combobox."
+      },
+      "margin-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Space above and below the separator of the combobox."
+      },
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the separator of the combobox: the weight of every line."
+      }
+    },
+    "chips": {
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Chips gap of the combobox."
+      },
+      "radius": {
+        "$value": "{radius.element}",
+        "$description": "Chips radius of the combobox."
+      },
+      "border": {
+        "$value": "{color.border.strong}",
+        "$description": "Chips border of the combobox."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Chips padding x of the combobox."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Chips padding y of the combobox."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Chips font size of the combobox."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Chips line height of the combobox."
+      },
+      "shadow": {
+        "$value": "{elevation.card}",
+        "$description": "Chips shadow of the combobox."
+      },
+      "border-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Chips border focus of the combobox."
+      },
+      "border-invalid": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Chips border invalid of the combobox."
+      },
+      "focus-ring-invalid": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Chips focus ring invalid of the combobox."
+      },
+      "padding-x-2": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Chips padding x 2 of the combobox."
+      },
+      "focus-ring": {
+        "highlight": {
+          "$value": "{color.border.focus}",
+          "$description": "Focus ring of the chips field when the keyboard is in it: the keyboard-focus rule, at full strength."
+        }
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Focus ring width of the chips field."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of the chips field."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the chips field and its focus ring."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the combobox chips and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "halo-width": {
+        "invalid": {
+          "$value": "{border-width.default}",
+          "$description": "Width of the danger halo around an invalid chips field at rest: a border line, not the focus ring, so focus still reads stronger."
+        }
+      }
+    },
+    "chip": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Chip gap of the combobox."
+      },
+      "radius": {
+        "$value": "{radius.badge}",
+        "$description": "Chip radius of the combobox."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Chip background of the combobox."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Chip padding x of the combobox."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Chip font size of the combobox."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Chip line height of the combobox."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Chip font weight of the combobox."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Chip label of the combobox."
+      },
+      "remove": {
+        "pull": {
+          "$value": "{component-spacing-map.x1}",
+          "$description": "How far the chip's remove button sits into its padding."
+        },
+        "label": {
+          "$value": "{color.text.muted}",
+          "$description": "The chip's remove icon: quiet, the muted text color."
+        },
+        "label-hover": {
+          "$value": "{color.text.primary}",
+          "$description": "The chip's remove icon on hover."
+        }
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a disabled chip."
+        },
+        "background": {
+          "$value": "{color.disabled.surface}",
+          "$description": "Fill of a disabled chip."
+        }
+      }
+    },
+    "input": {
+      "border": {
+        "$value": "{color.border.strong}",
+        "$description": "Border of the search field in the combobox's list: the strong edge, the same as the input's, as the edge is the only cue that you can type there."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Background of the search field in the combobox's list: a well."
+      },
+      "height": {
+        "$value": "{size.control.default}",
+        "$description": "Height of the search field in the combobox's list."
+      },
+      "margin": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Inset of the search field in the combobox's panel, like a menu panel's padding."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the combobox's list, above a dialog it opens in."
+    }
+  }
+}

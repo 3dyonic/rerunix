@@ -1,0 +1,94 @@
+{
+  "alert": {
+    "gap-y": {
+      "$value": "{component-spacing-map.hairline}",
+      "$description": "Gap y of the alert."
+    },
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Radius of the alert."
+    },
+    "padding-x": {
+      "$value": "{space.inset.container}",
+      "$description": "Padding x of the alert."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Padding y of the alert."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the alert."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the alert."
+    },
+    "gap-x": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Gap x of the alert."
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the alert."
+    },
+    "default": {
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Default background of the alert."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Default label of the alert."
+      }
+    },
+    "destructive": {
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Destructive background of the alert."
+      },
+      "label": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Destructive label of the alert."
+      },
+      "description": {
+        "label": {
+          "$value": "{color.status.danger.@}",
+          "$description": "The description's text in a destructive alert: error text, at full strength, like the title."
+        }
+      }
+    },
+    "title": {
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Title font weight of the alert."
+      }
+    },
+    "description": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Description gap of the alert."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the alert."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Description line height of the alert."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Description label of the alert."
+      }
+    },
+    "border": {
+      "$value": "{color.border.default}",
+      "$description": "The alert's edge: a quiet, decorative line."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "The width of the alert's edge."
+    }
+  }
+}

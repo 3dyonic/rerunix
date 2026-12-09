@@ -1,0 +1,14 @@
+{
+  "font": {
+    "weight": {
+      "400": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "600": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    }
+  }
+}

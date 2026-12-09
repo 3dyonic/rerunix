@@ -1,0 +1,97 @@
+{
+ "preview": {
+  "skeleton/live": {
+   "title": "Skeleton examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-skeleton--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-skeleton--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Skeleton in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-skeleton--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/skeleton": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the skeleton, the job it does, and the decisions behind it. 2 parts.",
+     "href": "./skeleton/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "skeleton": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Skeleton",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.skeleton.radius",
+      "alias": "radius.element",
+      "variable": "skeleton-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.25rem"
+       },
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Skeleton",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.skeleton.background",
+      "alias": "color.neutral.200",
+      "variable": "skeleton-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

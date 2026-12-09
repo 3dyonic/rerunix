@@ -1,0 +1,149 @@
+{
+ "token-groups": {
+  "shape": {
+   "groups": [
+    {
+     "title": "radius.control",
+     "sample": {
+      "kind": "radius",
+      "value": "var(--radius-control)"
+     },
+     "api": [
+      {
+       "token": "radius.control",
+       "value": "4px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Corners of buttons and inputs",
+       "detail": "radius.control (rounded)",
+       "why": "8px is the smallest corner on the scale; controls keep it so they read as one family."
+      },
+      {
+       "kind": "not",
+       "situation": "An option in a menu or list",
+       "detail": "use radius.option",
+       "why": "The option corner nests inside the menu corner, so menus read as one object."
+      },
+      {
+       "kind": "not",
+       "situation": "Corners of cards, menus and dialogs",
+       "detail": "use radius.surface",
+       "why": "A larger corner than controls marks a card or menu as a separate object."
+      }
+     ]
+    },
+    {
+     "title": "radius.badge",
+     "sample": {
+      "kind": "radius",
+      "value": "var(--radius-badge)"
+     },
+     "api": [
+      {
+       "token": "radius.badge",
+       "primitive": "radius.pill",
+       "value": "calc(infinity * 1px)"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Shape of a status badge",
+       "detail": "radius.badge (pill)",
+       "why": "A pill sets a verdict apart from the 8px controls beside it."
+      }
+     ]
+    },
+    {
+     "title": "radius.option",
+     "sample": {
+      "kind": "radius",
+      "value": "var(--radius-option)"
+     },
+     "api": [
+      {
+       "token": "radius.option",
+       "value": "4px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "An option in a menu or list",
+       "why": "The option corner nests inside the menu corner, so menus read as one object."
+      }
+     ]
+    },
+    {
+     "title": "radius.element",
+     "sample": {
+      "kind": "radius",
+      "value": "var(--radius-element)"
+     },
+     "api": [
+      {
+       "token": "radius.element",
+       "value": "4px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Something that grows past one line",
+       "why": "Text areas and list items share the control corner, so a form reads as one family."
+      }
+     ]
+    },
+    {
+     "title": "radius.surface",
+     "sample": {
+      "kind": "radius",
+      "value": "var(--radius-surface)"
+     },
+     "api": [
+      {
+       "token": "radius.surface",
+       "value": "8px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Corners of cards, menus and dialogs",
+       "why": "A larger corner than controls marks a card or menu as a separate object."
+      },
+      {
+       "kind": "not",
+       "situation": "Something that grows past one line",
+       "detail": "use radius.element",
+       "why": "Text areas and list items share the control corner, so a form reads as one family."
+      }
+     ]
+    },
+    {
+     "title": "border-width.default",
+     "sample": {
+      "kind": "line",
+      "value": "var(--border-width-default)"
+     },
+     "api": [
+      {
+       "token": "border-width.default",
+       "value": "1px"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Edges and dividers",
+       "why": "A thin edge stays quiet beside long text. The words carry the page, not the lines."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

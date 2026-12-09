@@ -1,0 +1,300 @@
+{
+ "token-groups": {
+  "typography": {
+   "groups": [
+    {
+     "title": "display",
+     "sample": {
+      "kind": "type",
+      "role": "display",
+      "text": "Your reading list"
+     },
+     "api": [
+      {
+       "token": "type.display.font-family",
+       "primitive": "font.family.inter",
+       "value": "Inter"
+      },
+      {
+       "token": "type.display.font-size",
+       "value": "32px"
+      },
+      {
+       "token": "type.display.line-height",
+       "value": "1.15"
+      },
+      {
+       "token": "type.display.font-weight",
+       "value": "600"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "not",
+       "situation": "Page title",
+       "detail": "use type.title",
+       "why": "Display is kept for the landing moment; article titles stay calm."
+      },
+      {
+       "kind": "not",
+       "situation": "Hero line or key number",
+       "detail": "use type.title for the skill name; no hero line",
+       "why": "The page serves one decision; the skill name is enough of a top."
+      },
+      {
+       "kind": "not",
+       "situation": "Title of a form page",
+       "detail": "use type.title",
+       "why": "Settings pages share the skill page title; there is no separate brand moment."
+      }
+     ]
+    },
+    {
+     "title": "title",
+     "sample": {
+      "kind": "type",
+      "role": "title",
+      "text": "Your reading list"
+     },
+     "api": [
+      {
+       "token": "type.title.font-family",
+       "primitive": "font.family.inter",
+       "value": "Inter"
+      },
+      {
+       "token": "type.title.font-size",
+       "value": "24px"
+      },
+      {
+       "token": "type.title.line-height",
+       "value": "1.15"
+      },
+      {
+       "token": "type.title.font-weight",
+       "value": "600"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Page title",
+       "why": "Display is kept for the landing moment; article titles stay calm."
+      },
+      {
+       "kind": "use",
+       "situation": "Hero line or key number",
+       "detail": "type.title for the skill name; no hero line",
+       "why": "The page serves one decision; the skill name is enough of a top."
+      },
+      {
+       "kind": "use",
+       "situation": "Title of a form page",
+       "why": "Settings pages share the skill page title; there is no separate brand moment."
+      }
+     ]
+    },
+    {
+     "title": "heading",
+     "sample": {
+      "kind": "type",
+      "role": "heading",
+      "text": "Planting a winter garden"
+     },
+     "api": [
+      {
+       "token": "type.heading.font-family",
+       "primitive": "font.family.inter",
+       "value": "Inter"
+      },
+      {
+       "token": "type.heading.font-size",
+       "value": "20px"
+      },
+      {
+       "token": "type.heading.line-height",
+       "value": "1.15"
+      },
+      {
+       "token": "type.heading.font-weight",
+       "value": "600"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Section heading",
+       "why": "Headings split a skill page into Claim, Measures and Runs, so people find the part they need."
+      }
+     ]
+    },
+    {
+     "title": "body",
+     "sample": {
+      "kind": "type",
+      "role": "body",
+      "text": "A reader arrives from search on a phone and reads a long guide in one sitting."
+     },
+     "api": [
+      {
+       "token": "type.body.font-family",
+       "primitive": "font.family.inter",
+       "value": "Inter"
+      },
+      {
+       "token": "type.body.font-size",
+       "value": "16px"
+      },
+      {
+       "token": "type.body.line-height",
+       "value": "1.65"
+      },
+      {
+       "token": "type.body.font-weight",
+       "value": "400"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Paragraph or help text",
+       "detail": "type.body, at most 65 characters a line",
+       "why": "A large size and short lines make long text easy on the eyes."
+      },
+      {
+       "kind": "not",
+       "situation": "Supporting text",
+       "detail": "use type.caption",
+       "why": "Captions use the quiet interface face. Dates and notes never compete with the article."
+      }
+     ]
+    },
+    {
+     "title": "label",
+     "sample": {
+      "kind": "type",
+      "role": "label",
+      "text": "Keep reading"
+     },
+     "api": [
+      {
+       "token": "type.label.font-family",
+       "primitive": "font.family.inter",
+       "value": "Inter"
+      },
+      {
+       "token": "type.label.font-size",
+       "value": "14px"
+      },
+      {
+       "token": "type.label.line-height",
+       "value": "1.15"
+      },
+      {
+       "token": "type.label.font-weight",
+       "value": "600"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Field label or column header",
+       "why": "Caption is too faint for a label people must read."
+      }
+     ]
+    },
+    {
+     "title": "caption",
+     "sample": {
+      "kind": "type",
+      "role": "caption",
+      "text": "A reader arrives from search on a phone and reads a long guide in one sitting."
+     },
+     "api": [
+      {
+       "token": "type.caption.font-family",
+       "primitive": "font.family.inter",
+       "value": "Inter"
+      },
+      {
+       "token": "type.caption.font-size",
+       "value": "13px"
+      },
+      {
+       "token": "type.caption.line-height",
+       "value": "1.45"
+      },
+      {
+       "token": "type.caption.font-weight",
+       "value": "400"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Supporting text",
+       "why": "Captions use the quiet interface face. Dates and notes never compete with the article."
+      },
+      {
+       "kind": "not",
+       "situation": "Paragraph or help text",
+       "detail": "use type.body, at most 65 characters a line",
+       "why": "A large size and short lines make long text easy on the eyes."
+      },
+      {
+       "kind": "not",
+       "situation": "Field label or column header",
+       "detail": "use type.label",
+       "why": "Caption is too faint for a label people must read."
+      }
+     ]
+    },
+    {
+     "title": "data",
+     "sample": {
+      "kind": "type",
+      "role": "data",
+      "parts": [
+       "Guides saved 4",
+       "Finished this month 11",
+       "Minutes read 186",
+       "Next issue Friday"
+      ]
+     },
+     "api": [
+      {
+       "token": "type.data.font-family",
+       "primitive": "font.family.ibm-plex-mono",
+       "value": "IBM Plex Mono"
+      },
+      {
+       "token": "type.data.font-size",
+       "value": "14px"
+      },
+      {
+       "token": "type.data.line-height",
+       "value": "1.65"
+      },
+      {
+       "token": "type.data.font-weight",
+       "value": "400"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "A number in a table",
+       "detail": "type.data, linked to the run that produced it",
+       "why": "Every number is evidence; people must be able to open the run behind it."
+      },
+      {
+       "kind": "use",
+       "situation": "Text in a table cell",
+       "why": "It equals body here. Tables are rare and read row by row. Cells use the reading face, so a row reads like a sentence."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+  "slider": {
+    "track": {
+      "radius": {
+        "$value": "{radius.pill}",
+        "$description": "Track radius of the slider."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Track background of the slider."
+      }
+    },
+    "range": {
+      "background": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Range background of the slider."
+      }
+    },
+    "thumb": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Thumb icon size of the slider."
+      },
+      "radius": {
+        "$value": "{radius.round}",
+        "$description": "Thumb radius of the slider."
+      },
+      "border": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Thumb border of the slider."
+      },
+      "shadow": {
+        "$value": "{elevation.card}",
+        "$description": "Thumb shadow of the slider."
+      },
+      "focus": {
+        "$value": "{focus.ring.width}",
+        "$description": "Thumb focus of the slider."
+      },
+      "focus-ring-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Thumb focus ring focus of the slider."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the slider thumb and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the slider thumb and its focus ring."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the slider thumb's edge: every border's width."
+      },
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Fill of the slider's thumb: the base fill, as the switch's thumb has, so the thumb stands out on the track and the range."
+      },
+      "hit-area": {
+        "$value": "{size.hit-area}",
+        "$description": "The slider thumb's hit area: it grows past the drawn thumb, which keeps its size."
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.disabled.surface}",
+          "$description": "Fill of a disabled slider's thumb."
+        },
+        "border": {
+          "$value": "{color.disabled.border}",
+          "$description": "Edge of a disabled slider's thumb."
+        }
+      }
+    },
+    "disabled": {
+      "range": {
+        "$value": "{color.disabled.border}",
+        "$description": "Filled part of a disabled slider's track."
+      }
+    }
+  }
+}

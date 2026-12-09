@@ -1,0 +1,138 @@
+{
+  "native-select": {
+    "radius": {
+      "$value": "{radius.control}",
+      "$description": "Radius of the native select."
+    },
+    "border": {
+      "$value": "{color.border.strong}",
+      "$description": "Border of the native select."
+    },
+    "padding-x": {
+      "$value": "{space.inset.control-x}",
+      "$description": "Padding x of the native select."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding y of the native select."
+    },
+    "padding-right": {
+      "$value": "{component-spacing-map.x8}",
+      "$description": "Padding right of the native select."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the native select."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the native select."
+    },
+    "label-placeholder": {
+      "$value": "{color.text.muted}",
+      "$description": "Label placeholder of the native select."
+    },
+    "height": {
+      "$value": "{size.control.default}",
+      "$description": "Height of the native select: the field height, like the input's."
+    },
+    "border-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Border focus of the native select."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the native select."
+    },
+    "focus-ring-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring focus of the native select."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the native select and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "border-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Border invalid of the native select."
+    },
+    "focus-ring-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Focus ring invalid of the native select."
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the native select."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the native select and its focus ring."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the native select."
+    },
+    "icon": {
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "The chevron of the native select: the muted text color."
+      },
+      "inset": {
+        "$value": "{space.inset.control-x}",
+        "$description": "Space between the chevron and the select's end: the control's horizontal padding."
+      },
+      "disabled": {
+        "$value": "{color.disabled.text}",
+        "$description": "The chevron of a disabled native select."
+      }
+    },
+    "sm": {
+      "height": {
+        "$value": "{size.control.compact}",
+        "$description": "Height of the small native select: the compact control height."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Vertical padding of the small native select."
+      }
+    },
+    "selection": {
+      "background": {
+        "$value": "{color.action.primary.@}",
+        "$description": "Fill of selected text in the native select."
+      },
+      "label": {
+        "$value": "{color.text.on-action}",
+        "$description": "Selected text in the native select."
+      }
+    },
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "How fast the native select changes state: the feedback speed."
+    },
+    "easing": {
+      "$value": "{motion.easing.standard}",
+      "$description": "Easing of the native select's state changes: the feedback easing."
+    },
+    "field": {
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Native select fill, like the input's."
+      }
+    },
+    "disabled": {
+      "background": {
+        "$value": "{color.disabled.surface}",
+        "$description": "Fill of a disabled native select."
+      },
+      "border": {
+        "$value": "{color.disabled.border}",
+        "$description": "Border of a disabled native select."
+      },
+      "text": {
+        "$value": "{color.disabled.text}",
+        "$description": "Text in a disabled native select."
+      }
+    }
+  }
+}

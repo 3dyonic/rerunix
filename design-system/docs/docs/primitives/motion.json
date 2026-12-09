@@ -1,0 +1,77 @@
+{
+ "primitive-table": {
+  "duration": {
+   "rows": [
+    {
+     "primitive": "duration.moderate",
+     "value": "150ms",
+     "sample": {
+      "kind": "duration",
+      "value": "150ms"
+     },
+     "usedBy": [
+      {
+       "token": "motion.duration.panels",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "duration.relaxed",
+     "value": "300ms",
+     "sample": {
+      "kind": "duration",
+      "value": "300ms"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "duration.fast",
+     "value": "120ms",
+     "sample": {
+      "kind": "duration",
+      "value": "120ms"
+     },
+     "usedBy": [
+      {
+       "token": "motion.duration.feedback",
+       "where": "semantic"
+      }
+     ]
+    }
+   ]
+  },
+  "easing": {
+   "rows": [
+    {
+     "primitive": "easing.standard",
+     "value": "cubic-bezier(0.2, 0, 0, 1)",
+     "sample": {
+      "kind": "easing",
+      "value": "cubic-bezier(0.2,0,0,1)"
+     },
+     "usedBy": [
+      {
+       "token": "motion.easing.standard",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "easing.strong-out",
+     "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+     "sample": {
+      "kind": "easing",
+      "value": "cubic-bezier(0.23,1,0.32,1)"
+     },
+     "usedBy": [
+      {
+       "token": "motion.easing.exit",
+       "where": "semantic"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

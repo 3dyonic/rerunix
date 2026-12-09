@@ -1,0 +1,56 @@
+/* Base styles for an Open DS app. Import after Tailwind and after a scheme's tokens.css and theme.css. */
+/* Every Lucide icon, in the components and in Icon, draws its line at the scheme's stroke.
+   A rule beats the stroke-width attribute Lucide writes, so no component has to pass it. The icon's
+   size comes from each component's own icon-size key, which points at size.icon. */
+@layer base {
+  .lucide {
+    stroke-width: var(--icon-stroke-width);
+  }
+}
+@layer base {
+  html {
+    background: var(--color-surface-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--type-body-font-family);
+    font-size: 100%;
+  }
+  body {
+    font-size: var(--type-body-font-size);
+    line-height: var(--type-body-line-height);
+  }
+  a {
+    color: var(--color-text-link);
+  }
+  :focus-visible {
+    outline-color: var(--color-border-focus);
+  }
+  /* Reduced motion: nothing moves, and a change still shows. Fades and color changes stay,
+     short; transforms, slides, zooms and layout moves happen at once. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-property:
+        color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
+      /* An enter or exit animation fades in place: no slide, zoom or spin. */
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+      scroll-behavior: auto !important;
+    }
+    [class*="animate-in"],
+    [class*="animate-out"] {
+      animation-duration: var(--transition-duration) !important;
+    }
+    /* A height that opens or closes is a layout move: it happens at once. */
+    [class*="animate-accordion"],
+    [class*="animate-collapsible"] {
+      animation: none !important;
+    }
+  }
+}

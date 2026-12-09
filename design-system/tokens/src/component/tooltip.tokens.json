@@ -1,0 +1,42 @@
+{
+  "tooltip": {
+    "content": {
+      "radius": {
+        "$value": "{radius.badge}",
+        "$description": "Content radius of the tooltip."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Content padding x of the tooltip: a step of the component spacing map, held still like its padding y, so the hint stays a small label in every scheme."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Content padding y of the tooltip."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Content font size of the tooltip."
+      },
+      "font-family": {
+        "$value": "{type.caption.font-family}",
+        "$description": "Content font family of the tooltip."
+      },
+      "background": {
+        "$value": "{color.surface.inverse}",
+        "$description": "Content background of the tooltip."
+      },
+      "label": {
+        "$value": "{color.text.inverse}",
+        "$description": "Content text of the tooltip."
+      },
+      "duration": {
+        "$value": "{motion.duration.panels}",
+        "$description": "How long the tooltip takes to appear and go: the panel speed, like every floating panel."
+      }
+    },
+    "layer": {
+      "$value": "{layer.tooltip}",
+      "$description": "Layer of the tooltip, above every other layer."
+    }
+  }
+}

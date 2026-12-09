@@ -1,0 +1,78 @@
+{
+  "$comment": "Written by open-ds build. Do not edit: the versions and hashes this project's scheme was built from.",
+  "lockfile": 1,
+  "package": {
+    "name": "open-ds",
+    "version": "0.4.2"
+  },
+  "grammar": {
+    "version": "0.1.0",
+    "sha256": "d9d0e8689c52b1be7332628657101ca87eedcb895ccb1ef05e1e4a77eba4d079"
+  },
+  "chain": [
+    {
+      "scheme": "rerunix",
+      "version": "1.0.0",
+      "sha256": "96635f54fe634f5ae23e8723cb2d8e4449bb2170aa133e451e8ccbe95a2c085d"
+    }
+  ],
+  "scopes": {
+    "typography": {
+      "version": "1.0.0",
+      "sha256": "77121616e1681693c13bbfd56363d523fd2ff6bd10fd7696302e41e01eb7c876"
+    },
+    "color": {
+      "version": "1.0.0",
+      "sha256": "cd0157a512db8ec3b0e3540e4b513a136dfc6dee1d803535002cae352443c23d"
+    },
+    "spacing": {
+      "version": "1.0.0",
+      "sha256": "5898e4da026b949fe6db16388c6f0d3ed0249777a8e29a04a6b32e0d96b21920"
+    },
+    "shape": {
+      "version": "1.0.0",
+      "sha256": "ef51cc49204f33eaa07d3fc44fc5ea7ac0a532c92e4d65096d835589c5973036"
+    },
+    "elevation": {
+      "version": "1.0.0",
+      "sha256": "c27ab1788b5df84a19d121870623273f993dfbd39259491c6eae10142759b875"
+    },
+    "motion": {
+      "version": "1.0.0",
+      "sha256": "aae5596991aef38838e246147fadde2c642ffb3e365d749d0d04face79a75da6"
+    },
+    "iconography": {
+      "version": "1.0.0",
+      "sha256": "e345a1e1d5d779a3b40bf30538bc1207f393e15d1d95c5b48026dade17d4a05f"
+    },
+    "theming": {
+      "version": "1.0.0",
+      "sha256": "c42c95614b6602007d56ede1acddd378a8ba334abc43ecb675daac44082f5e8e"
+    },
+    "accessibility": {
+      "version": "1.0.0",
+      "sha256": "f1d0a5500f0dbc43b683a95553c9a37f60c5368861543fb16d5d9ba6f56d0615"
+    },
+    "naming": {
+      "version": "1.0.0",
+      "sha256": "8b6282b9bffb71b3f64cad8f732268089d6b8763ec597591d66bc91b59fe493f"
+    },
+    "voice": {
+      "version": "1.0.0",
+      "sha256": "ade8debba4bca6473fae86d2f1845baf7d28cf33bd73f8c102869adb21143aed"
+    },
+    "components": {
+      "version": "1.0.0",
+      "sha256": "fbe963e8bb221b3ff66d74746333fe4ce97d26cb134a0155ff8ea27707b54797"
+    }
+  },
+  "overlay": {
+    "path": "overlay.json",
+    "sha256": "fe44eed8519641653e0571dc1f28d9651a9ad20ac9d11fcc5322e103ad94acef"
+  },
+  "built": {
+    "path": "build/scheme.json",
+    "sha256": "96635f54fe634f5ae23e8723cb2d8e4449bb2170aa133e451e8ccbe95a2c085d"
+  },
+  "raised": []
+}

@@ -1,0 +1,10 @@
+{
+  "stroke-width": {
+    "$description": "Icon stroke width options.",
+    "1_5": {
+      "$type": "number",
+      "$value": 1.5,
+      "$description": "An icon stroke width option, on Lucide's 24px grid."
+    }
+  }
+}

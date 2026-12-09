@@ -1,0 +1,312 @@
+{
+ "anatomy-legend": {
+  "pagination": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Previous",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Affordance",
+      "Reach"
+     ]
+    },
+    {
+     "label": "Pages",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ],
+     "children": [
+      {
+       "n": 2,
+       "label": "Page",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Reach"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Current page",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Meaning",
+        "Feedback"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Ellipsis",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Grouping"
+       ]
+      },
+      {
+       "n": 5,
+       "label": "Gap",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Grouping",
+        "Reach"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "label": "Next",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Affordance",
+      "Reach"
+     ]
+    },
+    {
+     "label": "Page links",
+     "need": "required",
+     "note": "shown by Button",
+     "byScheme": false,
+     "roles": [
+      "Affordance"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "pagination/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What is the smallest target?",
+     "answer": "Compact, for a pointer",
+     "why": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.tight",
+     "key": "link.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x3",
+     "key": "link.padding-x",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x3",
+     "key": "previous.padding-left",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x3",
+     "key": "next.padding-right",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "pagination/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What is the smallest target?",
+     "answer": "Compact, for a pointer",
+     "why": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "rule",
+     "situation": "an alternative or cancel",
+     "use": "Button ghost as a text link",
+     "not": "a second boxed button",
+     "why": "A link feels lighter and does not compete."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.link",
+     "key": "button.ghost.label",
+     "value": "#152D4E",
+     "darkValue": "#C8D5E5",
+     "byScheme": false,
+     "rule": "Links in running text.",
+     "pick": [
+      "navy.light.700: a link, set apart by its hue, ",
+      {
+       "ratio": 14.62
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark navy 800: links keep ",
+      {
+       "ratio": 7
+      },
+      " on floating surfaces too (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "action.primary.hover"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.strong",
+     "key": "button.secondary.border",
+     "value": "#6B7585",
+     "darkValue": "#969FAD",
+     "byScheme": false,
+     "rule": "The edge of a control people must find.",
+     "pick": [
+      "neutral.500: the edge of a control people must find, ",
+      {
+       "ratio": 4.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.400: the edge of a control people must find, ",
+      {
+       "ratio": 6.16
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "category.5",
+      "disabled.text"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "button.height",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "pagination/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.icon",
+     "key": "ellipsis.icon-size",
+     "value": "1.125rem",
+     "byScheme": false,
+     "pick": [
+      "size.18"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.tight",
+     "key": "content.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+  "textarea": {
+    "radius": {
+      "$value": "{radius.element}",
+      "$description": "Radius of the textarea."
+    },
+    "border": {
+      "$value": "{color.border.strong}",
+      "$description": "Border of the textarea."
+    },
+    "padding-x": {
+      "$value": "{space.inset.control-x}",
+      "$description": "Padding x of the textarea."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding y of the textarea."
+    },
+    "font-size": {
+      "$value": "{type.body.font-size}",
+      "$description": "Font size of the textarea."
+    },
+    "line-height": {
+      "$value": "{type.body.line-height}",
+      "$description": "Line height of the textarea."
+    },
+    "label-placeholder": {
+      "$value": "{color.text.muted}",
+      "$description": "Label placeholder of the textarea."
+    },
+    "border-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Border focus of the textarea."
+    },
+    "border-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Border invalid of the textarea."
+    },
+    "focus-ring-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Focus ring invalid of the textarea."
+    },
+    "focus": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus of the textarea."
+    },
+    "focus-ring-focus": {
+      "$value": "{color.border.focus}",
+      "$description": "Focus ring focus of the textarea."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the textarea and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the textarea and its focus ring."
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the textarea."
+    },
+    "min-height": {
+      "$value": "{size.control.default}",
+      "$description": "The least height of the textarea: one field's height; it grows with its text."
+    },
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "How fast the textarea changes state: the feedback speed."
+    },
+    "easing": {
+      "$value": "{motion.easing.standard}",
+      "$description": "Easing of the textarea's state changes: the feedback easing."
+    },
+    "background": {
+      "$value": "{color.surface.default}",
+      "$description": "Textarea fill, like the input's."
+    },
+    "disabled": {
+      "background": {
+        "$value": "{color.disabled.surface}",
+        "$description": "Fill of a disabled textarea."
+      },
+      "border": {
+        "$value": "{color.disabled.border}",
+        "$description": "Border of a disabled textarea."
+      },
+      "text": {
+        "$value": "{color.disabled.text}",
+        "$description": "Text in a disabled textarea."
+      }
+    }
+  }
+}

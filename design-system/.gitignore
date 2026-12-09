@@ -1,0 +1,7 @@
+node_modules/
+build/
+figma-kit/
+storybook-static/
+docs/build/
+docs/.docusaurus/
+.DS_Store

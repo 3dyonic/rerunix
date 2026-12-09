@@ -1,0 +1,766 @@
+{
+ "anatomy-legend": {
+  "select": {
+   "parts": [
+    {
+     "label": "Label",
+     "need": "required",
+     "note": "shown by Label",
+     "byScheme": false,
+     "roles": [
+      "Readability"
+     ]
+    },
+    {
+     "label": "Trigger",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Affordance",
+      "Reach"
+     ],
+     "children": [
+      {
+       "n": 1,
+       "label": "Field",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Containment",
+        "Affordance",
+        "Reach"
+       ]
+      },
+      {
+       "n": 2,
+       "label": "Value",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "n": 3,
+       "label": "Chevron",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Affordance"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Focus ring",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Focus"
+       ]
+      },
+      {
+       "n": 5,
+       "label": "Invalid border",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Meaning",
+        "Feedback"
+       ]
+      },
+      {
+       "n": 6,
+       "label": "Disabled trigger",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Feedback"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "List",
+     "need": "required",
+     "byScheme": false,
+     "roles": [],
+     "children": [
+      {
+       "n": 7,
+       "label": "Surface",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Containment",
+        "Layering"
+       ]
+      },
+      {
+       "n": 8,
+       "label": "Shadow",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Layering"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Option",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Readability",
+      "Reach"
+     ],
+     "children": [
+      {
+       "n": 9,
+       "label": "Option label",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "n": 10,
+       "label": "Highlight fill",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Feedback",
+        "Focus"
+       ]
+      },
+      {
+       "n": 11,
+       "label": "Selected check",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Meaning"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "select/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "rule",
+     "situation": "field label or column header",
+     "use": "type.label",
+     "not": "type.caption",
+     "why": "Caption is too faint for a label people must read."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "rule",
+     "situation": "corners of buttons and inputs",
+     "use": "radius.control (rounded)",
+     "not": "sharp corners",
+     "why": "8px is the smallest corner on the scale; controls keep it so they read as one family."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "trigger.height",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.control-x",
+     "key": "trigger.padding-x",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.control",
+     "key": "trigger.radius",
+     "value": "0.25rem",
+     "byScheme": false,
+     "pick": [
+      "4px: a slight corner that reads as a precise tool."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.strong",
+     "key": "trigger.border",
+     "value": "#6B7585",
+     "darkValue": "#969FAD",
+     "byScheme": false,
+     "rule": "The edge of a control people must find.",
+     "pick": [
+      "neutral.500: the edge of a control people must find, ",
+      {
+       "ratio": 4.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.400: the edge of a control people must find, ",
+      {
+       "ratio": 6.16
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "category.5",
+      "disabled.text"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.muted",
+     "key": "trigger.icon",
+     "value": "#3D4655",
+     "darkValue": "#C4CBD6",
+     "byScheme": false,
+     "rule": "The quietest text.",
+     "pick": [
+      "neutral.700 holds ",
+      {
+       "ratio": 9.75
+      },
+      ", so supporting text also meets the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "darkPick": [
+      "neutral.500 holds ",
+      {
+       "ratio": 7
+      },
+      " or more on every dark surface, the ",
+      {
+       "ratio": 7
+      },
+      " text floor; size, not grey, ranks it."
+     ],
+     "shares": [
+      "text.secondary"
+     ]
+    }
+   ]
+  },
+  "select/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What contrast floor do we hold?",
+     "answer": "AAA for text",
+     "why": "Evidence is read closely and once: text holds 7:1, which this palette already reaches at little cost (people.q2 aa-plus)."
+    },
+    {
+     "kind": "rule",
+     "situation": "keyboard focus",
+     "use": "button/focus-ring at focus.ring.width",
+     "not": "removing the outline",
+     "why": "Keyboard users must always see where they are."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.focus",
+     "key": "trigger.border.focus",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The focus ring.",
+     "pick": [
+      "navy.light.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.selected",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.width",
+     "key": "trigger.focus-width",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.offset",
+     "key": "trigger.focus-offset",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "select/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "rule",
+     "situation": "an error message",
+     "use": "color.status.danger and a plain sentence",
+     "not": "color alone",
+     "why": "The sentence says what to fix; color only draws the eye."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.status.danger",
+     "key": "trigger.border.invalid",
+     "value": "#9A161A",
+     "darkValue": "#F28B8B",
+     "byScheme": false,
+     "rule": "Real risk: errors, failed checks, actions that cannot be undone. The top of the urgency order. Overuse wears it out.",
+     "pick": [
+      "Step 700: Rerunix writes verdicts (Helps, No benefit shown) in the danger colour on the canvas, so it keeps ",
+      {
+       "ratio": 7
+      },
+      " (people.q2 aa-plus)."
+     ],
+     "darkPick": [
+      "red.dark.600: danger reads as text and icons, ",
+      {
+       "ratio": 7.21
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "action.danger.hover"
+     ]
+    }
+   ]
+  },
+  "select/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "Which states get their own visible value?",
+     "answer": "Those and pressed",
+     "why": "A press on Re-run or Copy must show it landed; pressed keeps its own value."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.disabled.surface",
+     "key": "trigger.disabled.background",
+     "value": "#EEF1F5",
+     "darkValue": "#262D38",
+     "byScheme": false,
+     "rule": "The fill of a control that cannot be used right now.",
+     "pick": [
+      "neutral.100: the surface of a control that cannot be used, flat and quiet, so it never reads as an action."
+     ],
+     "darkPick": [
+      "neutral.100: the surface of a control that cannot be used, flat and quiet, so it never reads as an action."
+     ],
+     "shares": [
+      "surface.sunken",
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.disabled.border",
+     "key": "trigger.disabled.border",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "The edge of a control that cannot be used right now.",
+     "pick": [
+      "neutral.200: the border of a control that cannot be used, flat and quiet, so it never reads as an action."
+     ],
+     "darkPick": [
+      "neutral.200: the border of a control that cannot be used, flat and quiet, so it never reads as an action."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.default",
+      "border.raised"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.disabled.text",
+     "key": "trigger.disabled.text",
+     "value": "#6B7585",
+     "darkValue": "#969FAD",
+     "byScheme": false,
+     "rule": "Text and icons of a control that cannot be used right now.",
+     "pick": [
+      "neutral.500: ",
+      {
+       "ratio": 4.86
+      },
+      " on surface.default. It is dimmer than secondary text, so the control looks unavailable. On this surface it stays at ",
+      {
+       "ratio": 4.5
+      },
+      " or more."
+     ],
+     "darkPick": [
+      "neutral.400: ",
+      {
+       "ratio": 6.16
+      },
+      " on surface.default. It is dimmer than secondary text, so the control looks unavailable. On this surface it stays at ",
+      {
+       "ratio": 4.5
+      },
+      " or more."
+     ],
+     "shares": [
+      "border.strong",
+      "category.5"
+     ]
+    }
+   ]
+  },
+  "select/card-5": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "What rises above the page?",
+     "answer": "Only what floats",
+     "why": "Only menus and dialogs float."
+    },
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "How soft are shadows?",
+     "answer": "Soft",
+     "why": "Only menus and dialogs float, and rarely; the one shadow step is enough."
+    },
+    {
+     "kind": "rule",
+     "situation": "a menu or dialog",
+     "use": "elevation.overlay and a dimmed page",
+     "not": "no shadow",
+     "why": "The dimmed page keeps attention on the one decision in the dialog."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.floating",
+     "key": "overlay.background",
+     "value": "#FFFFFF",
+     "darkValue": "#2D3541",
+     "byScheme": false,
+     "rule": "The fill of layers that float above the page: menus, popovers, dialogs, sheets and toasts. In dark, one step lighter than raised, so text, dividers and the ring on it keep their contrast. In light, white like raised: the shadow lifts it.",
+     "pick": [
+      "neutral.0: We use white, as raised, for menus, dialogs, sheets and toasts in light, in order to keep a floating layer as plain as the content it covers. The fill does this by staying white while its shadow lifts it off the page. So readers see what floats without a tint of its own, because the roles answer names the layers that rise (elevation.roles)."
+     ],
+     "darkPick": [
+      "neutral.150: We use one step lighter than raised for menus, dialogs, sheets and toasts in dark, in order to show that they float above everything else, ",
+      {
+       "ratio": 1.1
+      },
+      " on surface.raised. The lighter fill does this by the dark-mode depth rule, and keeps what sits on it readable: body text reads ",
+      {
+       "ratio": 12.7
+      },
+      ", muted text ",
+      {
+       "ratio": 4.64
+      },
+      ", and dividers and the ring stay lighter at ",
+      {
+       "ratio": 1.32
+      },
+      ". So readers read a menu as well as the page under it, because dark ships as standard (theming.values) and the roles answer names the layers that rise (elevation.roles)."
+     ],
+     "shares": [
+      "surface.default",
+      "surface.raised",
+      "action.secondary"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "elevation.overlay",
+     "key": "overlay.shadow",
+     "value": "0px 12px 32px, #1F1B1629",
+     "darkValue": "0px 12px 32px, #00000080",
+     "byScheme": false,
+     "pick": [
+      "shadow.overlay: We use step 2 of the shadow scale for menus and dialogs in order to show their height as floating layers. The cast shade does this by a 12px offset and a 32px blur in a 16% warm brown. So a menu lifts off warm paper without a hard edge, because only what floats rises (elevation.roles) and shadows are soft (elevation.values)."
+     ],
+     "darkPick": [
+      "shadow.overlay-dark: We use the light shadow's shape for menus and dialogs in dark in order to show the same floating height by the dark-shade relation. The cast shade does this by the same 12px offset and 32px blur, at 50% black instead of 16% brown. So a menu still lifts off the dark page, though its shade reads weaker on dark than in light, because only what floats rises (elevation.roles) and dark ships for night reading (theming.values)."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.surface",
+     "key": "overlay.radius",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "8px: one step above controls, so cards and menus read as objects."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.raised",
+     "key": "content.border",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "The 1px edge of a raised layer. In dark, a solid step lighter than the raised surface, so the edge shows where a shadow cannot.",
+     "pick": [
+      "neutral.200: We use the default line's step for the edge of menus, dialogs and other raised layers, in order to give separation between a layer and what lies under it. The ring does this by a 1px line, ",
+      {
+       "ratio": 1.35
+      },
+      " on surface.raised, beside the light shadow that does most of the lift. So readers see where a menu ends on any page, because raised layers keep an edge (elevation.definition) and a decorative line has no contrast floor (accessibility.definition)."
+     ],
+     "darkPick": [
+      "neutral.200: We use the step above the raised surface for a 1px ring around raised and floating layers in dark, in order to give separation where a shadow barely shows. The ring does this by a solid, lighter line, ",
+      {
+       "ratio": 1.46
+      },
+      " on surface.raised and ",
+      {
+       "ratio": 1.32
+      },
+      " on surface.floating (#4A4339, no alpha), so its contrast can be checked. So readers see a dark menu's edge on any page, because dark ships as standard (theming.values), raised layers keep an edge (elevation.definition) and a decorative line has no contrast floor (accessibility.definition)."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.default",
+      "disabled.border"
+     ]
+    }
+   ]
+  },
+  "select/card-6": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "overlay.item-height",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-size",
+     "key": "item.font-size",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.16"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "item.padding-left",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "size.icon",
+     "key": "size",
+     "value": "1.125rem",
+     "byScheme": false,
+     "pick": [
+      "size.18"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "select/card-7": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "Which states get their own visible value?",
+     "answer": "Those and pressed",
+     "why": "A press on Re-run or Copy must show it landed; pressed keeps its own value."
+    },
+    {
+     "kind": "rule",
+     "situation": "hover and press feedback",
+     "use": "motion.duration.feedback (moderate)",
+     "not": "a fast flash",
+     "why": "Moderate speed feels calm in a slow reading flow. A fast flash feels jumpy."
+    },
+    {
+     "kind": "rule",
+     "situation": "keyboard focus",
+     "use": "button/focus-ring at focus.ring.width",
+     "not": "removing the outline",
+     "why": "Keyboard users must always see where they are."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.highlight",
+     "key": "item.background.highlight",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "The fill of the item the pointer or the keyboard is on, or whose submenu is open. A state shows on the item's background, one step from the surfaces it sits on: darker in light, and darker in dark too, as raised layers take the lighter step.",
+     "pick": [
+      "neutral.100, two steps darker than the surfaces it sits on (neutral.0), so the item under the pointer or the keyboard reads as a band without lifting off the page. It skips neutral.50, the page canvas, so a menu item never matches the page behind it."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the canvas, for the item under the pointer or the keyboard in dark, in order to mark it as a band on the surfaces it meets: ",
+      {
+       "ratio": 1.16
+      },
+      " on surface.default, ",
+      {
+       "ratio": 1.39
+      },
+      " on surface.raised and ",
+      {
+       "ratio": 1.54
+      },
+      " on surface.floating, and ",
+      {
+       "ratio": 1.06
+      },
+      " off the page. The fill does this by stepping darker, as raised and floating layers took the lighter step; muted text still reads ",
+      {
+       "ratio": 7.15
+      },
+      " on it. So the hovered row or menu item shows on cards and menus alike, because hover and focus have their own look (accessibility.roles) and the neutral ramp sets the steps (color.definition)."
+     ],
+     "shares": [
+      "surface.sunken",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    }
+   ]
+  }
+ }
+}

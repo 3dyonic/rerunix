@@ -1,0 +1,694 @@
+{
+ "anatomy-legend": {
+  "button": {
+   "parts": [
+    {
+     "label": "Button",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Affordance",
+      "Reach"
+     ],
+     "children": [
+      {
+       "n": 1,
+       "label": "Container",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Reach",
+        "Emphasis"
+       ]
+      },
+      {
+       "n": 2,
+       "label": "Label",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "label": "Icon",
+       "need": "optional",
+       "note": "not on the first button: the secondary and the icon button carry one",
+       "byScheme": false,
+       "roles": [
+        "Meaning"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "label": "Hover fill",
+     "need": "state",
+     "byScheme": false,
+     "roles": [
+      "Feedback"
+     ]
+    },
+    {
+     "n": 4,
+     "label": "Focus ring",
+     "need": "state",
+     "byScheme": false,
+     "roles": [
+      "Focus"
+     ]
+    },
+    {
+     "n": 5,
+     "label": "Disabled",
+     "need": "state",
+     "byScheme": false,
+     "roles": [
+      "Feedback"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "button/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What is the smallest target?",
+     "answer": "Compact, for a pointer",
+     "why": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "corners of buttons and inputs",
+     "use": "radius.control (rounded)",
+     "not": "sharp corners",
+     "why": "8px is the smallest corner on the scale; controls keep it so they read as one family."
+    },
+    {
+     "kind": "rule",
+     "situation": "the smallest clickable thing",
+     "use": "size.control.default (touch)",
+     "not": "a compact control",
+     "why": "The stored control size is touch size; it only helps people using a trackpad."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "height",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.control-x",
+     "key": "padding-x",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "space.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.control",
+     "key": "radius",
+     "value": "0.25rem",
+     "byScheme": false,
+     "pick": [
+      "4px: a slight corner that reads as a precise tool."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "button/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "How many emphasis levels do actions need?",
+     "answer": "Three",
+     "why": "Primary, secondary and a text link."
+    },
+    {
+     "kind": "rule",
+     "situation": "the action that completes the task",
+     "use": "Button primary, one per section",
+     "not": "two primaries side by side",
+     "why": "One clear action per section. Two primaries make the reader choose before they have read."
+    },
+    {
+     "kind": "rule",
+     "situation": "an alternative or cancel",
+     "use": "Button ghost as a text link",
+     "not": "a second boxed button",
+     "why": "A link feels lighter and does not compete."
+    },
+    {
+     "kind": "rule",
+     "situation": "delete or remove",
+     "use": "Button secondary with the full verb, then confirm with Button danger",
+     "not": "button primary",
+     "why": "Naming the verb and confirming prevents a mistake."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.action.primary",
+     "key": "primary.background",
+     "value": "#1E3A5F",
+     "darkValue": "#ACBDD5",
+     "byScheme": false,
+     "rule": "The one main action in a view.",
+     "pick": [
+      "navy.light.600: the primary action's fill, and its label reads ",
+      {
+       "ratio": 11.5
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark navy 700: the dark label on the primary button reaches ",
+      {
+       "ratio": 7
+      },
+      " (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "border.focus",
+      "border.selected",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.action.secondary",
+     "key": "secondary.background",
+     "value": "#FFFFFF",
+     "darkValue": "#161B23",
+     "byScheme": false,
+     "rule": "The fill of other actions.",
+     "pick": [
+      "neutral.0: the secondary action's fill, and its label reads ",
+      {
+       "ratio": 17.12
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.50: the secondary action's fill, and its label reads ",
+      {
+       "ratio": 16.84
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.default",
+      "surface.raised",
+      "surface.floating"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.strong",
+     "key": "secondary.border",
+     "value": "#6B7585",
+     "darkValue": "#969FAD",
+     "byScheme": false,
+     "rule": "The edge of a control people must find.",
+     "pick": [
+      "neutral.500: the edge of a control people must find, ",
+      {
+       "ratio": 4.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.400: the edge of a control people must find, ",
+      {
+       "ratio": 6.16
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "category.5",
+      "disabled.text"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.action.danger",
+     "key": "danger.background",
+     "value": "#C42B2B",
+     "darkValue": "#F28B8B",
+     "byScheme": false,
+     "rule": "The fill of a destructive commit: the confirm of a delete.",
+     "pick": [
+      "red.light.600: the danger action's fill, and its label reads ",
+      {
+       "ratio": 5.63
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "red.dark.600: the danger action's fill, and its label reads ",
+      {
+       "ratio": 7.21
+      },
+      " on it, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "button/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Voice and tone",
+     "question": "How does it sound?",
+     "answer": "Plain and direct",
+     "why": "No theater: say what ran and what it showed, in plain words, with no warmth that the evidence did not earn."
+    },
+    {
+     "kind": "rule",
+     "situation": "a button label",
+     "use": "A plain verb that names the result",
+     "not": "a warm or clever label",
+     "why": "Plain words: the label says exactly what will happen."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.on-action",
+     "key": "primary.label",
+     "value": "#FFFFFF",
+     "darkValue": "#161B23",
+     "byScheme": false,
+     "rule": "Text and icons on the main action's fill.",
+     "pick": [
+      "text.on-dark: the text its fill's tone picks, ",
+      {
+       "ratio": 11.5
+      },
+      " on action.primary, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "text.on-light: the text its fill's tone picks, ",
+      {
+       "ratio": 6.86
+      },
+      " on action.primary, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "text.inverse",
+      "text.on-danger"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-size",
+     "key": "font-size",
+     "value": "0.875rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.14"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "button/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "Which states get their own visible value?",
+     "answer": "Those and pressed",
+     "why": "A press on Re-run or Copy must show it landed; pressed keeps its own value."
+    },
+    {
+     "kind": "answer",
+     "scope": "Motion",
+     "question": "How fast does feedback feel?",
+     "answer": "Fast",
+     "why": "Visits are short and actions rare: feedback lands in 120ms."
+    },
+    {
+     "kind": "rule",
+     "situation": "hover and press feedback",
+     "use": "motion.duration.feedback (moderate)",
+     "not": "a fast flash",
+     "why": "Moderate speed feels calm in a slow reading flow. A fast flash feels jumpy."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.action.primary.hover",
+     "key": "primary.background.hover",
+     "value": "#152D4E",
+     "darkValue": "#C8D5E5",
+     "byScheme": false,
+     "rule": "The main action under the pointer.",
+     "pick": [
+      "navy.light.700: one step from the primary action (navy.light.600), so the pointer shows; its label still reads ",
+      {
+       "ratio": 14.62
+      },
+      ", above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark navy 800: one step lighter than the button, so hover reads as a change."
+     ],
+     "shares": [
+      "text.link"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.action.secondary.hover",
+     "key": "secondary.background.hover",
+     "value": "#EEF1F5",
+     "darkValue": "#262D38",
+     "byScheme": false,
+     "rule": "Other actions under the pointer.",
+     "pick": [
+      "neutral.100: one step from the secondary action (neutral.0), so the pointer shows; its label still reads ",
+      {
+       "ratio": 15.33
+      },
+      ", above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.100: one step from the secondary action (neutral.50), so the pointer shows; its label still reads ",
+      {
+       "ratio": 14.03
+      },
+      ", above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.sunken",
+      "surface.highlight",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.highlight",
+     "key": "ghost.background.hover",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "The fill of the item the pointer or the keyboard is on, or whose submenu is open. A state shows on the item's background, one step from the surfaces it sits on: darker in light, and darker in dark too, as raised layers take the lighter step.",
+     "pick": [
+      "neutral.100, two steps darker than the surfaces it sits on (neutral.0), so the item under the pointer or the keyboard reads as a band without lifting off the page. It skips neutral.50, the page canvas, so a menu item never matches the page behind it."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the canvas, for the item under the pointer or the keyboard in dark, in order to mark it as a band on the surfaces it meets: ",
+      {
+       "ratio": 1.16
+      },
+      " on surface.default, ",
+      {
+       "ratio": 1.39
+      },
+      " on surface.raised and ",
+      {
+       "ratio": 1.54
+      },
+      " on surface.floating, and ",
+      {
+       "ratio": 1.06
+      },
+      " off the page. The fill does this by stepping darker, as raised and floating layers took the lighter step; muted text still reads ",
+      {
+       "ratio": 7.15
+      },
+      " on it. So the hovered row or menu item shows on cards and menus alike, because hover and focus have their own look (accessibility.roles) and the neutral ramp sets the steps (color.definition)."
+     ],
+     "shares": [
+      "surface.sunken",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    }
+   ]
+  },
+  "button/card-5": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "What contrast floor do we hold?",
+     "answer": "AAA for text",
+     "why": "Evidence is read closely and once: text holds 7:1, which this palette already reaches at little cost (people.q2 aa-plus)."
+    },
+    {
+     "kind": "rule",
+     "situation": "keyboard focus",
+     "use": "button/focus-ring at focus.ring.width",
+     "not": "removing the outline",
+     "why": "Keyboard users must always see where they are."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.focus",
+     "key": "focus-ring",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The focus ring.",
+     "pick": [
+      "navy.light.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the focus ring, so the keyboard's place is never lost, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.selected",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.width",
+     "key": "focus",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.offset",
+     "key": "focus-offset",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.canvas",
+     "key": "focus-ring-offset-color",
+     "value": "#F7F8FA",
+     "darkValue": "#0D1117",
+     "byScheme": false,
+     "rule": "The page background behind everything.",
+     "pick": [
+      "neutral.50, under content: ",
+      {
+       "ratio": 1.02
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "darkPick": [
+      "neutral.0, under content: ",
+      {
+       "ratio": 1.1
+      },
+      " from surface.default, so cards and panels stand forward."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "button/card-6": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "Which states get their own visible value?",
+     "answer": "Those and pressed",
+     "why": "A press on Re-run or Copy must show it landed; pressed keeps its own value."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.disabled.surface",
+     "key": "disabled.background",
+     "value": "#EEF1F5",
+     "darkValue": "#262D38",
+     "byScheme": false,
+     "rule": "The fill of a control that cannot be used right now.",
+     "pick": [
+      "neutral.100: the surface of a control that cannot be used, flat and quiet, so it never reads as an action."
+     ],
+     "darkPick": [
+      "neutral.100: the surface of a control that cannot be used, flat and quiet, so it never reads as an action."
+     ],
+     "shares": [
+      "surface.sunken",
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.disabled.text",
+     "key": "disabled.label",
+     "value": "#6B7585",
+     "darkValue": "#969FAD",
+     "byScheme": false,
+     "rule": "Text and icons of a control that cannot be used right now.",
+     "pick": [
+      "neutral.500: ",
+      {
+       "ratio": 4.86
+      },
+      " on surface.default. It is dimmer than secondary text, so the control looks unavailable. On this surface it stays at ",
+      {
+       "ratio": 4.5
+      },
+      " or more."
+     ],
+     "darkPick": [
+      "neutral.400: ",
+      {
+       "ratio": 6.16
+      },
+      " on surface.default. It is dimmer than secondary text, so the control looks unavailable. On this surface it stays at ",
+      {
+       "ratio": 4.5
+      },
+      " or more."
+     ],
+     "shares": [
+      "border.strong",
+      "category.5"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "label": {
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the label."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the label."
+    },
+    "font-family": {
+      "$value": "{type.label.font-family}",
+      "$description": "Font family of the label."
+    },
+    "font-size": {
+      "$value": "{type.label.font-size}",
+      "$description": "Font size of the label."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the label."
+    },
+    "line-height": {
+      "$value": "{type.label.line-height}",
+      "$description": "Line height of the label."
+    }
+  }
+}

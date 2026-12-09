@@ -1,0 +1,90 @@
+{
+  "accordion": {
+    "trigger": {
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "The trigger's text color."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "The trigger's text size."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "The trigger's text weight."
+      },
+      "padding-y": {
+        "$value": "{space.inset.container}",
+        "$description": "Space above and below the trigger's text."
+      },
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Space between the trigger's text and its icon."
+      },
+      "radius": {
+        "$value": "{radius.element}",
+        "$description": "The trigger's corner, seen on focus."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the accordion trigger and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "focus-ring": {
+        "@": {
+          "$value": "{color.border.focus}",
+          "$description": "The trigger's focus ring color, at full strength."
+        },
+        "width": {
+          "$value": "{focus.ring.width}",
+          "$description": "The trigger's focus ring width."
+        }
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the trigger and its focus ring."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a disabled accordion trigger."
+        }
+      }
+    },
+    "icon": {
+      "@": {
+        "$value": "{color.text.muted}",
+        "$description": "The chevron's color."
+      },
+      "size": {
+        "$value": "{size.icon.@}",
+        "$description": "The chevron's size."
+      },
+      "duration": {
+        "$value": "{motion.duration.feedback}",
+        "$description": "How fast the chevron turns."
+      }
+    },
+    "content": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "The content's text size."
+      },
+      "padding-bottom": {
+        "$value": "{space.inset.container}",
+        "$description": "Space below the content."
+      }
+    },
+    "item": {
+      "divider": {
+        "@": {
+          "$value": "{color.border.default}",
+          "$description": "The line between items, on each item's bottom edge."
+        },
+        "width": {
+          "$value": "{border-width.default}",
+          "$description": "The width of the line between items."
+        }
+      }
+    }
+  }
+}

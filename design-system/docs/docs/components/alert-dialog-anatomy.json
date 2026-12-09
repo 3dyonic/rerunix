@@ -1,0 +1,547 @@
+{
+ "anatomy-legend": {
+  "alert-dialog": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Scrim",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Layering"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Panel",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Containment",
+      "Layering"
+     ]
+    },
+    {
+     "n": 3,
+     "label": "Header",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping",
+      "Hierarchy"
+     ],
+     "children": [
+      {
+       "n": 4,
+       "label": "Media",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Meaning",
+        "Emphasis"
+       ]
+      },
+      {
+       "n": 5,
+       "label": "Title",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Hierarchy",
+        "Readability"
+       ]
+      },
+      {
+       "n": 6,
+       "label": "Description",
+       "need": "optional",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "label": "Footer",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Grouping"
+     ],
+     "children": [
+      {
+       "label": "Cancel",
+       "need": "required",
+       "note": "shown by Button",
+       "byScheme": false,
+       "roles": [
+        "Affordance"
+       ]
+      },
+      {
+       "label": "Action",
+       "need": "required",
+       "note": "shown by Button",
+       "byScheme": false,
+       "roles": [
+        "Affordance",
+        "Emphasis",
+        "Meaning"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "alert-dialog/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "What rises above the page?",
+     "answer": "Only what floats",
+     "why": "Only menus and dialogs float."
+    },
+    {
+     "kind": "answer",
+     "scope": "Elevation",
+     "question": "How soft are shadows?",
+     "answer": "Soft",
+     "why": "Only menus and dialogs float, and rarely; the one shadow step is enough."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "rule",
+     "situation": "a menu or dialog",
+     "use": "elevation.overlay and a dimmed page",
+     "not": "no shadow",
+     "why": "The dimmed page keeps attention on the one decision in the dialog."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.scrim",
+     "key": "overlay.background",
+     "value": "#0000008C",
+     "darkValue": "#000000B3",
+     "byScheme": false,
+     "rule": "The see-through layer behind a modal.",
+     "pick": [
+      "black.light.scrim: a see-through layer that dims the page behind a modal, so the dialog is the one thing to act on."
+     ],
+     "darkPick": [
+      "black.dark.scrim: a see-through layer that dims the page behind a modal, so the dialog is the one thing to act on."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.floating",
+     "key": "content.background",
+     "value": "#FFFFFF",
+     "darkValue": "#2D3541",
+     "byScheme": false,
+     "rule": "The fill of layers that float above the page: menus, popovers, dialogs, sheets and toasts. In dark, one step lighter than raised, so text, dividers and the ring on it keep their contrast. In light, white like raised: the shadow lifts it.",
+     "pick": [
+      "neutral.0: We use white, as raised, for menus, dialogs, sheets and toasts in light, in order to keep a floating layer as plain as the content it covers. The fill does this by staying white while its shadow lifts it off the page. So readers see what floats without a tint of its own, because the roles answer names the layers that rise (elevation.roles)."
+     ],
+     "darkPick": [
+      "neutral.150: We use one step lighter than raised for menus, dialogs, sheets and toasts in dark, in order to show that they float above everything else, ",
+      {
+       "ratio": 1.1
+      },
+      " on surface.raised. The lighter fill does this by the dark-mode depth rule, and keeps what sits on it readable: body text reads ",
+      {
+       "ratio": 12.7
+      },
+      ", muted text ",
+      {
+       "ratio": 4.64
+      },
+      ", and dividers and the ring stay lighter at ",
+      {
+       "ratio": 1.32
+      },
+      ". So readers read a menu as well as the page under it, because dark ships as standard (theming.values) and the roles answer names the layers that rise (elevation.roles)."
+     ],
+     "shares": [
+      "surface.default",
+      "surface.raised",
+      "action.secondary"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "elevation.overlay",
+     "key": "content.shadow",
+     "value": "0px 12px 32px, #1F1B1629",
+     "darkValue": "0px 12px 32px, #00000080",
+     "byScheme": false,
+     "pick": [
+      "shadow.overlay: We use step 2 of the shadow scale for menus and dialogs in order to show their height as floating layers. The cast shade does this by a 12px offset and a 32px blur in a 16% warm brown. So a menu lifts off warm paper without a hard edge, because only what floats rises (elevation.roles) and shadows are soft (elevation.values)."
+     ],
+     "darkPick": [
+      "shadow.overlay-dark: We use the light shadow's shape for menus and dialogs in dark in order to show the same floating height by the dark-shade relation. The cast shade does this by the same 12px offset and 32px blur, at 50% black instead of 16% brown. So a menu still lifts off the dark page, though its shade reads weaker on dark than in light, because only what floats rises (elevation.roles) and dark ships for night reading (theming.values)."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.surface",
+     "key": "content.radius",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "8px: one step above controls, so cards and menus read as objects."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.raised",
+     "key": "content.border",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "The 1px edge of a raised layer. In dark, a solid step lighter than the raised surface, so the edge shows where a shadow cannot.",
+     "pick": [
+      "neutral.200: We use the default line's step for the edge of menus, dialogs and other raised layers, in order to give separation between a layer and what lies under it. The ring does this by a 1px line, ",
+      {
+       "ratio": 1.35
+      },
+      " on surface.raised, beside the light shadow that does most of the lift. So readers see where a menu ends on any page, because raised layers keep an edge (elevation.definition) and a decorative line has no contrast floor (accessibility.definition)."
+     ],
+     "darkPick": [
+      "neutral.200: We use the step above the raised surface for a 1px ring around raised and floating layers in dark, in order to give separation where a shadow barely shows. The ring does this by a solid, lighter line, ",
+      {
+       "ratio": 1.46
+      },
+      " on surface.raised and ",
+      {
+       "ratio": 1.32
+      },
+      " on surface.floating (#4A4339, no alpha), so its contrast can be checked. So readers see a dark menu's edge on any page, because dark ships as standard (theming.values), raised layers keep an edge (elevation.definition) and a decorative line has no contrast floor (accessibility.definition)."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.default",
+      "disabled.border"
+     ]
+    }
+   ]
+  },
+  "alert-dialog/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "items that belong together",
+     "use": "space.gap.default",
+     "not": "space.gap.tight",
+     "why": "Text needs air even inside a group."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.container",
+     "key": "content.padding",
+     "value": "1.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.24"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.group",
+     "key": "content.gap",
+     "value": "2rem",
+     "byScheme": false,
+     "pick": [
+      "space.32"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "alert-dialog/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    },
+    {
+     "kind": "answer",
+     "scope": "Shape",
+     "question": "What should control corners say?",
+     "answer": "Slightly rounded",
+     "why": "Precise: 4px corners on controls read as a tool, not as a magazine."
+    },
+    {
+     "kind": "rule",
+     "situation": "delete or remove",
+     "use": "Button secondary with the full verb, then confirm with Button danger",
+     "not": "button primary",
+     "why": "Naming the verb and confirming prevents a mistake."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.sunken",
+     "key": "media.background",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "A recessed fill, a step below content.",
+     "pick": [
+      "neutral.100, a step below content (",
+      {
+       "ratio": 1.12
+      },
+      " on surface.default), so table headers and wells read as recessed."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the page's canvas, for table headers and wells in dark, in order to show depth by tone, ",
+      {
+       "ratio": 1.16
+      },
+      " under content and ",
+      {
+       "ratio": 1.06
+      },
+      " under the canvas. The darker fill does this by the depth rule turned downward: what sits lower is darker. So a well reads as recessed and never as a raised card, because dark ships as standard (theming.values) and depth reads from tone and lines (elevation.definition)."
+     ],
+     "shares": [
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "radius.element",
+     "key": "media.radius",
+     "value": "0.25rem",
+     "byScheme": false,
+     "pick": [
+      "4px: a slight corner that reads as a precise tool."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "size.control.default",
+     "key": "media.size",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "media.margin-bottom",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "alert-dialog/card-4": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "How large is body text?",
+     "answer": "Regular",
+     "why": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article."
+    },
+    {
+     "kind": "answer",
+     "scope": "Color",
+     "question": "Which color roles does it need?",
+     "answer": "Brand primary, surface, text and status",
+     "why": "Reading needs few color roles."
+    },
+    {
+     "kind": "answer",
+     "question": "How much is on one screen?",
+     "answer": "A moderate amount",
+     "why": "One skill per page: its claim, its four measures and its runs. More than one idea, never a wall."
+    },
+    {
+     "kind": "rule",
+     "situation": "a confirmation question",
+     "use": "Say what changes and what cannot be undone",
+     "not": "soft reassurance",
+     "why": "A plain account lets people decide without error."
+    },
+    {
+     "kind": "rule",
+     "situation": "paragraph or help text",
+     "use": "type.body, at most 65 characters a line",
+     "not": "type.caption",
+     "why": "A large size and short lines make long text easy on the eyes."
+    },
+    {
+     "kind": "token",
+     "semantic": "type.heading.font-family",
+     "key": "title.font-family",
+     "value": "Inter, system-ui, sans-serif",
+     "byScheme": false,
+     "pick": [
+      "Inter: one plain sans for text and interface."
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.heading.font-size",
+     "key": "title.font-size",
+     "value": "1.25rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.20"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.heading.font-weight",
+     "key": "title.font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "type.body.font-size",
+     "key": "description.font-size",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "font.size.16"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.secondary",
+     "key": "description.label",
+     "value": "#3D4655",
+     "darkValue": "#DDE2EA",
+     "byScheme": false,
+     "rule": "Supporting text.",
+     "pick": [
+      "neutral.700: supporting text, ",
+      {
+       "ratio": 9.75
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark slate 700: secondary text keeps ",
+      {
+       "ratio": 7
+      },
+      " on every dark surface, pressed included (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "text.muted"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "component-spacing-map.x2",
+     "key": "header.gap",
+     "value": "0.5rem",
+     "byScheme": false,
+     "pick": [
+      "space.8"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "alert-dialog/card-5": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "the action that completes the task",
+     "use": "Button primary, one per section",
+     "not": "two primaries side by side",
+     "why": "One clear action per section. Two primaries make the reader choose before they have read."
+    },
+    {
+     "kind": "rule",
+     "situation": "an alternative or cancel",
+     "use": "Button ghost as a text link",
+     "not": "a second boxed button",
+     "why": "A link feels lighter and does not compete."
+    },
+    {
+     "kind": "rule",
+     "situation": "delete or remove",
+     "use": "Button secondary with the full verb, then confirm with Button danger",
+     "not": "button primary",
+     "why": "Naming the verb and confirming prevents a mistake."
+    },
+    {
+     "kind": "token",
+     "semantic": "space.gap.default",
+     "key": "footer.gap",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "space.16"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

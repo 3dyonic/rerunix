@@ -1,0 +1,241 @@
+/**
+ * The read-only skill scan (RER-66). Walks the repo and each folder source for SKILL.md files,
+ * reads their front matter and lists the jobs each skill says it does. Reads only; the one file it
+ * writes is .rerunix/scan.json. No network, no model.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { parse as parseYaml } from "yaml";
+
+/** Splits a SKILL.md into its YAML front matter and body. Throws when the YAML is broken. */
+export function frontMatter(raw: string): { data: Record<string, unknown>; content: string } {
+  const m = raw.replace(/^\uFEFF/, "").match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/);
+  if (!m) return { data: {}, content: raw };
+  const data = parseYaml(m[1]);
+  return { data: data && typeof data === "object" && !Array.isArray(data) ? (data as Record<string, unknown>) : {}, content: m[2] };
+}
+import type { Claim, Job, Skill, Source } from "../api/schema";
+import { readConfig } from "./config";
+import { pretty, repoRoot, rerunixDir, scanFile } from "./paths";
+
+const SKIP = new Set(["node_modules", ".git", ".next", "dist", "build", ".rerunix", "coverage", ".turbo"]);
+const MAX_DEPTH = 6;
+
+export interface ScanResult {
+  version: 1;
+  root: string;
+  scannedAt: string;
+  sources: Source[];
+  skills: Skill[];
+  jobs: Job[];
+  /** Files found but not read, with the reason in plain words. */
+  problems: { path: string; problem: string }[];
+}
+
+/** Every SKILL.md under dir, nearest first. */
+export function findSkillFiles(dir: string, depth = 0): string[] {
+  if (depth > MAX_DEPTH || !fs.existsSync(dir)) return [];
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  for (const e of entries) {
+    if (e.isFile() && e.name === "SKILL.md") out.push(path.join(dir, e.name));
+  }
+  for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (e.isDirectory() && !SKIP.has(e.name) && !(e.name.startsWith(".") && e.name !== ".claude")) {
+      out.push(...findSkillFiles(path.join(dir, e.name), depth + 1));
+    }
+  }
+  return out;
+}
+
+const QUOTED = /["“]([^"”]{3,80})["”]/g;
+
+/** Turns a quoted "Use for" phrase into a job title, or null when it only names the skill. */
+export function jobTitle(phrase: string, skillName: string): string | null {
+  let t = phrase.trim().replace(/[.!?]+$/, "");
+  if (/^run\s/i.test(t) || t.toLowerCase() === skillName.toLowerCase()) return null;
+  t = t.replace(/\b(my|this|the|our)\s+/gi, "").replace(/\s+/g, " ").trim();
+  if (t.length < 3) return null;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+export function jobId(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * The jobs a skill claims: the quoted phrases after "Use for" or "Use when" in its description,
+ * and the bullets under a "Use for" heading in its body. No guessing beyond that.
+ */
+export function claimedJobs(description: string, body: string, name: string): { title: string; quote: string; line?: number }[] {
+  const out: { title: string; quote: string; line?: number }[] = [];
+  const use = description.search(/\buse (for|when|it for|it when|this for|this when)\b/i);
+  if (use >= 0) {
+    for (const m of description.slice(use).matchAll(QUOTED)) {
+      const title = jobTitle(m[1], name);
+      if (title) out.push({ title, quote: m[1] });
+    }
+  }
+  const lines = body.split("\n");
+  let inUseFor = false;
+  lines.forEach((line, i) => {
+    if (/^#{1,4}\s/.test(line)) inUseFor = /^#{1,4}\s+use (for|it for)\b/i.test(line);
+    else if (inUseFor) {
+      const m = line.match(/^\s*[-*]\s+(.+)$/);
+      if (m) {
+        const title = jobTitle(m[1].replace(/["“”]/g, ""), name);
+        if (title) out.push({ title, quote: m[1], line: i + 1 });
+      }
+    }
+  });
+  const seen = new Set<string>();
+  return out.filter((j) => {
+    const id = jobId(j.title);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+function firstSentence(text: string): string {
+  const s = text.split(/(?<=[.!?])\s/)[0] ?? text;
+  return s.length > 140 ? s.slice(0, 137) + "…" : s;
+}
+
+export function readSkill(file: string, sourceId: string): { skill: Skill; jobs: { title: string; quote: string; line?: number }[] } {
+  const raw = fs.readFileSync(file, "utf8");
+  const folder = path.basename(path.dirname(file));
+  const base: Skill = {
+    id: folder,
+    name: folder,
+    maker: "Unknown",
+    sourceId,
+    path: pretty(file),
+    description: "",
+    purpose: "",
+    tokens: Math.round(raw.length / 4),
+    uses: 0,
+    state: "not-run",
+    version: "",
+    jobIds: [],
+  };
+  let parsed: { data: Record<string, unknown>; content: string };
+  try {
+    parsed = frontMatter(raw);
+  } catch (e) {
+    const why = e instanceof Error ? e.message.split("\n")[0].replace(/[\s:.]+$/, "") : "it is not valid YAML";
+    return { skill: { ...base, state: "cant-read", problem: `The front matter can't be read: ${why}.` }, jobs: [] };
+  }
+  const data = parsed.data as Record<string, unknown>;
+  const name = typeof data.name === "string" ? data.name.trim() : "";
+  const description = typeof data.description === "string" ? data.description.trim() : "";
+  if (!name || !description) {
+    const missing = [!name && "name", !description && "description"].filter(Boolean).join(" and ");
+    return {
+      skill: { ...base, state: "cant-read", problem: `The front matter has no ${missing}.` },
+      jobs: [],
+    };
+  }
+  const metadata = (data.metadata ?? {}) as Record<string, unknown>;
+  const maker =
+    (typeof data.author === "string" && data.author) ||
+    (typeof metadata.author === "string" && metadata.author) ||
+    (description.match(/\bby ([A-Z0-9][\w.-]*(?: [A-Z][\w.-]*)?)/)?.[1]?.replace(/[.,;:]+$/, "") ?? "Unknown");
+  const version =
+    (typeof data.version === "string" && data.version) ||
+    (typeof metadata.version === "string" && metadata.version) ||
+    "";
+  const jobs = claimedJobs(description, parsed.content, name);
+  return {
+    skill: {
+      ...base,
+      id: name,
+      name,
+      maker,
+      description,
+      purpose: firstSentence(description),
+      version,
+      jobIds: jobs.map((j) => jobId(j.title)),
+    },
+    jobs,
+  };
+}
+
+/** Scans the repo and the configured folders. Pure: returns the result and writes nothing. */
+export function scan(root = repoRoot(), now = new Date()): ScanResult {
+  const config = readConfig(root);
+  const roots: { source: Omit<Source, "skillCount">; dir: string }[] = [
+    { source: { id: "repo", kind: "repo", label: "This repo", path: pretty(root), builtIn: true }, dir: root },
+    ...config.sources.map((s) => ({
+      source: { id: s.id, kind: "folder" as const, label: s.label, path: pretty(s.path), builtIn: false },
+      dir: path.resolve(root, s.path),
+    })),
+  ];
+  const skills: Skill[] = [];
+  const problems: ScanResult["problems"] = [];
+  const jobMap = new Map<string, Job>();
+  const sources: Source[] = [];
+  const seenFiles = new Set<string>();
+  for (const { source, dir } of roots) {
+    let count = 0;
+    for (const file of findSkillFiles(dir)) {
+      const real = fs.realpathSync(file);
+      if (seenFiles.has(real)) continue;
+      seenFiles.add(real);
+      const { skill, jobs } = readSkill(file, source.id);
+      count++;
+      if (skill.problem) problems.push({ path: skill.path, problem: skill.problem });
+      if (skills.some((s) => s.id === skill.id)) skill.id = `${skill.id}-${source.id}`;
+      skills.push(skill);
+      for (const j of jobs) {
+        const id = jobId(j.title);
+        const claim: Claim = { skillId: skill.id, quote: j.quote, ...(j.line ? { line: j.line } : {}) };
+        const job = jobMap.get(id);
+        if (job) job.claims.push(claim);
+        else
+          jobMap.set(id, {
+            id,
+            title: j.title,
+            category: "From your skills",
+            uses: 0,
+            state: "not-run",
+            claims: [claim],
+            checks: [],
+            sampleInput: "",
+            estimate: null,
+            result: null,
+            pendingRatings: 0,
+          });
+      }
+    }
+    sources.push({ ...source, skillCount: count });
+  }
+  const jobs = [...jobMap.values()].sort((a, b) => b.claims.length - a.claims.length || a.title.localeCompare(b.title));
+  return { version: 1, root: pretty(root), scannedAt: now.toISOString(), sources, skills, jobs, problems };
+}
+
+export function writeScan(result: ScanResult, root = repoRoot()): string {
+  fs.mkdirSync(rerunixDir(root), { recursive: true });
+  const file = scanFile(root);
+  fs.writeFileSync(file, JSON.stringify(result, null, 2) + "\n");
+  return file;
+}
+
+export function readScan(root = repoRoot()): ScanResult | null {
+  const file = scanFile(root);
+  if (!fs.existsSync(file)) return null;
+  try {
+    const data = JSON.parse(fs.readFileSync(file, "utf8")) as ScanResult;
+    return data.version === 1 ? data : null;
+  } catch {
+    return null;
+  }
+}

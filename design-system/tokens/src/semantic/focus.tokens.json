@@ -1,0 +1,34 @@
+{
+  "focus": {
+    "ring": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{border-width.2}",
+        "$description": "The focus ring's width: one step heavier than the default border, and not a border width.",
+        "$extensions": {
+          "open-ds": {
+            "why": "We use a 2px focus ring in order to show focus, one step heavier than the 1px default line by the focus relation. A heavier stroke does this by standing out from the thin edges around it. So readers who use a keyboard always see where they are, because focus has its own look (accessibility.roles) and lines are thin (elevation.definition).",
+            "because": [
+              "accessibility.roles",
+              "elevation.definition",
+              "accessibility.definition"
+            ]
+          }
+        }
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "{border-width.2}",
+        "$description": "The gap between a control and its focus ring, so the ring never touches the control and reads on any fill.",
+        "$extensions": {
+          "open-ds": {
+            "why": "We use a fixed 2px focus offset in order to keep focus visible by contrast, not for style. The gap does this by showing the page color between ring and control, so one of the two colors keeps enough contrast against any fill (W3C technique C40). So readers see the ring on any fill, even a filled button, because focus has its own look (accessibility.roles).",
+            "because": [
+              "accessibility.roles"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "tabs": {
+    "list": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Gap between the tab triggers in the list. The triggers carry their own padding, so the gap is the tight step between related controls."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "List border width of the tabs."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "List border of the tabs: the faint line. Each tab's label shows that it can be clicked, so the line only separates the tabs from the panel."
+      }
+    },
+    "trigger": {
+      "height": {
+        "$value": "{size.control.default}",
+        "$description": "Trigger height of the tabs."
+      },
+      "font-family": {
+        "$value": "{type.label.font-family}",
+        "$description": "Trigger font family of the tabs."
+      },
+      "font-size": {
+        "$value": "{type.label.font-size}",
+        "$description": "Trigger font size of the tabs."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Trigger font weight of the tabs."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the tabs trigger and its focus ring."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Label of a tab trigger, at rest and when current. The current tab shows on its fill and its edge, not on its text."
+      },
+      "edge": {
+        "current": {
+          "$value": "{color.border.selected}",
+          "$description": "Edge under the current tab, beside its fill, so the current tab is never shown by color alone."
+        }
+      },
+      "edge-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the edge under each tab trigger: clear at rest, the selected edge on the current tab. It is a border, so it follows the scheme's border width."
+      },
+      "background": {
+        "current": {
+          "$value": "{color.surface.selected}",
+          "$description": "Fill of the current tab trigger: the selected and current decision."
+        }
+      },
+      "padding-x": {
+        "$value": "{space.inset.control-x}",
+        "$description": "Horizontal padding inside a tab trigger, so the current tab's fill holds its label like a control."
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Width of the focus ring on a tab trigger."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between a tab trigger and its focus ring: the canvas, so the ring reads on any fill."
+      },
+      "focus-ring": {
+        "$value": "{color.border.focus}",
+        "$description": "Focus ring color of a tab trigger, at full strength."
+      }
+    },
+    "content": {
+      "padding-top": {
+        "$value": "{space.gap.default}",
+        "$description": "Content padding top of the tabs."
+      }
+    }
+  }
+}

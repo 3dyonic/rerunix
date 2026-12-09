@@ -1,0 +1,214 @@
+{
+  "command": {
+    "radius": {
+      "$value": "{radius.surface}",
+      "$description": "Corner of the command panel: a menu panel, so it reads the container corner like the other floating panels."
+    },
+    "background": {
+      "$value": "{color.surface.floating}",
+      "$description": "Fill of the command panel: the floating fill, like every menu's."
+    },
+    "label": {
+      "$value": "{color.text.primary}",
+      "$description": "Label of the command."
+    },
+    "padding-x": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding x of the command."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the command."
+    },
+    "label-2": {
+      "$value": "{color.text.muted}",
+      "$description": "Label 2 of the command."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Padding y of the command."
+    },
+    "input": {
+      "wrapper": {
+        "gap": {
+          "$value": "{space.gap.default}",
+          "$description": "Input wrapper gap of the command."
+        },
+        "padding-x": {
+          "$value": "{component-spacing-map.x3}",
+          "$description": "Input wrapper padding x of the command."
+        },
+        "border": {
+          "$value": "{color.border.default}",
+          "$description": "The line under the command's search field."
+        },
+        "border-width": {
+          "$value": "{border-width.default}",
+          "$description": "Width of the line under the command's search field."
+        },
+        "icon": {
+          "$value": "{color.text.muted}",
+          "$description": "The search icon of the command: quiet, the muted text color."
+        },
+        "height": {
+          "$value": "{size.control.default}",
+          "$description": "Height of the command search field: the height of a control, as every field has."
+        }
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Input radius of the command."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Input padding y of the command."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Input font size of the command."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Input line height of the command."
+      },
+      "label-placeholder": {
+        "$value": "{color.text.muted}",
+        "$description": "Input label placeholder of the command."
+      },
+      "disabled": {
+        "text": {
+          "$value": "{color.disabled.text}",
+          "$description": "Text of a disabled command search field."
+        }
+      }
+    },
+    "icon-size": {
+      "$value": "{size.icon.@}",
+      "$description": "Icon size of the command."
+    },
+    "empty": {
+      "padding-y": {
+        "$value": "{component-spacing-map.x6}",
+        "$description": "Empty padding y of the command."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Empty font size of the command."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Empty line height of the command."
+      }
+    },
+    "group": {
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Group padding of the command."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Group label of the command."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Group padding x of the command."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Group padding y of the command."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Group font size of the command."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Group line height of the command."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Group font weight of the command."
+      },
+      "label-2": {
+        "$value": "{color.text.muted}",
+        "$description": "Group label 2 of the command."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "Separator background of the command."
+      },
+      "thickness": {
+        "$value": "{border-width.default}",
+        "$description": "Thickness of the separator of the command: the weight of every line."
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the command."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Item radius of the command."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding x of the command."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item padding y of the command."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Item font size of the command."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Item line height of the command."
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Item icon size of the command."
+      },
+      "label": {
+        "highlight": {
+          "$value": "{color.text.primary}",
+          "$description": "Item label when highlighted, by the pointer or the keyboard, of the command."
+        }
+      },
+      "background": {
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Item background when highlighted, by the pointer or the keyboard, of the command menu."
+        }
+      },
+      "icon": {
+        "$value": "{color.text.muted}",
+        "$description": "Color of an icon in a command item: muted, so the icon supports the item's text."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a disabled command item."
+        }
+      }
+    },
+    "shortcut": {
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Shortcut font size of the command."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Shortcut line height of the command."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Shortcut label of the command."
+      }
+    }
+  }
+}

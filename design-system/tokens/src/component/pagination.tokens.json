@@ -1,0 +1,38 @@
+{
+  "pagination": {
+    "content": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Content gap of the pagination."
+      }
+    },
+    "ellipsis": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the ellipsis icon that stands for the pages not shown."
+      }
+    },
+    "link": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Gap between the chevron and the word in the Previous and Next links."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Horizontal padding of the Previous and Next links."
+      }
+    },
+    "previous": {
+      "padding-left": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Left padding of the Previous link, on its chevron side, from the small breakpoint up."
+      }
+    },
+    "next": {
+      "padding-right": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Right padding of the Next link, on its chevron side, from the small breakpoint up."
+      }
+    }
+  }
+}

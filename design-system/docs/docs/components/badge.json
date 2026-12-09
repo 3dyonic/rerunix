@@ -1,0 +1,598 @@
+{
+ "preview": {
+  "badge/live": {
+   "title": "Badge examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-badge--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-badge--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Badge in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-badge--docs"
+    }
+   ]
+  },
+  "badge/tone/neutral": {
+   "title": "Badge neutral",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-badge--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:neutral"
+   }
+  },
+  "badge/tone/info": {
+   "title": "Badge info",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-badge--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:info"
+   }
+  },
+  "badge/tone/success": {
+   "title": "Badge success",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-badge--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:success"
+   }
+  },
+  "badge/tone/warning": {
+   "title": "Badge warning",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-badge--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:warning"
+   }
+  },
+  "badge/tone/danger": {
+   "title": "Badge danger",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-badge--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=tone:danger"
+   }
+  }
+ },
+ "card-grid": {
+  "anatomy-link/badge": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the badge, the job it does, and the decisions behind it. 4 parts.",
+     "href": "./badge/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "reason-chain": {
+  "badge/accessibility.count": {
+   "anchor": "why-accessibility-count",
+   "question": "How many signals carry each meaning?",
+   "key": "accessibility.count",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Three: color, icon and word",
+     "why": "A verdict decides trust. Pass, Fail and Flaky each show a color, an icon and a word, so no one reads a verdict from color alone."
+    },
+    {
+     "kind": "decided",
+     "title": "So Badge",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "neutral",
+       "text": "Saved: waiting for you; nothing is wrong."
+      },
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "info",
+       "text": "Topics and reading states need no news tone; status is rare."
+      },
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "success",
+       "text": "Finished: you read it to the end."
+      },
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "warning",
+       "text": "Out of date: the facts may have changed since it was written."
+      },
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "danger",
+       "text": "Nothing in an article fails; errors are calm sentences, not labels."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Alert: destructive"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 5,
+     "caption": "Badge decisions would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  },
+  "badge/voice.count": {
+   "anchor": "why-voice-count",
+   "question": "How many tones does it use?",
+   "key": "voice.count",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "One",
+     "why": "Rerunix reports results. One plain tone everywhere, so a result never sounds friendlier than its runs."
+    },
+    {
+     "kind": "decided",
+     "title": "So Badge",
+     "lines": [
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "danger",
+       "text": "Nothing in an article fails; errors are calm sentences, not labels."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Alert: destructive",
+       "Toast: danger"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Badge decision would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "badge": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Badge",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.radius",
+      "alias": "radius.badge",
+      "variable": "badge-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "calc(infinity * 1px)"
+       },
+       "token": "radius.pill",
+       "text": "calc(infinity * 1px)"
+      }
+     ]
+    },
+    {
+     "group": "Badge",
+     "part": "Padding, left and right",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.padding-x",
+      "alias": "space.gap.tight",
+      "variable": "badge-padding-x"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Badge",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.font-size",
+      "alias": "type.caption.font-size",
+      "variable": "badge-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.13",
+       "text": "0.8125rem"
+      }
+     ]
+    },
+    {
+     "group": "Badge",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.gap",
+      "alias": "space.gap.tight",
+      "variable": "badge-gap"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Badge",
+     "part": "Padding, top and bottom",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.padding-y",
+      "alias": "component-spacing-map.hairline",
+      "variable": "badge-padding-y"
+     },
+     "values": [
+      {
+       "token": "space.2",
+       "text": "0.125rem"
+      }
+     ]
+    },
+    {
+     "group": "Badge",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.font-weight",
+      "alias": "type.label.font-weight",
+      "variable": "badge-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Badge",
+     "part": "Font family",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.badge.font-family",
+      "alias": "type.caption.font-family",
+      "variable": "badge-font-family"
+     },
+     "values": [
+      {
+       "token": "font.family.inter",
+       "text": "Inter, system-ui, sans-serif"
+      }
+     ]
+    },
+    {
+     "group": "Neutral",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.neutral.background",
+      "alias": "color.surface.sunken",
+      "variable": "badge-neutral-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Neutral",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.neutral.label",
+      "alias": "color.text.secondary",
+      "variable": "badge-neutral-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.dark.700",
+       "text": "#DDE2EA"
+      }
+     ]
+    },
+    {
+     "group": "Success",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.success.background",
+      "alias": "color.status.success.subtle",
+      "variable": "badge-success-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#D8F5DB"
+       },
+       "token": "green.light.100",
+       "text": "#D8F5DB"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#013218"
+       },
+       "token": "green.dark.100",
+       "text": "#013218"
+      }
+     ]
+    },
+    {
+     "group": "Success",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.success.label",
+      "alias": "color.text.success-on-light",
+      "variable": "badge-success-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#004017"
+       },
+       "token": "green.light.800",
+       "text": "#004017"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#D8F5DB"
+       },
+       "token": "green.light.100",
+       "text": "#D8F5DB"
+      }
+     ]
+    },
+    {
+     "group": "Warning",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.warning.background",
+      "alias": "color.status.warning.subtle",
+      "variable": "badge-warning-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FDE4CA"
+       },
+       "token": "amber.light.100",
+       "text": "#FDE4CA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3B2800"
+       },
+       "token": "amber.dark.100",
+       "text": "#3B2800"
+      }
+     ]
+    },
+    {
+     "group": "Warning",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.warning.label",
+      "alias": "color.text.warning-on-light",
+      "variable": "badge-warning-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#4A2C00"
+       },
+       "token": "amber.light.800",
+       "text": "#4A2C00"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#FDE4CA"
+       },
+       "token": "amber.light.100",
+       "text": "#FDE4CA"
+      }
+     ]
+    },
+    {
+     "group": "Danger",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.danger.background",
+      "alias": "color.status.danger.subtle",
+      "variable": "badge-danger-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FED8D3"
+       },
+       "token": "red.light.100",
+       "text": "#FED8D3"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#4A1518"
+       },
+       "token": "red.dark.100",
+       "text": "#4A1518"
+      }
+     ]
+    },
+    {
+     "group": "Danger",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.danger.label",
+      "alias": "color.text.danger-on-light",
+      "variable": "badge-danger-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#72020A"
+       },
+       "token": "red.light.800",
+       "text": "#72020A"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#FED8D3"
+       },
+       "token": "red.light.100",
+       "text": "#FED8D3"
+      }
+     ]
+    },
+    {
+     "group": "Info",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.info.background",
+      "alias": "color.status.info.subtle",
+      "variable": "badge-info-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#CDE0FF"
+       },
+       "token": "blue.light.100",
+       "text": "#CDE0FF"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#14294B"
+       },
+       "token": "blue.dark.100",
+       "text": "#14294B"
+      }
+     ]
+    },
+    {
+     "group": "Info",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.badge.info.label",
+      "alias": "color.text.info-on-light",
+      "variable": "badge-info-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#001F59"
+       },
+       "token": "blue.light.800",
+       "text": "#001F59"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#CDE0FF"
+       },
+       "token": "blue.light.100",
+       "text": "#CDE0FF"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

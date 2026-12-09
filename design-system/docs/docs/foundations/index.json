@@ -1,0 +1,261 @@
+{
+ "card-grid": {
+  "scopes/how-it-looks": {
+   "cards": [
+    {
+     "title": "Typography",
+     "answer": {
+      "label": "Values",
+      "text": "Regular"
+     },
+     "text": "Developers read at a desk, next to the editor: a 16px body, not the 18px of a long article.",
+     "href": "./typography",
+     "samples": [
+      {
+       "kind": "size",
+       "value": "var(--type-title-font-size)"
+      },
+      {
+       "kind": "size",
+       "value": "var(--type-body-font-size)"
+      },
+      {
+       "kind": "size",
+       "value": "var(--type-caption-font-size)"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "answer": {
+      "label": "Values",
+      "text": "Balanced"
+     },
+     "text": "A calm, balanced palette.",
+     "href": "./color",
+     "samples": [
+      {
+       "kind": "color",
+       "value": "var(--color-action-primary)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-text-primary)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-text-secondary)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-border-default)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-status-danger)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-status-success)"
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "answer": {
+      "label": "Values",
+      "text": "Slightly rounded"
+     },
+     "text": "Precise: 4px corners on controls read as a tool, not as a magazine.",
+     "href": "./shape",
+     "samples": [
+      {
+       "kind": "radius",
+       "value": "var(--radius-badge)"
+      },
+      {
+       "kind": "radius",
+       "value": "var(--radius-option)"
+      },
+      {
+       "kind": "radius",
+       "value": "var(--radius-control)"
+      },
+      {
+       "kind": "radius",
+       "value": "var(--radius-element)"
+      },
+      {
+       "kind": "radius",
+       "value": "var(--radius-surface)"
+      }
+     ]
+    },
+    {
+     "title": "Elevation",
+     "answer": {
+      "label": "Values",
+      "text": "Soft"
+     },
+     "text": "Only menus and dialogs float, and rarely; the one shadow step is enough.",
+     "href": "./elevation",
+     "samples": [
+      {
+       "kind": "shadow",
+       "value": "var(--elevation-card)"
+      },
+      {
+       "kind": "shadow",
+       "value": "var(--elevation-overlay)"
+      }
+     ]
+    }
+   ]
+  },
+  "scopes/how-it-feels-to-use": {
+   "cards": [
+    {
+     "title": "Spacing",
+     "answer": {
+      "label": "Values",
+      "text": "Spacious"
+     },
+     "text": "Room around the text helps reading.",
+     "href": "./spacing",
+     "samples": [
+      {
+       "kind": "bar",
+       "value": "var(--space-gap-tight)"
+      },
+      {
+       "kind": "bar",
+       "value": "var(--space-gap-default)"
+      },
+      {
+       "kind": "bar",
+       "value": "var(--space-gap-group)"
+      },
+      {
+       "kind": "bar",
+       "value": "var(--space-gap-section)"
+      }
+     ]
+    },
+    {
+     "title": "Motion",
+     "answer": {
+      "label": "Values",
+      "text": "Fast"
+     },
+     "text": "Visits are short and actions rare: feedback lands in 120ms.",
+     "href": "./motion",
+     "samples": [
+      {
+       "kind": "duration",
+       "value": "var(--motion-duration-feedback)"
+      }
+     ]
+    },
+    {
+     "title": "Iconography",
+     "answer": {
+      "label": "Values",
+      "text": "Match the text"
+     },
+     "text": "Icons match the text size.",
+     "href": "./iconography",
+     "samples": [
+      {
+       "kind": "icon-label",
+       "value": "Remove"
+      }
+     ]
+    },
+    {
+     "title": "Accessibility",
+     "answer": {
+      "label": "Values",
+      "text": "Compact, for a pointer"
+     },
+     "text": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones.",
+     "href": "./accessibility",
+     "samples": [
+      {
+       "kind": "target",
+       "value": "var(--size-control-default)"
+      }
+     ]
+    }
+   ]
+  },
+  "scopes/where-it-runs-and-how-it-speaks": {
+   "cards": [
+    {
+     "title": "Theming",
+     "answer": {
+      "label": "Values",
+      "text": "Light and dark"
+     },
+     "text": "Light and dark ship as standard; dark helps night reading.",
+     "href": "./theming",
+     "samples": [
+      {
+       "kind": "mode",
+       "value": "#F7F8FA"
+      },
+      {
+       "kind": "mode",
+       "value": "#0D1117"
+      }
+     ]
+    },
+    {
+     "title": "Naming",
+     "answer": {
+      "label": "Values",
+      "text": "Lowercase words in paths"
+     },
+     "text": "Lowercase paths read the same everywhere.",
+     "href": "./naming",
+     "samples": [
+      {
+       "kind": "code",
+       "value": "button/primary/background"
+      }
+     ]
+    },
+    {
+     "title": "Voice and tone",
+     "answer": {
+      "label": "Values",
+      "text": "Plain and direct"
+     },
+     "text": "No theater: say what ran and what it showed, in plain words, with no warmth that the evidence did not earn.",
+     "href": "./voice",
+     "samples": [
+      {
+       "kind": "quote",
+       "value": "Save"
+      }
+     ]
+    },
+    {
+     "title": "Components",
+     "answer": {
+      "label": "Values",
+      "text": "Only when the meaning changes"
+     },
+     "text": "Pages stay calm when a component changes only with its meaning.",
+     "href": "./components",
+     "samples": [
+      {
+       "kind": "count",
+       "value": "37",
+       "note": "of 63 in the catalogue"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

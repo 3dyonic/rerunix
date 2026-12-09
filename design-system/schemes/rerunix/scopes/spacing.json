@@ -1,0 +1,250 @@
+{
+  "description": "The spacing scope of Rerunix: its answers, its usage rules and the semantic tokens it owns. The loader joins it with scheme.json.",
+  "scope": "spacing",
+  "answers": [
+    {
+      "question": "spacing.roles",
+      "option": "gap-inset",
+      "why": "No dense tables, so no row role.",
+      "because": [
+        "content.q1"
+      ]
+    },
+    {
+      "question": "spacing.count",
+      "option": "one",
+      "why": "One calm density.",
+      "because": [
+        "content.q2"
+      ]
+    },
+    {
+      "question": "spacing.definition",
+      "option": "coarse",
+      "why": "Big, even steps suit long reading.",
+      "because": [
+        "outcomes.q1"
+      ]
+    },
+    {
+      "question": "spacing.values",
+      "option": "spacious",
+      "why": "Room around the text helps reading.",
+      "because": [
+        "outcomes.q1"
+      ]
+    },
+    {
+      "question": "spacing.lands",
+      "option": "reading",
+      "why": "Space is spent between paragraphs and sections.",
+      "because": [
+        "content.q1"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "situation": "related-items",
+      "use": "space.gap.default",
+      "not": "space.gap.tight",
+      "why": "Text needs air even inside a group.",
+      "because": [
+        "spacing.values"
+      ]
+    },
+    {
+      "situation": "between-sections",
+      "use": "space.gap.section, no line",
+      "not": "A divider line",
+      "why": "Space alone separates sections; lines add noise.",
+      "because": [
+        "elevation.definition"
+      ]
+    },
+    {
+      "situation": "table-row",
+      "use": "size.row (comfortable)",
+      "not": "A compact row",
+      "why": "Rows are read, not scanned.",
+      "because": [
+        "tasks.q1"
+      ]
+    },
+    {
+      "situation": "parts-of-one-item",
+      "use": "space.gap.tight",
+      "not": "space.gap.default",
+      "why": "An icon and its word sit close. Readers who visit now and then see one item, not two.",
+      "because": [
+        "human.q2"
+      ]
+    },
+    {
+      "situation": "siblings-in-a-row",
+      "use": "space.gap.default",
+      "not": "space.gap.tight",
+      "why": "Items in a list need air, so each one reads on its own.",
+      "because": [
+        "outcomes.q1"
+      ]
+    },
+    {
+      "situation": "between-groups",
+      "use": "space.gap.group",
+      "not": "space.gap.default",
+      "why": "A clear step between groups separates one measure's evidence from the next.",
+      "because": [
+        "content.q2"
+      ]
+    },
+    {
+      "situation": "inside-a-control",
+      "use": "space.inset.control-x",
+      "not": "Padding set by eye",
+      "why": "Wide padding gives each rare action room, so a button feels as calm as the text.",
+      "because": [
+        "tasks.q2",
+        "brand.q1"
+      ]
+    },
+    {
+      "situation": "inside-a-container",
+      "use": "space.inset.container",
+      "not": "Text that touches the card edge",
+      "why": "Room inside an evidence card keeps a claim and its numbers apart from the next card.",
+      "because": [
+        "content.q2"
+      ]
+    },
+    {
+      "situation": "inside-a-cell",
+      "use": "space.inset.cell-x",
+      "not": "Narrow cell padding",
+      "why": "Rows are read, not scanned. Cells get room like text does.",
+      "because": [
+        "tasks.q1"
+      ]
+    }
+  ],
+  "tokens": {
+    "semantic": {
+      "space": {
+        "$extensions": {
+          "open-ds": {
+            "use-cases": {
+              "gap.tight": {
+                "level": "component",
+                "relation": "inner",
+                "reach": "inline",
+                "multiple": 1
+              },
+              "gap.default": {
+                "level": "component",
+                "relation": "inner",
+                "multiple": 2
+              },
+              "gap.group": {
+                "level": "layout",
+                "relation": "inner",
+                "multiple": 4
+              },
+              "gap.section": {
+                "level": "layout",
+                "relation": "inner",
+                "reach": "section",
+                "multiple": 8
+              },
+              "inset.control-x": {
+                "level": "component",
+                "relation": "container",
+                "reach": "inline",
+                "multiple": 2.5
+              },
+              "inset.cell-x": {
+                "level": "component",
+                "relation": "container",
+                "reach": "inline",
+                "multiple": 2
+              },
+              "inset.container": {
+                "level": "layout",
+                "relation": "container",
+                "multiple": 3
+              }
+            },
+            "follows": [
+              "spacing.definition",
+              "spacing.values"
+            ],
+            "why": "Big, even steps give an 8px base. Spacious density doubles each gap: tight, default, group and section are 1, 2, 4 and 8 steps."
+          }
+        },
+        "gap": {
+          "tight": {
+            "$description": "Between things that belong together."
+          },
+          "default": {
+            "$description": "Between items in one group."
+          },
+          "group": {
+            "$description": "Between groups."
+          },
+          "section": {
+            "$description": "Between page sections."
+          }
+        },
+        "inset": {
+          "control-x": {
+            "$description": "Horizontal padding inside controls."
+          },
+          "container": {
+            "$description": "Padding inside cards and dialogs."
+          },
+          "cell-x": {
+            "$description": "Horizontal padding inside table cells."
+          }
+        }
+      },
+      "size": {
+        "row": {
+          "$description": "Height of one table row."
+        }
+      }
+    }
+  },
+  "shorthand": {
+    "size.row": {
+      "headline": "One roomy row.",
+      "line": "Each row is one control tall, easy to tap."
+    },
+    "space.gap.default": {
+      "headline": "Items in a group.",
+      "line": "Each item in a list reads on its own."
+    },
+    "space.gap.group": {
+      "headline": "Between groups.",
+      "line": "A wide gap tells readers one group has ended."
+    },
+    "space.gap.section": {
+      "headline": "A new section.",
+      "line": "A wide pause, like a break between chapters."
+    },
+    "space.gap.tight": {
+      "headline": "These belong together.",
+      "line": "An icon and its word read as one item."
+    },
+    "space.inset.cell-x": {
+      "headline": "Room in a cell.",
+      "line": "Values in a table stay clear of the column lines."
+    },
+    "space.inset.container": {
+      "headline": "Room inside a card.",
+      "line": "Words never crowd the edge."
+    },
+    "space.inset.control-x": {
+      "headline": "Room inside a control.",
+      "line": "The label sits well clear of the edge."
+    }
+  }
+}

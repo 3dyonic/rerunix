@@ -1,0 +1,147 @@
+{
+ "token-groups": {
+  "motion": {
+   "groups": [
+    {
+     "title": "motion.duration.feedback",
+     "sample": {
+      "kind": "duration",
+      "value": "var(--motion-duration-feedback)"
+     },
+     "api": [
+      {
+       "token": "motion.duration.feedback",
+       "primitive": "duration.fast",
+       "value": "120ms"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "Hover and press feedback",
+       "detail": "motion.duration.feedback (moderate)",
+       "why": "Moderate speed feels calm in a slow reading flow. A fast flash feels jumpy."
+      }
+     ]
+    },
+    {
+     "title": "motion.duration.panels",
+     "sample": {
+      "kind": "duration",
+      "value": "var(--motion-duration-panels)"
+     },
+     "api": [
+      {
+       "token": "motion.duration.panels",
+       "primitive": "duration.moderate",
+       "value": "150ms"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "A panel opens",
+       "why": "Visits are short: a panel opens at the moderate step, not the relaxed one."
+      }
+     ]
+    },
+    {
+     "title": "motion.duration.exit",
+     "sample": {
+      "kind": "duration",
+      "value": "var(--motion-duration-exit)"
+     },
+     "api": [
+      {
+       "token": "motion.duration.exit",
+       "primitive": "duration.fast",
+       "value": "120ms"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "motion.easing.standard",
+     "sample": {
+      "kind": "easing",
+      "value": "var(--motion-easing-standard)"
+     },
+     "api": [
+      {
+       "token": "motion.easing.standard",
+       "primitive": "easing.standard",
+       "value": "cubic-bezier(0.2"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "The curve of any move",
+       "why": "An ease-out settles quickly and never pulls the eye from the evidence."
+      }
+     ]
+    },
+    {
+     "title": "motion.easing.enter",
+     "sample": {
+      "kind": "easing",
+      "value": "var(--motion-easing-enter)"
+     },
+     "api": [
+      {
+       "token": "motion.easing.enter",
+       "primitive": "easing.standard",
+       "value": "cubic-bezier(0.2"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "motion.easing.exit",
+     "sample": {
+      "kind": "easing",
+      "value": "var(--motion-easing-exit)"
+     },
+     "api": [
+      {
+       "token": "motion.easing.exit",
+       "primitive": "easing.strong-out",
+       "value": "cubic-bezier(0.23"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "motion.easing.exit-offscreen",
+     "sample": {
+      "kind": "easing",
+      "value": "var(--motion-easing-exit-offscreen)"
+     },
+     "api": [
+      {
+       "token": "motion.easing.exit-offscreen",
+       "primitive": "easing.strong-out",
+       "value": "cubic-bezier(0.23"
+      }
+     ],
+     "rules": []
+    },
+    {
+     "title": "motion.easing.emphasize",
+     "sample": {
+      "kind": "easing",
+      "value": "var(--motion-easing-emphasize)"
+     },
+     "api": [
+      {
+       "token": "motion.easing.emphasize",
+       "primitive": "easing.standard",
+       "value": "cubic-bezier(0.2"
+      }
+     ],
+     "rules": []
+    }
+   ]
+  }
+ }
+}

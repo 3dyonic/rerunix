@@ -1,0 +1,419 @@
+{
+ "anatomy-legend": {
+  "table": {
+   "parts": [
+    {
+     "label": "Header",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Hierarchy"
+     ],
+     "children": [
+      {
+       "n": 1,
+       "label": "Header row",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Hierarchy",
+        "Grouping"
+       ]
+      },
+      {
+       "n": 2,
+       "label": "Header label",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Hierarchy",
+        "Readability"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Row",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Readability",
+      "Reach"
+     ],
+     "children": [
+      {
+       "n": 3,
+       "label": "Row and its line",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Reach",
+        "Grouping"
+       ]
+      },
+      {
+       "n": 4,
+       "label": "Cell",
+       "need": "required",
+       "byScheme": false,
+       "roles": [
+        "Readability"
+       ]
+      },
+      {
+       "n": 5,
+       "label": "Selected row",
+       "need": "state",
+       "byScheme": false,
+       "roles": [
+        "Meaning",
+        "Feedback"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Status",
+     "need": "optional",
+     "note": "shown by Badge",
+     "byScheme": false,
+     "roles": [
+      "Meaning"
+     ]
+    },
+    {
+     "label": "Row action",
+     "need": "optional",
+     "note": "shown by Button",
+     "byScheme": false,
+     "roles": [
+      "Affordance"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "table/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "question": "What is the main content?",
+     "answer": "Long-form text",
+     "why": "A skill page is mostly text: what the skill does and when to use it. Each claim carries a short run number inside the text as its evidence."
+    },
+    {
+     "kind": "answer",
+     "scope": "Typography",
+     "question": "Which text roles does it need?",
+     "answer": "Core and editorial display",
+     "why": "A lead and a display role open articles."
+    },
+    {
+     "kind": "rule",
+     "situation": "field label or column header",
+     "use": "type.label",
+     "not": "type.caption",
+     "why": "Caption is too faint for a label people must read."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.sunken",
+     "key": "header-background",
+     "value": "#EEF1F5",
+     "darkValue": "#06090E",
+     "byScheme": false,
+     "rule": "A recessed fill, a step below content.",
+     "pick": [
+      "neutral.100, a step below content (",
+      {
+       "ratio": 1.12
+      },
+      " on surface.default), so table headers and wells read as recessed."
+     ],
+     "darkPick": [
+      "neutral.floor: We use the floor step, below the page's canvas, for table headers and wells in dark, in order to show depth by tone, ",
+      {
+       "ratio": 1.16
+      },
+      " under content and ",
+      {
+       "ratio": 1.06
+      },
+      " under the canvas. The darker fill does this by the depth rule turned downward: what sits lower is darker. So a well reads as recessed and never as a raised card, because dark ships as standard (theming.values) and depth reads from tone and lines (elevation.definition)."
+     ],
+     "shares": [
+      "surface.highlight",
+      "action.secondary.hover",
+      "category.5.subtle",
+      "disabled.surface"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.secondary",
+     "key": "head.label",
+     "value": "#3D4655",
+     "darkValue": "#DDE2EA",
+     "byScheme": false,
+     "rule": "Supporting text.",
+     "pick": [
+      "neutral.700: supporting text, ",
+      {
+       "ratio": 9.75
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "Dark slate 700: secondary text keeps ",
+      {
+       "ratio": 7
+      },
+      " on every dark surface, pressed included (people.q2 aa-plus)."
+     ],
+     "shares": [
+      "text.muted"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.label.font-weight",
+     "key": "head.font-weight",
+     "value": "600",
+     "byScheme": false,
+     "pick": [
+      "font.weight.600"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "space.inset.cell-x",
+     "key": "head.padding-x",
+     "value": "1rem",
+     "byScheme": false,
+     "pick": [
+      "space.16"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "table/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "question": "How much is on one screen?",
+     "answer": "A moderate amount",
+     "why": "One skill per page: its claim, its four measures and its runs. More than one idea, never a wall."
+    },
+    {
+     "kind": "answer",
+     "scope": "Spacing",
+     "question": "How dense is the layout?",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "rule",
+     "situation": "table row height",
+     "use": "size.row (comfortable)",
+     "not": "a compact row",
+     "why": "Rows are read, not scanned."
+    },
+    {
+     "kind": "rule",
+     "situation": "a number in a table",
+     "use": "type.data, linked to the run that produced it",
+     "not": "a number with no source",
+     "why": "Every number is evidence; people must be able to open the run behind it."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.row",
+     "key": "row-height",
+     "value": "2.75rem",
+     "byScheme": false,
+     "pick": [
+      "size.44"
+     ],
+     "shares": []
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.default",
+     "key": "row-border",
+     "value": "#DDE2EA",
+     "darkValue": "#3D4655",
+     "byScheme": false,
+     "rule": "Quiet edges and dividers. Decorative, so it has no contrast minimum.",
+     "pick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.33
+      },
+      ", on surface.canvas). It decorates, so it holds no contrast minimum."
+     ],
+     "darkPick": [
+      "neutral.200: a quiet line that stays visible on every surface it meets (lowest ",
+      {
+       "ratio": 1.32
+      },
+      ", on surface.floating). It decorates, so it holds no contrast minimum."
+     ],
+     "shares": [
+      "surface.pressed",
+      "border.raised",
+      "disabled.border"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.text.primary",
+     "key": "label",
+     "value": "#161B23",
+     "darkValue": "#F7F8FA",
+     "byScheme": false,
+     "rule": "Body text and headings.",
+     "pick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 17.12
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "neutral.900: the strongest text step, ",
+      {
+       "ratio": 16.84
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 4.5
+      },
+      " floor."
+     ],
+     "shares": [
+      "surface.inverse"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "type.data.font-family",
+     "key": "cell.font-family",
+     "value": "\"IBM Plex Mono\", ui-monospace, monospace",
+     "byScheme": false,
+     "pick": [
+      "IBM Plex Mono: counts, versions, hashes and commands are code."
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "table/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "question": "What is the main task?",
+     "answer": "Read start to end",
+     "why": "People read the claim and its evidence top to bottom, then decide."
+    },
+    {
+     "kind": "answer",
+     "scope": "Accessibility",
+     "question": "How many signals carry each meaning?",
+     "answer": "Three: color, icon and word",
+     "why": "A verdict decides trust. Pass, Fail and Flaky each show a color, an icon and a word, so no one reads a verdict from color alone."
+    },
+    {
+     "kind": "rule",
+     "situation": "a selected row or item",
+     "use": "color.surface.selected",
+     "not": "bold text only",
+     "why": "A tint shows the choice clearly on warm paper."
+    },
+    {
+     "kind": "token",
+     "semantic": "color.surface.selected",
+     "key": "row-selected",
+     "value": "#DBE5F3",
+     "darkValue": "#1D2938",
+     "byScheme": false,
+     "rule": "The fill of a selected or current item, or a toggle that is on.",
+     "pick": [
+      "navy.light.100: a tint of the brand, ",
+      {
+       "ratio": 1.22
+      },
+      " from content, always beside its edge (border.selected), so selection is never color alone."
+     ],
+     "darkPick": [
+      "navy.dark.100: a tint of the brand, ",
+      {
+       "ratio": 1.2
+      },
+      " from content, always beside its edge (border.selected), so selection is never color alone."
+     ],
+     "shares": [
+      "category.1.subtle"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "color.border.selected",
+     "key": "row-selected-edge",
+     "value": "#1E3A5F",
+     "darkValue": "#8FA6C4",
+     "byScheme": false,
+     "rule": "The edge that marks a selected item, beside its fill, so selection is never color alone.",
+     "pick": [
+      "navy.light.600: the edge beside a selected fill, so selection is never color alone, ",
+      {
+       "ratio": 11.5
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "darkPick": [
+      "navy.dark.600: the edge beside a selected fill, so selection is never color alone, ",
+      {
+       "ratio": 6.86
+      },
+      " on surface.default, above the ",
+      {
+       "ratio": 3
+      },
+      " floor."
+     ],
+     "shares": [
+      "border.focus",
+      "action.primary",
+      "category.1"
+     ]
+    },
+    {
+     "kind": "token",
+     "semantic": "focus.ring.width",
+     "key": "row.focus",
+     "value": "2px",
+     "byScheme": false,
+     "pick": [
+      "border-width.2"
+     ],
+     "shares": []
+    }
+   ]
+  }
+ }
+}

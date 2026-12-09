@@ -1,0 +1,86 @@
+{
+  "breadcrumb": {
+    "list": {
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "List gap of the breadcrumb."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "List font size of the breadcrumb."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "List line height of the breadcrumb."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "List label of the breadcrumb."
+      },
+      "wide": {
+        "gap": {
+          "$value": "{component-spacing-map.x3}",
+          "$description": "Gap between the steps of the breadcrumb list on screens from the small breakpoint up."
+        }
+      }
+    },
+    "item": {
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Item gap of the breadcrumb."
+      }
+    },
+    "link": {
+      "label-hover": {
+        "$value": "{color.text.primary}",
+        "$description": "Link label hover of the breadcrumb."
+      },
+      "duration": {
+        "$value": "{motion.duration.feedback}",
+        "$description": "How long the link's color takes to change on hover: a feedback transition."
+      },
+      "easing": {
+        "$value": "{motion.easing.standard}",
+        "$description": "Easing of the link's color change on hover: a feedback transition."
+      },
+      "focus-ring-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Color of the breadcrumb link's focus ring, at full strength."
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Width of the breadcrumb link's focus ring."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the breadcrumb link and its focus ring: the page background."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the breadcrumb link and its focus ring."
+      }
+    },
+    "page": {
+      "font-weight": {
+        "$value": "{type.body.font-weight}",
+        "$description": "Page font weight of the breadcrumb."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Page label of the breadcrumb."
+      }
+    },
+    "ellipsis": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the ellipsis icon that stands for the hidden steps of the breadcrumb."
+      }
+    },
+    "separator": {
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Size of the chevron between the steps of the breadcrumb: an icon next to text."
+      }
+    }
+  }
+}

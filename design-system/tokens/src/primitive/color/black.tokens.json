@@ -1,0 +1,18 @@
+{
+  "color": {
+    "black": {
+      "$type": "color",
+      "$description": "See-through black for scrims behind dialogs, light and dark.",
+      "light": {
+        "scrim": {
+          "$value": "#0000008C"
+        }
+      },
+      "dark": {
+        "scrim": {
+          "$value": "#000000B3"
+        }
+      }
+    }
+  }
+}

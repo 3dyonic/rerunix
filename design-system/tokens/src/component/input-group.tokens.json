@@ -1,0 +1,258 @@
+{
+  "input-group": {
+    "radius": {
+      "$value": "{radius.control}",
+      "$description": "Radius of the input group."
+    },
+    "border": {
+      "@": {
+        "$value": "{color.border.strong}",
+        "$description": "Border of the input group."
+      },
+      "focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Border of the input group when the keyboard is in its control."
+      }
+    },
+    "padding-left": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding left of the input group."
+    },
+    "padding-right": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Padding right of the input group."
+    },
+    "padding-bottom": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Space below the input when an addon sits under it: a vertical step of the component spacing map."
+    },
+    "padding-top": {
+      "$value": "{component-spacing-map.x3}",
+      "$description": "Space above the input when an addon sits over it: a vertical step of the component spacing map."
+    },
+    "focus-ring": {
+      "highlight": {
+        "$value": "{color.border.focus}",
+        "$description": "Focus ring of the input group when the keyboard is in it: the keyboard-focus rule, at full strength."
+      }
+    },
+    "border-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Border invalid of the input group."
+    },
+    "focus-ring-invalid": {
+      "$value": "{color.status.danger.@}",
+      "$description": "Focus ring invalid of the input group."
+    },
+    "xs": {
+      "height": {
+        "$value": "{size.control.compact}",
+        "$description": "Xs height of the input group."
+      },
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Xs gap of the input group."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Xs padding x of the input group."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Corner of a small button inside the field: the outer corner less its inset, so the corners nest."
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Icon size in a small button inside the field."
+      }
+    },
+    "sm": {
+      "height": {
+        "$value": "{size.control.default}",
+        "$description": "Sm height of the input group."
+      },
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Sm gap of the input group."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Sm radius of the input group."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Sm padding x of the input group."
+      }
+    },
+    "icon": {
+      "sm": {
+        "size": {
+          "$value": "{size.control.default}",
+          "$description": "Icon sm size of the input group."
+        }
+      },
+      "xs": {
+        "size": {
+          "$value": "{size.control.compact}",
+          "$description": "Width and height of a small icon button inside the field: the compact control height."
+        },
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Corner of a small icon button inside the field: the outer corner less its inset, so the corners nest."
+        }
+      }
+    },
+    "control": {
+      "padding-y": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Vertical padding of a textarea inside the input group: a vertical step of the component spacing map."
+      }
+    },
+    "addon": {
+      "block": {
+        "end": {
+          "padding-bottom": {
+            "$value": "{component-spacing-map.x3}",
+            "$description": "Space below an addon that sits under the control: a vertical step of the component spacing map."
+          },
+          "padding-bottom-2": {
+            "$value": "{component-spacing-map.x3}",
+            "$description": "Addon block end padding-bottom-2 of the input group."
+          },
+          "padding-top": {
+            "$value": "{component-spacing-map.x3}",
+            "$description": "Space above an addon under the control, when a divider comes before it: a vertical step of the component spacing map."
+          },
+          "padding-x": {
+            "$value": "{space.inset.control-x}",
+            "$description": "Addon block end padding-x of the input group."
+          }
+        },
+        "start": {
+          "padding-bottom": {
+            "$value": "{component-spacing-map.x3}",
+            "$description": "Space below an addon over the control, when a divider follows it: a vertical step of the component spacing map."
+          },
+          "padding-top": {
+            "$value": "{component-spacing-map.x3}",
+            "$description": "Space above an addon that sits over the control: a vertical step of the component spacing map."
+          },
+          "padding-top-2": {
+            "$value": "{component-spacing-map.x3}",
+            "$description": "Addon block start padding-top-2 of the input group."
+          },
+          "padding-x": {
+            "$value": "{space.inset.control-x}",
+            "$description": "Addon block start padding-x of the input group."
+          }
+        }
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Addon font-size of the input group."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Addon font-weight of the input group."
+      },
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Addon gap of the input group."
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Addon icon-size of the input group."
+      },
+      "inline": {
+        "end": {
+          "padding-right": {
+            "$value": "{space.inset.control-x}",
+            "$description": "Addon inline end padding-right of the input group."
+          }
+        },
+        "start": {
+          "padding-left": {
+            "$value": "{space.inset.control-x}",
+            "$description": "Addon inline start padding-left of the input group."
+          }
+        }
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Addon label of the input group."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Addon line-height of the input group."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Addon padding-y of the input group."
+      },
+      "button": {
+        "inset": {
+          "$value": "{component-spacing-map.x1}",
+          "$description": "Space between the field's edge and a button in an addon: a fixed tight step, so the button sits close to the edge and its corner nests inside the field's."
+        }
+      },
+      "kbd": {
+        "inset": {
+          "$value": "{component-spacing-map.x1}",
+          "$description": "Space between the field's edge and a key cap in an addon: a fixed tight step."
+        },
+        "radius": {
+          "$value": "{radius.option}",
+          "$description": "Corner of a key cap in an addon: the outer corner less its inset, so the corners nest."
+        }
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Addon text and icons when the input group is disabled."
+        }
+      }
+    },
+    "border-width": {
+      "$value": "{border-width.default}",
+      "$description": "Border width of the input group."
+    },
+    "focus-width": {
+      "$value": "{focus.ring.width}",
+      "$description": "Focus ring width of the input group, like the input's."
+    },
+    "focus-offset": {
+      "$value": "{focus.ring.offset}",
+      "$description": "Gap between the input group and its focus ring."
+    },
+    "focus-ring-offset-color": {
+      "$value": "{color.surface.canvas}",
+      "$description": "Color of the gap between the input group and its focus ring: the page canvas, so the ring reads on any fill."
+    },
+    "height": {
+      "$value": "{size.control.default}",
+      "$description": "Height of the input group: the field height, like the input's, so an input inside it fits."
+    },
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "How fast the input group changes state: the feedback speed."
+    },
+    "easing": {
+      "$value": "{motion.easing.standard}",
+      "$description": "Easing of the input group's state changes: the feedback easing."
+    },
+    "background": {
+      "$value": "{color.surface.default}",
+      "$description": "Input group fill, like the input's."
+    },
+    "disabled": {
+      "background": {
+        "$value": "{color.disabled.surface}",
+        "$description": "Fill of the input group when its control is disabled."
+      },
+      "border": {
+        "$value": "{color.disabled.border}",
+        "$description": "Border of the input group when its control is disabled."
+      }
+    }
+  }
+}

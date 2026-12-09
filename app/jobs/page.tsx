@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { Hero } from "@/components/common/Hero";
+import { FilterBar } from "@/components/common/FilterBar";
+import { Pager } from "@/components/common/Pager";
+import { JobCard } from "@/components/jobs/JobCard";
+import { ScanCard } from "@/components/jobs/ScanCard";
+import { PageHeader } from "@/components/parts";
+import { RescanButton } from "@/components/jobs/RescanButton";
+import { getSnapshot } from "@/lib/server";
+import { ago, plural } from "@/lib/format";
+import type { Job } from "@/src/api/schema";
+
+export const metadata: Metadata = { title: "Jobs" };
+
+const PER_PAGE = 6;
+const STATES: Record<string, string> = {
+  "needs-rating": "Needs your rating",
+  proven: "Proven",
+  changed: "Changed since proof",
+  "not-run": "Not run",
+};
+
+export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const snap = await getSnapshot();
+  const q = await searchParams;
+
+  if (snap.skills.length === 0) {
+    return (
+      <>
+        <Hero
+          title="What can your skills get done? And which one does each job best?"
+          line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and later runs every job with each skill and without one. Load your skills first."
+        />
+        {snap.lastScan && (
+          <p role="status" className="text-body rx-measure">
+            The last scan ({ago(snap.lastScan)}) found no SKILL.md files. Add the folder your skills live in, then scan again.
+          </p>
+        )}
+        <ScanCard sources={snap.sources} sample={snap.sample} />
+      </>
+    );
+  }
+
+  const categories = [...new Set(snap.jobs.map((j) => j.category))].sort();
+  let list: Job[] = snap.jobs.filter(
+    (j) => (!q.category || j.category === q.category) && (!q.state || j.state === q.state),
+  );
+  const sort = q.sort ?? "uses";
+  list = [...list].sort((a, b) =>
+    sort === "claims"
+      ? b.claims.length - a.claims.length
+      : sort === "title"
+        ? a.title.localeCompare(b.title)
+        : b.uses - a.uses || b.claims.length - a.claims.length,
+  );
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(q.page) || 1));
+  const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const shared = snap.jobs.filter((j) => j.claims.length > 1).length;
+  const proven = snap.jobs.filter((j) => j.state === "proven").length;
+  const qs = (p: number) => {
+    const u = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
+    u.set("page", String(p));
+    return `/jobs?${u}`;
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Jobs in this repo"
+        lead={
+          <>
+            {plural(snap.jobs.length, "job")} read from {plural(snap.skills.length, "skill")} · {shared} claimed by more than one skill
+            · {proven} proven
+          </>
+        }
+        actions={
+          <>
+            <RescanButton disabled={snap.sample} />
+            <Button variant="ghost" asChild>
+              <Link href="/sources">Add skills</Link>
+            </Button>
+            <span className="text-caption rx-muted">Last scan {ago(snap.lastScan)}</span>
+          </>
+        }
+      />
+      <section className="flex flex-col gap-default">
+        <Suspense>
+          <FilterBar
+            count={`Showing ${shown.length} of ${list.length}`}
+            filters={[
+              { key: "category", label: "Category", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
+              { key: "state", label: "State", options: [{ value: "", label: "All" }, ...Object.entries(STATES).map(([value, label]) => ({ value, label }))] },
+              { key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "claims", label: "Most skills" }, { value: "title", label: "A to Z" }] },
+            ]}
+          />
+        </Suspense>
+        {shown.length === 0 ? (
+          <p className="text-body rx-muted">No jobs match these filters.</p>
+        ) : (
+          <div className="grid gap-default rx-cards auto-rows-fr">
+            {shown.map((j) => (
+              <JobCard key={j.id} job={j} skills={snap.skills} />
+            ))}
+          </div>
+        )}
+        <Pager page={page} pages={pages} href={qs} total={list.length} shown={[(page - 1) * PER_PAGE + 1, (page - 1) * PER_PAGE + shown.length]} noun="jobs" />
+      </section>
+    </>
+  );
+}

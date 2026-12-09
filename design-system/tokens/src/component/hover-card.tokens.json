@@ -1,0 +1,42 @@
+{
+  "hover-card": {
+    "content": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content corner of the hover card, like every floating panel's."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Content background of the hover card."
+      },
+      "padding": {
+        "$value": "{space.inset.container}",
+        "$description": "Content padding of the hover card."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content label of the hover card."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the hover card."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the hover card."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the hover card."
+      },
+      "duration": {
+        "$value": "{motion.duration.panels}",
+        "$description": "How long the hover card takes to open and close: the panel speed, like every floating panel."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the hover card, above a dialog it opens in."
+    }
+  }
+}

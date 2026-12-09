@@ -1,0 +1,122 @@
+{
+  "color": {
+    "blue": {
+      "$type": "color",
+      "$description": "Blue ramp for the info status and categories. Same values as the accessible-first blue ramp: borrowed, not invented.",
+      "light": {
+        "50": {
+          "$type": "color",
+          "$value": "#F4F7FE"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#CDE0FF"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#A6C2F3"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#7A9FDC"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#537CC4"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#2F5DAC"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#083C93"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#022E79"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#001F59"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#000F34"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#000316"
+        }
+      },
+      "dark": {
+        "50": {
+          "$type": "color",
+          "$value": "#0A1D3C"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#14294B"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#274068"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#3B5886"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#5272A7"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#6D91CD"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#8AB4F8"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#A7C8FC"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#C5DBFF"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#D9E7FE"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#F0F6FF"
+        }
+      },
+      "$extensions": {
+        "open-ds": {
+          "generated": true,
+          "light": {
+            "key": "#083C93",
+            "adjust": {
+              "100": {
+                "L": -0.02,
+                "C": 0.011,
+                "why": "This step is the soft background of status messages in light mode and the status text in dark mode. As generated, the text looked white on dark backgrounds, so the step got a little more color, and blue and red a touch darker, until the color showed."
+              }
+            }
+          },
+          "dark": {
+            "key": "#8AB4F8",
+            "held": {
+              "900": "relation",
+              "950": "relation"
+            }
+          }
+        }
+      }
+    }
+  }
+}

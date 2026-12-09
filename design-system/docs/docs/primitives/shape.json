@@ -1,0 +1,183 @@
+{
+ "primitive-table": {
+  "radius": {
+   "rows": [
+    {
+     "primitive": "radius.4",
+     "value": "0.25rem (4px)",
+     "sample": {
+      "kind": "radius",
+      "value": "0.25rem"
+     },
+     "usedBy": [
+      {
+       "token": "radius.control",
+       "where": "every mode"
+      },
+      {
+       "token": "radius.option",
+       "where": "every mode"
+      },
+      {
+       "token": "radius.element",
+       "where": "every mode"
+      }
+     ]
+    },
+    {
+     "primitive": "radius.8",
+     "value": "0.5rem (8px)",
+     "sample": {
+      "kind": "radius",
+      "value": "0.5rem"
+     },
+     "usedBy": [
+      {
+       "token": "radius.surface",
+       "where": "every mode"
+      }
+     ]
+    },
+    {
+     "primitive": "radius.12",
+     "value": "0.75rem (12px)",
+     "sample": {
+      "kind": "radius",
+      "value": "0.75rem"
+     },
+     "usedBy": []
+    },
+    {
+     "primitive": "radius.round",
+     "value": "50%",
+     "sample": {
+      "kind": "radius",
+      "value": "50%"
+     },
+     "usedBy": [
+      {
+       "token": "avatar.radius",
+       "where": "component key"
+      },
+      {
+       "token": "avatar.fallback.radius",
+       "where": "component key"
+      },
+      {
+       "token": "avatar.badge.radius",
+       "where": "component key"
+      },
+      {
+       "token": "avatar.group.count.radius",
+       "where": "component key"
+      },
+      {
+       "token": "carousel.previous.radius",
+       "where": "component key"
+      },
+      {
+       "token": "carousel.next.radius",
+       "where": "component key"
+      },
+      {
+       "token": "radio-group.item.radius",
+       "where": "component key"
+      },
+      {
+       "token": "slider.thumb.radius",
+       "where": "component key"
+      },
+      {
+       "token": "switch.thumb.radius",
+       "where": "component key"
+      }
+     ]
+    },
+    {
+     "primitive": "radius.pill",
+     "value": "calc(infinity * 1px)",
+     "sample": {
+      "kind": "radius",
+      "value": "calc(infinity * 1px)"
+     },
+     "usedBy": [
+      {
+       "token": "radius.badge",
+       "where": "every mode"
+      },
+      {
+       "token": "drawer.handle.radius",
+       "where": "component key"
+      },
+      {
+       "token": "progress.radius",
+       "where": "component key"
+      },
+      {
+       "token": "scroll-area.thumb.radius",
+       "where": "component key"
+      },
+      {
+       "token": "slider.track.radius",
+       "where": "component key"
+      },
+      {
+       "token": "switch.radius",
+       "where": "component key"
+      }
+     ]
+    }
+   ]
+  },
+  "border-width": {
+   "rows": [
+    {
+     "primitive": "border-width.1",
+     "value": "1px",
+     "sample": {
+      "kind": "line",
+      "value": "1px"
+     },
+     "usedBy": [
+      {
+       "token": "border-width.default",
+       "where": "semantic"
+      }
+     ]
+    },
+    {
+     "primitive": "border-width.2",
+     "value": "2px",
+     "sample": {
+      "kind": "line",
+      "value": "2px"
+     },
+     "usedBy": [
+      {
+       "token": "focus.ring.width",
+       "where": "semantic"
+      },
+      {
+       "token": "focus.ring.offset",
+       "where": "semantic"
+      }
+     ]
+    }
+   ]
+  },
+  "stroke-width": {
+   "rows": [
+    {
+     "primitive": "stroke-width.1_5",
+     "value": "1.5",
+     "usedBy": [
+      {
+       "token": "icon.stroke-width",
+       "where": "semantic"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

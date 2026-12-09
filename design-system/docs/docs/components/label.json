@@ -1,0 +1,162 @@
+{
+ "preview": {
+  "label/live": {
+   "title": "Label examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-label--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-label--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Label in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-label--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/label": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the label, the job it does, and the decisions behind it. 2 parts.",
+     "href": "./label/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "label": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Label",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.label.gap",
+      "alias": "space.gap.default",
+      "variable": "label-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Label",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.label.label",
+      "alias": "color.text.primary",
+      "variable": "label-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Label",
+     "part": "Font family",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.label.font-family",
+      "alias": "type.label.font-family",
+      "variable": "label-font-family"
+     },
+     "values": [
+      {
+       "token": "font.family.inter",
+       "text": "Inter, system-ui, sans-serif"
+      }
+     ]
+    },
+    {
+     "group": "Label",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.label.font-size",
+      "alias": "type.label.font-size",
+      "variable": "label-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.14",
+       "text": "0.875rem"
+      }
+     ]
+    },
+    {
+     "group": "Label",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.label.font-weight",
+      "alias": "type.label.font-weight",
+      "variable": "label-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Label",
+     "part": "Line height",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.label.line-height",
+      "alias": "type.label.line-height",
+      "variable": "label-line-height"
+     },
+     "values": [
+      {
+       "token": "font.line-height.1_15",
+       "text": "1.15"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

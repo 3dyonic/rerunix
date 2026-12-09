@@ -1,0 +1,102 @@
+{
+  "badge": {
+    "radius": {
+      "$value": "{radius.badge}",
+      "$description": "Badge corner radius."
+    },
+    "padding-x": {
+      "$value": "{space.gap.tight}",
+      "$description": "Horizontal padding inside a badge."
+    },
+    "font-size": {
+      "$value": "{type.caption.font-size}",
+      "$description": "Badge label size."
+    },
+    "neutral": {
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Neutral badge fill."
+      },
+      "label": {
+        "$value": "{color.text.secondary}",
+        "$description": "Neutral badge label."
+      }
+    },
+    "success": {
+      "background": {
+        "$value": "{color.status.success.subtle}",
+        "$description": "Success badge fill."
+      },
+      "label": {
+        "$value": "{color.text.success-on-light}",
+        "$description": "Success badge label.",
+        "$extensions": {
+          "open-ds": {
+            "on": "color.status.success.subtle"
+          }
+        }
+      }
+    },
+    "warning": {
+      "background": {
+        "$value": "{color.status.warning.subtle}",
+        "$description": "Warning badge fill."
+      },
+      "label": {
+        "$value": "{color.text.warning-on-light}",
+        "$description": "Warning badge label.",
+        "$extensions": {
+          "open-ds": {
+            "on": "color.status.warning.subtle"
+          }
+        }
+      }
+    },
+    "danger": {
+      "background": {
+        "$value": "{color.status.danger.subtle}",
+        "$description": "Danger badge fill."
+      },
+      "label": {
+        "$value": "{color.text.danger-on-light}",
+        "$description": "Danger badge label.",
+        "$extensions": {
+          "open-ds": {
+            "on": "color.status.danger.subtle"
+          }
+        }
+      }
+    },
+    "info": {
+      "background": {
+        "$value": "{color.status.info.subtle}",
+        "$description": "Info badge fill."
+      },
+      "label": {
+        "$value": "{color.text.info-on-light}",
+        "$description": "Info badge label.",
+        "$extensions": {
+          "open-ds": {
+            "on": "color.status.info.subtle"
+          }
+        }
+      }
+    },
+    "gap": {
+      "$value": "{space.gap.tight}",
+      "$description": "Gap of the badge."
+    },
+    "padding-y": {
+      "$value": "{component-spacing-map.hairline}",
+      "$description": "Padding y of the badge."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the badge."
+    },
+    "font-family": {
+      "$value": "{type.caption.font-family}",
+      "$description": "Font family of the badge."
+    }
+  }
+}

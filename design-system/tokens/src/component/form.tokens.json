@@ -1,0 +1,44 @@
+{
+  "form": {
+    "item": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Item gap of the form."
+      }
+    },
+    "label": {
+      "label": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Label label of the form."
+      }
+    },
+    "description": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Description font size of the form."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Description line height of the form."
+      },
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Description label of the form."
+      }
+    },
+    "message": {
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Message font size of the form."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Message line height of the form."
+      },
+      "label": {
+        "$value": "{color.status.danger.@}",
+        "$description": "Message label of the form."
+      }
+    }
+  }
+}

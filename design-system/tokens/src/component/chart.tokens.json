@@ -1,0 +1,116 @@
+{
+  "chart": {
+    "font-size": {
+      "$value": "{type.caption.font-size}",
+      "$description": "Font size of the chart."
+    },
+    "line-height": {
+      "$value": "{type.caption.line-height}",
+      "$description": "Line height of the chart."
+    },
+    "font-weight": {
+      "$value": "{type.label.font-weight}",
+      "$description": "Font weight of the chart."
+    },
+    "gap": {
+      "$value": "{component-spacing-map.x2}",
+      "$description": "Gap of the chart."
+    },
+    "gap-2": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap 2 of the chart."
+    },
+    "label": {
+      "$value": "{color.text.muted}",
+      "$description": "Label of the chart."
+    },
+    "label-2": {
+      "$value": "{color.text.primary}",
+      "$description": "Label 2 of the chart."
+    },
+    "grid": {
+      "line": {
+        "$value": "{color.border.default}",
+        "$description": "Lines the chart draws to read values against: the grid, the polar grid and reference lines. Quiet dividers, at full strength."
+      }
+    },
+    "track": {
+      "fill": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Fill of a radial bar's track: a recessed well behind the bar."
+      }
+    },
+    "cursor": {
+      "fill": {
+        "$value": "{color.surface.highlight}",
+        "$description": "Fill of the band behind the bar the pointer is on: the highlight, whose rule covers what the pointer is on."
+      },
+      "line": {
+        "$value": "{color.border.default}",
+        "$description": "The line that marks where the pointer is on a line or area chart."
+      }
+    },
+    "axis": {
+      "label": {
+        "$value": "{color.text.muted}",
+        "$description": "Labels of the axis ticks: the quietest text."
+      }
+    },
+    "tooltip": {
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Border of the chart's tooltip: a quiet edge, at full strength."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Width of the border of the chart's tooltip."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Corner of the chart's tooltip."
+      },
+      "background": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Fill of the chart's tooltip."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Side padding of the chart's tooltip."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Top and bottom padding of the chart's tooltip."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Shadow of the chart's tooltip: it floats over the chart."
+      },
+      "gap": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Gap between the rows of the chart's tooltip."
+      },
+      "font-size": {
+        "$value": "{type.caption.font-size}",
+        "$description": "Text size of the chart's tooltip."
+      },
+      "line-height": {
+        "$value": "{type.caption.line-height}",
+        "$description": "Line height of the chart's tooltip."
+      }
+    },
+    "legend": {
+      "gap": {
+        "$value": "{space.gap.group}",
+        "$description": "Gap between the items of the chart's legend."
+      },
+      "padding-bottom": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Space under the chart's legend when it sits on top."
+      },
+      "padding-top": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Space above the chart's legend when it sits at the bottom."
+      }
+    }
+  }
+}

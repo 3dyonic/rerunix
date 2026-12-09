@@ -1,0 +1,12 @@
+{
+  "separator": {
+    "background": {
+      "$value": "{color.border.default}",
+      "$description": "Background of the separator."
+    },
+    "thickness": {
+      "$value": "{border-width.default}",
+      "$description": "Thickness of the separator: the weight of every line."
+    }
+  }
+}

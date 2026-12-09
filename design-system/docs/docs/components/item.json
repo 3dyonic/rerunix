@@ -1,0 +1,1036 @@
+{
+ "preview": {
+  "item/live": {
+   "title": "Item examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-item--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-item--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Item in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-item--docs"
+    }
+   ]
+  },
+  "item/variant/default": {
+   "title": "Item default",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-item--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=variant:default"
+   }
+  },
+  "item/variant/outline": {
+   "title": "Item outline",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-item--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=variant:outline"
+   }
+  },
+  "item/variant/muted": {
+   "title": "Item muted",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-item--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=variant:muted"
+   }
+  },
+  "item/size/default": {
+   "title": "Item default",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-item--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=size:default"
+   }
+  },
+  "item/size/sm": {
+   "title": "Item sm",
+   "wait": "Start Storybook to see it live",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-item--playground&viewMode=story&globals=scheme:rerunix;mode:light&args=size:sm"
+   }
+  }
+ },
+ "card-grid": {
+  "anatomy-link/item": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the item, the job it does, and the decisions behind it. 6 parts.",
+     "href": "./item/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "reason-chain": {
+  "item/elevation.definition": {
+   "anchor": "why-elevation-definition",
+   "question": "What separates groups on the page?",
+   "key": "elevation.definition",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Space",
+     "why": "Space separates groups; lines would interrupt reading."
+    },
+    {
+     "kind": "decided",
+     "title": "So Item",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "default",
+       "text": "Rows in the reading list, separated by space, not lines."
+      },
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "outline",
+       "text": "Borders would interrupt reading; space separates the rows."
+      }
+     ]
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 2,
+     "caption": "Item decisions would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  },
+  "item/spacing.values": {
+   "anchor": "why-spacing-values",
+   "question": "How dense is the layout?",
+   "key": "spacing.values",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Spacious",
+     "why": "Room around the text helps reading."
+    },
+    {
+     "kind": "decided",
+     "title": "So Item",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "default",
+       "text": "Rows in the reading list, separated by space, not lines."
+      }
+     ]
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Item decision would reopen",
+     "text": "No other answer follows from it."
+    }
+   ]
+  },
+  "item/human.q1": {
+   "anchor": "why-human-q1",
+   "question": "What must the interface protect?",
+   "key": "human.q1",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Low effort to understand",
+     "why": "A verdict must be understood on first read: what ran, what passed, against what. A misread verdict means trusting the wrong skill."
+    },
+    {
+     "kind": "decided",
+     "title": "So Item",
+     "lines": [
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "muted",
+       "text": "Every row in the reading list weighs the same; attention belongs to the text."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Button: large",
+       "Field: horizontal",
+       "Empty: default"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 1,
+     "caption": "Item decision would reopen",
+     "text": "and 8 answers that follow from it: Brand primary, surface, text and status, Only what floats, One, and 5 more."
+    }
+   ]
+  },
+  "item/accessibility.values": {
+   "anchor": "why-accessibility-values",
+   "question": "What is the smallest target?",
+   "key": "accessibility.values",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Compact, for a pointer",
+     "why": "At a desk with a mouse or trackpad: 40px controls, with a 44px hit area kept for small ones."
+    },
+    {
+     "kind": "decided",
+     "title": "So Item",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "default",
+       "text": "Every row, at touch size: many readers are on phones."
+      },
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "sm",
+       "text": "Many readers are on phones, and rows are read, not scanned."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Button: default",
+       "Button: compact"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 2,
+     "caption": "Item decisions would reopen",
+     "text": "and 1 answer that follow from it: Those and pressed."
+    }
+   ]
+  },
+  "item/tasks.q1": {
+   "anchor": "why-tasks-q1",
+   "question": "What is the main task?",
+   "key": "tasks.q1",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "Read start to end",
+     "why": "People read the claim and its evidence top to bottom, then decide."
+    },
+    {
+     "kind": "decided",
+     "title": "So Item",
+     "lines": [
+      {
+       "used": false,
+       "verb": "does not use",
+       "subject": "sm",
+       "text": "Many readers are on phones, and rows are read, not scanned."
+      }
+     ]
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
+     "count": 4,
+     "caption": "Item decisions would reopen",
+     "text": "and 24 answers that follow from it: Rarely, Low effort to understand, Completion without errors, and 21 more."
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "item": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Item",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.radius",
+      "alias": "radius.element",
+      "variable": "item-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.25rem"
+       },
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.font-size",
+      "alias": "type.body.font-size",
+      "variable": "item-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Speed",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.duration",
+      "alias": "motion.duration.feedback",
+      "variable": "item-duration"
+     },
+     "values": [
+      {
+       "token": "duration.fast",
+       "text": "120ms"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Border focus",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.item.border-focus",
+      "alias": "color.border.focus",
+      "variable": "item-border-focus"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1E3A5F"
+       },
+       "token": "navy.light.600",
+       "text": "#1E3A5F"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#8FA6C4"
+       },
+       "token": "navy.dark.600",
+       "text": "#8FA6C4"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Focus",
+     "when": "on focus",
+     "themed": false,
+     "chain": {
+      "token": "component.item.focus",
+      "alias": "focus.ring.width",
+      "variable": "item-focus"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Focus ring focus",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.item.focus-ring-focus",
+      "alias": "color.border.focus",
+      "variable": "item-focus-ring-focus"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1E3A5F"
+       },
+       "token": "navy.light.600",
+       "text": "#1E3A5F"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#8FA6C4"
+       },
+       "token": "navy.dark.600",
+       "text": "#8FA6C4"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Focus ring offset color",
+     "when": "on focus",
+     "themed": true,
+     "chain": {
+      "token": "component.item.focus-ring-offset-color",
+      "alias": "color.surface.canvas",
+      "variable": "item-focus-ring-offset-color"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.light.50",
+       "text": "#F7F8FA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#0D1117"
+       },
+       "token": "slate.dark.0",
+       "text": "#0D1117"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Focus offset",
+     "when": "on focus",
+     "themed": false,
+     "chain": {
+      "token": "component.item.focus-offset",
+      "alias": "focus.ring.offset",
+      "variable": "item-focus-offset"
+     },
+     "values": [
+      {
+       "token": "border-width.2",
+       "text": "2px"
+      }
+     ]
+    },
+    {
+     "group": "Item",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.border-width",
+      "alias": "border-width.default",
+      "variable": "item-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Outline",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.outline.border",
+      "alias": "color.border.default",
+      "variable": "item-outline-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Outline",
+     "part": "Clickable border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.outline.clickable.border",
+      "alias": "color.border.strong",
+      "variable": "item-outline-clickable-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#6B7585"
+       },
+       "token": "slate.light.500",
+       "text": "#6B7585"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#969FAD"
+       },
+       "token": "slate.dark.400",
+       "text": "#969FAD"
+      }
+     ]
+    },
+    {
+     "group": "Muted",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.muted.background",
+      "alias": "color.surface.sunken",
+      "variable": "item-muted-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Default",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.default.gap",
+      "alias": "space.gap.group",
+      "variable": "item-default-gap"
+     },
+     "values": [
+      {
+       "token": "space.32",
+       "text": "2rem"
+      }
+     ]
+    },
+    {
+     "group": "Default",
+     "part": "Padding",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.default.padding",
+      "alias": "space.inset.container",
+      "variable": "item-default-padding"
+     },
+     "values": [
+      {
+       "token": "space.24",
+       "text": "1.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Sm",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.sm.gap",
+      "alias": "component-spacing-map.x3",
+      "variable": "item-sm-gap"
+     },
+     "values": [
+      {
+       "token": "space.20",
+       "text": "1.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Sm",
+     "part": "Padding, left and right",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.sm.padding-x",
+      "alias": "space.inset.container",
+      "variable": "item-sm-padding-x"
+     },
+     "values": [
+      {
+       "token": "space.24",
+       "text": "1.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Sm",
+     "part": "Padding, top and bottom",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.sm.padding-y",
+      "alias": "component-spacing-map.x3",
+      "variable": "item-sm-padding-y"
+     },
+     "values": [
+      {
+       "token": "space.20",
+       "text": "1.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.content.gap",
+      "alias": "space.gap.tight",
+      "variable": "item-content-gap"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.title.gap",
+      "alias": "space.gap.default",
+      "variable": "item-title-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.title.font-size",
+      "alias": "type.body.font-size",
+      "variable": "item-title-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.title.font-weight",
+      "alias": "type.label.font-weight",
+      "variable": "item-title-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.description.font-size",
+      "alias": "type.body.font-size",
+      "variable": "item-description-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.description.font-weight",
+      "alias": "type.body.font-weight",
+      "variable": "item-description-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.400",
+       "text": "400"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.description.label",
+      "alias": "color.text.muted",
+      "variable": "item-description-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#C4CBD6"
+       },
+       "token": "slate.dark.500",
+       "text": "#C4CBD6"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Label 2",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.description.label-2",
+      "alias": "color.action.primary",
+      "variable": "item-description-label-2"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#1E3A5F"
+       },
+       "token": "navy.light.600",
+       "text": "#1E3A5F"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#ACBDD5"
+       },
+       "token": "navy.dark.700",
+       "text": "#ACBDD5"
+      }
+     ]
+    },
+    {
+     "group": "Actions",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.actions.gap",
+      "alias": "space.gap.default",
+      "variable": "item-actions-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Header",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.header.gap",
+      "alias": "space.gap.default",
+      "variable": "item-header-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Footer",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.footer.gap",
+      "alias": "space.gap.default",
+      "variable": "item-footer-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Fill",
+     "part": "Hover",
+     "when": "on hover",
+     "themed": true,
+     "chain": {
+      "token": "component.item.background.hover",
+      "alias": "color.surface.highlight",
+      "variable": "item-background-hover"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.media.gap",
+      "alias": "space.gap.default",
+      "variable": "item-media-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Icon size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.media.icon.size",
+      "alias": "size.control.default",
+      "variable": "item-media-icon-size"
+     },
+     "values": [
+      {
+       "token": "size.44",
+       "text": "2.75rem"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Icon radius",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.media.icon.radius",
+      "alias": "radius.control",
+      "variable": "item-media-icon-radius"
+     },
+     "values": [
+      {
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Icon background",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.media.icon.background",
+      "alias": "color.surface.sunken",
+      "variable": "item-media-icon-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Icon icon size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.media.icon.icon-size",
+      "alias": "size.icon",
+      "variable": "item-media-icon-icon-size"
+     },
+     "values": [
+      {
+       "token": "size.18",
+       "text": "1.125rem"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Icon border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.media.icon.border-width",
+      "alias": "border-width.default",
+      "variable": "item-media-icon-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Icon border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.item.media.icon.border",
+      "alias": "color.border.default",
+      "variable": "item-media-icon-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Image radius",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.item.media.image.radius",
+      "alias": "radius.element",
+      "variable": "item-media-image-radius"
+     },
+     "values": [
+      {
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

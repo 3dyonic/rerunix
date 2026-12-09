@@ -4,3 +4,12 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+node_modules/
+.next/
+.rerunix/
+next-env.d.ts
+*.tsbuildinfo
+*.tgz
+test-results/
+playwright-report/
+storybook-static/

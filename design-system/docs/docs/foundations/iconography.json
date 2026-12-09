@@ -1,0 +1,50 @@
+{
+ "token-groups": {
+  "iconography": {
+   "groups": [
+    {
+     "title": "Icon",
+     "note": "Style: Outline",
+     "sample": {
+      "kind": "icon"
+     },
+     "api": [
+      {
+       "token": "size.icon.@",
+       "value": "18px"
+      },
+      {
+       "token": "icon.stroke-width",
+       "value": "1.5"
+      }
+     ],
+     "rules": [
+      {
+       "kind": "use",
+       "situation": "An icon beside text",
+       "detail": "size.icon and icon.stroke-width",
+       "why": "Quiet outline icons sit beside the words and never outshine the text."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "preview": {
+  "icon/live": {
+   "title": "Icon examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-icon--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-icon--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Icon in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-icon--docs"
+    }
+   ]
+  }
+ }
+}

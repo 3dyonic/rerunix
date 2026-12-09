@@ -1,0 +1,595 @@
+{
+ "preview": {
+  "alert-dialog/live": {
+   "title": "Alert dialog examples in Storybook",
+   "wait": "Start Storybook to see it live: npm run storybook",
+   "frames": {
+    "light": "http://127.0.0.1:6006/iframe.html?id=components-alert-dialog--examples&viewMode=story&globals=scheme:rerunix;mode:light",
+    "dark": "http://127.0.0.1:6006/iframe.html?id=components-alert-dialog--examples&viewMode=story&globals=scheme:rerunix;mode:dark"
+   },
+   "caption": "Live from Storybook",
+   "links": [
+    {
+     "text": "Open Alert dialog in Storybook",
+     "href": "http://127.0.0.1:6006/?path=/docs/components-alert-dialog--docs"
+    }
+   ]
+  }
+ },
+ "card-grid": {
+  "anatomy-link/alert-dialog": {
+   "cards": [
+    {
+     "title": "Anatomy reference",
+     "text": "Every part of the alert dialog, the job it does, and the decisions behind it. 5 parts.",
+     "href": "./alert-dialog/anatomy",
+     "go": true
+    }
+   ]
+  }
+ },
+ "token-table": {
+  "alert-dialog": {
+   "kind": "own",
+   "legend": {
+    "label": "Changes with theme",
+    "text": "Rerunix decides what changes when you switch theme. Here a switch changes colors only, so the marked rows differ between light and dark; everything else holds steady.",
+    "title": "Rerunix gives it a different value in each theme"
+   },
+   "head": [
+    "Part",
+    "Its token and the semantic it aliases",
+    "Value"
+   ],
+   "rows": [
+    {
+     "group": "Shared",
+     "part": "Transition panels duration",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.transition.panels-duration",
+      "alias": "motion.duration.panels",
+      "variable": "transition-panels-duration"
+     },
+     "values": [
+      {
+       "token": "duration.moderate",
+       "text": "150ms"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Transition enter easing",
+     "when": "when open",
+     "themed": false,
+     "chain": {
+      "token": "component.transition.enter-easing",
+      "alias": "motion.easing.enter",
+      "variable": "transition-enter-easing"
+     },
+     "values": [
+      {
+       "token": "easing.standard",
+       "text": "cubic-bezier(0.2,0,0,1)"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Transition exit easing",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.transition.exit-easing",
+      "alias": "motion.easing.exit",
+      "variable": "transition-exit-easing"
+     },
+     "values": [
+      {
+       "token": "easing.strong-out",
+       "text": "cubic-bezier(0.23,1,0.32,1)"
+      }
+     ]
+    },
+    {
+     "group": "Shared",
+     "part": "Transition exit duration",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.transition.exit-duration",
+      "alias": "motion.duration.exit",
+      "variable": "transition-exit-duration"
+     },
+     "values": [
+      {
+       "token": "duration.fast",
+       "text": "120ms"
+      }
+     ]
+    },
+    {
+     "group": "Overlay",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.overlay.background",
+      "alias": "color.surface.scrim",
+      "variable": "alert-dialog-overlay-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#0000008C"
+       },
+       "token": "black.light.scrim",
+       "text": "#0000008C"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#000000B3"
+       },
+       "token": "black.dark.scrim",
+       "text": "#000000B3"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.content.gap",
+      "alias": "space.gap.group",
+      "variable": "alert-dialog-content-gap"
+     },
+     "values": [
+      {
+       "token": "space.32",
+       "text": "2rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.content.radius",
+      "alias": "radius.surface",
+      "variable": "alert-dialog-content-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.5rem"
+       },
+       "token": "radius.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.content.background",
+      "alias": "color.surface.floating",
+      "variable": "alert-dialog-content-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#FFFFFF"
+       },
+       "token": "slate.light.0",
+       "text": "#FFFFFF"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#2D3541"
+       },
+       "token": "slate.dark.150",
+       "text": "#2D3541"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Padding",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.content.padding",
+      "alias": "space.inset.container",
+      "variable": "alert-dialog-content-padding"
+     },
+     "values": [
+      {
+       "token": "space.24",
+       "text": "1.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Shadow",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.content.shadow",
+      "alias": "elevation.overlay",
+      "variable": "alert-dialog-content-shadow"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "shadow": "0px 12px 32px 0px #1F1B1629"
+       },
+       "text": "shadow.overlay"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "shadow": "0px 12px 32px 0px #00000080"
+       },
+       "text": "shadow.overlay-dark"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Border",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.content.border",
+      "alias": "color.border.raised",
+      "variable": "alert-dialog-content-border"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.light.200",
+       "text": "#DDE2EA"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.dark.200",
+       "text": "#3D4655"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Border width",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.content.border-width",
+      "alias": "border-width.default",
+      "variable": "alert-dialog-content-border-width"
+     },
+     "values": [
+      {
+       "token": "border-width.1",
+       "text": "1px"
+      }
+     ]
+    },
+    {
+     "group": "Content",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.content.label",
+      "alias": "color.text.primary",
+      "variable": "alert-dialog-content-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#161B23"
+       },
+       "token": "slate.light.900",
+       "text": "#161B23"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#F7F8FA"
+       },
+       "token": "slate.dark.900",
+       "text": "#F7F8FA"
+      }
+     ]
+    },
+    {
+     "group": "Header",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.header.gap",
+      "alias": "component-spacing-map.x2",
+      "variable": "alert-dialog-header-gap"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Header",
+     "part": "Gap x",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.header.gap-x",
+      "alias": "space.gap.section",
+      "variable": "alert-dialog-header-gap-x"
+     },
+     "values": [
+      {
+       "token": "space.64",
+       "text": "4rem"
+      }
+     ]
+    },
+    {
+     "group": "Footer",
+     "part": "Gap",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.footer.gap",
+      "alias": "space.gap.default",
+      "variable": "alert-dialog-footer-gap"
+     },
+     "values": [
+      {
+       "token": "space.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.title.font-size",
+      "alias": "type.heading.font-size",
+      "variable": "alert-dialog-title-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.20",
+       "text": "1.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Weight",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.title.font-weight",
+      "alias": "type.heading.font-weight",
+      "variable": "alert-dialog-title-font-weight"
+     },
+     "values": [
+      {
+       "token": "font.weight.600",
+       "text": "600"
+      }
+     ]
+    },
+    {
+     "group": "Title",
+     "part": "Font family",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.title.font-family",
+      "alias": "type.heading.font-family",
+      "variable": "alert-dialog-title-font-family"
+     },
+     "values": [
+      {
+       "token": "font.family.inter",
+       "text": "Inter, system-ui, sans-serif"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.description.font-size",
+      "alias": "type.body.font-size",
+      "variable": "alert-dialog-description-font-size"
+     },
+     "values": [
+      {
+       "token": "font.size.16",
+       "text": "1rem"
+      }
+     ]
+    },
+    {
+     "group": "Description",
+     "part": "Text",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.description.label",
+      "alias": "color.text.secondary",
+      "variable": "alert-dialog-description-label"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#3D4655"
+       },
+       "token": "slate.light.700",
+       "text": "#3D4655"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#DDE2EA"
+       },
+       "token": "slate.dark.700",
+       "text": "#DDE2EA"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Corner",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.media.radius",
+      "alias": "radius.element",
+      "variable": "alert-dialog-media-radius"
+     },
+     "values": [
+      {
+       "swatch": {
+        "corner": "0.25rem"
+       },
+       "token": "radius.4",
+       "text": "0.25rem"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Fill",
+     "when": "",
+     "themed": true,
+     "chain": {
+      "token": "component.alert-dialog.media.background",
+      "alias": "color.surface.sunken",
+      "variable": "alert-dialog-media-background"
+     },
+     "values": [
+      {
+       "theme": "Light",
+       "swatch": {
+        "color": "#EEF1F5"
+       },
+       "token": "slate.light.100",
+       "text": "#EEF1F5"
+      },
+      {
+       "theme": "Dark",
+       "swatch": {
+        "color": "#06090E"
+       },
+       "token": "slate.dark.floor",
+       "text": "#06090E"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Size",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.media.size",
+      "alias": "size.control.default",
+      "variable": "alert-dialog-media-size"
+     },
+     "values": [
+      {
+       "token": "size.44",
+       "text": "2.75rem"
+      }
+     ]
+    },
+    {
+     "group": "Media",
+     "part": "Margin bottom",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.media.margin-bottom",
+      "alias": "component-spacing-map.x2",
+      "variable": "alert-dialog-media-margin-bottom"
+     },
+     "values": [
+      {
+       "token": "space.8",
+       "text": "0.5rem"
+      }
+     ]
+    },
+    {
+     "group": "Alert dialog",
+     "part": "Layer",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.layer",
+      "alias": "layer.modal",
+      "variable": "alert-dialog-layer"
+     },
+     "values": [
+      {
+       "token": "z-index.1100",
+       "text": "1100"
+      }
+     ]
+    },
+    {
+     "group": "Alert dialog",
+     "part": "Backdrop layer",
+     "when": "",
+     "themed": false,
+     "chain": {
+      "token": "component.alert-dialog.backdrop-layer",
+      "alias": "layer.backdrop",
+      "variable": "alert-dialog-backdrop-layer"
+     },
+     "values": [
+      {
+       "token": "z-index.1000",
+       "text": "1000"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

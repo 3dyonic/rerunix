@@ -1,0 +1,387 @@
+/**
+ * The local API contract. Screens, the CLI and the MCP server all read data shaped by these
+ * schemas, so Phase 2 can swap sample data for real runs without touching a screen.
+ */
+import { z } from "zod";
+
+export const DataMode = z.enum(["empty", "sample", "real"]);
+export type DataMode = z.infer<typeof DataMode>;
+
+/** Where skills come from. */
+export const Source = z.object({
+  id: z.string(),
+  kind: z.enum(["repo", "folder", "git"]),
+  label: z.string(),
+  path: z.string(),
+  /** Set by Rerunix for the repo itself; it cannot be removed. */
+  builtIn: z.boolean(),
+  skillCount: z.number().int().nonnegative(),
+});
+export type Source = z.infer<typeof Source>;
+
+/** The state of a job or skill, in plain words. */
+export const ProofState = z.enum(["not-run", "proven", "changed", "needs-rating", "cant-read"]);
+export type ProofState = z.infer<typeof ProofState>;
+
+export const Skill = z.object({
+  id: z.string(),
+  name: z.string(),
+  maker: z.string(),
+  sourceId: z.string(),
+  path: z.string(),
+  description: z.string(),
+  /** A plain one-line purpose, for the card. */
+  purpose: z.string(),
+  /** Rough size Claude reads when it loads the skill. */
+  tokens: z.number().int().nonnegative(),
+  uses: z.number().int().nonnegative(),
+  state: ProofState,
+  version: z.string(),
+  jobIds: z.array(z.string()),
+  /** Set when the front matter could not be read. */
+  problem: z.string().optional(),
+  addedAt: z.string().optional(),
+});
+export type Skill = z.infer<typeof Skill>;
+
+/** One skill saying it does a job, with the line that says so. */
+export const Claim = z.object({
+  skillId: z.string(),
+  quote: z.string(),
+  line: z.number().int().positive().optional(),
+});
+export type Claim = z.infer<typeof Claim>;
+
+export const Check = z.object({
+  id: z.string(),
+  label: z.string(),
+  /** script: a fixed script decides. rating: a person marks Met, Partly or Not met. */
+  by: z.enum(["script", "rating"]),
+  kind: z.string().optional(),
+  /** The SKILL.md line the check comes from, quoted. */
+  fromLine: z.string().optional(),
+});
+export type Check = z.infer<typeof Check>;
+
+export const SideResult = z.object({
+  /** null is the run with no skill: the baseline. */
+  skillId: z.string().nullable(),
+  passed: z.number().int().nonnegative(),
+  total: z.number().int().positive(),
+  runsAgree: z.number().int().nonnegative(),
+  runs: z.number().int().positive(),
+  tokensPerRun: z.number().int().nonnegative(),
+  verdict: z.enum(["best", "helps", "no-benefit", "baseline"]),
+  /** Run ids behind the numbers. */
+  runIds: z.array(z.string()),
+});
+export type SideResult = z.infer<typeof SideResult>;
+
+export const JobResult = z.object({
+  ranAt: z.string(),
+  runs: z.number().int().positive(),
+  tokens: z.number().int().nonnegative(),
+  title: z.string(),
+  summary: z.string(),
+  sides: z.array(SideResult),
+  byCheck: z.array(
+    z.object({
+      checkId: z.string(),
+      /** key: skill id, or "none" for no skill */
+      results: z.record(z.string(), z.enum(["pass", "fail", "n/a"])),
+    }),
+  ),
+  checkNote: z.string(),
+});
+export type JobResult = z.infer<typeof JobResult>;
+
+export const Estimate = z.object({
+  runs: z.number().int().positive(),
+  runsPerSide: z.number().int().positive(),
+  tokens: z.number().int().nonnegative(),
+  minutes: z.number().int().positive(),
+  model: z.string(),
+  parallel: z.number().int().positive(),
+  perSide: z.array(z.object({ skillId: z.string().nullable(), perRun: z.number().int(), total: z.number().int() })),
+});
+export type Estimate = z.infer<typeof Estimate>;
+
+export const Job = z.object({
+  id: z.string(),
+  title: z.string(),
+  category: z.string(),
+  uses: z.number().int().nonnegative(),
+  state: ProofState,
+  claims: z.array(Claim),
+  checks: z.array(Check),
+  sampleInput: z.string(),
+  estimate: Estimate.nullable(),
+  result: JobResult.nullable(),
+  /** Pairs waiting for a person's rating after the last run. */
+  pendingRatings: z.number().int().nonnegative(),
+});
+export type Job = z.infer<typeof Job>;
+
+/* ---------- Rating loop (4.x) ---------- */
+
+export const RatingValue = z.enum(["met", "partly", "not-met"]);
+export type RatingValue = z.infer<typeof RatingValue>;
+
+export const RatingPair = z.object({
+  id: z.string(),
+  jobId: z.string(),
+  skillId: z.string(),
+  file: z.string(),
+  index: z.number().int().positive(),
+  of: z.number().int().positive(),
+  withSkill: z.array(z.object({ key: z.string(), text: z.string() })),
+  noSkill: z.array(z.object({ key: z.string(), text: z.string() })),
+  criteria: z.array(z.object({ id: z.string(), text: z.string() })),
+  /** criterion id -> { skill, none } */
+  answers: z.record(z.string(), z.object({ skill: RatingValue.optional(), none: RatingValue.optional() })),
+  done: z.boolean(),
+});
+export type RatingPair = z.infer<typeof RatingPair>;
+
+export const ScorePart = z.object({
+  scriptPassed: z.number(),
+  scriptTotal: z.number(),
+  humanPoints: z.number(),
+  humanTotal: z.number(),
+});
+export type ScorePart = z.infer<typeof ScorePart>;
+
+export const GeneralScore = z.object({
+  skillId: z.string(),
+  promises: z.number().int(),
+  scriptTests: z.number().int(),
+  rated: z.number().int(),
+  withSkill: ScorePart,
+  noSkill: ScorePart,
+  scriptsOnly: z.object({ withSkill: z.number(), noSkill: z.number() }),
+  tokens: z.object({ withSkill: z.number().int(), noSkill: z.number().int() }),
+  raters: z.number().int().nonnegative(),
+  verdict: z.enum(["helps", "no-benefit", "scripts-only"]),
+});
+export type GeneralScore = z.infer<typeof GeneralScore>;
+
+export const Disagreement = z.object({
+  id: z.string(),
+  jobId: z.string(),
+  skillId: z.string(),
+  text: z.string(),
+  proposedTest: z.string(),
+  accepted: z.boolean(),
+  proof: z.object({ goodPass: z.string(), brokenFail: z.string(), twice: z.string() }),
+});
+export type Disagreement = z.infer<typeof Disagreement>;
+
+export const RatingLoop = z.object({
+  jobId: z.string(),
+  ranAt: z.string(),
+  runs: z.number().int(),
+  pairs: z.array(RatingPair),
+  scores: z.array(GeneralScore),
+  disagreements: z.array(Disagreement),
+  title: z.string(),
+  summary: z.string(),
+});
+export type RatingLoop = z.infer<typeof RatingLoop>;
+
+/* ---------- Promises, real use, test runs ---------- */
+
+export const Promise_ = z.object({
+  id: z.string(),
+  text: z.string(),
+  section: z.string(),
+  by: z.enum(["script", "rating"]),
+  kind: z.string().optional(),
+  checks: z.string(),
+  proof: z.string().optional(),
+  whyNotScript: z.string().optional(),
+  question: z.string().optional(),
+});
+export type Promise_ = z.infer<typeof Promise_>;
+
+export const Promises = z.object({
+  skillId: z.string(),
+  items: z.array(Promise_),
+  checksHash: z.string(),
+  skillVersion: z.string(),
+});
+export type Promises = z.infer<typeof Promises>;
+
+export const Use = z.object({
+  id: z.string(),
+  skillId: z.string().nullable(),
+  at: z.string(),
+  session: z.string(),
+  asked: z.string(),
+  kept: z.number().int(),
+  total: z.number().int(),
+  next: z.enum(["kept", "rewritten", "reverted", "unknown"]),
+});
+export type Use = z.infer<typeof Use>;
+
+export const RealUse = z.object({
+  skillId: z.string(),
+  title: z.string(),
+  testScore: z.object({ withSkill: z.number(), noSkill: z.number(), note: z.string() }),
+  useScore: z.object({ withSkill: z.number(), noSkill: z.number(), usesWith: z.number(), usesWithout: z.number() }),
+  uses: z.array(Use),
+  timeZone: z.string(),
+});
+export type RealUse = z.infer<typeof RealUse>;
+
+export const TestRunSummary = z.object({
+  skillId: z.string(),
+  benefit: z.object({ withSkill: z.number(), noSkill: z.number() }),
+  clearUse: z.object({ loaded: z.number().int(), of: z.number().int() }),
+  consistency: z.object({ agree: z.number().int(), of: z.number().int() }),
+  cleanOutput: z.object({ invented: z.number().int() }),
+  coverage: z.object({ checked: z.number().int(), of: z.number().int() }),
+  lastRun: z.string().nullable(),
+  state: z.enum(["done", "running", "not-run"]),
+  progress: z.string().optional(),
+  tasks: z.array(
+    z.object({
+      id: z.string(),
+      jobId: z.string(),
+      input: z.string(),
+      withSkill: z.array(z.boolean()),
+      noSkill: z.array(z.boolean()),
+      triggered: z.object({ yes: z.number().int(), of: z.number().int(), nearMissLoaded: z.number().int() }),
+      invented: z.array(z.object({ text: z.string(), why: z.string() })),
+    }),
+  ),
+});
+export type TestRunSummary = z.infer<typeof TestRunSummary>;
+
+/* ---------- Impact ---------- */
+
+export const ImpactRow = z.object({
+  skillId: z.string(),
+  grade: z.enum(["high", "medium", "low", "not-enough-data"]),
+  prs: z.number().int(),
+  blocks: z.number().int(),
+  merged: z.number().int(),
+  reverted: z.number().int(),
+  weekly: z.array(z.number().int()),
+  sources: z.object({ prs: z.string(), blocks: z.string(), merged: z.string(), reverted: z.string() }),
+});
+export type ImpactRow = z.infer<typeof ImpactRow>;
+
+export const Impact = z.object({
+  window: z.string(),
+  rule: z.string(),
+  minPrs: z.number().int(),
+  rows: z.array(ImpactRow),
+});
+export type Impact = z.infer<typeof Impact>;
+
+/* ---------- Skill anatomy (5.x) ---------- */
+
+export const HeldBy = z.enum(["script", "tool", "template", "words"]);
+export type HeldBy = z.infer<typeof HeldBy>;
+
+export const AnatomyLine = z.object({
+  /** One instruction. A SKILL.md line with two instructions gives two ids on the same n. */
+  id: z.string(),
+  n: z.number().int().positive(),
+  section: z.string(),
+  text: z.string(),
+  kind: z.enum(["when", "input", "step", "rule", "output", "promise"]),
+  heldBy: HeldBy,
+  asks: z.string().optional(),
+  holdsToday: z.string().optional(),
+  canCheck: z.string().optional(),
+});
+export type AnatomyLine = z.infer<typeof AnatomyLine>;
+
+export const LineCheck = z.object({
+  lineId: z.string(),
+  n: z.number().int(),
+  text: z.string(),
+  withSkill: z.string(),
+  noSkill: z.string(),
+  meaning: z.enum(["makes-difference", "kept-anyway", "does-not-apply", "no-script"]),
+});
+export type LineCheck = z.infer<typeof LineCheck>;
+
+export const Anatomy = z.object({
+  skillId: z.string(),
+  totalLines: z.number().int(),
+  instructionLines: z.number().int(),
+  headline: z.string(),
+  summary: z.string(),
+  ladder: z.record(HeldBy, z.number().int()),
+  parts: z.array(
+    z.object({ part: z.string(), lines: z.number().int(), tells: z.string(), heldBy: z.string() }),
+  ),
+  notInstructions: z.string(),
+  comparison: z.string(),
+  lines: z.array(AnatomyLine),
+  focusLine: z.string(),
+  runs: z.object({
+    job: z.string(),
+    withSkill: z.array(z.object({ run: z.number().int(), kept: z.boolean(), note: z.string() })),
+    noSkill: z.array(z.object({ run: z.number().int(), kept: z.boolean(), note: z.string() })),
+    sampleWith: z.array(z.array(z.string())),
+    sampleWithout: z.array(z.array(z.string())),
+  }),
+  lineChecks: z.array(LineCheck),
+  heldByScript: z.object({
+    file: z.string(),
+    before: z.string(),
+    after: z.string(),
+    versionFrom: z.string(),
+    versionTo: z.string(),
+  }),
+});
+export type Anatomy = z.infer<typeof Anatomy>;
+
+/* ---------- Create (RER-34) ---------- */
+
+export const Draft = z.object({
+  id: z.string(),
+  name: z.string(),
+  scheme: z.string(),
+  questions: z.array(
+    z.object({
+      id: z.string(),
+      group: z.enum(["reasons", "scopes"]),
+      text: z.string(),
+      options: z.array(z.object({ id: z.string(), label: z.string(), creates: z.string() })),
+      answer: z.string().nullable(),
+      why: z.string(),
+      preloaded: z.boolean(),
+      check: z.object({ ok: z.boolean(), says: z.string() }).nullable(),
+    }),
+  ),
+  trace: z.array(z.object({ field: z.string(), value: z.string(), from: z.array(z.string()) })),
+  duplicates: z.array(z.object({ skill: z.string(), maker: z.string(), overlap: z.string(), shared: z.array(z.string()) })),
+  board: z.array(
+    z.object({
+      row: z.string(),
+      kind: z.enum(["gate", "script", "oracle", "human"]),
+      strength: z.enum(["strong", "advisory", "n/a"]),
+      state: z.enum(["green", "red", "running", "waiting"]),
+      note: z.string(),
+    }),
+  ),
+});
+export type Draft = z.infer<typeof Draft>;
+
+/* ---------- Shell ---------- */
+
+export const Overview = z.object({
+  mode: DataMode,
+  repo: z.string(),
+  lastScan: z.string().nullable(),
+  counts: z.object({ jobs: z.number().int(), skills: z.number().int(), shared: z.number().int(), proven: z.number().int() }),
+  tokens: z.number().int(),
+  makers: z.array(z.object({ maker: z.string(), count: z.number().int() })),
+});
+export type Overview = z.infer<typeof Overview>;
+
+export const NotYet = z.object({ error: z.literal("not-yet"), message: z.string() });

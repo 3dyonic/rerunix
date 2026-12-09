@@ -1,0 +1,56 @@
+{
+  "button-group": {
+    "gap": {
+      "$value": "{space.gap.default}",
+      "$description": "Gap of the button group."
+    },
+    "text": {
+      "gap": {
+        "$value": "{space.gap.default}",
+        "$description": "Text gap of the button group."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Text radius of the button group."
+      },
+      "background": {
+        "$value": "{color.surface.sunken}",
+        "$description": "Text background of the button group."
+      },
+      "padding-x": {
+        "$value": "{component-spacing-map.x4}",
+        "$description": "Text padding x of the button group."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Text font size of the button group."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Text line height of the button group."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Text font weight of the button group."
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Text icon size of the button group."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Border width of the text part of a button group."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Border color of the text part of a button group: a quiet edge, since the text is a label, not a control."
+      }
+    },
+    "separator": {
+      "background": {
+        "$value": "{color.border.strong}",
+        "$description": "Separator background of the button group."
+      }
+    }
+  }
+}

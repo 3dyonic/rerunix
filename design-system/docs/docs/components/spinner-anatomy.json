@@ -1,0 +1,94 @@
+{
+ "anatomy-legend": {
+  "spinner": {
+   "parts": [
+    {
+     "n": 1,
+     "label": "Spinner",
+     "need": "required",
+     "byScheme": false,
+     "roles": [
+      "Feedback"
+     ]
+    },
+    {
+     "n": 2,
+     "label": "Spin",
+     "need": "state",
+     "noToken": true,
+     "byScheme": false,
+     "roles": [
+      "Feedback"
+     ]
+    }
+   ]
+  }
+ },
+ "anatomy-steps": {
+  "spinner/card-1": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    },
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "What icon style and stroke?",
+     "answer": "Outline",
+     "why": "Outline icons stay quiet beside text, at a 1.5px stroke."
+    },
+    {
+     "kind": "rule",
+     "situation": "an icon with no label",
+     "use": "Not used: always add a word",
+     "not": "an icon button",
+     "why": "Occasional visitors do not know icons."
+    },
+    {
+     "kind": "token",
+     "semantic": "size.icon",
+     "key": "icon-size",
+     "value": "1.125rem",
+     "byScheme": false,
+     "pick": [
+      "size.18"
+     ],
+     "shares": []
+    }
+   ]
+  },
+  "spinner/card-2": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Iconography",
+     "question": "How big are icons next to text?",
+     "answer": "Match the text",
+     "why": "Icons match the text size."
+    }
+   ]
+  },
+  "spinner/card-3": {
+   "steps": [
+    {
+     "kind": "answer",
+     "scope": "Motion",
+     "question": "How fast does feedback feel?",
+     "answer": "Fast",
+     "why": "Visits are short and actions rare: feedback lands in 120ms."
+    },
+    {
+     "kind": "rule",
+     "situation": "someone asked for less motion",
+     "use": "Fades only; nothing moves",
+     "not": "reduced motion",
+     "why": "Nothing slides or zooms for people who asked for less motion. A short fade keeps the change visible to the reader."
+    }
+   ]
+  }
+ }
+}

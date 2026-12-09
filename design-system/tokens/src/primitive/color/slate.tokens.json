@@ -1,0 +1,316 @@
+{
+  "color": {
+    "slate": {
+      "$type": "color",
+      "$description": "The slate hue, borrowed from dense-data: a cool neutral for a precise tool.",
+      "light": {
+        "0": {
+          "$value": "#FFFFFF",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 0, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "50": {
+          "$value": "#F7F8FA",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 50, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "100": {
+          "$value": "#EEF1F5",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 100, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "150": {
+          "$value": "#E7EAF0",
+          "$description": "Derived: the step between 100 and 200 on the scheme's step curve (strong-ease), even in contrast. Added so a floating layer sits one step above raised in dark.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 150, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "200": {
+          "$value": "#DDE2EA",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 200, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "300": {
+          "$value": "#C4CBD6",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 300, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "400": {
+          "$value": "#969FAD",
+          "$description": "Derived: the OKLab midpoint of 300 and 500. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 400, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "500": {
+          "$value": "#6B7585",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 500, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "600": {
+          "$value": "#535D6D",
+          "$description": "Derived: the OKLab midpoint of 500 and 700. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 600, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "700": {
+          "$value": "#3D4655",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 700, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "800": {
+          "$value": "#262D38",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 800, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "900": {
+          "$value": "#161B23",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 900, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "950": {
+          "$value": "#0D1117",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate light 950, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        }
+      },
+      "dark": {
+        "0": {
+          "$value": "#0D1117",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 0, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "50": {
+          "$value": "#161B23",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 50, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "100": {
+          "$value": "#262D38",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 100, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "150": {
+          "$value": "#2D3541",
+          "$description": "Derived: the step between 100 and 200 on the scheme's step curve (strong-ease), even in contrast. Added so a floating layer sits one step above raised in dark. Moved 0.015 darker in OKLab lightness, so muted text keeps its 4.5:1 floor on a floating layer, with a 0.1 margin.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 150, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "200": {
+          "$value": "#3D4655",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 200, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "300": {
+          "$value": "#6B7585",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 300, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "400": {
+          "$value": "#969FAD",
+          "$description": "Derived: the OKLab midpoint of 300 and 500. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 400, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "500": {
+          "$value": "#C4CBD6",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 500, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "600": {
+          "$value": "#D0D6E0",
+          "$description": "Derived: the OKLab midpoint of 500 and 700. Added so muted text can pass 4.5:1 and stay quieter than secondary.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 600, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "700": {
+          "$value": "#DDE2EA",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 700, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "800": {
+          "$value": "#EEF1F5",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 800, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "900": {
+          "$value": "#F7F8FA",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 900, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "950": {
+          "$value": "#FFFFFF",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark 950, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        },
+        "floor": {
+          "$value": "#06090E",
+          "$description": "Derived: step 0 at 0.04 lower OKLab lightness, its hue and chroma kept. Added so a dark well sits below a canvas on 0.",
+          "$extensions": {
+            "open-ds": {
+              "why": "Slate dark floor, copied from dense-data's slate: the cool neutral that color.definition (neutral-brand) asks for, so surfaces and text stay quiet next to the navy ink.",
+              "because": [
+                "color.definition"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+ "sample-screen": {
+  "home": {
+   "table": {
+    "caption": "Saved guides",
+    "columns": [
+     {
+      "label": "Guide"
+     },
+     {
+      "label": "Section"
+     },
+     {
+      "label": "Minutes",
+      "numeric": true
+     },
+     {
+      "label": "Status"
+     }
+    ],
+    "rows": [
+     {
+      "cells": [
+       "Planting a winter garden",
+       "Home and garden",
+       "12"
+      ],
+      "status": {
+       "text": "Saved",
+       "tone": "neutral"
+      }
+     },
+     {
+      "cells": [
+       "Bread without a mixer",
+       "Food",
+       "9"
+      ],
+      "status": {
+       "text": "Finished",
+       "tone": "success"
+      }
+     },
+     {
+      "cells": [
+       "Fixing a dripping tap",
+       "Home and garden",
+       "6"
+      ],
+      "status": {
+       "text": "Out of date",
+       "tone": "warning"
+      }
+     },
+     {
+      "cells": [
+       "A weekend in Lisbon",
+       "Travel",
+       "14"
+      ],
+      "status": {
+       "text": "Saved",
+       "tone": "neutral"
+      }
+     },
+     {
+      "cells": [
+       "Starting to run at 40",
+       "Health",
+       "11"
+      ],
+      "status": {
+       "text": "Finished",
+       "tone": "success"
+      }
+     },
+     {
+      "cells": [
+       "Keeping basil alive",
+       "Home and garden",
+       "5"
+      ],
+      "status": {
+       "text": "Finished",
+       "tone": "success"
+      }
+     }
+    ]
+   },
+   "actions": {
+    "primary": "Keep reading",
+    "secondary": "Save for later"
+   }
+  }
+ },
+ "card-grid": {
+  "home/answers": {
+   "cards": [
+    {
+     "eyebrow": "What must the interface protect?",
+     "title": "Low effort to understand",
+     "text": "A verdict must be understood on first read: what ran, what passed, against what. A misread verdict means trusting the wrong skill.",
+     "code": "human.q1"
+    },
+    {
+     "eyebrow": "How do people recall the interface?",
+     "title": "They see it fresh each time",
+     "text": "Occasional visits, so people see the interface fresh each time.",
+     "code": "human.q2"
+    },
+    {
+     "eyebrow": "How many signals carry each meaning?",
+     "title": "Three: color, icon and word",
+     "text": "A verdict decides trust. Pass, Fail and Flaky each show a color, an icon and a word, so no one reads a verdict from color alone.",
+     "code": "accessibility.count"
+    }
+   ]
+  },
+  "home/sections": {
+   "cards": [
+    {
+     "href": "primitives/",
+     "title": "Primitives",
+     "text": "All 190 raw values, and the tokens that point to each.",
+     "samples": [
+      {
+       "kind": "color",
+       "value": "#F2F7FE"
+      },
+      {
+       "kind": "color",
+       "value": "#DBE5F3"
+      },
+      {
+       "kind": "color",
+       "value": "#AFC0D6"
+      },
+      {
+       "kind": "color",
+       "value": "#869BB7"
+      },
+      {
+       "kind": "color",
+       "value": "#617999"
+      },
+      {
+       "kind": "color",
+       "value": "#3F597C"
+      },
+      {
+       "kind": "color",
+       "value": "#1E3A5F"
+      },
+      {
+       "kind": "color",
+       "value": "#152D4E"
+      },
+      {
+       "kind": "color",
+       "value": "#0B1F3A"
+      },
+      {
+       "kind": "color",
+       "value": "#030F21"
+      },
+      {
+       "kind": "color",
+       "value": "#00030D"
+      },
+      {
+       "kind": "color",
+       "value": "#131E2B"
+      }
+     ]
+    },
+    {
+     "href": "foundations/",
+     "title": "Foundations",
+     "text": "Color, type, spacing, shape and motion, each with the answer behind it.",
+     "samples": [
+      {
+       "kind": "color",
+       "value": "var(--color-action-primary)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-status-success)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-status-warning)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-status-danger)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-status-info)"
+      },
+      {
+       "kind": "color",
+       "value": "var(--color-text-primary)"
+      },
+      {
+       "kind": "text",
+       "value": "Aa"
+      }
+     ]
+    },
+    {
+     "href": "components/inventory",
+     "title": "Components",
+     "text": "37 components, each with when to use it and how Rerunix decided.",
+     "samples": [
+      {
+       "kind": "text",
+       "value": "Keep reading"
+      },
+      {
+       "kind": "text",
+       "value": "Out of date"
+      }
+     ]
+    },
+    {
+     "href": "voice",
+     "title": "Voice and tone",
+     "text": "Conversational and warm. Talk to one reader, like a good editor would.",
+     "samples": [
+      {
+       "kind": "text",
+       "value": "Write to one person: \"you\", not \"users\"."
+      }
+     ]
+    },
+    {
+     "href": "themes",
+     "title": "Themes",
+     "text": "2 themes. Only semantic tokens change; components never do.",
+     "samples": [
+      {
+       "kind": "color",
+       "value": "#F7F8FA"
+      },
+      {
+       "kind": "color",
+       "value": "#0D1117"
+      }
+     ]
+    },
+    {
+     "href": "agents",
+     "title": "For agents",
+     "text": "AGENTS.md, the skill and the MCP: an AI builds the way the system would.",
+     "samples": [
+      {
+       "kind": "code",
+       "value": "open-ds why . button"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

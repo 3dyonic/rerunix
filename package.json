@@ -1,0 +1,81 @@
+{
+  "name": "rerunix",
+  "version": "0.1.0",
+  "description": "Does your skill really do the job? Rerunix scans the Claude skills in your repo and shows what each one claims, on a local app and a local MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "rerunix": "bin/rerunix.js"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    ".next/BUILD_ID",
+    ".next/*.json",
+    ".next/server/",
+    ".next/static/",
+    "public/",
+    "next.config.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "tokens": "cd design-system && open-ds build && node tokens/build.mjs",
+    "dev": "next dev -p 6060",
+    "build:app": "next build",
+    "build:cli": "tsup",
+    "build": "npm run tokens && npm run build:app && npm run build:cli",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:ui": "open-ds check app --scheme content-first && open-ds check components --scheme content-first",
+    "pack:check": "node scripts/pack-check.mjs",
+    "screens": "node scripts/screens.mjs",
+    "design-system": "bash scripts/make-design-system.sh"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/inter": "^5.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "radix-ui": "^1.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "open-ds": "^0.4.2",
+    "style-dictionary": "^5.8.0",
+    "tailwindcss": "^4.3.5",
+    "tsup": "^9.0.0",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  },
+  "keywords": [
+    "claude",
+    "skills",
+    "claude-code",
+    "mcp",
+    "agent-skills"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/3dyonic/rerunix"
+  }
+}

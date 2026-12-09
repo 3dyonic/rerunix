@@ -1,0 +1,62 @@
+{
+ "type-roles": {
+  "how-type-is-built": {
+   "roles": [
+    {
+     "role": "display",
+     "text": "Your reading list",
+     "size": "32px",
+     "lineHeight": "36.8px line",
+     "weight": "600"
+    },
+    {
+     "role": "title",
+     "text": "Your reading list",
+     "size": "24px",
+     "lineHeight": "27.6px line",
+     "weight": "600"
+    },
+    {
+     "role": "heading",
+     "text": "Planting a winter garden",
+     "size": "20px",
+     "lineHeight": "23px line",
+     "weight": "600"
+    },
+    {
+     "role": "body",
+     "text": "Your reading list",
+     "size": "16px",
+     "lineHeight": "26.4px line",
+     "weight": "400"
+    },
+    {
+     "role": "data",
+     "parts": [
+      "Guides saved 4",
+      "Finished this month 11",
+      "Minutes read 186",
+      "Next issue Friday"
+     ],
+     "size": "14px",
+     "lineHeight": "23.1px line",
+     "weight": "400"
+    },
+    {
+     "role": "label",
+     "text": "Keep reading",
+     "size": "14px",
+     "lineHeight": "16.1px line",
+     "weight": "600"
+    },
+    {
+     "role": "caption",
+     "text": "Your reading list",
+     "size": "13px",
+     "lineHeight": "18.8px line",
+     "weight": "400"
+    }
+   ]
+  }
+ }
+}

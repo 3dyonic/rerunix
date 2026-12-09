@@ -1,0 +1,287 @@
+[
+  {
+    "id": "page-title",
+    "title": "Page title",
+    "description": "The title at the top of a page or view."
+  },
+  {
+    "id": "number-in-table",
+    "title": "A number in a table",
+    "description": "A value people compare across rows."
+  },
+  {
+    "id": "paragraph",
+    "title": "Paragraph or help text",
+    "description": "Running text: help, descriptions, articles."
+  },
+  {
+    "id": "field-label",
+    "title": "Field label or column header",
+    "description": "The name of an input or a table column."
+  },
+  {
+    "id": "selected-row",
+    "title": "A selected row or item",
+    "description": "The item the user picked in a list or table."
+  },
+  {
+    "id": "error-message",
+    "title": "An error message",
+    "description": "Text that says something went wrong and how to fix it."
+  },
+  {
+    "id": "link",
+    "title": "A link",
+    "description": "Text that navigates."
+  },
+  {
+    "id": "status-label",
+    "title": "A status",
+    "description": "A short state such as paid, late or failed."
+  },
+  {
+    "id": "related-items",
+    "title": "Items that belong together",
+    "description": "A label and its value, or controls in one toolbar."
+  },
+  {
+    "id": "between-sections",
+    "title": "Between page sections",
+    "description": "The break between two sections of a page."
+  },
+  {
+    "id": "table-row",
+    "title": "Table row height",
+    "description": "The vertical size of one row of data."
+  },
+  {
+    "id": "control-corner",
+    "title": "Corners of buttons and inputs",
+    "description": "The corner shape of interactive controls."
+  },
+  {
+    "id": "status-shape",
+    "title": "Shape of a status badge",
+    "description": "The outline of a status label."
+  },
+  {
+    "id": "card",
+    "title": "A card on the page",
+    "description": "A container that groups content inside a page."
+  },
+  {
+    "id": "menu-or-dialog",
+    "title": "A menu or dialog",
+    "description": "Anything that floats above the page."
+  },
+  {
+    "id": "hover-feedback",
+    "title": "Hover and press feedback",
+    "description": "The response when a pointer or finger touches a control."
+  },
+  {
+    "id": "reduced-motion",
+    "title": "Someone asked for less motion",
+    "description": "The operating system setting for reduced motion is on."
+  },
+  {
+    "id": "icon-alone",
+    "title": "An icon with no label",
+    "description": "An action shown only as an icon."
+  },
+  {
+    "id": "dark-mode",
+    "title": "Someone switches to dark",
+    "description": "The user or the system turns dark mode on."
+  },
+  {
+    "id": "keyboard-focus",
+    "title": "Keyboard focus",
+    "description": "The control that keyboard input goes to."
+  },
+  {
+    "id": "smallest-target",
+    "title": "The smallest clickable thing",
+    "description": "The minimum size of anything people can click or tap."
+  },
+  {
+    "id": "commit-action",
+    "title": "The action that completes the task",
+    "description": "Save, submit, pay: the step that finishes the job."
+  },
+  {
+    "id": "alternative-action",
+    "title": "An alternative or cancel",
+    "description": "The other way out next to the main action."
+  },
+  {
+    "id": "destructive-action",
+    "title": "Delete or remove",
+    "description": "An action that destroys data."
+  },
+  {
+    "id": "row-action",
+    "title": "An action on one row or item",
+    "description": "An action repeated on every row of a list."
+  },
+  {
+    "id": "missing-token",
+    "title": "A value with no token",
+    "description": "You need a color, size or space that no token names."
+  },
+  {
+    "id": "button-label",
+    "title": "A button label",
+    "description": "The words on a button."
+  },
+  {
+    "id": "error-words",
+    "title": "The words of an error",
+    "description": "What an error message says, not how it looks."
+  },
+  {
+    "id": "success-words",
+    "title": "A success message",
+    "description": "The confirmation after an action works."
+  },
+  {
+    "id": "empty-words",
+    "title": "An empty state",
+    "description": "What a list or page says when it has nothing yet."
+  },
+  {
+    "id": "confirm-words",
+    "title": "A confirmation question",
+    "description": "The question before something hard to undo."
+  },
+  {
+    "id": "first-visit",
+    "title": "A first visit",
+    "description": "What the product says to someone new."
+  },
+  {
+    "id": "missing-component",
+    "title": "No component in the inventory fits",
+    "description": "You need a component this design system does not carry."
+  },
+  {
+    "id": "hero-line",
+    "title": "Hero line or key number",
+    "description": "The one biggest line on a screen: a landing headline or a dashboard total."
+  },
+  {
+    "id": "section-heading",
+    "title": "Section heading",
+    "description": "The heading of a page section, a card or a dialog."
+  },
+  {
+    "id": "supporting-text",
+    "title": "Supporting text",
+    "description": "A timestamp, a hint under a field or a footnote."
+  },
+  {
+    "id": "table-cell",
+    "title": "Text in a table cell",
+    "description": "Every value in a table body: names, IDs, dates and numbers."
+  },
+  {
+    "id": "form-page-title",
+    "title": "Title of a form page",
+    "description": "The title of a page that holds a task: sign-up, checkout, settings."
+  },
+  {
+    "id": "parts-of-one-item",
+    "title": "Parts of one item",
+    "description": "An icon and its word, or a title and the line under it."
+  },
+  {
+    "id": "siblings-in-a-row",
+    "title": "Items in a list or a form row",
+    "description": "The gap between items of the same kind, one after the other."
+  },
+  {
+    "id": "between-groups",
+    "title": "Between groups",
+    "description": "The gap between two groups inside one section."
+  },
+  {
+    "id": "inside-a-control",
+    "title": "Inside a button or input",
+    "description": "The space from the edge of a control to its text."
+  },
+  {
+    "id": "inside-a-container",
+    "title": "Inside a card, panel or dialog",
+    "description": "The space from the edge of a container to its content."
+  },
+  {
+    "id": "inside-a-cell",
+    "title": "Inside a table cell",
+    "description": "The space from the edge of a cell to its value."
+  },
+  {
+    "id": "option-in-list",
+    "title": "An option in a menu or list",
+    "description": "One choice inside a menu, a select or a command list."
+  },
+  {
+    "id": "growing-element",
+    "title": "Something that grows past one line",
+    "description": "A list item, an accordion row, a text area, a calendar or media."
+  },
+  {
+    "id": "surface-corner",
+    "title": "Corners of cards, menus and dialogs",
+    "description": "The corner shape of a container."
+  },
+  {
+    "id": "edges-and-dividers",
+    "title": "Edges and dividers",
+    "description": "The width of a border or a line between two parts."
+  },
+  {
+    "id": "focus-gap",
+    "title": "The gap around a focus ring",
+    "description": "The space between a control and its focus ring."
+  },
+  {
+    "id": "panel-opens",
+    "title": "A panel opens",
+    "description": "A dialog, sheet, popover or menu opens or closes."
+  },
+  {
+    "id": "any-transition",
+    "title": "The curve of any move",
+    "description": "How a change speeds up and slows down."
+  },
+  {
+    "id": "hero-motion",
+    "title": "A hero or launch moment",
+    "description": "The motion of a landing hero or a launch reveal."
+  },
+  {
+    "id": "icon-beside-text",
+    "title": "An icon beside text",
+    "description": "An icon next to a word, in a button or in a menu."
+  },
+  {
+    "id": "most-controls",
+    "title": "Most buttons and inputs",
+    "description": "The height of a normal button or field."
+  },
+  {
+    "id": "main-action",
+    "title": "The main action on a screen",
+    "description": "The one button the screen exists for."
+  },
+  {
+    "id": "control-inside-field",
+    "title": "A button inside a field",
+    "description": "A clear, show-password or step button that sits inside an input."
+  },
+  {
+    "id": "unavailable-control",
+    "title": "A control that is not available yet",
+    "description": "A control people cannot use until they do something first."
+  }
+]

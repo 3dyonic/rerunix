@@ -1,0 +1,266 @@
+{
+  "navigation-menu": {
+    "list": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "List gap of the navigation menu."
+      }
+    },
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "Duration of the navigation menu."
+    },
+    "content": {
+      "padding": {
+        "$value": "{component-spacing-map.x1}",
+        "$description": "Content padding of the navigation menu, like every panel of options."
+      },
+      "padding-right": {
+        "$value": "{component-spacing-map.x3}",
+        "$description": "Content padding right of the navigation menu."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Content background of the navigation menu, like every floating panel's."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Content text of the navigation menu."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Content shadow of the navigation menu: it floats, like a menu."
+      },
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Content corner of the navigation menu, like every floating panel's."
+      },
+      "border": {
+        "$value": "{color.border.raised}",
+        "$description": "Content border of the navigation menu."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Content border width of the navigation menu."
+      }
+    },
+    "viewport": {
+      "radius": {
+        "$value": "{radius.surface}",
+        "$description": "Viewport corner of the navigation menu, like every floating panel's."
+      },
+      "background": {
+        "$value": "{color.surface.floating}",
+        "$description": "Viewport background of the navigation menu."
+      },
+      "label": {
+        "$value": "{color.text.primary}",
+        "$description": "Viewport label of the navigation menu."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "Viewport shadow of the navigation menu: it floats, like a menu."
+      },
+      "border": {
+        "$value": "{color.border.default}",
+        "$description": "Viewport border of the navigation menu."
+      },
+      "border-width": {
+        "$value": "{border-width.default}",
+        "$description": "Viewport border width of the navigation menu."
+      }
+    },
+    "link": {
+      "gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Link gap of the navigation menu."
+      },
+      "radius": {
+        "$value": "{radius.option}",
+        "$description": "Link corner: an option in the panel, nested in its corner."
+      },
+      "padding": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Link padding of the navigation menu."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Link font size of the navigation menu."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Link line height of the navigation menu."
+      },
+      "label-hover": {
+        "$value": "{color.text.primary}",
+        "$description": "Link label hover of the navigation menu."
+      },
+      "label-focus": {
+        "$value": "{color.text.primary}",
+        "$description": "Link label focus of the navigation menu."
+      },
+      "background": {
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Link background under the pointer, of the navigation menu."
+        },
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Link background when highlighted by the keyboard, of the navigation menu."
+        },
+        "current": {
+          "$value": "{color.surface.selected}",
+          "$description": "Background of the link to the current page, of the navigation menu."
+        }
+      },
+      "label": {
+        "current": {
+          "$value": "{color.text.primary}",
+          "$description": "Link label when current, of the navigation menu."
+        }
+      },
+      "icon-size": {
+        "$value": "{size.icon.@}",
+        "$description": "Link icon size of the navigation menu."
+      },
+      "focus-ring-focus": {
+        "$value": "{color.border.focus}",
+        "$description": "Link focus ring focus of the navigation menu."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the navigation menu link and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the navigation menu link and its focus ring."
+      },
+      "edge": {
+        "current": {
+          "$value": "{color.border.selected}",
+          "$description": "The edge of the current link, so current is never color alone."
+        }
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Link focus ring width, of the navigation menu."
+      },
+      "edge-width": {
+        "current": {
+          "$value": "{focus.ring.width}",
+          "$description": "Width of the current link's edge."
+        }
+      },
+      "icon": {
+        "$value": "{color.text.muted}",
+        "$description": "Color of an icon in a navigation link: muted, so the icon supports the link's text."
+      }
+    },
+    "trigger": {
+      "background": {
+        "@": {
+          "$value": "{color.surface.canvas}",
+          "$description": "Trigger background of the navigation menu."
+        },
+        "highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background when highlighted, by the pointer or the keyboard, of the navigation menu."
+        },
+        "hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background under the pointer, of the navigation menu."
+        },
+        "open": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background while its menu is open, of the navigation menu."
+        },
+        "open-highlight": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background while its menu is open and the keyboard is on it, of the navigation menu."
+        },
+        "open-hover": {
+          "$value": "{color.surface.highlight}",
+          "$description": "Trigger background while its menu is open and the pointer is on it, of the navigation menu."
+        }
+      },
+      "focus-offset": {
+        "$value": "{focus.ring.offset}",
+        "$description": "Gap between the navigation menu trigger and its focus ring."
+      },
+      "padding-x": {
+        "$value": "{space.inset.container}",
+        "$description": "Trigger padding x of the navigation menu."
+      },
+      "padding-y": {
+        "$value": "{component-spacing-map.x2}",
+        "$description": "Trigger padding y of the navigation menu."
+      },
+      "font-size": {
+        "$value": "{type.body.font-size}",
+        "$description": "Trigger font size of the navigation menu."
+      },
+      "line-height": {
+        "$value": "{type.body.line-height}",
+        "$description": "Trigger line height of the navigation menu."
+      },
+      "font-weight": {
+        "$value": "{type.label.font-weight}",
+        "$description": "Trigger font weight of the navigation menu."
+      },
+      "label": {
+        "hover": {
+          "$value": "{color.text.primary}",
+          "$description": "Trigger label on hover, of the navigation menu."
+        },
+        "highlight": {
+          "$value": "{color.text.primary}",
+          "$description": "Trigger label when highlighted by the keyboard, of the navigation menu."
+        },
+        "open": {
+          "$value": "{color.text.primary}",
+          "$description": "Trigger label when its panel is open, of the navigation menu."
+        }
+      },
+      "focus-width": {
+        "$value": "{focus.ring.width}",
+        "$description": "Trigger focus ring width, of the navigation menu."
+      },
+      "focus-ring": {
+        "$value": "{color.border.focus}",
+        "$description": "Trigger focus ring, of the navigation menu."
+      },
+      "focus-ring-offset-color": {
+        "$value": "{color.surface.canvas}",
+        "$description": "Color of the gap between the navigation menu trigger and its focus ring: the page canvas, so the ring reads on any fill."
+      },
+      "radius": {
+        "$value": "{radius.control}",
+        "$description": "Trigger corner of the navigation menu."
+      },
+      "icon-gap": {
+        "$value": "{space.gap.tight}",
+        "$description": "Gap between the trigger label and its chevron: an icon and its label."
+      },
+      "disabled": {
+        "label": {
+          "$value": "{color.disabled.text}",
+          "$description": "Label of a disabled navigation trigger."
+        }
+      }
+    },
+    "indicator": {
+      "background": {
+        "$value": "{color.border.default}",
+        "$description": "The indicator arrow's fill, of the navigation menu."
+      },
+      "shadow": {
+        "$value": "{elevation.overlay}",
+        "$description": "The indicator arrow's shadow, of the navigation menu."
+      }
+    },
+    "layer": {
+      "$value": "{layer.dropdown}",
+      "$description": "Layer of the navigation menu's panel, above the page."
+    }
+  }
+}

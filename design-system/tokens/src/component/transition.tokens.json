@@ -1,0 +1,36 @@
+{
+  "transition": {
+    "duration": {
+      "$value": "{motion.duration.feedback}",
+      "$description": "Duration of feedback transitions."
+    },
+    "easing": {
+      "$value": "{motion.easing.standard}",
+      "$description": "Easing of feedback transitions."
+    },
+    "panels-duration": {
+      "$value": "{motion.duration.panels}",
+      "$description": "Duration of panels opening and closing: dialogs, sheets, popovers, menus."
+    },
+    "enter-easing": {
+      "$value": "{motion.easing.enter}",
+      "$description": "Easing of a layer that appears: a menu, a popover, a dialog."
+    },
+    "exit-easing": {
+      "$value": "{motion.easing.exit}",
+      "$description": "Easing of a layer that closes in place."
+    },
+    "offscreen-exit-easing": {
+      "$value": "{motion.easing.exit-offscreen}",
+      "$description": "Easing of a layer that slides off the screen: a sheet or a drawer."
+    },
+    "emphasize-easing": {
+      "$value": "{motion.easing.emphasize}",
+      "$description": "Easing of a moment that calls for attention."
+    },
+    "exit-duration": {
+      "$value": "{motion.duration.exit}",
+      "$description": "Duration of a layer that closes."
+    }
+  }
+}
