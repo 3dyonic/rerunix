@@ -33,6 +33,11 @@ export function day(iso: string, timeZone?: string): string {
   });
 }
 
+/** The day alone, such as "9 Dec", where the time of day adds nothing. */
+export function dayOnly(iso: string, timeZone?: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", { timeZone, day: "numeric", month: "short" });
+}
+
 /** A stable category hue 1 to 5 for a name, so a skill keeps its colour everywhere. */
 export function hue(name: string): 1 | 2 | 3 | 4 | 5 {
   let h = 0;

@@ -18,7 +18,7 @@ import type {
   Promises,
   RatingLoop,
   RatingValue,
-  RealUse,
+  ObservedUse,
   Skill,
   Source,
   TestRunSummary,
@@ -51,8 +51,8 @@ export interface Snapshot {
   jobs: Job[];
   ratingLoops: RatingLoop[];
   promises: Promises[];
-  realUse: RealUse[];
-  liveEvents: string[];
+  /** Sample mode only. Real mode reads the sessions per skill (src/core/real-use.ts). */
+  observed: ObservedUse[];
   testRuns: TestRunSummary[];
   impact: Impact | null;
   anatomies: Anatomy[];
@@ -73,8 +73,7 @@ function freshSample(): SampleState {
     jobs: sample.jobs,
     ratingLoops: sample.ratingLoops,
     promises: sample.promises,
-    realUse: sample.realUse,
-    liveEvents: sample.liveEvents,
+    observed: sample.observed,
     testRuns: sample.testRuns,
     impact: sample.impact,
     anatomies: sample.anatomies,
@@ -110,8 +109,7 @@ export function snapshot(mode: DataMode, root = repoRoot()): Snapshot {
     skipped: scan?.skipped ?? [],
     ratingLoops: [],
     promises: [],
-    realUse: [],
-    liveEvents: [],
+    observed: [],
     testRuns: [],
     impact: null,
     anatomies: [],
