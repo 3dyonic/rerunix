@@ -1,4 +1,5 @@
 /** Where Rerunix reads and writes. It only ever writes inside <repo>/.rerunix/. */
+import fs from "node:fs";
 import path from "node:path";
 
 export function repoRoot(): string {
@@ -28,4 +29,16 @@ export function absolute(p: string): string {
   const home = process.env.HOME;
   if (home && (p === "~" || p.startsWith("~/"))) return path.join(home, p.slice(1));
   return p;
+}
+
+/**
+ * Makes .rerunix/ and keeps it out of git: the folder gets its own .gitignore, so nothing Rerunix
+ * writes shows up in the person's "git status" (RER-112).
+ */
+export function ensureRerunixDir(root = repoRoot()): string {
+  const dir = rerunixDir(root);
+  fs.mkdirSync(dir, { recursive: true });
+  const ignore = path.join(dir, ".gitignore");
+  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "# Written by Rerunix. Everything in this folder is local to this machine.\n*\n");
+  return dir;
 }

@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { configFile, repoRoot, rerunixDir } from "./paths";
+import { configFile, ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 
 export const SourceEntry = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -37,6 +37,7 @@ export function readConfig(root = repoRoot()): Config {
 }
 
 export function writeConfig(config: Config, root = repoRoot()): void {
+  ensureRerunixDir(root);
   fs.mkdirSync(rerunixDir(root), { recursive: true });
   fs.writeFileSync(configFile(root), JSON.stringify(Config.parse(config), null, 2) + "\n");
 }

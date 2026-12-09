@@ -38,14 +38,14 @@ describe("read-only skill scan", () => {
     expect(claimedJobs('Use for "run my-skill", "fix the build"', "", "my-skill").map((j) => j.title)).toEqual(["Fix build"]);
   });
 
-  it("writes only .rerunix/scan.json", () => {
+  it("writes only .rerunix/scan.json and the .gitignore that keeps the folder out of git", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rx-"));
     fs.cpSync(fixture, tmp, { recursive: true, filter: (src) => !src.includes(".rerunix") });
     const before = new Set(fs.readdirSync(tmp));
     writeScan(scan(tmp), tmp);
     const after = fs.readdirSync(tmp).filter((f) => !before.has(f));
     expect(after).toEqual([".rerunix"]);
-    expect(fs.readdirSync(path.join(tmp, ".rerunix"))).toEqual(["scan.json"]);
+    expect(fs.readdirSync(path.join(tmp, ".rerunix"))).toEqual([".gitignore", "scan.json"]);
     expect(readScan(tmp)?.skills).toHaveLength(5);
   });
 
