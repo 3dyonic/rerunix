@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { RatingLoop, type GeneralScore, type RatingPair, type Skill } from "../api/schema";
-import { rerunixDir } from "./paths";
+import { absolute, rerunixDir } from "./paths";
 
 const loopsDir = (root: string) => path.join(rerunixDir(root), "loops");
 const loopFile = (root: string, jobId: string) => path.join(loopsDir(root), `${jobId.replace(/[^a-z0-9-]/gi, "-")}.json`);
@@ -87,7 +87,7 @@ export function recordPair(root: string, input: PairInput): RatingPair {
   };
   let md = "";
   try {
-    md = fs.readFileSync(input.skill.path, "utf8");
+    md = fs.readFileSync(absolute(input.skill.path), "utf8");
   } catch {
     /* unreadable: rate only "Did this get the job done?" */
   }

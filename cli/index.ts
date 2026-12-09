@@ -9,7 +9,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DataMode } from "../src/api/schema";
 import { defaultMode } from "../src/core/data";
-import { pretty } from "../src/core/paths";
+import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
+import { absolute, pretty } from "../src/core/paths";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -21,6 +22,7 @@ const HELP = `rerunix ${VERSION}: does your skill really do the job?
 Usage
   npx rerunix                 Open the app for the repo you are in
   npx rerunix scan            Read the SKILL.md files here and list their jobs
+  npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -29,6 +31,10 @@ Options for the app
   --data <empty|sample|real>  Which data to show (default: empty until a scan, then real)
 
 Options for scan
+  --json                      Print the result as JSON
+
+Options for anatomy
+  --lines                     List every line with its tags
   --json                      Print the result as JSON
 
 Options for mcp
@@ -58,7 +64,8 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else flags._extra = a;
+    } else if (cmd === "anatomy" && flags._arg === undefined) flags._arg = a;
+    else flags._extra = a;
   }
   return { cmd, flags };
 }
@@ -154,6 +161,45 @@ function scanCmd(flags: Args["flags"]) {
   process.stdout.write(out.join("\n") + "\n");
 }
 
+const KIND_WORD: Record<string, string> = { when: "When", input: "Input", step: "Step", rule: "Rule", output: "Output", promise: "Promise", unsorted: "Unsorted" };
+const HOLD_WORD: Record<string, string> = { script: "Script", tool: "Tool", template: "Template", words: "Words only" };
+
+function anatomyCmd(flags: Args["flags"]) {
+  const result = scan();
+  const want = typeof flags._arg === "string" ? flags._arg : "";
+  if (!want) fail(`name a skill, such as: npx rerunix anatomy ${result.skills[0]?.id ?? "my-skill"}`);
+  const skill = result.skills.find((s) => s.id === want) ?? result.skills.find((s) => s.name === want);
+  if (!skill) {
+    const near = result.skills.filter((s) => s.id.includes(want) || s.name.includes(want)).slice(0, 5);
+    fail(`no skill named "${want}" here.${near.length ? ` Did you mean: ${near.map((s) => s.id).join(", ")}?` : ""}`);
+  }
+  let record;
+  try {
+    record = anatomyOfFile(skill.id, absolute(skill.path));
+  } catch {
+    fail(`can't read ${skill.path}.`);
+  }
+  const file = writeAnatomy(record);
+  if (flags.json) {
+    process.stdout.write(JSON.stringify(record, null, 2) + "\n");
+    return;
+  }
+  const out = [anatomySummary(record)];
+  if (flags.lines) {
+    out.push("");
+    for (const l of record.lines) {
+      const text = l.text.split("\n")[0];
+      out.push(`  ${String(l.n).padStart(4)}  ${KIND_WORD[l.kind].padEnd(8)} ${HOLD_WORD[l.heldBy].padEnd(10)}  ${text.length > 90 ? text.slice(0, 89) + "…" : text}`);
+    }
+  }
+  out.push(
+    "",
+    "\"Held by Script\" means the file names a script. It does not say the script ran.",
+    `Saved ${pretty(file)}. See every line with: npx rerunix anatomy ${skill.id} --lines`,
+  );
+  process.stdout.write(out.join("\n") + "\n");
+}
+
 async function mcp(flags: Args["flags"]) {
   if (flags["print-config"]) {
     process.stdout.write(
@@ -174,6 +220,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (flags._extra) fail(`unexpected "${String(flags._extra)}".`);
   if (cmd === "ui") return ui(flags);
   if (cmd === "scan") return scanCmd(flags);
+  if (cmd === "anatomy") return anatomyCmd(flags);
   if (cmd === "mcp") return mcp(flags);
   fail(`unknown command "${cmd}".`);
 }

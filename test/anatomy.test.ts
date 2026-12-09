@@ -1,0 +1,131 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { anatomyOfFile, anatomySummary, readAnatomy, readStoredAnatomy, splitParts, splitStep, writeAnatomy } from "../src/core/anatomy";
+import { recordPair } from "../src/core/loops";
+import { absolute, pretty } from "../src/core/paths";
+import { scan } from "../src/core/scan";
+
+const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
+const pdes = () => anatomyOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
+
+describe("skill anatomy (RER-71)", () => {
+  it("counts pdes-ux-writing as the hand count does: 38 lines", () => {
+    const a = pdes();
+    expect(a.instructionLines).toBe(38);
+    expect(a.kinds).toEqual({ when: 3, input: 5, step: 7, rule: 12, output: 1, promise: 10, unsorted: 0 });
+    expect(a.heldBy).toEqual({ script: 0, tool: 0, template: 1, words: 37 });
+    expect(a.notJudged.map((s) => s.section)).toEqual(["Approach", "Next", "About the makers"]);
+    expect(anatomySummary(a).split("\n")).toEqual([
+      "pdes-ux-writing   38 instruction lines",
+      "Kind      When 3 · Input 5 · Step 7 · Rule 12 · Output 1 · Promise 10",
+      "Held by   Script 0 · Tool 0 · Template 1 · Words only 37",
+      "Not judged: Approach, Next, About the makers",
+    ]);
+  });
+
+  it("keeps each line's number, exact words and hash", () => {
+    const a = pdes();
+    const line = a.lines.find((l) => l.text === 'No button reads "Submit", "OK" or "Click here"');
+    expect(line).toMatchObject({ n: 56, kind: "promise", heldBy: "words", section: "Done When" });
+    expect(line?.hash).toMatch(/^[0-9a-f]{12}$/);
+    // The line under the Inputs bullets is its own Input line, the fifth.
+    expect(a.lines.filter((l) => l.kind === "input")[4]).toMatchObject({ n: 19 });
+    expect(new Set(a.lines.map((l) => l.id)).size).toBe(a.lines.length);
+  });
+
+  it("splits a numbered item into one Step and its Rules", () => {
+    expect(splitStep("Buttons and labels. A button names its action.")).toEqual({ step: "Buttons and labels", rest: "A button names its action." });
+    expect(splitStep("Glossary check: each term used one way")).toEqual({ step: "Glossary check", rest: "each term used one way" });
+    expect(splitStep("See 90n.ai for more")).toEqual({ step: "See 90n.ai for more", rest: "" });
+    expect(splitParts('An empty field gets an instruction ("Enter your name"); a wrong entry gets a description. No error blames the user.')).toHaveLength(3);
+    const a = pdes();
+    expect(a.lines.filter((l) => l.n === 28).map((l) => l.kind)).toEqual(["step", "rule", "rule", "rule", "rule", "rule"]);
+  });
+
+  const MD = [
+    "---",
+    "name: lint-copy",
+    "description: Use when the copy needs a lint pass.",
+    "allowed-tools: Read, Bash(npm run lint:*)",
+    "---",
+    "# Lint copy",
+    "## Steps",
+    "1. Run scripts/lint_strings.py on the deck.",
+    "2. Check the build. Run `npm run lint` before you finish.",
+    "3. Open the file with Read first.",
+    "```bash",
+    "# the full check",
+    "npx vitest run",
+    "```",
+    "## House notes",
+    "Something Rerunix has no heading for.",
+  ].join("\n");
+
+  it("tags a line Script only when the named file is in the skill folder", () => {
+    const withFile = readAnatomy({ skillId: "lint-copy", markdown: MD, files: ["SKILL.md", "scripts/lint_strings.py"] });
+    expect(withFile.lines.find((l) => l.n === 8)).toMatchObject({ kind: "step", heldBy: "script", scripts: ["scripts/lint_strings.py"], missingFiles: [] });
+    const without = readAnatomy({ skillId: "lint-copy", markdown: MD, files: ["SKILL.md"] });
+    expect(without.lines.find((l) => l.n === 8)).toMatchObject({ heldBy: "words", scripts: [], missingFiles: ["scripts/lint_strings.py"] });
+    expect(anatomySummary(without)).toContain("Names a missing file: line 8 (scripts/lint_strings.py)");
+  });
+
+  it("tags Tool for a named command, a front matter tool and a shell block", () => {
+    const a = readAnatomy({ skillId: "lint-copy", markdown: MD, files: [] });
+    expect(a.lines.find((l) => l.text.startsWith("Run `npm run lint`"))).toMatchObject({ kind: "rule", heldBy: "tool", commands: ["npm run lint"] });
+    expect(a.lines.find((l) => l.n === 10)).toMatchObject({ heldBy: "tool", tools: ["Read"] });
+    expect(a.lines.find((l) => l.n === 11)).toMatchObject({ kind: "rule", heldBy: "tool", commands: ["npx vitest run"] });
+  });
+
+  it("guesses nothing: an unknown heading makes its lines Unsorted, outside every count", () => {
+    const a = readAnatomy({ skillId: "lint-copy", markdown: MD, files: [] });
+    expect(a.kinds.unsorted).toBe(1);
+    expect(a.instructionLines).toBe(a.lines.length - 1);
+    expect(Object.values(a.heldBy).reduce((x, y) => x + y, 0)).toBe(a.instructionLines);
+    expect(anatomySummary(a)).toContain("Unsorted: 1 lines");
+  });
+
+  it("reads every fixture skill without error, each line tagged or Unsorted", () => {
+    for (const id of fs.readdirSync(skills)) {
+      const a = anatomyOfFile(id, path.join(skills, id, "SKILL.md"));
+      expect(a.lines.every((l) => l.kind && l.heldBy)).toBe(true);
+    }
+  });
+
+  it("gives the same bytes twice and stores one file per SKILL.md hash", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-"));
+    const first = writeAnatomy(pdes(), root);
+    const bytes = fs.readFileSync(first);
+    const second = writeAnatomy(pdes(), root);
+    expect(second).toBe(first);
+    expect(fs.readFileSync(second).equals(bytes)).toBe(true);
+    expect(path.basename(first)).toMatch(/^pdes-ux-writing@[0-9a-f]{12}\.json$/);
+    expect(readStoredAnatomy("pdes-ux-writing", pdes().skillHash, root)).toEqual(pdes());
+    const changed = readAnatomy({ skillId: "pdes-ux-writing", markdown: "## Done When\n- A new promise line\n" });
+    expect(writeAnatomy(changed, root)).not.toBe(first);
+    expect(fs.readdirSync(path.join(root, ".rerunix/anatomy"))).toHaveLength(2);
+  });
+});
+
+describe("skills under the home folder (RER-89)", () => {
+  it("reads the rating lines of a skill whose saved path starts with ~", () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "rx-home-"));
+    const before = process.env.HOME;
+    process.env.HOME = home;
+    try {
+      const root = path.join(home, "work/repo");
+      const dir = path.join(root, ".claude/skills/ux-copy");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "SKILL.md"), '---\nname: ux-copy\ndescription: Use for "fix my error messages".\n---\n## Done when\n- Every error message says what to do next\n');
+      const skill = scan(root).skills[0];
+      expect(skill.path.startsWith("~")).toBe(true);
+      expect(absolute(skill.path)).toBe(path.join(dir, "SKILL.md"));
+      expect(pretty(absolute(skill.path))).toBe(skill.path);
+      const pair = recordPair(root, { jobId: "fix-my-error-messages", jobTitle: "Fix my error messages", skill, file: "a.tsx", withSkill: [], noSkill: [], run: { withSkill: "a", noSkill: "b" } });
+      expect(pair.criteria.map((c) => c.text)).toContain("Every error message says what to do next");
+    } finally {
+      process.env.HOME = before;
+    }
+  });
+});
