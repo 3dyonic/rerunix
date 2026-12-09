@@ -80,6 +80,10 @@ Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_real_
 | Your scan | After a scan | Your skills and the jobs they claim. Run and score screens say "arrives in Phase 2". |
 | Sample data | "Show sample data" switch in the top bar | A full example repo, so you can walk every flow: run, rate, score, test added, anatomy. Labelled "Sample data" everywhere. |
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). What changed in each release: [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT licence](LICENSE). The licence does not cover the Rerunix name or logo: see [TRADEMARKS.md](TRADEMARKS.md).

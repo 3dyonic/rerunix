@@ -16,7 +16,8 @@
     ".next/static/",
     "public/",
     "next.config.mjs",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20.9"
