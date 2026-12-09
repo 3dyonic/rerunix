@@ -24,7 +24,7 @@
 </p>
 
 ```sh
-npx --yes --package https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz rerunix
+npx rerunix
 ```
 
 ---
@@ -35,14 +35,16 @@ This is Phase 1: the package, the app shell and every screen. The scan is real. 
 
 ## Try it
 
-Rerunix is not on npm yet. Each release on GitHub has the package file `rerunix.tgz`. Run it inside the repo whose skills you want to see:
+Rerunix is on npm. Run it inside the repo whose skills you want to see:
 
 ```sh
 cd your-repo
-npx --yes --package https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz rerunix
+npx rerunix
 ```
 
 The app opens at http://localhost:6060 (or the next free port). Node 20.9 or later.
+
+Every version is published from this repo's release workflow with provenance, and each [release on GitHub](https://github.com/3dyonic/rerunix/releases) carries the same package file.
 
 To build the package yourself:
 
@@ -67,7 +69,7 @@ npx --yes --package ./rerunix-*.tgz rerunix
 To add the MCP server to Claude Code:
 
 ```sh
-npm i -D https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz   # once, so `npx rerunix` finds it
+npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
