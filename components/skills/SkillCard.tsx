@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge } from "@ds/badge";
 import { Check, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StateBadge } from "@/components/parts";
+import { SkillName, StateBadge } from "@/components/parts";
 import { namedSource } from "@/components/jobs/JobCard";
 import { plural } from "@/lib/format";
 import type { Job, Skill } from "@/src/api/schema";
@@ -16,7 +16,7 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
   return (
     <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1 min-w-0">
-        <div className="flow-root">
+        <div className="rx-card-top">
           <span className="rx-corner-float">
             <StateBadge state={skill.state} />
           </span>
@@ -24,9 +24,9 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
             {[source, skill.uses > 0 ? plural(skill.uses, "use") : null].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <h3 className="text-heading font-data break-all">
+        <h3 className="text-heading font-data">
           <Link href={`/skills/${skill.id}`} className="rx-fg rx-stretched">
-            {skill.name}
+            <SkillName name={skill.name} />
           </Link>
         </h3>
         <p className="text-body rx-muted line-clamp-2">{skill.problem ?? (skill.purpose || skill.description)}</p>

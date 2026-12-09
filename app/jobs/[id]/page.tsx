@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Circle, CircleDashed, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
-import { Category, NoSkillMark, PageHeader, Panel, Section, SkillMark, StateBadge, Uses } from "@/components/parts";
+import { Category, NoSkillMark, PageHeader, Panel, Section, SkillMark, SkillName, StateBadge, Uses } from "@/components/parts";
 import { k, PassFail, Segments, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
@@ -161,7 +161,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                     <SkillMark name={sk?.name ?? c.skillId} />
                     <div className="flex flex-col gap-map-x1 min-w-0 flex-1">
                       <Link href={`/skills/${c.skillId}`} className="text-body rx-fg hover:underline underline-offset-4">
-                        {sk?.name ?? c.skillId}
+                        <SkillName name={sk?.name ?? c.skillId} />
                       </Link>
                       <span className="text-caption rx-muted">
                         {sk ? `${originLabel(sk)} · ` : ""}Says: {c.quote}

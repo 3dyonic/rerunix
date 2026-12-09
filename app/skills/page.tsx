@@ -16,7 +16,11 @@ export const metadata: Metadata = { title: "Skills" };
 
 const PER_PAGE = 9;
 
-export default async function SkillsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function SkillsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const snap = await getSnapshot();
   const q = await searchParams;
   if (snap.skills.length === 0) {
@@ -37,46 +41,88 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
     );
   }
   const source = snap.sources.find((s) => s.id === q.source);
-  const origins = [...new Set(snap.skills.map(originLabel))].sort((a, b) => a.localeCompare(b));
+  const origins = [...new Set(snap.skills.map(originLabel))].sort((a, b) =>
+    a.localeCompare(b),
+  );
   let list = snap.skills.filter(
     (s) =>
       (!q.source || s.sourceId === q.source) &&
       (!q.origin || originLabel(s) === q.origin) &&
       (!q.state || s.state === q.state) &&
-      (!q.jobs || (q.jobs === "shared" ? s.jobIds.some((id) => (snap.jobs.find((j) => j.id === id)?.claims.length ?? 0) > 1) : s.jobIds.length === 0)),
+      (!q.jobs ||
+        (q.jobs === "shared"
+          ? s.jobIds.some(
+              (id) =>
+                (snap.jobs.find((j) => j.id === id)?.claims.length ?? 0) > 1,
+            )
+          : q.jobs === "some"
+            ? s.jobIds.length > 0
+            : s.jobIds.length === 0)),
   );
-  list = [...list].sort((a, b) => (q.sort === "title" ? a.name.localeCompare(b.name) : q.sort === "tokens" ? b.tokens - a.tokens : b.uses - a.uses));
+  list = [...list].sort((a, b) =>
+    q.sort === "title"
+      ? a.name.localeCompare(b.name)
+      : q.sort === "tokens"
+        ? b.tokens - a.tokens
+        : b.uses - a.uses,
+  );
+  const picking = q.pick === "test";
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(q.page) || 1));
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const pool = snap.skills.filter((s) => (!q.source || s.sourceId === q.source) && (!q.origin || originLabel(s) === q.origin));
+  const pool = snap.skills.filter(
+    (s) =>
+      (!q.source || s.sourceId === q.source) &&
+      (!q.origin || originLabel(s) === q.origin),
+  );
   const count = (st: string) => pool.filter((s) => s.state === st).length;
   const noJob = pool.filter((s) => s.jobIds.length === 0 && !s.problem).length;
   const cantRead = count("cant-read");
   const qs = (p: number) => {
-    const u = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
+    const u = new URLSearchParams(
+      Object.entries(q).filter((e): e is [string, string] => !!e[1]),
+    );
     u.set("page", String(p));
     return `/skills?${u}`;
   };
   return (
     <>
       <PageHeader
-        title={q.origin ? `Skills from ${q.origin}` : source ? `Skills from ${source.label}` : "Skills in this repo"}
+        title={
+          picking
+            ? "Choose a skill to test"
+            : q.origin
+              ? `Skills from ${q.origin}`
+              : source
+                ? `Skills from ${source.label}`
+                : "Skills in this repo"
+        }
         lead={
-          <>
-            {plural(pool.length, "skill")} · {count("proven")} proven to help · {count("changed")} changed since proof ·{" "}
-            {count("not-run")} not run yet{noJob ? ` · ${noJob} names no job` : ""}
-            {cantRead ? ` · ${cantRead} can't be read` : ""}
-          </>
+          picking ? (
+            <>
+              {plural(pool.filter((s) => s.jobIds.length > 0).length, "skill")}{" "}
+              name a job to test. Test runs each job with the skill and without
+              it, then shows the difference.
+            </>
+          ) : (
+            <>
+              {plural(pool.length, "skill")} · {count("proven")} proven to help
+              · {count("changed")} changed since proof · {count("not-run")} not
+              run yet{noJob ? ` · ${noJob} names no job` : ""}
+              {cantRead ? ` · ${cantRead} can't be read` : ""}
+            </>
+          )
         }
         eyebrow={<>Last scan {ago(snap.lastScan)}</>}
         actions={
-          <div className="flex flex-col gap-tight w-full rx-measure">
-            <AddSkillField note={false} />
-            <div>
-              <RescanButton disabled={snap.sample} />
+          picking ? undefined : (
+            <div className="flex flex-col gap-tight w-full rx-measure">
+              <AddSkillField note={false} />
+              <div>
+                <RescanButton disabled={snap.sample} />
+              </div>
             </div>
-          </div>
+          )
         }
         art="skills.png"
       />
@@ -85,7 +131,14 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           <FilterBar
             count={`Showing ${shown.length} of ${list.length}`}
             filters={[
-              { key: "origin", label: "Source", options: [{ value: "", label: "All" }, ...origins.map((o) => ({ value: o, label: o }))] },
+              {
+                key: "origin",
+                label: "Source",
+                options: [
+                  { value: "", label: "All" },
+                  ...origins.map((o) => ({ value: o, label: o })),
+                ],
+              },
               {
                 key: "state",
                 label: "State",
@@ -98,9 +151,26 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
                   { value: "cant-read", label: "Can't read" },
                 ],
               },
-              { key: "jobs", label: "Jobs", options: [{ value: "", label: "Any" }, { value: "shared", label: "Shared" }, { value: "none", label: "None" }] },
+              {
+                key: "jobs",
+                label: "Jobs",
+                options: [
+                  { value: "", label: "Any" },
+                  { value: "some", label: "Has jobs" },
+                  { value: "shared", label: "Shared" },
+                  { value: "none", label: "None" },
+                ],
+              },
             ]}
-            sort={{ key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "tokens", label: "Most tokens" }, { value: "title", label: "A to Z" }] }}
+            sort={{
+              key: "sort",
+              label: "Sort",
+              options: [
+                { value: "", label: "Most used" },
+                { value: "tokens", label: "Most tokens" },
+                { value: "title", label: "A to Z" },
+              ],
+            }}
           />
         </Suspense>
         {shown.length === 0 ? (
@@ -108,11 +178,26 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
         ) : (
           <div className="grid gap-default rx-cards auto-rows-fr">
             {shown.map((s) => (
-              <SkillCard key={s.id} skill={s} jobs={snap.jobs} sample={snap.sample} />
+              <SkillCard
+                key={s.id}
+                skill={s}
+                jobs={snap.jobs}
+                sample={snap.sample}
+              />
             ))}
           </div>
         )}
-        <Pager page={page} pages={pages} href={qs} total={list.length} shown={[(page - 1) * PER_PAGE + 1, (page - 1) * PER_PAGE + shown.length]} noun="skills" />
+        <Pager
+          page={page}
+          pages={pages}
+          href={qs}
+          total={list.length}
+          shown={[
+            (page - 1) * PER_PAGE + 1,
+            (page - 1) * PER_PAGE + shown.length,
+          ]}
+          noun="skills"
+        />
       </section>
     </>
   );

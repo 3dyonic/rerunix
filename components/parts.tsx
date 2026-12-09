@@ -2,7 +2,7 @@
  * Small parts the screens share, composed only from the design system's components and tokens.
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ArrowLeft, CircleAlert, CircleCheck, CircleDashed, Clock, FlaskConical, RefreshCw } from "lucide-react";
 import { Badge } from "@ds/badge";
 import { cn } from "@/design-system/src/lib/utils";
@@ -226,5 +226,20 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
     <Link href={href} className="rx-link underline underline-offset-4">
       {children}
     </Link>
+  );
+}
+
+/** A skill name that breaks only after its hyphens: "dlead-critique-notes" never splits mid-word. */
+export function SkillName({ name }: { name: string }) {
+  const parts = name.split(/(?<=-)/);
+  return (
+    <span className="rx-name">
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 && <wbr />}
+        </Fragment>
+      ))}
+    </span>
   );
 }

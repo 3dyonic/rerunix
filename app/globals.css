@@ -98,13 +98,19 @@
 
 /* A card's status badge floats in its top-right corner, half the card padding from the edges.
    The source line wraps around it, so long source names show in full.
-   Below it sits gap-default (16px) before the title: the bottom margin adds what the column gap (map-x1) leaves. */
+   The row it sits in (badge and source line) ends gap-default (16px) above the title: see rx-card-top. */
 @utility rx-corner-float {
   float: right;
   display: flex;
   position: relative;
-  margin: calc(var(--space-inset-container) / -2) calc(var(--space-inset-container) / -2)
-    calc(var(--space-gap-default) - var(--component-spacing-map-x1)) var(--space-gap-tight);
+  margin: calc(var(--space-inset-container) / -2) calc(var(--space-inset-container) / -2) 0 var(--space-gap-tight);
+}
+
+/* The card's top row: 16px (gap-default) from its lowest part, badge or source line, to the title.
+   The margin adds what the column gap (map-x1) leaves, so the row's own box ends where its content ends. */
+@utility rx-card-top {
+  display: flow-root;
+  margin-bottom: calc(var(--space-gap-default) - var(--component-spacing-map-x1));
 }
 
 /* Clickable cards: the title link covers the card; buttons and other links sit above it. */
@@ -114,3 +120,6 @@
   &:hover { border-color: var(--color-border-strong); }
   &:has(a:focus-visible) { border-color: var(--color-border-focus); }
 }
+
+/* Skill names break after a hyphen (<wbr> from SkillName); a single part that still does not fit breaks anywhere. */
+@utility rx-name { overflow-wrap: anywhere; }

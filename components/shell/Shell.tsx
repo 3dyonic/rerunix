@@ -50,7 +50,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           )}
           {top && (
             <Button asChild>
-              <Link href={`/jobs/${top.id}/run`}>
+              <Link href="/skills?pick=test&jobs=some">
                 <FlaskConical aria-hidden /> Test skill
               </Link>
             </Button>

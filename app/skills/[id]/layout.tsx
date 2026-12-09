@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { SkillMark, StateBadge, Uses } from "@/components/parts";
+import { SkillMark, SkillName, StateBadge, Uses } from "@/components/parts";
 import { SubNav } from "@/components/common/SubNav";
 import { getSnapshot } from "@/lib/server";
 import { plural, tokensK } from "@/lib/format";
@@ -24,7 +24,9 @@ export default async function SkillLayout({ params, children }: { params: Promis
         <div className="flex items-start gap-default">
           <SkillMark name={skill.name} size="large" />
           <div className="flex flex-col gap-map-x1 min-w-0 flex-1">
-            <h1 className="text-display">{skill.name}</h1>
+            <h1 className="text-display">
+              <SkillName name={skill.name} />
+            </h1>
             <p className="text-caption rx-muted">
               {originLabel(skill)} · {skill.path}
               {skill.addedAt ? ` · added ${skill.addedAt}` : ""} · {tokensK(skill.tokens)} each load

@@ -58,6 +58,33 @@ async function shoot(label, port, routes, cookie) {
   await ctx.close();
 }
 
+// Yonatan's rule: 16px from the card's top row to its title. The row is the status badge (the pill itself)
+// and the source line; whichever ends lower sets the 16px. The row's own box must end there too.
+async function checkBadgeGap(port, cookie) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  if (cookie) await ctx.addCookies([{ name: "rerunix-mode", value: cookie, url: `http://localhost:${port}` }]);
+  const page = await ctx.newPage();
+  for (const r of ["/jobs", "/skills"]) {
+    await page.goto(`http://localhost:${port}${r}`, { waitUntil: "networkidle" });
+    const gaps = await page.evaluate(() =>
+      [...document.querySelectorAll("article")].flatMap((a) => {
+        const pill = a.querySelector(".rx-corner-float > *");
+        const title = a.querySelector("h3");
+        const caption = a.querySelector(".rx-corner-float + p");
+        const row = a.querySelector(".rx-card-top");
+        if (!pill || !title || !row) return [];
+        const low = Math.max(pill.getBoundingClientRect().bottom, caption?.textContent ? caption.getBoundingClientRect().bottom : 0);
+        const t = title.getBoundingClientRect().top;
+        return [Math.round(t - low), Math.round(t - row.getBoundingClientRect().bottom)];
+      }),
+    );
+    const bad = gaps.filter((g) => g !== 16);
+    if (!gaps.length || bad.length) failures.push(`badge gap ${cookie ?? "real"} ${r}: ${JSON.stringify(gaps)}`);
+    console.log(`${bad.length || !gaps.length ? "✗" : "✓"} badge to title is 16px on ${gaps.length / 2} cards, from the row and its lowest part (${cookie ?? "real"} ${r})`);
+  }
+  await ctx.close();
+}
+
 const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-empty-"));
 const real = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-real-"));
 fs.cpSync(path.join(root, "test/fixtures/repo"), real, { recursive: true, filter: (s) => !s.includes(".rerunix") });
@@ -67,6 +94,7 @@ let ui = await serve(empty, base);
 try {
   await shoot("empty", base, EMPTY);
   await shoot("sample", base, SAMPLE, "sample");
+  await checkBadgeGap(base, "sample");
 } finally {
   ui.kill("SIGTERM");
 }
@@ -75,6 +103,7 @@ await new Promise((r) => scan.on("exit", r));
 ui = await serve(real, base + 60);
 try {
   await shoot("real", base + 60, REAL);
+  await checkBadgeGap(base + 60);
 } finally {
   ui.kill("SIGTERM");
 }

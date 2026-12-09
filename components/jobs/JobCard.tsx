@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BarChart3, Check, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StateBadge } from "@/components/parts";
+import { SkillName, StateBadge } from "@/components/parts";
 import { cn } from "@/design-system/src/lib/utils";
 import { plural } from "@/lib/format";
 import type { Job, Skill } from "@/src/api/schema";
@@ -32,7 +32,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   return (
     <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1">
-        <div className="flow-root">
+        <div className="rx-card-top">
           <span className="rx-corner-float">
             <StateBadge state={job.state} count={job.state === "needs-rating" ? job.pendingRatings : undefined} />
           </span>
@@ -54,8 +54,8 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
             const r = sideLabel(job, c.skillId);
             return (
               <li key={c.skillId} className="flex items-start justify-between gap-tight">
-                <Link href={`/skills/${c.skillId}`} className="relative text-data font-data break-all hover:underline underline-offset-4">
-                  {sk?.name ?? c.skillId}
+                <Link href={`/skills/${c.skillId}`} className="relative text-data font-data hover:underline underline-offset-4">
+                  <SkillName name={sk?.name ?? c.skillId} />
                 </Link>
                 {ran && (
                   <span className={cn("text-label flex items-center gap-map-x1 whitespace-nowrap", r.best ? "rx-success" : "rx-fg")}>
