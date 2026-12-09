@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Badge } from "@ds/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
+import Link from "next/link";
+import { Check, Dot, Hash, Pencil } from "lucide-react";
 import { Section } from "@/components/parts";
 import { NotYet } from "@/components/common/NotYet";
 import { getSnapshot } from "@/lib/server";
@@ -26,60 +27,59 @@ export default async function Promises({ params }: { params: Promise<{ id: strin
     <>
       <Section
         title={`${scripts.length} of ${p.items.length} promises are tested by scripts. You rate the other ${rated.length}.`}
-        note="Rerunix read the promises in this SKILL.md. Each one that fits a test kind became a script test. The rest became your rating list. No model writes a test or a verdict."
+        note="Rerunix reads the promises in this SKILL.md. Each one that fits a test type becomes a script test. The rest become your rating list. Nobody writes a rubric."
+        art="skill-page"
       >
-        <h3 className="text-label">Scripts decide · {scripts.length} tests</h3>
-        <p className="text-caption rx-muted">Each test passed a correct sample, failed a broken one, and gave the same answer twice.</p>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Line in SKILL.md</TableHead>
-              <TableHead>Test kind</TableHead>
-              <TableHead>What the script checks</TableHead>
-              <TableHead>Proof</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        {null}
+      </Section>
+      <div className="flex flex-col gap-default">
+        <Section
+          title={`Tested by scripts · ${scripts.length}`}
+          note={<span className="text-caption">Each test passed a correct sample, failed a broken one, and gave the same answer twice.</span>}
+        >
+          <ul className="flex flex-col">
             {scripts.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell className="text-body py-map-x2 align-top">
-                  “{s.text}”<span className="block text-caption rx-muted">{s.section}</span>
-                </TableCell>
-                <TableCell className="py-map-x2 align-top">
-                  <Badge tone="neutral">{s.kind}</Badge>
-                </TableCell>
-                <TableCell className="text-body py-map-x2 align-top">{s.checks}</TableCell>
-                <TableCell className="text-caption py-map-x2 align-top">{s.proof}</TableCell>
-              </TableRow>
+              <li key={s.id} className="flex flex-col gap-tight border-t rx-line py-map-x3" title={`${s.checks} ${s.proof}`}>
+                <span className="text-body">“{s.text}”</span>
+                <span className="flex flex-wrap gap-tight">
+                  <Badge tone="neutral">
+                    <Hash aria-hidden /> {s.kind}
+                  </Badge>
+                  <Badge tone="success">
+                    <Check aria-hidden /> Proven
+                  </Badge>
+                </span>
+              </li>
             ))}
-          </TableBody>
-        </Table>
-      </Section>
-      <Section title={`You rate · ${rated.length} lines`} note="No script can judge these. They show on the rating screen, next to the shared question “Did this get the job done?”.">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Line in SKILL.md</TableHead>
-              <TableHead>Why a script can&apos;t</TableHead>
-              <TableHead>What you&apos;ll be asked</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+          </ul>
+        </Section>
+        <Section
+          title={`Rated by you · ${rated.length}`}
+          note={<span className="text-caption">No script can judge these. You mark each one Met, Partly or Not met, for the skill and for no skill.</span>}
+        >
+          <ul className="flex flex-col">
             {rated.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell className="text-body py-map-x2 align-top">
-                  “{s.text}”<span className="block text-caption rx-muted">{s.section}</span>
-                </TableCell>
-                <TableCell className="text-body py-map-x2 align-top">{s.whyNotScript}</TableCell>
-                <TableCell className="text-body py-map-x2 align-top">“{s.question}”</TableCell>
-              </TableRow>
+              <li key={s.id} className="flex flex-col gap-tight border-t rx-line py-map-x3" title={s.whyNotScript}>
+                <span className="text-body">“{s.text}”</span>
+                <span className="flex flex-wrap gap-tight">
+                  <Badge tone="neutral">
+                    <Pencil aria-hidden /> Your rating
+                  </Badge>
+                  <Badge tone="neutral">
+                    <Dot aria-hidden /> Criterion
+                  </Badge>
+                </span>
+              </li>
             ))}
-          </TableBody>
-        </Table>
-        <p className="text-caption rx-muted font-data">
-          Checks hash {p.checksHash} · frozen before any run · SKILL.md version {p.skillVersion}
-        </p>
-      </Section>
+          </ul>
+        </Section>
+      </div>
+      <p className="flex flex-wrap items-center gap-default text-data font-data rx-muted">
+        Checks hash {p.checksHash} · frozen before any run · SKILL.md version {p.skillVersion}
+        <Link href={`/tests/${id}`} className="text-label font-sans rx-fg">
+          See the tests
+        </Link>
+      </p>
     </>
   );
 }

@@ -272,12 +272,6 @@
        "verb": "uses",
        "subject": "default",
        "text": "Every button, at touch size: many readers are on phones."
-      },
-      {
-       "used": false,
-       "verb": "does not use",
-       "subject": "compact",
-       "text": "Many readers are on phones: no compact controls."
       }
      ],
      "also": {
@@ -291,9 +285,47 @@
     {
      "kind": "change",
      "title": "If it changed",
+     "count": 1,
+     "caption": "Button decision would reopen",
+     "text": "and 1 answer that follow from it: Those and pressed."
+    }
+   ]
+  },
+  "button/scenarios.q1": {
+   "anchor": "why-scenarios-q1",
+   "question": "Where do people use it?",
+   "key": "scenarios.q1",
+   "steps": [
+    {
+     "kind": "answer",
+     "title": "The answer",
+     "answer": "At a desk",
+     "why": "At a desk, next to the editor."
+    },
+    {
+     "kind": "decided",
+     "title": "So Button",
+     "lines": [
+      {
+       "used": true,
+       "verb": "uses",
+       "subject": "compact",
+       "text": "The one action on a card in a grid, such as Test: it repeats on every card, so it stays smaller than the page's main action."
+      }
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Field: responsive"
+      ]
+     }
+    },
+    {
+     "kind": "change",
+     "title": "If it changed",
      "count": 2,
      "caption": "Button decisions would reopen",
-     "text": "and 1 answer that follow from it: Those and pressed."
+     "text": "and 4 answers that follow from it: Light and dark, Compact, for a pointer, Two, and 1 more."
     }
    ]
   },

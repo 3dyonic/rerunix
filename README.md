@@ -46,7 +46,7 @@ Its tools: `list_sources`, `list_skills`, `get_skill`, `list_jobs`, `get_job`, `
 
 - It reads `SKILL.md` files under your repo (and any folders you add on the Sources screen). It skips `node_modules`, `.git` and build folders.
 - It writes only `.rerunix/` in your repo: `scan.json` and `config.json`. Add `.rerunix/` to your `.gitignore` if you don't want to commit it.
-- It sends nothing anywhere. No telemetry, no network calls. Next.js telemetry is turned off.
+- It sends nothing anywhere. No telemetry, no network calls.
 
 ## Data on screen
 
@@ -58,20 +58,7 @@ Its tools: `list_sources`, `list_skills`, `get_skill`, `list_jobs`, `get_job`, `
 
 ## Working on Rerunix
 
-```sh
-npm ci
-npm run tokens      # builds design tokens with open-ds
-npm run dev         # app on http://localhost:6060
-npm test            # scan, data and API contract tests
-npm run check:ui    # open-ds check: screens use only the design system
-npm run build && npm run pack:check   # installs the tarball and checks every command
-npm run screens     # screenshots every screen in every mode, fails on errors
-```
-
-- `app/` screens and the local API (`app/api`), Next.js App Router
-- `cli/` the `rerunix` command, `src/core` scan and config, `src/mcp` MCP tools, `src/api/schema.ts` the shared contract
-- `design-system/` an Open DS 0.4.2 project with its own scheme, `rerunix` (content-first plus an overlay). `npm run design-system` rebuilds it from scratch.
-- `mock/` the labelled sample data
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

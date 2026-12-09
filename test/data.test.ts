@@ -15,8 +15,9 @@ describe("data modes", () => {
     expect(s.skills).toHaveLength(0);
   });
 
-  it("actions are refused outside sample mode", () => {
-    expect(ratePair("real", "fix-error-messages", "pair-1", "x", "skill", "met")).toMatchObject({ ok: false, status: 501 });
+  it("rating is refused before a scan, and needs a recorded pair on a real repo", () => {
+    expect(ratePair("empty", "fix-error-messages", "pair-1", "x", "skill", "met")).toMatchObject({ ok: false, status: 501 });
+    expect(ratePair("real", "no-such-job", "pair-1", "x", "skill", "met")).toMatchObject({ ok: false, status: 404 });
   });
 });
 

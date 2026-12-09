@@ -41,6 +41,10 @@ export const Skill = z.object({
   /** Set when the front matter could not be read. */
   problem: z.string().optional(),
   addedAt: z.string().optional(),
+  /** Where the skill came from: a pack, plugin or repo. "how" says which rule found it. */
+  origin: z
+    .object({ label: z.string(), url: z.string().optional(), path: z.string().optional(), how: z.enum(["manifest", "plugin", "submodule", "front-matter", "parent", "folder", "author", "prefix", "none"]) })
+    .optional(),
 });
 export type Skill = z.infer<typeof Skill>;
 
@@ -140,6 +144,8 @@ export const RatingPair = z.object({
   /** criterion id -> { skill, none } */
   answers: z.record(z.string(), z.object({ skill: RatingValue.optional(), none: RatingValue.optional() })),
   done: z.boolean(),
+  /** How each side ran, as Claude reported it to record_pair. The no-skill side must run without the skill. */
+  run: z.object({ withSkill: z.string(), noSkill: z.string(), noSkillLoaded: z.literal(false) }).optional(),
 });
 export type RatingPair = z.infer<typeof RatingPair>;
 
@@ -380,7 +386,7 @@ export const Overview = z.object({
   lastScan: z.string().nullable(),
   counts: z.object({ jobs: z.number().int(), skills: z.number().int(), shared: z.number().int(), proven: z.number().int() }),
   tokens: z.number().int(),
-  makers: z.array(z.object({ maker: z.string(), count: z.number().int() })),
+  sources: z.array(z.object({ label: z.string(), count: z.number().int() })),
 });
 export type Overview = z.infer<typeof Overview>;
 

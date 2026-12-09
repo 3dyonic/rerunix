@@ -34,7 +34,7 @@ export default async function HeldByScript({ params }: { params: Promise<{ id: s
           <p className="text-label">New file</p>
           <p className="text-data font-data rx-success">+ {h.file}</p>
           <p className="text-label">SKILL.md, line {focus.n}</p>
-          <pre className="rx-sunken rx-radius p-default text-data font-data whitespace-pre-wrap">
+          <pre className="rx-sunken rx-radius-box p-default text-data font-data whitespace-pre-wrap">
             <span className="rx-danger">− {h.before}</span>
             {"\n"}
             <span className="rx-success">+ {h.after}</span>

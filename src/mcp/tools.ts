@@ -4,15 +4,32 @@
  */
 import { z } from "zod";
 import type { DataMode } from "../api/schema";
-import { findJob, findLoop, findSkill, jobsForSkill, overview, snapshot } from "../core/data";
+import { recordPair } from "../core/loops";
+import { repoRoot } from "../core/paths";
+import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
-  { name: "list_skills", description: "Every skill found, with its maker, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
+  { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared.", input: {} },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output) and impact grades. Empty until runs exist.", input: {} },
+  {
+    name: "record_pair",
+    description:
+      "Saves one with-and-without run of a job so the person can rate it in the Rerunix app. Call it once per file, after running the job twice: once following the skill, once in a fresh subagent with no skill loaded. The only tool that writes, and only to .rerunix/loops/.",
+    input: {
+      job: z.string().describe("The job id, from list_jobs"),
+      skill: z.string().describe("The skill id, from get_job"),
+      file: z.string().describe("The repo file the job ran on"),
+      withSkill: z.array(z.object({ key: z.string(), text: z.string() })).describe("The output with the skill, as short items: a key such as a message id or line, and its text"),
+      noSkill: z.array(z.object({ key: z.string(), text: z.string() })).describe("The output with no skill, same keys where they match"),
+      withSkillRun: z.string().describe("How the skill side ran, such as: fresh subagent, read SKILL.md first"),
+      noSkillRun: z.string().describe("How the no-skill side ran, such as: fresh subagent, told not to open any SKILL.md"),
+      noSkillLoaded: z.literal(false).describe("Must be false: the no-skill side never saw the skill"),
+    },
+  },
 ] as const;
 
 export type ToolName = (typeof MCP_TOOLS)[number]["name"];
@@ -36,7 +53,7 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       return wrap(
         s.skills
           .filter((k) => !args.source || k.sourceId === args.source)
-          .map(({ id, name, maker, sourceId, path, purpose, state, jobIds, problem }) => ({ id, name, maker, sourceId, path, purpose, state, jobIds, ...(problem ? { problem } : {}) })),
+          .map((sk) => ({ ...sk, source: originLabel(sk) })).map(({ id, name, source, sourceId, path, purpose, state, jobIds, problem }) => ({ id, name, source, sourceId, path, purpose, state, jobIds, ...(problem ? { problem } : {}) })),
       );
     case "get_skill": {
       const id = String(args.id ?? "");
@@ -56,6 +73,21 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       const job = findJob(s, id);
       if (!job) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
       return wrap({ job, ratingLoop: findLoop(s, id) });
+    }
+    case "record_pair": {
+      if (s.mode !== "real") return wrap({ saved: false, reason: s.sample ? "Sample data is on. Turn it off to record real runs." : "Scan the repo first: npx rerunix scan" });
+      const job = findJob(s, String(args.job));
+      const skill = findSkill(s, String(args.skill));
+      if (!job || !skill) return wrap({ saved: false, reason: `No ${job ? "skill" : "job"} with that id. Use list_jobs and get_job.` });
+      if (!job.claims.some((c) => c.skillId === skill.id)) return wrap({ saved: false, reason: `${skill.name} does not claim ${job.title}.` });
+      if (args.noSkillLoaded !== false) return wrap({ saved: false, reason: "The no-skill side must run without the skill, so the comparison is real." });
+      const pair = recordPair(root ?? repoRoot(), {
+        jobId: job.id, jobTitle: job.title, skill, file: String(args.file),
+        withSkill: args.withSkill as { key: string; text: string }[],
+        noSkill: args.noSkill as { key: string; text: string }[],
+        run: { withSkill: String(args.withSkillRun), noSkill: String(args.noSkillRun) },
+      });
+      return wrap({ saved: true, pair: pair.id, lines: pair.criteria.length, open: `Open the job in the Rerunix app to rate it: /jobs/${job.id}` });
     }
     case "get_results":
       return wrap({ overview: overview(s), testRuns: s.testRuns, impact: s.impact });

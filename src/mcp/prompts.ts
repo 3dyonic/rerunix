@@ -1,0 +1,86 @@
+/**
+ * The local MCP server's prompts. Claude Code shows each one as /mcp__rerunix__<name>.
+ * Each prompt only asks Claude to use the read tools in tools.ts, so it works on any scan.
+ */
+import { z } from "zod";
+
+export interface McpPrompt {
+  name: string;
+  title: string;
+  description: string;
+  /** The argument it takes, if any, with the words shown to the person. */
+  arg?: { name: "job" | "skill"; description: string };
+  text: (args: Record<string, string | undefined>) => string;
+}
+
+const SAMPLE_NOTE = "If an answer says it is sample data, tell me so first.";
+
+export const MCP_PROMPTS: McpPrompt[] = [
+  {
+    name: "rate_job",
+    title: "Run a job with and without its skill, then rate it",
+    description: "Your Claude runs the job on a file twice, with the skill and with no skill, and saves both for you to rate in the app.",
+    arg: { name: "job", description: "A job id, such as fix-error-messages" },
+    text: ({ job }) =>
+      [
+        `Run the job "${job}" with and without each skill that claims it, so I can rate the outputs in Rerunix.`,
+        `1. Use the rerunix tool get_job for "${job}" to see the skills that claim it. Pick one or two real files in this repo where the job applies.`,
+        "2. For each skill and file, start a fresh subagent that first reads that skill's SKILL.md and follows it to do the job on the file. Do not change the file; return the output as short items (a key and its text).",
+        "3. Start a second fresh subagent with the same job and file but no skill: tell it not to open any SKILL.md or use any skill. Same output shape, same keys where they match.",
+        "4. Call the rerunix tool record_pair once per skill and file with both outputs, how each side ran, and noSkillLoaded false.",
+        "5. Tell me how many pairs are waiting, and that I can rate them on the job page in the Rerunix app.",
+        "Never write a rating or a verdict yourself: the person rates.",
+      ].join("\n"),
+  },
+  {
+    name: "skills_for_job",
+    title: "Which skills do this job?",
+    description: "Finds the skills in this repo that say they do a job, with the line in each SKILL.md that says so.",
+    arg: { name: "job", description: "A job id or plain words, such as fix-error-messages" },
+    text: ({ job }) =>
+      `Use the rerunix tools list_jobs and get_job to find the job closest to "${job}". List every skill that claims it, with the SKILL.md line that says so and whether a test run has proved it. ${SAMPLE_NOTE}`,
+  },
+  {
+    name: "compare_skills",
+    title: "Compare the skills for a job",
+    description: "Puts the skills that claim one job side by side: what each promises, its state and any test results.",
+    arg: { name: "job", description: "A job id or plain words, such as write-tests" },
+    text: ({ job }) =>
+      `Use the rerunix tools get_job and get_skill to compare the skills that claim the job "${job}". For each skill give its promise lines, its state and any test result, then say which one has the most evidence. Do not guess a winner where there are no results; say "not tested yet". ${SAMPLE_NOTE}`,
+  },
+  {
+    name: "explain_skill",
+    title: "What does this skill promise?",
+    description: "Reads one skill: its purpose, the jobs it claims and the lines that make each promise.",
+    arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
+    text: ({ skill }) =>
+      `Use the rerunix tool get_skill for "${skill}" and explain in plain words what it says it does, which jobs it claims, and the exact lines behind each claim. ${SAMPLE_NOTE}`,
+  },
+  {
+    name: "skill_sources",
+    title: "Where do my skills come from?",
+    description: "Groups the skills in this repo by where they came from, with a count for each source.",
+    text: () =>
+      `Use the rerunix tools list_sources and list_skills to group my skills by where they came from. Give each source with its skill count, biggest first. ${SAMPLE_NOTE}`,
+  },
+  {
+    name: "untestable_skills",
+    title: "Which skills can't be tested yet?",
+    description: "Finds skills that name no job or whose front matter can't be read, so nothing can test them yet.",
+    text: () =>
+      `Use the rerunix tool list_skills to find skills with no jobs or with a problem reading them. List each with its path and what to fix in its SKILL.md. ${SAMPLE_NOTE}`,
+  },
+  {
+    name: "shared_jobs",
+    title: "Which jobs do several skills claim?",
+    description: "Lists the jobs that two or more skills say they do, the places where skills overlap.",
+    text: () =>
+      `Use the rerunix tool list_jobs to find the jobs two or more skills claim. List each job with the skills that claim it, most skills first. ${SAMPLE_NOTE}`,
+  },
+];
+
+/** The slash command Claude Code shows for a prompt. */
+export const slashCommand = (p: McpPrompt) => `/mcp__rerunix__${p.name}`;
+
+/** The zod shape the MCP server registers for a prompt's argument. */
+export const promptArgs = (p: McpPrompt) => (p.arg ? { [p.arg.name]: z.string().describe(p.arg.description) } : undefined);

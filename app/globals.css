@@ -1,11 +1,12 @@
 /* The Rerunix scheme, built by open-ds 0.4.2 into design-system/ (npm run tokens). */
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "../design-system/src/styles/index.css";
+/* The storybook brand: token overrides on the scheme, each with its reason. */
+@import "../brand/storybook.css";
 
 @source "../app";
 @source "../components";
+
 
 /* Dark mode follows the system; the scheme's .dark mode carries the values. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -37,6 +38,18 @@
 @utility rx-line-selected { border-color: var(--color-border-selected); }
 @utility rx-radius { border-radius: var(--radius-surface); }
 @utility rx-radius-control { border-radius: var(--radius-control); }
+/* Sidebar group headings ("Sources", "More"): a small muted label in the body font, so they never
+   read like the nav items under them. */
+@utility rx-group-label {
+  font-family: var(--type-caption-font-family);
+  font-size: var(--type-caption-font-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+@utility rx-radius-box { border-radius: var(--sb-radius-box); }
 @utility rx-row { min-height: var(--size-row); }
 @utility rx-control { min-height: var(--size-control-default); }
 @utility rx-hue-1 { background-color: var(--color-category-1-subtle); color: var(--color-category-1); }
@@ -49,12 +62,193 @@
 @utility rx-measure { max-width: 65ch; }
 
 /* Layout measures. Content first sets no page widths, so these are the app's own, kept in one place. */
-@utility rx-app { grid-template-columns: 16rem minmax(0, 1fr); }
+@utility rx-app { grid-template-columns: 17.5rem minmax(0, 1fr); }
 @utility rx-page { max-width: 80rem; }
 @utility rx-narrow { max-width: 48rem; }
 @utility rx-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
-@utility rx-stats { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+@utility rx-stats { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 @utility rx-num { width: 12ch; }
-@utility rx-art { width: 20rem; }
+/* Pixel art: each file pixel is exactly 2 CSS pixels (4 on a retina screen), never smoothed.
+   On a narrow screen it halves to 1 CSS pixel, still a whole number. */
+@utility rx-art { width: 20rem; height: 11.25rem; image-rendering: pixelated; max-width: none; }
+@utility rx-art-wide { width: 30rem; height: 16.875rem; image-rendering: pixelated; max-width: none; }
+@media (max-width: 40rem) {
+  .rx-art { width: 10rem; height: 5.625rem; }
+  .rx-art-wide { width: 15rem; height: 8.4375rem; }
+}
 @utility rx-lines { grid-template-columns: 4ch minmax(0, 1fr) auto; }
 @utility rx-ladder { grid-template-columns: 8rem minmax(0, 1fr) auto; }
+
+/* Category ink: the "# Category" tag and the rule under a card's head take the category's hue. */
+@utility rx-ink-1 { color: var(--color-category-1); border-color: var(--color-category-1-subtle); }
+@utility rx-ink-2 { color: var(--color-category-2); border-color: var(--color-category-2-subtle); }
+@utility rx-ink-3 { color: var(--color-category-3); border-color: var(--color-category-3-subtle); }
+@utility rx-ink-4 { color: var(--color-category-4); border-color: var(--color-category-4-subtle); }
+@utility rx-ink-5 { color: var(--color-category-5); border-color: var(--color-category-5-subtle); }
+@utility rx-dashed { border: var(--border-width-default) dashed var(--color-border-strong); }
+@utility rx-success-solid { background-color: var(--color-status-success); }
+
+/* Figma draws tables inside white cards with a plain header row, so the header takes the card's colour. */
+:root, .dark { --table-header-background: var(--color-surface-default); }
+@utility rx-info-solid { background-color: var(--color-status-info); }
+
+/* Filter selects (shadcn Select from the kit): sized to their text, long lists scroll. */
+[data-slot="select-trigger"].rx-select {
+  width: auto;
+  max-width: 22rem;
+  /* Storybook: small white pills, like the Figma filter chips. */
+  height: var(--sb-button-sm-height);
+  padding-inline: var(--sb-button-sm-padding-x);
+  font-size: var(--type-caption-font-size);
+  font-weight: var(--type-label-font-weight);
+  background-color: var(--color-surface-default);
+  border-color: transparent;
+  border-radius: var(--radius-control);
+}
+[data-slot="select-content"].rx-select-list {
+  width: auto;
+  min-width: var(--radix-select-trigger-width);
+  max-width: 28rem;
+  max-height: min(24rem, var(--radix-select-content-available-height));
+  overflow-y: auto;
+}
+
+/* Scan progress: rows rise in, bars grow, the art floats while the scan runs. */
+@keyframes rx-rise { from { opacity: 0; transform: translateY(0.25rem); } to { opacity: 1; transform: none; } }
+@keyframes rx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.375rem); } }
+@utility rx-rise { animation: rx-rise 240ms ease-out both; }
+@utility rx-float { animation: rx-float 2.4s ease-in-out infinite; }
+@utility rx-grow { transition: width 200ms ease-out; }
+@utility rx-scan-grid { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+@media (prefers-reduced-motion: reduce) {
+  .rx-rise, .rx-float { animation: none; }
+  .rx-grow { transition: none; }
+}
+[data-slot="dialog-content"].rx-scan-dialog { max-width: min(60rem, calc(100% - 2rem)); padding: 0; border: 0; }
+
+/* A card's status badge floats in its top-right corner, half the card padding from the edges.
+   The source line wraps around it, so long source names show in full.
+   The row it sits in (badge and source line) ends gap-default above the title: see rx-card-top. */
+@utility rx-corner-float {
+  float: right;
+  display: flex;
+  position: relative;
+  margin: calc(var(--space-inset-container) / -2) calc(var(--space-inset-container) / -2) 0 var(--space-gap-tight);
+}
+
+/* The card's top row: gap-default from its lowest part, badge or source line, to the title.
+   The margin adds what the column gap (map-x1) leaves, so the row's own box ends where its content ends. */
+@utility rx-card-top {
+  display: flow-root;
+  margin-bottom: calc(var(--space-gap-default) - var(--component-spacing-map-x1));
+}
+
+/* Clickable cards: the title link covers the card; buttons and other links sit above it. */
+@utility rx-stretched { &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } }
+@utility rx-card-link {
+  transition: border-color 150ms ease-out;
+  &:hover { border-color: var(--color-border-strong); }
+  &:has(a:focus-visible) { border-color: var(--color-border-focus); }
+}
+
+/* Skill names break after a hyphen (<wbr> from SkillName); a single part that still does not fit breaks anywhere. */
+@utility rx-name { overflow-wrap: anywhere; }
+
+/* Storybook parts. Values come from brand/storybook.css and the scheme, never from screens. */
+@utility rx-card {
+  background-color: var(--color-surface-default);
+  border: var(--sb-card-border-width) solid var(--color-border-default);
+  border-radius: var(--radius-surface);
+}
+@utility rx-btn-sm {
+  --button-compact-height: var(--sb-button-sm-height);
+  --button-compact-padding-x: var(--sb-button-sm-padding-x);
+  --button-font-size: var(--type-caption-font-size);
+  --button-gap: var(--component-spacing-map-x1);
+}
+/* A soft box inside a card for the evidence (Figma "Evidence"): cream, rounded, no line. */
+@utility rx-well {
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--sb-radius-box);
+  padding: var(--space-gap-tight) var(--space-inset-cell-x);
+}
+@utility rx-tab-on { background-color: var(--color-action-primary); color: var(--color-text-on-action); }
+@utility rx-chapter { font: var(--sb-chapter-font); font-stretch: var(--sb-heading-stretch); color: var(--color-text-link); }
+@utility rx-serif { font-family: var(--type-heading-font-family); font-weight: var(--type-heading-font-weight); font-stretch: var(--sb-heading-stretch); letter-spacing: var(--sb-heading-tracking); }
+@utility rx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--component-spacing-map-x1);
+  border-radius: var(--radius-control);
+  padding: var(--component-spacing-map-x1) var(--space-gap-tight);
+}
+
+/* Loading placeholders (components/common/Bones.tsx): soft cobalt bones with a slow sheen,
+   sized to the text they stand for. Still when the reader asks for less motion. */
+@keyframes rx-sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@utility rx-bone {
+  display: block;
+  border-radius: 999em;
+  background-color: var(--sb-skeleton-base);
+  background-image: linear-gradient(90deg, var(--sb-skeleton-base) 25%, var(--sb-skeleton-shine) 50%, var(--sb-skeleton-base) 75%);
+  background-size: 200% 100%;
+  animation: rx-sheen var(--sb-skeleton-speed) ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility rx-bone-caption { height: calc(var(--type-caption-font-size) * 0.5); }
+@utility rx-bone-label { height: calc(var(--type-label-font-size) * 0.55); }
+@utility rx-bone-heading { height: calc(var(--type-heading-font-size) * 0.55); }
+@utility rx-bone-display { height: calc(var(--type-display-font-size) * 0.5); }
+@utility rx-bone-art { border-radius: var(--sb-radius-box); width: 20rem; height: 11.25rem; @media (width < 40rem) { width: 10rem; height: 5.625rem; } }
+@utility rx-bone-still { animation: none; background-image: none; }
+/* Art inside an empty state follows its container, not the window: half size until the
+   container has room to put the text beside it (EmptyState). */
+@utility rx-art-fit {
+  display: block;
+  & img { width: 10rem; height: 5.625rem; }
+  @container (width >= 36rem) { & img { width: 20rem; height: 11.25rem; } }
+}
+/* Rating stars (RatePair): small cobalt stars, outlined until chosen. */
+@utility rx-star {
+  display: inline-flex;
+  padding: var(--component-spacing-map-x1);
+  border-radius: var(--radius-control);
+  color: var(--color-text-link);
+  cursor: pointer;
+  &:focus-visible { outline: var(--component-spacing-map-hairline) solid var(--color-border-focus); }
+}
+@utility rx-star-icon { width: var(--size-icon); height: var(--size-icon); fill: transparent; }
+@utility rx-star-on { fill: currentColor; }
+@utility rx-star-word { min-width: 6ch; }
+
+/* The compare sheet (RatePair, Figma C + B): one grid with a tab that names the test,
+   then the rating band on a faint wash. Structure, not weight. */
+@utility rx-sheet {
+  background-color: var(--color-surface-default);
+  border: var(--sb-card-border-width) solid var(--color-border-default);
+  border-radius: 0 var(--sb-radius-box) var(--sb-radius-box) var(--sb-radius-box);
+  overflow: hidden;
+}
+@utility rx-sheet-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap-tight);
+  background-color: var(--color-surface-default);
+  border: var(--sb-card-border-width) solid var(--color-border-default);
+  border-bottom: 0;
+  border-radius: var(--sb-radius-box) var(--sb-radius-box) 0 0;
+  padding: var(--component-spacing-map-x2) var(--space-gap-default);
+  margin-bottom: calc(-1 * var(--sb-card-border-width));
+}
+@utility rx-sheet-band { background-color: var(--sb-compare-wash); }
+@utility rx-sheet-seam { height: var(--component-spacing-map-x2); background-color: var(--color-surface-canvas); }
+@utility rx-diff {
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-text-link) 35%, transparent);
+  text-underline-offset: 0.25em;
+}
+@utility rx-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 999em; background-color: var(--color-text-link); }
+@utility rx-dot-open { background-color: transparent; border: var(--sb-card-border-width) solid var(--color-border-strong); }

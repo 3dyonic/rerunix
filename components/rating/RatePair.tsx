@@ -1,45 +1,91 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
+import { Fragment, useRef, useState, useTransition } from "react";
+import { Star } from "lucide-react";
+import { Logo } from "@/components/shell/Logo";
+import { changedParts } from "@/lib/diff";
 import type { RatingPair, RatingValue } from "@/src/api/schema";
 import { cn } from "@/design-system/src/lib/utils";
 
-const OPTIONS: { value: RatingValue; label: string }[] = [
-  { value: "met", label: "Met" },
-  { value: "partly", label: "Partly" },
+/** Stars, from Yonatan (Dec 9): 1 = Not met (0), 2 = Partly (0.5), 3 = Met (1). The words stay as labels. */
+const STARS: { value: RatingValue; label: string }[] = [
   { value: "not-met", label: "Not met" },
+  { value: "partly", label: "Partly" },
+  { value: "met", label: "Met" },
 ];
 
-/** One criterion, one side: Met, Partly or Not met, as a group of toggle buttons. */
+/** One line, one side: three small cobalt stars. The filled stars are your answer; click again to change it. */
 function Choice({ value, onChange, label }: { value?: RatingValue; onChange: (v: RatingValue) => void; label: string }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const chosen = STARS.findIndex((s) => s.value === value);
+  const lit = hover ?? chosen;
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-map-x1">
-      {OPTIONS.map((o) => (
-        <Button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-         
-          variant={value === o.value ? "primary" : "secondary"}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </Button>
-      ))}
+    <div role="radiogroup" aria-label={label} className="flex items-center gap-tight" onMouseLeave={() => setHover(null)}>
+      <span className="flex items-center">
+        {STARS.map((o, i) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            aria-label={o.label}
+            title={o.label}
+            onMouseEnter={() => setHover(i)}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
+            onClick={() => onChange(o.value)}
+            className="rx-star"
+          >
+            <Star aria-hidden className={cn("rx-star-icon", i <= lit && "rx-star-on")} />
+          </button>
+        ))}
+      </span>
+      <span className="text-caption rx-muted rx-star-word whitespace-nowrap">{lit >= 0 ? STARS[lit].label : ""}</span>
     </div>
   );
 }
 
-export function RatePair({ pair, skillName, nextHref }: { pair: RatingPair; skillName: string; nextHref: string }) {
+/** One output line, with the words the other side doesn't have underlined in cobalt. */
+function Marked({ text, other }: { text: string; other?: string }) {
+  if (other === undefined) return <>{text}</>;
+  return (
+    <>
+      {changedParts(text, other).map((p, i) =>
+        p.changed ? (
+          <span key={i} className="rx-diff">
+            {p.text}
+          </span>
+        ) : (
+          <Fragment key={i}>{p.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+const GRID = "grid md:grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)]";
+const BAND = "grid md:grid-cols-[minmax(0,1fr)_11rem_11rem] items-center gap-x-default";
+
+/**
+ * The compare sheet (Yonatan, Dec 9: "love c on compare, b on rating"). One grid under a tab
+ * that names the test: key, what the skill wrote, what no skill wrote, read across. Under it,
+ * the rating band. It sits open on the page: every tap is saved, and the pair saves itself
+ * once both sides of every line are rated.
+ */
+export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: string }) {
   const router = useRouter();
   const [answers, setAnswers] = useState(pair.answers);
+  // The latest answers, so fast taps never read a stale copy.
+  const latest = useRef(pair.answers);
+  // Saves run one after another, so the server never mixes up two taps.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [, start] = useTransition();
   const rated = pair.criteria.filter((c) => answers[c.id]?.skill && answers[c.id]?.none).length;
   const total = pair.criteria.length;
+  const noSkill = new Map(pair.noSkill.map((r) => [r.key, r.text]));
+  const keys = [...pair.withSkill.map((r) => r.key), ...pair.noSkill.map((r) => r.key).filter((k) => !pair.withSkill.some((w) => w.key === k))];
+  const withSkill = new Map(pair.withSkill.map((r) => [r.key, r.text]));
 
   const post = (body: object) =>
     fetch(`/api/jobs/${pair.jobId}/ratings`, {
@@ -49,80 +95,101 @@ export function RatePair({ pair, skillName, nextHref }: { pair: RatingPair; skil
     });
 
   const rate = (criterionId: string, side: "skill" | "none", value: RatingValue) => {
-    setAnswers((a) => ({ ...a, [criterionId]: { ...a[criterionId], [side]: value } }));
-    void post({ action: "rate", criterionId, side, value }).then((r) => {
+    const next = { ...latest.current, [criterionId]: { ...latest.current[criterionId], [side]: value } };
+    latest.current = next;
+    setAnswers(next);
+    const complete = pair.criteria.every((c) => next[c.id]?.skill && next[c.id]?.none);
+    queue.current = queue.current.then(async () => {
+      const r = await post({ action: "rate", criterionId, side, value });
       if (!r.ok) setError("That rating wasn't saved. Try again.");
+      else if (complete) finish();
     });
   };
 
-  const finish = () =>
+  function finish() {
     start(async () => {
       const r = await post({ action: "finish" });
       if (!r.ok) {
         setError(((await r.json()) as { message?: string }).message ?? "Couldn't finish this pair.");
         return;
       }
-      router.push(nextHref);
       router.refresh();
     });
+  }
 
   return (
-    <div className="flex flex-col gap-group">
-      <div className="grid gap-default md:grid-cols-2">
-        {[
-          { title: skillName, rows: pair.withSkill },
-          { title: "No skill", rows: pair.noSkill },
-        ].map((side) => (
-          <section key={side.title} className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
-            <h2 className="text-heading">{side.title}</h2>
-            <dl className="flex flex-col gap-tight">
-              {side.rows.map((r) => (
-                <div key={r.key} className="flex flex-col gap-map-x1 border-b rx-line pb-map-x2">
-                  <dt className="text-data font-data rx-muted">{r.key}</dt>
-                  <dd className="text-body">{r.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
-      <section className="flex flex-col gap-default">
-        <h2 className="text-heading">Rate each line for both versions</h2>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Promise</TableHead>
-              <TableHead>{skillName}</TableHead>
-              <TableHead>No skill</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pair.criteria.map((c) => (
-              <TableRow key={c.id}>
-                <TableCell className="text-body py-map-x2">“{c.text}”</TableCell>
-                <TableCell className="py-map-x2">
-                  <Choice label={`${c.text}: ${skillName}`} value={answers[c.id]?.skill} onChange={(v) => rate(c.id, "skill", v)} />
-                </TableCell>
-                <TableCell className="py-map-x2">
-                  <Choice label={`${c.text}: no skill`} value={answers[c.id]?.none} onChange={(v) => rate(c.id, "none", v)} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <p className={cn("text-caption", rated === total ? "rx-success" : "rx-muted")}>
-          {rated} of {total} rated · Met 1, Partly 0.5, Not met 0
-        </p>
-        {error && (
-          <p role="alert" className="text-body rx-danger">
-            {error}
+    <div className="flex flex-col">
+      <p className="rx-sheet-tab self-start">
+        <Logo size="small" />
+        <span className="text-label">Skill vs no skill</span>
+        <span className="text-caption rx-muted">
+          · Pair {pair.index} of {pair.of} · <span className="font-data">{pair.file}</span>
+        </span>
+      </p>
+      <section className="rx-sheet" aria-label={`${skillName} vs no skill`}>
+        <div className={cn(GRID, "max-md:hidden")}>
+          <h3 className="text-heading px-container py-default">What each wrote</h3>
+          <p className="text-label rx-link flex items-center gap-tight px-container py-default border-l rx-line">
+            <span className="rx-dot" aria-hidden />
+            With {skillName}
           </p>
-        )}
-        <div className="flex items-center gap-default">
-          <Button disabled={rated < total || pending} onClick={finish}>
-            Save and continue
-          </Button>
-          {rated < total && <span className="text-caption rx-muted">Rate both versions on every line to continue.</span>}
+          <p className="text-label flex items-center gap-tight px-container py-default border-l rx-line">
+            <span className="rx-dot rx-dot-open" aria-hidden />
+            No skill
+          </p>
+        </div>
+        {keys.map((k, i) => (
+          <div key={k} className={cn(GRID, "border-t rx-line")}>
+            <p className="flex items-baseline gap-tight px-container pt-default md:py-default">
+              <span className="text-caption font-data rx-muted">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-data font-data rx-muted">{k}</span>
+            </p>
+            <div className="flex flex-col gap-map-x1 px-container py-tight md:py-default md:border-l rx-line">
+              <span className="text-caption rx-link md:hidden">With {skillName}</span>
+              <p className="text-body">
+                <Marked text={withSkill.get(k) ?? "(nothing)"} other={noSkill.get(k)} />
+              </p>
+            </div>
+            <div className="flex flex-col gap-map-x1 px-container pt-tight pb-default md:py-default md:border-l rx-line">
+              <span className="text-caption rx-muted md:hidden">No skill</span>
+              <p className="text-body">{noSkill.get(k) ?? "(nothing)"}</p>
+            </div>
+          </div>
+        ))}
+        <div className="rx-sheet-seam border-t rx-line" aria-hidden />
+        <div className="rx-sheet-band border-t rx-line flex flex-col px-container py-default gap-tight">
+          <div className={BAND}>
+            <div className="flex flex-wrap items-baseline gap-x-default gap-y-map-x1">
+              <h3 className="text-heading">Your rating</h3>
+              <span className={cn("text-caption", rated === total ? "rx-success" : "rx-muted")}>
+                {rated} of {total} lines rated · every tap is saved
+              </span>
+            </div>
+            <span className="text-caption rx-link max-md:hidden">{skillName}</span>
+            <span className="text-caption rx-muted max-md:hidden">No skill</span>
+          </div>
+          {pair.criteria.map((c) => (
+            <div key={c.id} className={cn(BAND, "gap-y-map-x1 py-map-x2")}>
+              <p className="text-body">{c.text}</p>
+              <span className="flex items-center gap-tight">
+                <span className="text-caption rx-link md:hidden">{skillName}</span>
+                <Choice label={`${c.text}: ${skillName}`} value={answers[c.id]?.skill} onChange={(v) => rate(c.id, "skill", v)} />
+              </span>
+              <span className="flex items-center gap-tight">
+                <span className="text-caption rx-muted md:hidden">No skill</span>
+                <Choice label={`${c.text}: no skill`} value={answers[c.id]?.none} onChange={(v) => rate(c.id, "none", v)} />
+              </span>
+            </div>
+          ))}
+          <p className="text-caption rx-muted">
+            Each line is a promise from the skill that no script can check. 3 stars Met = 1, 2 Partly = 0.5, 1 Not met = 0.
+            {pair.run ? ` With the skill: ${pair.run.withSkill}. No skill: ${pair.run.noSkill}. As Claude reported it.` : ""}
+          </p>
+          {error && (
+            <p role="alert" className="text-body rx-danger">
+              {error}
+            </p>
+          )}
         </div>
       </section>
     </div>

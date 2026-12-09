@@ -108,7 +108,7 @@ All 81, by section, in the order every scheme answers them. Each answer shows wh
 ::decision-answer{id="brand-q3"}
 :::
 
-:::fold{id="scenarios" title="Use scenarios" note="2 answers, 8 decisions"}
+:::fold{id="scenarios" title="Use scenarios" note="2 answers, 9 decisions"}
 #### Where do people use it? {#scenarios-q1}
 
 ::decision-answer{id="scenarios-q1"}
@@ -314,7 +314,7 @@ All 81, by section, in the order every scheme answers them. Each answer shows wh
 ::decision-answer{id="theming-lands"}
 :::
 
-:::fold{id="accessibility" title="Accessibility" note="5 answers, 91 decisions, and the values of its tokens"}
+:::fold{id="accessibility" title="Accessibility" note="5 answers, 90 decisions, and the values of its tokens"}
 #### Which states get their own visible value? {#accessibility-roles}
 
 ::decision-answer{id="accessibility-roles"}

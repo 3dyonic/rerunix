@@ -1,7 +1,9 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { NativeSelect, NativeSelectOption } from "@ds/native-select";
-import { Label } from "@ds/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ds/select";
+
+/** Radix Select can't hold an empty value, so "All" uses this and maps back to no filter. */
+const ALL = "__all";
 
 export interface FilterDef {
   key: string;
@@ -9,8 +11,11 @@ export interface FilterDef {
   options: { value: string; label: string }[];
 }
 
-/** Filters and sort as plain selects. Each choice is in the URL, so a view can be shared or reloaded. */
-export function FilterBar({ filters, count }: { filters: FilterDef[]; count: string }) {
+/**
+ * One row, as in Figma 1.3: "Filter" with a compact select per filter, then the count and Sort on the
+ * right. Each choice is in the URL, so a view can be shared or reloaded.
+ */
+export function FilterBar({ filters, sort, count }: { filters: FilterDef[]; sort?: FilterDef; count: string }) {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -21,25 +26,40 @@ export function FilterBar({ filters, count }: { filters: FilterDef[]; count: str
     next.delete("page");
     router.push(`${path}?${next.toString()}`);
   };
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-default border-y rx-line py-map-x2">
-      <div className="flex flex-wrap items-end gap-default">
-        {filters.map((f) => (
-          <div key={f.key} className="flex flex-col gap-map-x1">
-            <Label htmlFor={`f-${f.key}`} className="text-caption rx-muted">
-              {f.label}
-            </Label>
-            <NativeSelect id={`f-${f.key}`} value={params.get(f.key) ?? ""} onChange={(e) => set(f.key, e.target.value)}>
-              {f.options.map((o) => (
-                <NativeSelectOption key={o.value} value={o.value}>
-                  {o.label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
+  const select = (f: FilterDef, prefix: boolean) => (
+    <Select key={f.key} value={params.get(f.key) || ALL} onValueChange={(v) => set(f.key, v === ALL ? "" : v)}>
+      <SelectTrigger aria-label={f.label} className="rx-select text-label">
+        <span className="flex min-w-0 items-center gap-tight">
+          {prefix && <span className="rx-muted">{f.label}:</span>}
+          <span className="truncate">
+            <SelectValue />
+          </span>
+        </span>
+      </SelectTrigger>
+      <SelectContent className="rx-select-list" align="start">
+        {f.options.map((o) => (
+          <SelectItem key={o.value || ALL} value={o.value || ALL}>
+            {o.label}
+          </SelectItem>
         ))}
+      </SelectContent>
+    </Select>
+  );
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-default">
+      <div className="flex flex-wrap items-center gap-tight">
+        <span className="text-label">Filter</span>
+        {filters.map((f) => select(f, true))}
       </div>
-      <p className="text-caption rx-muted">{count}</p>
+      <div className="flex flex-wrap items-center gap-tight">
+        <span className="text-caption rx-muted">{count}</span>
+        {sort && (
+          <>
+            <span className="text-label">Sort</span>
+            {select(sort, false)}
+          </>
+        )}
+      </div>
     </div>
   );
 }

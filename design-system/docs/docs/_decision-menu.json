@@ -42,7 +42,7 @@
         {
           "id": "scenarios",
           "title": "Use scenarios",
-          "count": 8
+          "count": 9
         },
         {
           "id": "team",
@@ -97,7 +97,7 @@
         {
           "id": "accessibility",
           "title": "Accessibility",
-          "count": 91
+          "count": 90
         },
         {
           "id": "naming",

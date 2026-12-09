@@ -61,8 +61,26 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 6, "MCP lists 6 tools");
+ok(tools.tools.length === 7, "MCP lists 7 tools");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
+const prompts = await client.listPrompts();
+ok(prompts.prompts.length === 7, "MCP lists 7 prompts");
+const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });
+ok(/get_job/.test(got.messages[0].content.text) && /fix-error-messages/.test(got.messages[0].content.text), "MCP skills_for_job prompt names the job and the tools");
+const plain = await client.getPrompt({ name: "skill_sources" });
+ok(/list_sources/.test(plain.messages[0].content.text), "MCP skill_sources prompt works with no argument");
+const job = { id: "fix-error-messages", claims: [{ skillId: "pdes-ux-writing" }] };
+const rec = JSON.parse(
+  (await client.callTool({
+    name: "record_pair",
+    arguments: {
+      job: job.id, skill: job.claims[0].skillId, file: "src/app.tsx",
+      withSkill: [{ key: "a", text: "With the skill" }], noSkill: [{ key: "a", text: "No skill" }],
+      withSkillRun: "fresh subagent, read SKILL.md first", noSkillRun: "fresh subagent, no skill", noSkillLoaded: false,
+    },
+  })).content[0].text,
+).data;
+ok(rec.saved === true && fs.existsSync(path.join(app, ".rerunix/loops", `${job.id}.json`)), "MCP record_pair saves a pair in .rerunix/loops");
 await client.close();
 console.log(`\nAll good. Installed from ${path.join(tmp, tgz)}`);

@@ -13,7 +13,7 @@
     {
       "scheme": "rerunix",
       "version": "1.0.0",
-      "sha256": "96635f54fe634f5ae23e8723cb2d8e4449bb2170aa133e451e8ccbe95a2c085d"
+      "sha256": "b127fce25d7e400e60eaa516bc1c82fd8a2ed83b9dfe726baf1294d5986afb65"
     }
   ],
   "scopes": {
@@ -72,7 +72,7 @@
   },
   "built": {
     "path": "build/scheme.json",
-    "sha256": "96635f54fe634f5ae23e8723cb2d8e4449bb2170aa133e451e8ccbe95a2c085d"
+    "sha256": "b127fce25d7e400e60eaa516bc1c82fd8a2ed83b9dfe726baf1294d5986afb65"
   },
   "raised": []
 }

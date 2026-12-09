@@ -31,6 +31,7 @@ export default async function RealUsePage({ params }: { params: Promise<{ id: st
     <>
       <Section
         title={u.title}
+        art="real-use"
         note="Every time Claude uses this skill in your repo, Rerunix logs it and runs the same script tests on what Claude wrote. Logged in .rerunix/ on your machine. Nothing leaves it."
       >
         <div className="grid gap-default md:grid-cols-2">

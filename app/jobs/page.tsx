@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
+import Link from "next/link";
+import { PencilLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/common/Hero";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Pager } from "@/components/common/Pager";
 import { JobCard } from "@/components/jobs/JobCard";
 import { ScanCard } from "@/components/jobs/ScanCard";
+import { AddSkillField } from "@/components/common/AddSkillField";
+import { NoMatches, type ActiveFilter } from "@/components/common/EmptyState";
 import { PageHeader } from "@/components/parts";
 import { RescanButton } from "@/components/jobs/RescanButton";
 import { getSnapshot } from "@/lib/server";
@@ -32,7 +35,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <>
         <Hero
           title="What can your skills get done? And which one does each job best?"
-          line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and later runs every job with each skill and without one. Load your skills first."
+          line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and runs every job with each skill and without one. Load your skills first."
+          image="load-skills"
         />
         {snap.lastScan && (
           <p role="status" className="text-body rx-measure">
@@ -46,7 +50,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
   const categories = [...new Set(snap.jobs.map((j) => j.category))].sort();
   let list: Job[] = snap.jobs.filter(
-    (j) => (!q.category || j.category === q.category) && (!q.state || j.state === q.state),
+    (j) =>
+      (!q.category || j.category === q.category) &&
+      (!q.state || j.state === q.state) &&
+      (!q.skills || (q.skills === "shared" ? j.claims.length > 1 : j.claims.length === 1)) &&
+      (!q.q || j.title.toLowerCase().includes(q.q.toLowerCase()) || j.claims.some((c) => c.skillId.includes(q.q!.toLowerCase()))),
   );
   const sort = q.sort ?? "uses";
   list = [...list].sort((a, b) =>
@@ -67,10 +75,20 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     return `/jobs?${u}`;
   };
 
+  const active: ActiveFilter[] = [
+    q.q && { key: "q", label: "Search", value: `“${q.q}”` },
+    q.category && { key: "category", label: "Source", value: q.category },
+    q.state && { key: "state", label: "State", value: (STATES as Record<string, string>)[q.state] ?? q.state },
+    q.skills && { key: "skills", label: "Skills", value: q.skills === "shared" ? "2 or more" : "1" },
+  ].filter((f): f is ActiveFilter => !!f);
+  // Figma 4.1: jobs with pairs waiting for your rating get a banner above the list.
+  const waiting = snap.jobs.filter((j) => j.pendingRatings > 0);
+  const pairsWaiting = waiting.reduce((n, j) => n + j.pendingRatings, 0);
   return (
     <>
       <PageHeader
-        title="Jobs in this repo"
+        title={q.q ? `Jobs matching “${q.q}”` : "Jobs in this repo"}
+        eyebrow={<>Last scan {ago(snap.lastScan)}</>}
         lead={
           <>
             {plural(snap.jobs.length, "job")} read from {plural(snap.skills.length, "skill")} · {shared} claimed by more than one skill
@@ -78,28 +96,42 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </>
         }
         actions={
-          <>
-            <RescanButton disabled={snap.sample} />
-            <Button variant="ghost" asChild>
-              <Link href="/sources">Add skills</Link>
-            </Button>
-            <span className="text-caption rx-muted">Last scan {ago(snap.lastScan)}</span>
-          </>
+          <div className="flex flex-wrap items-center gap-default w-full rx-measure">
+            <div className="flex-1 min-w-0">
+              <AddSkillField note={false} />
+            </div>
+            <RescanButton variant="ghost" disabled={snap.sample} />
+          </div>
         }
+        art="jobs"
       />
-      <section className="flex flex-col gap-default">
+      {waiting.length > 0 && (
+        <section aria-label="Needs your rating" className="rx-info-bg rx-radius-box p-container flex flex-wrap items-center gap-default">
+          <span className="text-label flex items-center gap-map-x1 whitespace-nowrap">
+            <PencilLine aria-hidden className="size-[var(--size-icon)]" /> Needs your rating
+          </span>
+          <p className="text-body flex-1 min-w-0">
+            {plural(waiting.length, "job")} {waiting.length === 1 ? "is" : "are"} waiting for you: {plural(pairsWaiting, "pair")}. Until then {waiting.length === 1 ? "its verdict says" : "their verdicts say"} “waiting for your rating”.
+          </p>
+          <Button asChild>
+            <Link href={`/jobs/${waiting[0].id}#rate`}>Rate now</Link>
+          </Button>
+        </section>
+      )}
+      <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
           <FilterBar
-            count={`Showing ${shown.length} of ${list.length}`}
+            count={`Showing ${shown.length} of ${list.length || snap.jobs.length}`}
             filters={[
-              { key: "category", label: "Category", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
+              { key: "category", label: "Source", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
               { key: "state", label: "State", options: [{ value: "", label: "All" }, ...Object.entries(STATES).map(([value, label]) => ({ value, label }))] },
-              { key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "claims", label: "Most skills" }, { value: "title", label: "A to Z" }] },
+              { key: "skills", label: "Skills", options: [{ value: "", label: "Any" }, { value: "shared", label: "2 or more" }, { value: "one", label: "1" }] },
             ]}
+            sort={{ key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "claims", label: "Most skills" }, { value: "title", label: "A to Z" }] }}
           />
         </Suspense>
         {shown.length === 0 ? (
-          <p className="text-body rx-muted">No jobs match these filters.</p>
+          <NoMatches noun="jobs" total={snap.jobs.length} base="/jobs" query={q} active={active} />
         ) : (
           <div className="grid gap-default rx-cards auto-rows-fr">
             {shown.map((j) => (
