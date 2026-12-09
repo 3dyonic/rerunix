@@ -3,13 +3,14 @@ import { Panel, Section } from "@/components/parts";
 import { HELD } from "@/components/anatomy/parts";
 import { getSnapshot } from "@/lib/server";
 import { findSkill } from "@/src/core/data";
+import { anatomyFor } from "@/src/core/anatomy-view";
 import type { HeldBy } from "@/src/api/schema";
 
 export default async function HeldByScript({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const snap = await getSnapshot();
-  const a = snap.anatomies.find((x) => x.skillId === id);
-  if (!findSkill(snap, id) || !a) notFound();
+  const a = anatomyFor(snap, id);
+  if (!findSkill(snap, id) || !a || !a.heldByScript) notFound();
   const focus = a.lines.find((l) => l.id === a.focusLine)!;
   const h = a.heldByScript;
   const after: Record<HeldBy, number> = { ...a.ladder, script: a.ladder.script + 1, words: a.ladder.words - 1 };

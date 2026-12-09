@@ -15,7 +15,7 @@ const out = path.join(root, "test-results", "screens");
 fs.mkdirSync(out, { recursive: true });
 
 const EMPTY = ["/test", "/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact"];
-const REAL = ["/scan", "/test", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/source", "/skills/pdes-ux-writing/use", "/sources"];
+const REAL = ["/scan", "/test", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines", "/skills/pdes-ux-writing/source", "/skills/pdes-ux-writing/use", "/sources"];
 const SAMPLE = [
   "/test", "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run",
   "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",

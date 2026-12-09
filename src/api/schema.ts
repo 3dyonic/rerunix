@@ -320,7 +320,7 @@ export const AnatomyLine = z.object({
   n: z.number().int().positive(),
   section: z.string(),
   text: z.string(),
-  kind: z.enum(["when", "input", "step", "rule", "output", "promise"]),
+  kind: z.enum(["when", "input", "step", "rule", "output", "promise", "unsorted"]),
   heldBy: HeldBy,
   asks: z.string().optional(),
   holdsToday: z.string().optional(),
@@ -352,13 +352,14 @@ export const Anatomy = z.object({
   comparison: z.string(),
   lines: z.array(AnatomyLine),
   focusLine: z.string(),
+  /** The two fields below need runs with and without the skill. Missing until the runner exists. */
   runs: z.object({
     job: z.string(),
     withSkill: z.array(z.object({ run: z.number().int(), kept: z.boolean(), note: z.string() })),
     noSkill: z.array(z.object({ run: z.number().int(), kept: z.boolean(), note: z.string() })),
     sampleWith: z.array(z.array(z.string())),
     sampleWithout: z.array(z.array(z.string())),
-  }),
+  }).optional(),
   lineChecks: z.array(LineCheck),
   heldByScript: z.object({
     file: z.string(),
@@ -366,7 +367,8 @@ export const Anatomy = z.object({
     after: z.string(),
     versionFrom: z.string(),
     versionTo: z.string(),
-  }),
+  }).optional(),
+
 });
 export type Anatomy = z.infer<typeof Anatomy>;
 

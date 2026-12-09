@@ -8,6 +8,7 @@ import { HELD } from "@/components/anatomy/parts";
 import { Badge } from "@ds/badge";
 import { getSnapshot } from "@/lib/server";
 import { findSkill } from "@/src/core/data";
+import { anatomyFor } from "@/src/core/anatomy-view";
 import type { HeldBy } from "@/src/api/schema";
 
 const ORDER: HeldBy[] = ["script", "tool", "template", "words"];
@@ -16,12 +17,12 @@ export default async function AnatomyPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const snap = await getSnapshot();
   if (!findSkill(snap, id)) notFound();
-  const a = snap.anatomies.find((x) => x.skillId === id);
+  const a = anatomyFor(snap, id);
   if (!a) {
     return (
       <NotYet title="Anatomy not read yet">
-        The anatomy reader arrives in Phase 2. It reads every line of SKILL.md and asks two things: what does it tell Claude to do,
-        and what makes it happen: a script, a tool, a template, or words only.
+        Rerunix could not read the SKILL.md of this skill line by line. The anatomy asks two things of every line: what does it tell Claude
+        to do, and what makes it happen: a script, a tool, a template, or words only.
         {snap.sample ? " In the sample, open pdes-ux-writing to see one." : ""}
       </NotYet>
     );

@@ -129,3 +129,34 @@ describe("skills under the home folder (RER-89)", () => {
     }
   });
 });
+
+describe("anatomy as the screens show it (RER-70)", async () => {
+  const { anatomyFor, anatomyView } = await import("../src/core/anatomy-view");
+  const { anatomyOfFile } = await import("../src/core/anatomy");
+  const { snapshot } = await import("../src/core/data");
+  const { scan: scanRepo, writeScan: saveScan } = await import("../src/core/scan");
+  const repo = path.join(__dirname, "fixtures", "repo");
+  const file = path.join(repo, ".claude/skills/pdes-ux-writing/SKILL.md");
+
+  it("keeps the reader's counts", () => {
+    const r = anatomyOfFile("pdes-ux-writing", file);
+    const v = anatomyView(r);
+    expect(v.instructionLines).toBe(r.instructionLines);
+    expect(v.ladder).toEqual({ script: r.heldBy.script, tool: r.heldBy.tool, template: r.heldBy.template, words: r.heldBy.words });
+    expect(v.parts.reduce((n, p) => n + p.lines, 0)).toBe(r.instructionLines);
+    expect(v.lines).toHaveLength(r.lines.length);
+    expect(v.lines.every((l) => l.holdsToday && l.canCheck)).toBe(true);
+    expect(v.runs).toBeUndefined();
+  });
+
+  it("is read from the file in a real repo, with no sample data", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-view-"));
+    fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
+    saveScan(scanRepo(root), root);
+    const snap = snapshot("real", root);
+    expect(snap.anatomies).toEqual([]);
+    expect(anatomyFor(snap, "pdes-ux-writing")?.instructionLines).toBeGreaterThan(0);
+    expect(anatomyFor(snap, "broken-skill")).toBeNull();
+    expect(anatomyFor(snap, "nope")).toBeNull();
+  });
+});
