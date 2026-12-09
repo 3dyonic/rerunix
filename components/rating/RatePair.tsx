@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { Fragment, useRef, useState, useTransition } from "react";
 import { Star } from "lucide-react";
+import { Badge } from "@ds/badge";
 import { Logo } from "@/components/shell/Logo";
 import { changedParts } from "@/lib/diff";
 import type { PairLineCheck, RatingPair, RatingValue } from "@/src/api/schema";
@@ -133,6 +134,12 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
 
   return (
     <div className="flex flex-col">
+      {pair.run && (
+        <p className="flex flex-wrap items-center gap-tight pb-tight">
+          <Badge tone="warning">Reported by Claude, not checked</Badge>
+          <span className="text-caption rx-muted">Your Claude ran both sides and sent these outputs. Rerunix did not watch the runs.</span>
+        </p>
+      )}
       <p className="rx-sheet-tab self-start">
         <Logo size="small" />
         <span className="text-label">Skill vs no skill</span>
