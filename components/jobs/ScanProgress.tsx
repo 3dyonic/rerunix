@@ -114,14 +114,25 @@ export function useScanPlayer() {
   const queue = useRef<Record<string, unknown>[]>([]);
   const raf = useRef<number | null>(null);
   const key = useRef(0);
-  const tick = () => {
-    const batch = queue.current.splice(0, Math.max(1, Math.ceil(queue.current.length / 90)));
-    if (batch.length) {
-      setView((v) => {
-        let next = { ...v, sources: new Map(v.sources), recent: [...v.recent] };
-        for (const e of batch) next = apply(next, e, () => ++key.current);
-        return next;
-      });
+  const total = useRef(0);
+  const last = useRef(0);
+  // About two seconds from the first skill to the last, whatever the repo's size.
+  const PLAY_MS = 2000;
+  const tick = (now: number) => {
+    const n = Math.max(total.current, queue.current.length, 1);
+    const gap = Math.max(0, PLAY_MS / n);
+    if (now - last.current >= gap) {
+      const take = Math.max(1, Math.round((now - last.current) / Math.max(gap, 1)));
+      last.current = now;
+      const batch = queue.current.splice(0, gap === 0 ? queue.current.length : Math.min(take, Math.ceil(n / 60)));
+      for (const e of batch) if (e.type === "start") total.current = Number(e.total) || 0;
+      if (batch.length) {
+        setView((v) => {
+          let next = { ...v, sources: new Map(v.sources), recent: [...v.recent] };
+          for (const e of batch) next = apply(next, e, () => ++key.current);
+          return next;
+        });
+      }
     }
     raf.current = queue.current.length ? requestAnimationFrame(tick) : null;
   };
@@ -130,7 +141,7 @@ export function useScanPlayer() {
     if (raf.current === null) raf.current = requestAnimationFrame(tick);
   };
   useEffect(() => () => void (raf.current !== null && cancelAnimationFrame(raf.current)), []);
-  return { view, push, reset: () => setView(emptyView()) };
+  return { view, push, reset: () => { total.current = 0; last.current = 0; setView(emptyView()); } };
 }
 
 function apply(v: ScanView, e: Record<string, unknown>, nextKey: () => number): ScanView {

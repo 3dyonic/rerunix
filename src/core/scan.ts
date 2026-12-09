@@ -378,6 +378,7 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
   const seenFiles = new Set<string>();
   const manifest = readSourcesManifest(root);
   const found: { skill: Skill; file: string }[] = [];
+  const ids = new Set<string>();
   const plan = roots.map((r) => ({ ...r, files: findSkillFiles(r.dir) }));
   const total = plan.reduce((n, r) => n + r.files.length, 0);
   yield { type: "start", total, folders: plan.map((r) => r.source.path) };
@@ -396,7 +397,15 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
       found.push({ skill, file });
       count++;
       if (skill.problem) problems.push({ path: skill.path, problem: skill.problem });
-      if (skills.some((s) => s.id === skill.id)) skill.id = `${skill.id}-${source.id}`;
+      // Two skills can share a name (two packs both ship "ux-writing"). The first keeps the name as
+      // its id; the others take their folder path, so every skill page shows the right skill.
+      if (ids.has(skill.id)) {
+        const rel = path.relative(dir, path.dirname(file)).split(path.sep).join("/");
+        let id = jobId(`${source.id === "repo" ? "" : source.id + "-"}${rel}`) || skill.id;
+        for (let n = 2; ids.has(id); n++) id = `${jobId(rel)}-${n}`;
+        skill.id = id;
+      }
+      ids.add(skill.id);
       skills.push(skill);
       for (const j of jobs) {
         const id = jobId(j.title);

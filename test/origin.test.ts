@@ -113,3 +113,16 @@ describe("jobs read from a skill", () => {
     expect(r.jobs.find((j) => j.id === "fix-error-messages")?.category).toBe("2 sources");
   });
 });
+
+describe("skill ids", () => {
+  it("gives same-named skills from different packs their own ids", () => {
+    const root = repo({
+      "packs/a/skills/ux-writing/SKILL.md": skill("ux-writing"),
+      "packs/b/skills/ux-writing/SKILL.md": skill("ux-writing"),
+    });
+    const ids = scan(root).skills.map((s) => s.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids).toContain("ux-writing");
+    expect(ids).toContain("packs-b-skills-ux-writing");
+  });
+});
