@@ -166,7 +166,7 @@ function scanCmd(flags: Args["flags"]) {
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
     return;
   }
-  const out = [`Scanned ${result.root}`, `${result.skills.length} skills · ${result.jobs.length} jobs · ${result.problems.length} can't be read`, ""];
+  const out = [`Scanned ${result.root}`, `${result.skills.length} skills · ${result.jobs.length} jobs · ${result.problems.length} can't be read${result.skipped?.length ? ` · ${result.skipped.length} ${result.skipped.length === 1 ? "folder" : "folders"} skipped` : ""}`, ""];
   for (const s of result.sources) out.push(`  ${s.label.padEnd(16)} ${String(s.skillCount).padStart(3)} skills  ${s.path}`);
   if (result.jobs.length) {
     out.push("", "Jobs your skills claim:");
@@ -176,6 +176,10 @@ function scanCmd(flags: Args["flags"]) {
   if (result.problems.length) {
     out.push("", "Can't read:");
     for (const p of result.problems) out.push(`  ${p.path}: ${p.problem}`);
+  }
+  if (result.skipped?.length) {
+    out.push("", "Skipped folders:");
+    for (const k of result.skipped) out.push(`  ${k.path}: ${k.reason}`);
   }
   out.push("", `Saved ${pretty(file)}. Open it with: npx rerunix`);
   process.stdout.write(out.join("\n") + "\n");

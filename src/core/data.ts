@@ -44,6 +44,8 @@ export interface Snapshot {
   sample: boolean;
   repo: string;
   lastScan: string | null;
+  /** Folders the last scan did not read, with the reason. */
+  skipped: { path: string; reason: string }[];
   sources: Source[];
   skills: Skill[];
   jobs: Job[];
@@ -65,6 +67,7 @@ function freshSample(): SampleState {
   return structuredClone({
     repo: sample.SAMPLE_REPO,
     lastScan: sample.SAMPLE_SCAN,
+    skipped: [],
     sources: sample.sources,
     skills: sample.skills,
     jobs: sample.jobs,
@@ -104,6 +107,7 @@ export function snapshot(mode: DataMode, root = repoRoot()): Snapshot {
     sample: false,
     repo: pretty(root),
     lastScan: scan?.scannedAt ?? null,
+    skipped: scan?.skipped ?? [],
     ratingLoops: [],
     promises: [],
     realUse: [],

@@ -30,27 +30,81 @@ export interface ScanResult {
   jobs: Job[];
   /** Files found but not read, with the reason in plain words. */
   problems: { path: string; problem: string }[];
+  /** Folders the scan did not read, with the reason. Missing in scans saved before 0.1.31. */
+  skipped?: Skipped[];
+}
+
+/** Dot folders that agents keep skills in. Every other dot folder is left alone. */
+export const AGENT_FOLDERS = new Set([".claude", ".agents", ".codex", ".cursor", ".gemini", ".github", ".opencode"]);
+
+export interface Skipped {
+  path: string;
+  /** Why, in plain words. */
+  reason: string;
+}
+
+/**
+ * Every SKILL.md under dir, nearest first, and the folders the walk did not read. Symlinked folders
+ * are followed; a folder already walked under another path is not walked again. A folder is only
+ * listed as skipped when it could hold skills: a dot folder with a "skills" folder inside, a folder
+ * past the depth limit, a link that points nowhere, a folder that can't be opened.
+ */
+export function walkSkills(dir: string): { files: string[]; skipped: Skipped[] } {
+  const files: string[] = [];
+  const skipped: Skipped[] = [];
+  const walked = new Set<string>();
+  const walk = (d: string, depth: number) => {
+    let real: string;
+    let entries: fs.Dirent[];
+    try {
+      real = fs.realpathSync(d);
+      if (walked.has(real)) return;
+      walked.add(real);
+      entries = fs.readdirSync(d, { withFileTypes: true });
+    } catch {
+      if (depth > 0) skipped.push({ path: d, reason: "The folder can't be opened." });
+      return;
+    }
+    for (const e of entries) if (e.name === "SKILL.md" && isFile(path.join(d, e.name))) files.push(path.join(d, e.name));
+    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(d, e.name);
+      if (SKIP.has(e.name)) continue;
+      let isDir = e.isDirectory();
+      if (e.isSymbolicLink()) {
+        try {
+          isDir = fs.statSync(full).isDirectory();
+        } catch {
+          skipped.push({ path: full, reason: "The link points to a folder that is not there." });
+          continue;
+        }
+      }
+      if (!isDir) continue;
+      if (e.name.startsWith(".") && !AGENT_FOLDERS.has(e.name)) {
+        if (fs.existsSync(path.join(full, "skills"))) skipped.push({ path: full, reason: "A hidden folder Rerunix does not know. Add it as a source to scan it." });
+        continue;
+      }
+      if (depth + 1 > MAX_DEPTH) {
+        skipped.push({ path: full, reason: `More than ${MAX_DEPTH} folders deep. Add it as a source to scan it.` });
+        continue;
+      }
+      walk(full, depth + 1);
+    }
+  };
+  if (fs.existsSync(dir)) walk(dir, 0);
+  return { files, skipped };
+}
+
+function isFile(p: string): boolean {
+  try {
+    return fs.statSync(p).isFile();
+  } catch {
+    return false;
+  }
 }
 
 /** Every SKILL.md under dir, nearest first. */
-export function findSkillFiles(dir: string, depth = 0): string[] {
-  if (depth > MAX_DEPTH || !fs.existsSync(dir)) return [];
-  let entries: fs.Dirent[];
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const out: string[] = [];
-  for (const e of entries) {
-    if (e.isFile() && e.name === "SKILL.md") out.push(path.join(dir, e.name));
-  }
-  for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-    if (e.isDirectory() && !SKIP.has(e.name) && !(e.name.startsWith(".") && e.name !== ".claude")) {
-      out.push(...findSkillFiles(path.join(dir, e.name), depth + 1));
-    }
-  }
-  return out;
+export function findSkillFiles(dir: string): string[] {
+  return walkSkills(dir).files;
 }
 
 const QUOTED = /["“]([^"”]{3,80})["”]/g;
@@ -390,7 +444,8 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
   const manifest = readSourcesManifest(root);
   const found: { skill: Skill; file: string }[] = [];
   const ids = new Set<string>();
-  const plan = roots.map((r) => ({ ...r, files: findSkillFiles(r.dir) }));
+  const plan = roots.map((r) => ({ ...r, ...walkSkills(r.dir) }));
+  const skipped = plan.flatMap((r) => r.skipped.map((k) => ({ path: pretty(k.path), reason: k.reason })));
   const total = plan.reduce((n, r) => n + r.files.length, 0);
   yield { type: "start", total, folders: plan.map((r) => r.source.path) };
   let read = 0;
@@ -451,7 +506,7 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
     job.category = from.length === 1 ? from[0] : `${from.length} sources`;
   }
   const jobs = [...jobMap.values()].sort((a, b) => b.claims.length - a.claims.length || a.title.localeCompare(b.title));
-  return { version: 1, root: pretty(root), scannedAt: now.toISOString(), sources, skills, jobs, problems };
+  return { version: 1, root: pretty(root), scannedAt: now.toISOString(), sources, skills, jobs, problems, skipped };
 }
 
 export function writeScan(result: ScanResult, root = repoRoot()): string {

@@ -85,6 +85,19 @@ export default async function Sources() {
           </ul>
         </section>
       )}
+      {snap.skipped.length > 0 && (
+        <section aria-label="Skipped folders" className="rx-card p-container flex flex-col gap-tight">
+          <h2 className="text-heading">Folders the scan skipped</h2>
+          <ul className="flex flex-col">
+            {snap.skipped.map((k) => (
+              <li key={k.path} className="border-b rx-line last:border-b-0 py-tight flex flex-col">
+                <span className="text-label font-data break-all">{k.path}</span>
+                <span className="text-caption rx-muted">{k.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <SourcesManager sources={snap.sources} sample={snap.sample} />
     </>
   );
