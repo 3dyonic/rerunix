@@ -93,7 +93,8 @@ async function checkBadgeGap(port, cookie) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   if (cookie) await ctx.addCookies([{ name: "rerunix-mode", value: cookie, url: `http://localhost:${port}` }]);
   const page = await ctx.newPage();
-  for (const r of ["/jobs", "/skills"]) {
+  // The Jobs page is a list since RER-100; job cards with a badge now live on the scan result only.
+  for (const r of cookie ? ["/skills"] : ["/scan", "/skills"]) {
     await page.goto(`http://localhost:${port}${r}`, { waitUntil: "networkidle" });
     const gaps = await page.evaluate(() =>
       [...document.querySelectorAll("article")].flatMap((a) => {
