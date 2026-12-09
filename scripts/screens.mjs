@@ -64,6 +64,22 @@ async function shoot(label, port, routes, cookie) {
         .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} (${Math.round(el.getBoundingClientRect().height)})`),
     );
     if (pills.length) failures.push(`${label} ${r}: pill corner on a box: ${pills.join(", ")}`);
+    // Squeezed text (Yonatan, Dec 9): a heading or sentence wrapped to about one word a line.
+    const squeezed = await page.evaluate(() =>
+      [...document.querySelectorAll("main h1, main h2, main h3, main p, [data-empty-state] div")]
+        .filter((el) => {
+          const text = (el.textContent ?? "").trim();
+          const w = el.getBoundingClientRect().width;
+          if (text.split(/\s+/).length < 4 || w <= 0 || el.children.length) return false;
+          const cs = getComputedStyle(el);
+          const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+          const lines = Math.round(el.getBoundingClientRect().height / lh);
+          // Wraps to 3 or more lines with under 2.5 words a line: one word a line, the squeeze.
+          return lines >= 3 && text.split(/\s+/).length / lines < 2.5;
+        })
+        .map((el) => `"${el.textContent.trim().slice(0, 40)}" (${Math.round(el.getBoundingClientRect().width)} wide)`),
+    );
+    if (squeezed.length) failures.push(`${label} ${r}: squeezed text: ${squeezed.join(", ")}`);
     await page.screenshot({ path: path.join(out, file), fullPage: true });
     if (status >= 500 || errors.length) failures.push(`${label} ${r}: ${status} ${errors.join(" | ")}`);
     console.log(`${status >= 500 || errors.length ? "✗" : "✓"} ${label} ${r} (${status})`);

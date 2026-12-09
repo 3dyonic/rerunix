@@ -28,12 +28,17 @@ export function EmptyState({
   bare?: boolean;
 }) {
   return (
-    <section className={`${bare ? "" : "rx-card p-container "}flex flex-wrap items-center gap-group`}>
-      <Art src={art} />
-      <div className="flex flex-col gap-default flex-1 min-w-0 rx-measure">
-        <Heading className="text-title">{title}</Heading>
-        {children && <div className="text-body rx-muted">{children}</div>}
-        {actions && <div className="flex flex-wrap items-center gap-tight">{actions}</div>}
+    <section className={`${bare ? "" : "rx-card p-container "}@container`} data-empty-state>
+      {/* Stacked, art on top and small, in a narrow card; side by side only when there is room. */}
+      <div className="flex flex-col items-start gap-default @xl:flex-row @xl:items-center @xl:gap-group">
+        <span className="rx-art-fit">
+          <Art src={art} />
+        </span>
+        <div className="flex flex-col gap-default w-full min-w-0 rx-measure @xl:flex-1">
+          <Heading className="text-title">{title}</Heading>
+          {children && <div className="text-body rx-muted">{children}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-tight">{actions}</div>}
+        </div>
       </div>
     </section>
   );

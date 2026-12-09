@@ -201,3 +201,10 @@
 @utility rx-bone-display { height: calc(var(--type-display-font-size) * 0.5); }
 @utility rx-bone-art { border-radius: var(--sb-radius-box); width: 20rem; height: 11.25rem; @media (width < 40rem) { width: 10rem; height: 5.625rem; } }
 @utility rx-bone-still { animation: none; background-image: none; }
+/* Art inside an empty state follows its container, not the window: half size until the
+   container has room to put the text beside it (EmptyState). */
+@utility rx-art-fit {
+  display: block;
+  & img { width: 10rem; height: 5.625rem; }
+  @container (width >= 36rem) { & img { width: 20rem; height: 11.25rem; } }
+}
