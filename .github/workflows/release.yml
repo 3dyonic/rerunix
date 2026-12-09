@@ -2,7 +2,8 @@ name: Release
 
 # The merge is the release decision.
 # Every push to main runs this. If the version in package.json has no v<version> tag yet,
-# the package is built, checked, published on npm, tagged, and attached to a GitHub release.
+# the package is built, checked, published on npm and on GitHub Packages, tagged,
+# and attached to a GitHub release.
 # A merge that does not change the version publishes nothing.
 # npm trusts this workflow file through Trusted Publishing, so no npm token is stored.
 # Keep the file name: the Trusted Publisher on npmjs.com is tied to release.yml.
@@ -20,6 +21,8 @@ on:
 
 permissions:
   contents: write
+  # Lets the same package go to GitHub Packages.
+  packages: write
   # Lets npm trust this workflow run, so publishing needs no token.
   id-token: write
 
@@ -90,6 +93,31 @@ jobs:
             npm publish "$FILE" --access public --provenance
             echo "Published rerunix@$VERSION."
           fi
+      # GitHub Packages only takes a name that starts with the owner, so the same build
+      # goes there as @3dyonic/rerunix. It uses this run's own token: no secret is stored.
+      - name: Publish on GitHub Packages
+        if: steps.plan.outputs.release == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          registry=https://npm.pkg.github.com
+          printf '@3dyonic:registry=%s\n//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n' "$registry" > .npmrc
+          if npm view "@3dyonic/rerunix@$VERSION" version --registry "$registry" >/dev/null 2>&1; then
+            echo "@3dyonic/rerunix@$VERSION is already on GitHub Packages. Nothing to send."
+          else
+            npm pkg set name=@3dyonic/rerunix
+            test "$(node -p 'require("./package.json").bin.rerunix')" != "undefined"
+            if [ "$DRY_RUN" = "1" ]; then
+              npm publish --registry "$registry" --dry-run
+              echo "Dry run. @3dyonic/rerunix@$VERSION was not published."
+            else
+              npm publish --registry "$registry"
+              echo "Published @3dyonic/rerunix@$VERSION on GitHub Packages."
+            fi
+          fi
+          rm -f .npmrc
+          git checkout -- package.json
       - name: Tag and publish the GitHub release
         if: steps.plan.outputs.release == 'true' && env.DRY_RUN == '0'
         env:
