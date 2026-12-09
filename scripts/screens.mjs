@@ -17,8 +17,8 @@ fs.mkdirSync(out, { recursive: true });
 const EMPTY = ["/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact"];
 const REAL = ["/scan", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/source", "/sources"];
 const SAMPLE = [
-  "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run", "/jobs/fix-error-messages/rate",
-  "/jobs/fix-error-messages/rate/pair-1", "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",
+  "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run",
+  "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",
   "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/benchmark", "/skills/pdes-ux-writing/promises",
   "/skills/pdes-ux-writing/use", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines",
   "/skills/pdes-ux-writing/anatomy/held", "/tests", "/tests/pdes-ux-writing", "/impact", "/sources", "/mcp",

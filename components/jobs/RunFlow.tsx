@@ -122,7 +122,7 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
         <div className="flex flex-wrap items-center gap-default">
           {needsRating ? (
             <Button asChild>
-              <Link href={`/jobs/${jobId}/rate`}>Rate the outputs</Link>
+              <Link href={`/jobs/${jobId}#rate`}>See the outputs</Link>
             </Button>
           ) : hasResult ? (
             <Button asChild>

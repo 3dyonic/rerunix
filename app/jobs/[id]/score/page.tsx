@@ -128,7 +128,7 @@ export default async function ScorePage({
           !allRated && (
             <Button asChild>
               <Link
-                href={snap.sample ? `/jobs/${id}/rate` : `/jobs/${id}#rate`}
+                href={`/jobs/${id}#rate`}
               >
                 Rate the rest
               </Link>

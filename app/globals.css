@@ -220,3 +220,35 @@
 @utility rx-star-icon { width: var(--size-icon); height: var(--size-icon); fill: transparent; }
 @utility rx-star-on { fill: currentColor; }
 @utility rx-star-word { min-width: 6ch; }
+
+/* The compare sheet (RatePair, Figma C + B): one grid with a tab that names the test,
+   then the rating band on a faint wash. Structure, not weight. */
+@utility rx-sheet {
+  background-color: var(--color-surface-default);
+  border: var(--sb-card-border-width) solid var(--color-border-default);
+  border-radius: 0 var(--sb-radius-box) var(--sb-radius-box) var(--sb-radius-box);
+  overflow: hidden;
+}
+@utility rx-sheet-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap-tight);
+  background-color: var(--color-surface-default);
+  border: var(--sb-card-border-width) solid var(--color-border-default);
+  border-bottom: 0;
+  border-radius: var(--sb-radius-box) var(--sb-radius-box) 0 0;
+  padding: var(--component-spacing-map-x2) var(--space-gap-default);
+  margin-bottom: calc(-1 * var(--sb-card-border-width));
+}
+@utility rx-sheet-band { background-color: var(--sb-compare-wash); }
+@utility rx-sheet-seam { height: var(--component-spacing-map-x2); background-color: var(--color-surface-canvas); }
+@utility rx-diff {
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-text-link) 35%, transparent);
+  text-underline-offset: 0.25em;
+}
+@utility rx-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 999em; background-color: var(--color-text-link); }
+@utility rx-dot-open { background-color: transparent; border: var(--sb-card-border-width) solid var(--color-border-strong); }

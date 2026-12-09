@@ -50,6 +50,8 @@
   /* Pills are only for buttons, fields, chips and tabs. Any box that holds rows or paragraphs
      (lists, wells, progress panels, text areas, code) takes this rounded-box corner instead. */
   --sb-radius-box: 0.875rem;
+  /* Compare sheet (RatePair): the faint cobalt wash under the rating band. */
+  --sb-compare-wash: #F5F7FD;
   --textarea-radius: var(--sb-radius-box);
 
   /* Yonatan's pick (Dec 9): Plus Jakarta Sans for titles (weights carry the hierarchy), Lexend for body. Code keeps IBM Plex Mono.

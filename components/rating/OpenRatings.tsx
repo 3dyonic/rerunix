@@ -47,15 +47,7 @@ export function OpenRatings({ snap, pairs, jobId, scoreHref }: { snap: Snapshot;
       {waiting.map((p) => {
         const skillName = findSkill(snap, p.skillId)?.name ?? p.skillId;
         return (
-          <div key={`${p.jobId}-${p.id}`} className="flex flex-col gap-tight">
-            <p className="rx-chapter">
-              Pair {p.index} of {p.of} · {skillName} vs no skill · {p.file}
-            </p>
-            {p.run && (
-              <p className="text-caption rx-muted">
-                With the skill: {p.run.withSkill}. No skill: {p.run.noSkill}. As Claude reported it.
-              </p>
-            )}
+          <div key={`${p.jobId}-${p.id}`}>
             <RatePair pair={p} skillName={skillName} />
           </div>
         );

@@ -52,11 +52,6 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         }
         actions={
           <>
-            {job.pendingRatings > 0 && (
-              <Button asChild>
-                <a href="#rate">Rate {plural(job.pendingRatings, "pair")}</a>
-              </Button>
-            )}
             {runButton}
             <span className="text-caption rx-muted">
               {r
