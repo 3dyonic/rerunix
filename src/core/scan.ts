@@ -16,7 +16,7 @@ export function frontMatter(raw: string): { data: Record<string, unknown>; conte
 }
 import type { Claim, Job, Skill, Source } from "../api/schema";
 import { readConfig } from "./config";
-import { pretty, repoRoot, rerunixDir, scanFile } from "./paths";
+import { ensureRerunixDir, pretty, repoRoot, rerunixDir, scanFile } from "./paths";
 
 const SKIP = new Set(["node_modules", ".git", ".next", "dist", "build", ".rerunix", "coverage", ".turbo"]);
 const MAX_DEPTH = 6;
@@ -455,6 +455,7 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
 }
 
 export function writeScan(result: ScanResult, root = repoRoot()): string {
+  ensureRerunixDir(root);
   fs.mkdirSync(rerunixDir(root), { recursive: true });
   const file = scanFile(root);
   fs.writeFileSync(file, JSON.stringify(result, null, 2) + "\n");

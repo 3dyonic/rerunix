@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import { repoRoot, rerunixDir } from "./paths";
+import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 
 export const LineKind = z.enum(["when", "input", "step", "rule", "output", "promise", "unsorted"]);
 export type LineKind = z.infer<typeof LineKind>;
@@ -361,6 +361,7 @@ const safeName = (id: string) => id.replace(/[^\w.-]+/g, "_");
 
 /** Stored per SKILL.md hash: a changed SKILL.md gets a new file, the old one stays. Same input, same bytes. */
 export function writeAnatomy(record: AnatomyRecord, root = repoRoot()): string {
+  ensureRerunixDir(root);
   fs.mkdirSync(anatomyDir(root), { recursive: true });
   const file = path.join(anatomyDir(root), `${safeName(record.skillId)}@${record.skillHash}.json`);
   fs.writeFileSync(file, JSON.stringify(record, null, 2) + "\n");

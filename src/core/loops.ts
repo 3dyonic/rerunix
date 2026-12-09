@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { RatingLoop, type GeneralScore, type RatingPair, type Skill } from "../api/schema";
-import { absolute, rerunixDir } from "./paths";
+import { absolute, ensureRerunixDir, rerunixDir } from "./paths";
 
 const loopsDir = (root: string) => path.join(rerunixDir(root), "loops");
 const loopFile = (root: string, jobId: string) => path.join(loopsDir(root), `${jobId.replace(/[^a-z0-9-]/gi, "-")}.json`);
@@ -27,6 +27,7 @@ export function readLoops(root: string): RatingLoop[] {
 }
 
 export function writeLoop(root: string, loop: RatingLoop): void {
+  ensureRerunixDir(root);
   fs.mkdirSync(loopsDir(root), { recursive: true });
   fs.writeFileSync(loopFile(root, loop.jobId), JSON.stringify(RatingLoop.parse(loop), null, 2) + "\n");
 }
