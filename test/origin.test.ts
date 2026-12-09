@@ -69,13 +69,14 @@ describe("where a skill came from", () => {
     expect(by.solo).toEqual({ label: "Other", how: "none" });
   });
 
-  it("a nested skill whose parent has no source sits with its parent in Other", () => {
+  it("a skill with sub-skills and no source groups them under its own name", () => {
     const root = repo({
       ".claude/skills/animator/SKILL.md": skill("animator"),
       ".claude/skills/animator/loop/SKILL.md": skill("loop"),
     });
     const by = Object.fromEntries(scan(root).skills.map((s) => [s.name, s.origin]));
-    expect(by.loop).toEqual({ label: "Other", how: "none" });
+    expect(by.animator).toEqual({ label: "animator", how: "folder" });
+    expect(by.loop).toEqual({ label: "animator", how: "parent" });
   });
 
   it("reads repo URLs", () => {

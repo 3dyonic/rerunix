@@ -336,8 +336,10 @@ export function finishOrigins(skills: { skill: Skill; file: string }[]): void {
   const resolve = (s: { skill: Skill; file: string }, depth = 0): Origin => {
     if (s.skill.origin) return s.skill.origin;
     const p = nested.get(s)!;
-    const po = depth < 5 ? resolve(p, depth + 1) : { label: "Other", how: "none" as const };
-    s.skill.origin = po.how === "none" ? po : { ...po, how: "parent" };
+    let po = depth < 5 ? resolve(p, depth + 1) : { label: "Other", how: "none" as const };
+    // A skill with sub-skills but no source of its own is a pack: it and its sub-skills group under its name.
+    if (po.how === "none") po = p.skill.origin = { label: p.skill.name, how: "folder" };
+    s.skill.origin = { ...po, how: "parent" };
     return s.skill.origin;
   };
   for (const s of nested.keys()) resolve(s);
