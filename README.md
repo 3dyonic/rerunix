@@ -8,21 +8,22 @@ This is Phase 1: the package, the app shell and every screen. The scan is real. 
 
 ## Try it
 
-Rerunix is not on npm yet. Get the package file `rerunix-0.1.0.tgz` (from a release, or build it below), then run it inside the repo whose skills you want to see:
+Rerunix is not on npm yet. Each release on GitHub has the package file `rerunix.tgz`. Run it inside the repo whose skills you want to see:
 
 ```sh
 cd your-repo
-npx --yes --package /path/to/rerunix-0.1.0.tgz rerunix
+npx --yes --package https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz rerunix
 ```
+
+The app opens at http://localhost:6060 (or the next free port). Node 20.9 or later.
 
 To build the package yourself:
 
 ```sh
 git clone https://github.com/3dyonic/rerunix && cd rerunix
-npm ci && npm run build && npm pack     # writes rerunix-0.1.0.tgz
+npm ci && npm run build && npm pack     # writes rerunix-<version>.tgz
+npx --yes --package ./rerunix-*.tgz rerunix
 ```
-
-The app opens at http://localhost:6060 (or the next free port). Node 20.9 or later.
 
 ## Commands
 
@@ -36,7 +37,7 @@ The app opens at http://localhost:6060 (or the next free port). Node 20.9 or lat
 To add the MCP server to Claude Code:
 
 ```sh
-npm i -D /path/to/rerunix-0.1.0.tgz   # once, so `npx rerunix` finds it
+npm i -D https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz   # once, so `npx rerunix` finds it
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
@@ -62,4 +63,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT
+[MIT](LICENSE)

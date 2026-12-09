@@ -77,6 +77,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/3dyonic/rerunix"
+    "url": "git+https://github.com/3dyonic/rerunix.git"
+  },
+  "author": "Yonatan Lev Ari (https://github.com/3dyonic)",
+  "homepage": "https://rerunix.dev",
+  "bugs": {
+    "url": "https://github.com/3dyonic/rerunix/issues"
   }
 }
