@@ -69,6 +69,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const shared = snap.jobs.filter((j) => j.claims.length > 1).length;
   const proven = snap.jobs.filter((j) => j.state === "proven").length;
+  // Coverage (RER-87): a skill that names no job can't be compared or tested, so say how many do.
+  const naming = snap.skills.filter((s) => s.jobIds.length > 0).length;
   const qs = (p: number) => {
     const u = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
     u.set("page", String(p));
@@ -91,8 +93,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         eyebrow={<>Last scan {ago(snap.lastScan)}</>}
         lead={
           <>
-            {plural(snap.jobs.length, "job")} read from {plural(snap.skills.length, "skill")} · {shared} claimed by more than one skill
-            · {proven} proven
+            {plural(snap.jobs.length, "job")} · {naming} of {plural(snap.skills.length, "skill")} {naming === 1 ? "names" : "name"} a job ·{" "}
+            {shared} claimed by more than one skill · {proven} proven
           </>
         }
         actions={
