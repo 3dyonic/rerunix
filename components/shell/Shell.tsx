@@ -70,7 +70,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           <form action="/jobs" role="search">
             <Input name="q" type="search" placeholder="Search skills and jobs" aria-label="Search skills and jobs" />
           </form>
-          <nav aria-label="Browse" className="flex flex-col gap-map-x1">
+          <nav aria-label="Browse" className="flex flex-col">
             <NavLink href="/jobs" count={ov.counts.jobs}>
               Jobs
             </NavLink>
@@ -82,12 +82,12 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
             </NavLink>
           </nav>
           {ov.counts.skills > 0 && (
-            <nav aria-label="Sources" className="flex flex-col gap-map-x1">
+            <nav aria-label="Sources" className="flex flex-col">
               <h2 className="rx-group-label px-map-x2 pb-map-x1">
-                <Link href="/sources" className="hover:underline underline-offset-4">Sources</Link>
+                <Link href="/sources" className="rx-muted hover:underline underline-offset-4">Sources</Link>
               </h2>
               {ov.sources.length > 0 && (
-                <div className="flex flex-col gap-map-x1">
+                <div className="flex flex-col">
                   {ov.sources.slice(0, TOP).map((m) => (
                     <NavLink key={m.label} href={`/skills?origin=${encodeURIComponent(m.label)}`} count={m.count}>
                       {m.label}
@@ -100,7 +100,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
                         <span className="hidden group-open:inline">Fewer</span>
                         <span className="text-caption group-open:hidden">{ov.sources.slice(TOP).reduce((n, m) => n + m.count, 0)}</span>
                       </summary>
-                      <div className="flex flex-col gap-map-x1">
+                      <div className="flex flex-col">
                         {ov.sources.slice(TOP).map((m) => (
                           <NavLink key={m.label} href={`/skills?origin=${encodeURIComponent(m.label)}`} count={m.count}>
                             {m.label}
@@ -114,7 +114,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
             </nav>
           )}
           {ov.counts.skills === 0 && (
-            <div className="flex flex-col gap-map-x1" aria-hidden>
+            <div className="flex flex-col" aria-hidden>
               <h2 className="rx-group-label px-map-x2 pb-map-x1">Sources</h2>
               {["w-3/4", "w-2/3", "w-1/2"].map((w) => (
                 <div key={w} className="flex items-center justify-between gap-tight px-map-x2 rx-row">
@@ -124,7 +124,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
               ))}
             </div>
           )}
-          <nav aria-label="More" className="flex flex-col gap-map-x1 mt-auto">
+          <nav aria-label="More" className="flex flex-col">
             <h2 className="rx-group-label px-map-x2 pb-map-x1">More</h2>
             <NavLink href="/tests">Test runs</NavLink>
             <NavLink href="/impact">Impact</NavLink>

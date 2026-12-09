@@ -51,13 +51,13 @@ export default async function TestRuns() {
                     </TableCell>
                   ) : (
                     <>
-                      <TableCell numeric>
+                      <TableCell numeric className="whitespace-nowrap">
                         {pct(t.benefit.withSkill)} vs {pct(t.benefit.noSkill)}
                       </TableCell>
-                      <TableCell numeric>
+                      <TableCell numeric className="whitespace-nowrap">
                         loaded {t.clearUse.loaded} of {t.clearUse.of}
                       </TableCell>
-                      <TableCell numeric>
+                      <TableCell numeric className="whitespace-nowrap">
                         {t.consistency.agree} of {t.consistency.of} agree
                       </TableCell>
                       <TableCell>
@@ -69,7 +69,7 @@ export default async function TestRuns() {
                       </TableCell>
                     </>
                   )}
-                  <TableCell numeric>
+                  <TableCell numeric className="whitespace-nowrap">
                     {t.coverage.checked} of {t.coverage.of}
                   </TableCell>
                   <TableCell className="text-caption">{t.state === "running" ? <Badge tone="neutral">{t.progress ?? "Running"}</Badge> : ago(t.lastRun)}</TableCell>
