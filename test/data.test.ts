@@ -59,7 +59,7 @@ describe("MCP tools", () => {
   });
 });
 
-describe("MCP tools for anatomy and real use (RER-70)", () => {
+describe("MCP tools for anatomy and real use", () => {
   type Answer<T> = { mode: string; data: T };
   it("get_anatomy answers with the lines of a sample skill", () => {
     const r = callTool("get_anatomy", { id: "pdes-ux-writing" }, "sample") as Answer<{ lines: { heldBy: string }[] }>;
