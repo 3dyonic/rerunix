@@ -77,13 +77,8 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           {ov.counts.skills > 0 && (
             <nav aria-label="Sources" className="flex flex-col gap-map-x1">
               <p className="text-caption rx-muted pb-map-x1">Sources</p>
-              {snap.sources.map((s) => (
-                <NavLink key={s.id} href={`/skills?source=${encodeURIComponent(s.id)}`} count={s.skillCount}>
-                  {s.label}
-                </NavLink>
-              ))}
-              {ov.makers.length > 1 && (
-                <div className="flex flex-col gap-map-x1 pl-default border-l rx-line ml-map-x2">
+              {ov.makers.length > 0 && (
+                <div className="flex flex-col gap-map-x1">
                   {ov.makers.slice(0, TOP).map((m) => (
                     <NavLink key={m.maker} href={`/skills?origin=${encodeURIComponent(m.maker)}`} count={m.count}>
                       {m.maker}
@@ -92,7 +87,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
                   {ov.makers.length > TOP && (
                     <details className="group">
                       <summary className="text-body rx-muted px-map-x2 py-map-x1 cursor-pointer list-none flex justify-between hover:rx-highlight rx-radius-control">
-                        <span className="group-open:hidden">{ov.makers.length - TOP} other sources</span>
+                        <span className="group-open:hidden">{ov.makers.length - TOP} more sources</span>
                         <span className="hidden group-open:inline">Fewer</span>
                         <span className="text-caption group-open:hidden">{ov.makers.slice(TOP).reduce((n, m) => n + m.count, 0)}</span>
                       </summary>

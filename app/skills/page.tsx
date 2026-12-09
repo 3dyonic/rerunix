@@ -49,8 +49,9 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(q.page) || 1));
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const count = (st: string) => snap.skills.filter((s) => s.state === st).length;
-  const noJob = snap.skills.filter((s) => s.jobIds.length === 0 && !s.problem).length;
+  const pool = snap.skills.filter((s) => (!q.source || s.sourceId === q.source) && (!q.origin || originLabel(s) === q.origin));
+  const count = (st: string) => pool.filter((s) => s.state === st).length;
+  const noJob = pool.filter((s) => s.jobIds.length === 0 && !s.problem).length;
   const cantRead = count("cant-read");
   const qs = (p: number) => {
     const u = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
@@ -63,7 +64,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
         title={q.origin ? `Skills from ${q.origin}` : source ? `Skills from ${source.label}` : "Skills in this repo"}
         lead={
           <>
-            {plural(snap.skills.length, "skill")} · {count("proven")} proven to help · {count("changed")} changed since proof ·{" "}
+            {plural(pool.length, "skill")} · {count("proven")} proven to help · {count("changed")} changed since proof ·{" "}
             {count("not-run")} not run yet{noJob ? ` · ${noJob} names no job` : ""}
             {cantRead ? ` · ${cantRead} can't be read` : ""}
           </>
