@@ -50,7 +50,7 @@ export default async function TestPage({ searchParams }: { searchParams: Promise
                   className={cn("border rx-radius-control px-default py-map-x2 flex flex-wrap items-center gap-tight", on ? "rx-selected rx-line-selected" : "rx-surface rx-line hover:rx-highlight")}
                 >
                   <span className={cn("rx-dot", !on && "rx-dot-open")} aria-hidden />
-                  <span className="text-label flex-1 min-w-0">{j.title}</span>
+                  <span className="text-label rx-fg flex-1 min-w-0">{j.title}</span>
                   <span className="text-data font-data rx-muted">
                     {plural(j.claims.length, "skill")}: {j.claims.map((c) => findSkill(snap, c.skillId)?.name ?? c.skillId).join(", ")}
                   </span>
