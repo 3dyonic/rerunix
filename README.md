@@ -16,6 +16,13 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/3dyonic/rerunix/actions/workflows/ci.yml"><img src="https://github.com/3dyonic/rerunix/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/3dyonic/rerunix/actions/workflows/security.yml"><img src="https://github.com/3dyonic/rerunix/actions/workflows/security.yml/badge.svg?branch=main" alt="Security checks"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/3dyonic/rerunix"><img src="https://api.scorecard.dev/projects/github.com/3dyonic/rerunix/badge" alt="OpenSSF Scorecard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/3dyonic/rerunix" alt="MIT license"></a>
+</p>
+
 ```sh
 npx --yes --package https://github.com/3dyonic/rerunix/releases/latest/download/rerunix.tgz rerunix
 ```
