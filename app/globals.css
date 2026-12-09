@@ -98,7 +98,7 @@
 
 /* A card's status badge floats in its top-right corner, half the card padding from the edges.
    The source line wraps around it, so long source names show in full.
-   The row it sits in (badge and source line) ends gap-default (16px) above the title: see rx-card-top. */
+   The row it sits in (badge and source line) ends gap-default above the title: see rx-card-top. */
 @utility rx-corner-float {
   float: right;
   display: flex;
@@ -106,7 +106,7 @@
   margin: calc(var(--space-inset-container) / -2) calc(var(--space-inset-container) / -2) 0 var(--space-gap-tight);
 }
 
-/* The card's top row: 16px (gap-default) from its lowest part, badge or source line, to the title.
+/* The card's top row: gap-default from its lowest part, badge or source line, to the title.
    The margin adds what the column gap (map-x1) leaves, so the row's own box ends where its content ends. */
 @utility rx-card-top {
   display: flow-root;
