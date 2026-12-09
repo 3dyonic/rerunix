@@ -50,7 +50,7 @@ export function ScanProgress({ view, folder, scroll }: { view: ScanView; folder:
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- local art, same as Art */}
-        <img src="/illustrations/scan-repo.webp" alt="" className={cn("rx-art h-auto shrink-0", !view.done && "rx-float")} />
+        <img src="/illustrations/scan-repo.png" alt="" className={cn("rx-art shrink-0", !view.done && "rx-float")} />
       </div>
       <div className="grid gap-default rx-scan-grid">
         <div className="flex flex-col gap-tight">

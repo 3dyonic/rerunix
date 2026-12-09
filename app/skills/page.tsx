@@ -8,6 +8,7 @@ import { RescanButton } from "@/components/jobs/RescanButton";
 import { SkillCard } from "@/components/skills/SkillCard";
 import { AddSkillField } from "@/components/common/AddSkillField";
 import { PageHeader } from "@/components/parts";
+import { NoMatches, type ActiveFilter } from "@/components/common/EmptyState";
 import { getSnapshot } from "@/lib/server";
 import { originLabel } from "@/src/core/data";
 import { ago, plural } from "@/lib/format";
@@ -29,7 +30,7 @@ export default async function SkillsPage({
         <Hero
           title="Does your skill really do the job it needs to? What impact does it give?"
           line="Every job runs twice, with the skill and without it. The same scripts check both answers, so you see the difference, not a guess."
-          image="scan-repo.webp"
+          image="scan-repo"
         />
         <ScanCard
           sources={snap.sources}
@@ -85,6 +86,20 @@ export default async function SkillsPage({
     u.set("page", String(p));
     return `/skills?${u}`;
   };
+  const STATE_LABEL: Record<string, string> = {
+    proven: "Proven",
+    "needs-rating": "Needs your rating",
+    changed: "Changed since proof",
+    "not-run": "Not run",
+    "cant-read": "Can't read",
+  };
+  const JOBS_LABEL: Record<string, string> = { some: "Has jobs", shared: "Shared", none: "None" };
+  const active: ActiveFilter[] = [
+    q.origin && { key: "origin", label: "Source", value: q.origin },
+    source && { key: "source", label: "Folder", value: source.label },
+    q.state && { key: "state", label: "State", value: STATE_LABEL[q.state] ?? q.state },
+    q.jobs && { key: "jobs", label: "Jobs", value: JOBS_LABEL[q.jobs] ?? q.jobs },
+  ].filter((f): f is ActiveFilter => !!f);
   return (
     <>
       <PageHeader
@@ -124,7 +139,7 @@ export default async function SkillsPage({
             </div>
           )
         }
-        art="skills.webp"
+        art="skills"
       />
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
@@ -174,7 +189,7 @@ export default async function SkillsPage({
           />
         </Suspense>
         {shown.length === 0 ? (
-          <p className="text-body rx-muted">No skills match these filters.</p>
+          <NoMatches noun="skills" total={snap.skills.length} base="/skills" query={q} active={active} keep={picking ? ["pick"] : []} />
         ) : (
           <div className="grid gap-default rx-cards auto-rows-fr">
             {shown.map((s) => (

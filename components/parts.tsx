@@ -27,7 +27,7 @@ export function PageHeader({
   lead?: ReactNode;
   actions?: ReactNode;
   back?: { href: string; label: string };
-  /** A file in public/illustrations, shown at 322 by 180 on the right. */
+  /** An illustration name in public/illustrations, shown on the right. */
   art?: string;
   /** Anything else for the top-right corner, such as a uses count or a badge. */
   aside?: ReactNode;
@@ -54,9 +54,20 @@ export function PageHeader({
 }
 
 /* eslint-disable @next/next/no-img-element */
-/** One of Yonatan's illustrations, from the Figma "Illustration slot" frames. */
+/**
+ * One of the unicorn illustrations, as crisp pixel art (scripts/art/pixelate.py). `src` is the
+ * name without extension; each file pixel is drawn as a whole number of screen pixels, never resampled.
+ */
 export function Art({ src, wide }: { src: string; wide?: boolean }) {
-  return <img src={`/illustrations/${src}`} alt="" className={cn("max-w-full h-auto shrink-0", wide ? "rx-art-wide" : "rx-art")} />;
+  return (
+    <img
+      src={`/illustrations/${src}${wide ? "-wide" : ""}.png`}
+      alt=""
+      width={wide ? 240 : 160}
+      height={wide ? 135 : 90}
+      className={cn("shrink-0", wide ? "rx-art-wide" : "rx-art")}
+    />
+  );
 }
 
 /** A white card with a heading: how every block below the head card is drawn in Figma. */

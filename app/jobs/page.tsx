@@ -6,6 +6,7 @@ import { Pager } from "@/components/common/Pager";
 import { JobCard } from "@/components/jobs/JobCard";
 import { ScanCard } from "@/components/jobs/ScanCard";
 import { AddSkillField } from "@/components/common/AddSkillField";
+import { NoMatches, type ActiveFilter } from "@/components/common/EmptyState";
 import { PageHeader } from "@/components/parts";
 import { RescanButton } from "@/components/jobs/RescanButton";
 import { getSnapshot } from "@/lib/server";
@@ -32,7 +33,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <Hero
           title="What can your skills get done? And which one does each job best?"
           line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and runs every job with each skill and without one. Load your skills first."
-          image="load-skills.webp"
+          image="load-skills"
         />
         {snap.lastScan && (
           <p role="status" className="text-body rx-measure">
@@ -71,6 +72,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     return `/jobs?${u}`;
   };
 
+  const active: ActiveFilter[] = [
+    q.q && { key: "q", label: "Search", value: `“${q.q}”` },
+    q.category && { key: "category", label: "Source", value: q.category },
+    q.state && { key: "state", label: "State", value: (STATES as Record<string, string>)[q.state] ?? q.state },
+    q.skills && { key: "skills", label: "Skills", value: q.skills === "shared" ? "2 or more" : "1" },
+  ].filter((f): f is ActiveFilter => !!f);
   return (
     <>
       <PageHeader
@@ -90,7 +97,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <RescanButton variant="ghost" disabled={snap.sample} />
           </div>
         }
-        art="jobs.webp"
+        art="jobs"
       />
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
@@ -105,7 +112,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           />
         </Suspense>
         {shown.length === 0 ? (
-          <p className="text-body rx-muted">No jobs match these filters.</p>
+          <NoMatches noun="jobs" total={snap.jobs.length} base="/jobs" query={q} active={active} />
         ) : (
           <div className="grid gap-default rx-cards auto-rows-fr">
             {shown.map((j) => (

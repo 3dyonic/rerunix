@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyState } from "@/components/common/EmptyState";
 import { notFound } from "next/navigation";
 import { Circle, CircleDashed, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         back={{ href: "/jobs", label: "All jobs" }}
         eyebrow={[job.category, r ? job.title : null, job.uses > 0 ? plural(job.uses, "use") : null].filter(Boolean).join(" · ")}
         aside={r ? <StateBadge state={job.state} /> : undefined}
-        art="results.webp"
+        art="results"
         title={r ? r.title : job.title}
         lead={
           r
@@ -188,10 +189,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             }
           >
             {job.checks.length === 0 ? (
-              <p className="text-body rx-muted">
-                No checks fit this job yet. Rerunix picks checks from a fixed set by reading the skills&apos; own promise lines. Lines no
-                script can check go to your rating list.
-              </p>
+              <EmptyState art="no-results" title="No checks fit this job yet" as="h2" bare>
+                Rerunix picks checks from a fixed set by reading the skills&apos; own promise lines. Lines no script can check go to
+                your rating list, so you can still judge this job by hand.
+              </EmptyState>
             ) : (
               <ul className="flex flex-col gap-tight">
                 {job.checks.map((c) => (

@@ -17,14 +17,22 @@ export default async function SkillJobs({ params }: { params: Promise<{ id: stri
   const jobs = jobsForSkill(snap, id);
   if (skill.problem) {
     return (
-      <NotYet title="Rerunix can't read this skill">
+      <NotYet title="Rerunix can't read this skill" art="problem" action={
+          <Button asChild variant="secondary">
+            <Link href={`/skills/${id}/source`}>Open SKILL.md</Link>
+          </Button>
+        }>
         {skill.problem} Fix it in {skill.path}, then rescan. Until then Claude may not load it either.
       </NotYet>
     );
   }
   if (jobs.length === 0) {
     return (
-      <NotYet title="This skill names no job">
+      <NotYet title="This skill names no job" art="problem" action={
+          <Button asChild variant="secondary">
+            <Link href={`/skills/${id}/source`}>Open SKILL.md</Link>
+          </Button>
+        }>
         Its description has no “Use for” or “Use when” phrases in quotes, so Rerunix can&apos;t tell which jobs it says it does.
         Add them to the front matter description, then rescan.
       </NotYet>

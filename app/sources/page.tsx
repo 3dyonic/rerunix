@@ -36,7 +36,7 @@ export default async function Sources() {
         eyebrow="Where your skills come from"
         title="Sources"
         lead="Each source is where a skill came from. Rerunix finds it from the manifest, plugin.json, a git remote or the folder. This repo is always scanned; add other folders on this machine to compare their skills on the same jobs."
-        art="real-use.webp"
+        art="real-use"
         actions={
           <>
             <RescanButton disabled={snap.sample} variant="ghost" />

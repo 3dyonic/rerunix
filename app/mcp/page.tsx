@@ -11,7 +11,7 @@ export default function McpPage() {
       <PageHeader
         eyebrow="Local MCP"
         title="Ask Claude about your skills"
-        art="mcp.webp"
+        art="mcp"
         lead="Rerunix runs a local MCP server over stdio. Claude Code can then list your skills and jobs, and read results, without leaving the chat. It reads only; it never runs a job."
       />
       <Section title="Add it to Claude Code" note="Run this once in your repo. Or put the JSON below in .mcp.json.">

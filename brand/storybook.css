@@ -5,8 +5,7 @@
    text styles Story/*. The app is light only, like the site.
    This file sits beside design-system/, outside app/ and components/, because it is the scheme layer:
    the only place raw values may live. `npm run check:ui` keeps them out of screens. */
-@import "@fontsource/fraunces/600.css";
-@import "@fontsource/fraunces/600-italic.css";
+@import "@fontsource-variable/martian-mono/wdth.css";
 
 :root {
   color-scheme: light;
@@ -45,13 +44,16 @@
   /* A softer, rounder display serif that matches the art. Still a serif over a sans, as the
      scheme's typeface answer says. Body, labels and code keep Inter and IBM Plex Mono. */
   /* The one heading font. Display, title, heading, chapter and wordmark all read it: swap it here. */
-  --sb-heading-font: "Fraunces", Georgia, serif;
+  --sb-heading-font: "Martian Mono Variable", ui-monospace, monospace;
+  /* Narrow cut of the same font (Yonatan's pick C, Dec 9): the half-mono look. */
+  --sb-heading-stretch: 75%;
+  --sb-heading-tracking: -0.04em;
   --type-display-font-family: var(--sb-heading-font);
   --type-title-font-family: var(--sb-heading-font);
   --type-heading-font-family: var(--sb-heading-font);
-  --type-display-font-weight: 600;
-  --type-title-font-weight: 600;
-  --type-heading-font-weight: 600;
+  --type-display-font-weight: 700;
+  --type-title-font-weight: 700;
+  --type-heading-font-weight: 700;
 
   /* The app's sizes from the Story text styles: display 48, title 32, heading 22. Smaller than the
      site's hero, because an app screen holds more than one line. */
@@ -73,13 +75,13 @@
   --sb-button-sm-height: 2rem;
   --sb-button-sm-padding-x: 0.75rem;
 
-  /* Story/chapter: the italic serif line above a title ("Last scan 2 minutes ago", "Sources"). */
-  --sb-chapter-font: 600 italic 1rem/1.3 var(--sb-heading-font);
+  /* Eyebrow: the small line above a title ("Last scan 2 minutes ago", "Sources"). */
+  --sb-chapter-font: 600 0.875rem/1.3 var(--sb-heading-font);
 }
 
 /* The scheme's type sizes set no font family on their own, so the app's page titles and section
    headings take the display serif here, at the scheme layer. */
 @layer base {
-  h1 { font-family: var(--type-display-font-family); font-weight: var(--type-display-font-weight); }
-  h2, h3 { font-family: var(--type-heading-font-family); font-weight: var(--type-heading-font-weight); }
+  h1 { font-family: var(--type-display-font-family); font-weight: var(--type-display-font-weight); font-stretch: var(--sb-heading-stretch); letter-spacing: var(--sb-heading-tracking); }
+  h2, h3 { font-family: var(--type-heading-font-family); font-weight: var(--type-heading-font-weight); font-stretch: var(--sb-heading-stretch); letter-spacing: var(--sb-heading-tracking); }
 }

@@ -71,7 +71,7 @@ export default async function ScorePage({ params }: { params: Promise<{ id: stri
             ? loop.summary
             : `Rate the ${left} remaining pair${left === 1 ? "" : "s"} and your marks join the score. Until then each skill is judged by its scripts.`
         }
-        art={allRated ? "results.webp" : "after-run.png"}
+        art={allRated ? "results" : "after-run"}
         actions={
           !allRated && (
             <Button asChild>

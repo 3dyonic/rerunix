@@ -57,7 +57,7 @@ export default async function SkillLayout({
             <StateBadge state={skill.state} />
           </div>
         </div>
-        <Art src="skill-page.webp" />
+        <Art src="skill-page" />
       </header>
       <div className="flex flex-col gap-default">{children}</div>
       <p className="sr-only">{plural(jobs.length, "job")}</p>

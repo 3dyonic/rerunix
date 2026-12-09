@@ -1,6 +1,6 @@
 {
   "name": "rerunix",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Does your skill really do the job? Rerunix scans the Claude skills in your repo and shows what each one claims, on a local app and a local MCP server.",
   "license": "MIT",
   "type": "module",
@@ -36,7 +36,7 @@
     "design-system": "bash scripts/make-design-system.sh"
   },
   "dependencies": {
-    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource-variable/martian-mono": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.1",
     "@modelcontextprotocol/sdk": "^1.32.2",

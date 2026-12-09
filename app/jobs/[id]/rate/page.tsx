@@ -34,7 +34,7 @@ export default async function RateList({ params }: { params: Promise<{ id: strin
             </Button>
           )
         }
-        art="after-run.png"
+        art="after-run"
       />
       <Section
         title={

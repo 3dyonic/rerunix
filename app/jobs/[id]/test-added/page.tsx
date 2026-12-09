@@ -26,7 +26,7 @@ export default async function TestAdded({ params, searchParams }: { params: Prom
         eyebrow={`Job · ${job.title} · from your answer`}
         title={`New test: ${d.proposedTest.charAt(0).toLowerCase()}${d.proposedTest.slice(1)}`}
         lead={`You said “useful” includes “no error codes”. Rerunix turned that into a script test from its fixed set and checked it works before using it.`}
-        art="test-added.png"
+        art="test-added"
       />
       <Section title="Checked before it counts">
         <ul className="flex flex-col">
