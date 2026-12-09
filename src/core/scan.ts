@@ -347,8 +347,22 @@ export function finishOrigins(skills: { skill: Skill; file: string }[]): void {
   for (const s of nested.keys()) resolve(s);
 }
 
+/** One step of a scan, for showing progress while it runs. */
+export type ScanEvent =
+  | { type: "start"; total: number; folders: string[] }
+  | { type: "skill"; read: number; total: number; name: string; origin: string | null; jobs: number; jobsSoFar: number; problem: boolean };
+
 /** Scans the repo and the configured folders. Pure: returns the result and writes nothing. */
 export function scan(root = repoRoot(), now = new Date()): ScanResult {
+  const steps = scanSteps(root, now);
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** The scan as steps: a start event with how many SKILL.md files there are, then one event per file. */
+export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanEvent, ScanResult> {
   const config = readConfig(root);
   const roots: { source: Omit<Source, "skillCount">; dir: string }[] = [
     { source: { id: "repo", kind: "repo", label: "This repo", path: pretty(root), builtIn: true }, dir: root },
@@ -364,10 +378,15 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
   const seenFiles = new Set<string>();
   const manifest = readSourcesManifest(root);
   const found: { skill: Skill; file: string }[] = [];
-  for (const { source, dir } of roots) {
+  const plan = roots.map((r) => ({ ...r, files: findSkillFiles(r.dir) }));
+  const total = plan.reduce((n, r) => n + r.files.length, 0);
+  yield { type: "start", total, folders: plan.map((r) => r.source.path) };
+  let read = 0;
+  for (const { source, dir, files } of plan) {
     const ctx: OriginContext = { root: dir, manifest, submodules: readSubmodules(dir) };
     let count = 0;
-    for (const file of findSkillFiles(dir)) {
+    for (const file of files) {
+      read++;
       const real = fs.realpathSync(file);
       if (seenFiles.has(real)) continue;
       seenFiles.add(real);
@@ -399,6 +418,7 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
             pendingRatings: 0,
           });
       }
+      yield { type: "skill", read, total, name: skill.name, origin: skill.origin?.label ?? null, jobs: jobs.length, jobsSoFar: jobMap.size, problem: Boolean(skill.problem) };
     }
     sources.push({ ...source, skillCount: count });
   }

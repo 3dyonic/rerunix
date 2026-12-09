@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Check, FlaskConical } from "lucide-react";
 import { Badge } from "@ds/badge";
 import { Input } from "@ds/input";
+import { Skeleton } from "@ds/skeleton";
 import { Button } from "@/components/ui/button";
 import { overview, type Snapshot } from "@/src/core/data";
 import { plural, tokensK } from "@/lib/format";
@@ -103,6 +104,17 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
                 </div>
               )}
             </nav>
+          )}
+          {ov.counts.skills === 0 && (
+            <div className="flex flex-col gap-map-x1" aria-hidden>
+              <h2 className="text-label px-map-x2 pb-map-x1">Sources</h2>
+              {["w-3/4", "w-2/3", "w-1/2"].map((w) => (
+                <div key={w} className="flex items-center justify-between gap-tight px-map-x2 rx-row">
+                  <Skeleton className={`animate-none h-map-x3 ${w}`} />
+                  <Skeleton className="animate-none h-map-x3 w-map-x6" />
+                </div>
+              ))}
+            </div>
           )}
           <nav aria-label="More" className="flex flex-col gap-map-x1 mt-auto">
             <h2 className="text-label px-map-x2 pb-map-x1">More</h2>
