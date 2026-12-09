@@ -6,6 +6,8 @@ import { z } from "zod";
 import type { DataMode } from "../api/schema";
 import { recordPair } from "../core/loops";
 import { repoRoot } from "../core/paths";
+import { anatomyFor } from "../core/anatomy-view";
+import { observedUse } from "../core/real-use";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
@@ -15,6 +17,8 @@ export const MCP_TOOLS = [
   { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared.", input: {} },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output) and impact grades. Empty until runs exist.", input: {} },
+  { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
+  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
   {
     name: "record_pair",
     description:
@@ -73,6 +77,21 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       const job = findJob(s, id);
       if (!job) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
       return wrap({ job, ratingLoop: findLoop(s, id) });
+    }
+    case "get_anatomy": {
+      const id = String(args.id ?? "");
+      if (!findSkill(s, id)) return wrap({ error: `No skill with id "${id}". Call list_skills for the ids.` });
+      const anatomy = anatomyFor(s, id);
+      return wrap(anatomy ?? { error: `The SKILL.md of "${id}" could not be read.` });
+    }
+    case "get_real_use": {
+      const id = String(args.id ?? "");
+      if (!findSkill(s, id)) return wrap({ error: `No skill with id "${id}". Call list_skills for the ids.` });
+      const use = observedUse(s, id, root ?? repoRoot());
+      if (!use) return wrap({ error: `Nothing to show for "${id}" yet.` });
+      if (use.state === "not-allowed")
+        return wrap({ state: use.state, next: `Rerunix has not been allowed to read past sessions. The person can allow it on the skill's Real use page in the Rerunix app: /skills/${id}/use` });
+      return wrap(use);
     }
     case "record_pair": {
       if (s.mode !== "real") return wrap({ saved: false, reason: s.sample ? "Sample data is on. Turn it off to record real runs." : "Scan the repo first: npx rerunix scan" });

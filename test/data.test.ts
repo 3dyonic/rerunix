@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it, beforeEach } from "vitest";
 import { acceptTest, finishPair, findLoop, generalScore, ratePair, resetSample, snapshot } from "../src/core/data";
 import { callTool, MCP_TOOLS } from "../src/mcp/tools";
+import { scan, writeScan } from "../src/core/scan";
 import { parseArgs } from "../cli/index";
 
 describe("data modes", () => {
@@ -54,6 +55,44 @@ describe("MCP tools", () => {
     for (const t of MCP_TOOLS) {
       const r = callTool(t.name, { id: t.name === "get_skill" ? "pdes-ux-writing" : "fix-error-messages" }, "sample") as { note: string };
       expect(r.note).toMatch(/Sample data/);
+    }
+  });
+});
+
+describe("MCP tools for anatomy and real use (RER-70)", () => {
+  type Answer<T> = { mode: string; data: T };
+  it("get_anatomy answers with the lines of a sample skill", () => {
+    const r = callTool("get_anatomy", { id: "pdes-ux-writing" }, "sample") as Answer<{ lines: { heldBy: string }[] }>;
+    expect(r.data.lines.length).toBeGreaterThan(0);
+    expect(r.data.lines.every((l) => typeof l.heldBy === "string")).toBe(true);
+  });
+  it("get_anatomy reads the SKILL.md in a real repo", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rx-mcp-"));
+    fs.cpSync(path.join(__dirname, "fixtures/repo"), tmp, { recursive: true, filter: (f) => !f.includes(".rerunix") });
+    writeScan(scan(tmp), tmp);
+    const r = callTool("get_anatomy", { id: "pdes-ux-writing" }, "real", tmp) as Answer<{ lines: unknown[] }>;
+    expect(r.mode).toBe("real");
+    expect(r.data.lines.length).toBeGreaterThan(0);
+  });
+  it("get_real_use shows the sample counts with their sample size", () => {
+    const r = callTool("get_real_use", { id: "pdes-ux-writing" }, "sample") as Answer<{ state: string; sessionsRead: number; lines: unknown[] }>;
+    expect(r.data.state).toBe("seen");
+    expect(r.data.sessionsRead).toBeGreaterThan(0);
+    expect(r.data.lines.length).toBeGreaterThan(0);
+  });
+  it("get_real_use reads no session until the person allows it", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rx-mcp-"));
+    fs.cpSync(path.join(__dirname, "fixtures/repo"), tmp, { recursive: true, filter: (f) => !f.includes(".rerunix") });
+    writeScan(scan(tmp), tmp);
+    const r = callTool("get_real_use", { id: "pdes-ux-writing" }, "real", tmp) as Answer<{ state: string; next: string; lines?: unknown }>;
+    expect(r.data.state).toBe("not-allowed");
+    expect(r.data.next).toMatch(/\/skills\/pdes-ux-writing\/use/);
+    expect(r.data.lines).toBeUndefined();
+  });
+  it("both tools name the way out for an unknown skill", () => {
+    for (const name of ["get_anatomy", "get_real_use"] as const) {
+      const r = callTool(name, { id: "nope" }, "sample") as Answer<{ error: string }>;
+      expect(r.data.error).toMatch(/list_skills/);
     }
   });
 });
