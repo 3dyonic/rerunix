@@ -19,6 +19,8 @@ export type SourceEntry = z.infer<typeof SourceEntry>;
 export const Config = z.object({
   version: z.literal(1),
   sources: z.array(SourceEntry),
+  /** The person's answer to "may Rerunix read this repo's Claude Code session logs?" (RER-112). Asked once. */
+  sessionLogs: z.object({ allowed: z.boolean(), answeredAt: z.string() }).optional(),
 });
 export type Config = z.infer<typeof Config>;
 
@@ -85,4 +87,13 @@ export function removeSource(id: string, root = repoRoot()): boolean {
   if (next.length === config.sources.length) return false;
   writeConfig({ ...config, sources: next }, root);
   return true;
+}
+
+/** True, false, or undefined when the person has not been asked yet. */
+export function sessionLogsAllowed(root = repoRoot()): boolean | undefined {
+  return readConfig(root).sessionLogs?.allowed;
+}
+
+export function answerSessionLogs(allowed: boolean, root = repoRoot(), now = new Date()): void {
+  writeConfig({ ...readConfig(root), sessionLogs: { allowed, answeredAt: now.toISOString() } }, root);
 }

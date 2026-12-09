@@ -1,0 +1,333 @@
+/**
+ * Session reader (RER-111): turns a Claude Code session log into a short list of events that every
+ * check uses. Checks never read the raw log.
+ *
+ * Read only. Nothing leaves the machine. No model. Same log, same events.
+ * The shapes below are the ones the session census found on real logs (RER-110), not the ones in the docs.
+ * A line the reader does not know is counted under "not read". The reader never guesses.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+export type LoadedBy = "claude" | "person";
+
+interface EventBase {
+  /** Line number in the log file, from 1. */
+  line: number;
+  /** How many prompts the person had sent when this happened, from 1. */
+  turn: number;
+  /** True for everything after a compaction. Phase 2 does not judge these. */
+  afterCompaction: boolean;
+  /** Set when the event happened inside a subagent. */
+  agent?: string;
+}
+
+export type SessionEvent =
+  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string })
+  | (EventBase & { type: "skill-put-back"; names: string[] })
+  | (EventBase & { type: "command"; command: string; failed: boolean })
+  | (EventBase & { type: "write"; file: string; added: string; replaced?: string; failed: boolean })
+  | (EventBase & { type: "tool"; name: string; failed: boolean })
+  | (EventBase & { type: "compaction" });
+
+export interface SessionRead {
+  /** The session id written in the log. */
+  id: string;
+  /** The log file, and the subagent files that belong to it. */
+  file: string;
+  subagentFiles: string[];
+  /** First and last time written in the log (ISO). */
+  startedAt: string;
+  endedAt: string;
+  /** The working folder the session ran in. */
+  cwd: string;
+  models: string[];
+  versions: string[];
+  /** Skills Claude was offered in this session. */
+  skillsListed: string[];
+  events: SessionEvent[];
+  lines: number;
+  /** Lines the reader could not read: not JSON, or a line type it does not know. */
+  notRead: number;
+  notReadTypes: string[];
+  prompts: number;
+  compactions: number;
+}
+
+/** Line types that carry the session. */
+const READ = new Set(["assistant", "user", "attachment", "system"]);
+/** Bookkeeping line types the census found. Known, and nothing in them is an event. */
+const SKIP = new Set([
+  "api-request", "api-request-blob", "api-request-route", "api-request-shape", "data-flow-records", "data-flow-incomplete",
+  "last-prompt", "custom-title", "ai-title", "atis-latch", "agent-name", "queue-operation", "pr-link", "relocated", "mode",
+  "file-history-snapshot", "file-history-delta", "frame-link", "tools-used", "artifact-autoreact-ledger",
+  "artifact-comment-monitor", "bridge-session", "cost-state", "denial-counts", "derived-from", "summary",
+]);
+
+type Json = Record<string, unknown>;
+const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+/** Where Claude Code keeps its session logs. RERUNIX_SESSIONS_DIR points somewhere else, for tests. */
+export function sessionsDir(): string {
+  return process.env.RERUNIX_SESSIONS_DIR || path.join(process.env.HOME || os.homedir(), ".claude", "projects");
+}
+
+function walk(dir: string, out: string[] = [], depth = 0): string[] {
+  if (depth > 6) return out;
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out, depth + 1);
+    else if (e.isFile() && e.name.endsWith(".jsonl")) out.push(p);
+  }
+  return out;
+}
+
+const isSubagentFile = (p: string) => path.basename(p).startsWith("agent-") || p.split(path.sep).includes("subagents");
+
+function inside(cwd: string, root: string): boolean {
+  if (!cwd) return false;
+  const rel = path.relative(path.resolve(root), path.resolve(cwd));
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+}
+
+/** The skill a typed command names: `<command-name>/name</command-name>`, or the older message marker. */
+function typedCommand(text: string): { name: string; args?: string } | null {
+  const m = text.match(/<command-name>\s*\/?([^<\s]+)\s*<\/command-name>/) ?? text.match(/<command-message>\s*\/?([^<\s]+)[^<]*<\/command-message>/);
+  if (!m) return null;
+  const args = text.match(/<command-args>([\s\S]*?)<\/command-args>/)?.[1].trim();
+  return { name: m[1], ...(args ? { args } : {}) };
+}
+
+interface FileRead {
+  events: SessionEvent[];
+  lines: number;
+  notRead: number;
+  notReadTypes: Set<string>;
+  sessionId: string;
+  cwd: string;
+  first: string;
+  last: string;
+  models: Set<string>;
+  versions: Set<string>;
+  listed: Set<string>;
+  prompts: number;
+  compactions: number;
+}
+
+/** Reads one log file. `agent` is set for a subagent file. */
+export function readLogText(text: string, agent?: string): FileRead {
+  const r: FileRead = {
+    events: [], lines: 0, notRead: 0, notReadTypes: new Set(), sessionId: "", cwd: "", first: "", last: "",
+    models: new Set(), versions: new Set(), listed: new Set(), prompts: 0, compactions: 0,
+  };
+  let compacted = false;
+  /** tool_use id → the event it made, so the result line can mark a failure. */
+  const pending = new Map<string, SessionEvent>();
+  const rows = text.split("\n");
+  if (rows[rows.length - 1] === "") rows.pop();
+
+  rows.forEach((raw, i) => {
+    const line = i + 1;
+    r.lines += 1;
+    if (!raw.trim()) return;
+    let row: unknown;
+    try {
+      row = JSON.parse(raw);
+    } catch {
+      r.notRead += 1;
+      r.notReadTypes.add("not JSON");
+      return;
+    }
+    if (!isObj(row) || typeof row.type !== "string") {
+      r.notRead += 1;
+      r.notReadTypes.add("no type");
+      return;
+    }
+    if (SKIP.has(row.type)) return;
+    if (!READ.has(row.type)) {
+      r.notRead += 1;
+      r.notReadTypes.add(row.type);
+      return;
+    }
+    if (!r.sessionId) r.sessionId = str(row.sessionId);
+    if (!r.cwd) r.cwd = str(row.cwd);
+    const ts = str(row.timestamp);
+    if (ts) {
+      if (!r.first || ts < r.first) r.first = ts;
+      if (!r.last || ts > r.last) r.last = ts;
+    }
+    if (str(row.version)) r.versions.add(str(row.version));
+    const base = (): EventBase => ({ line, turn: Math.max(r.prompts, 1), afterCompaction: compacted, ...(agent ? { agent } : {}) });
+
+    if (row.type === "system") {
+      if (row.subtype === "compact_boundary") {
+        compacted = true;
+        r.compactions += 1;
+        r.events.push({ ...base(), type: "compaction" });
+      }
+      return;
+    }
+
+    if (row.type === "attachment") {
+      const a = isObj(row.attachment) ? row.attachment : {};
+      if (a.type === "skill_listing" && Array.isArray(a.names)) for (const n of a.names) if (typeof n === "string") r.listed.add(n);
+      if (a.type === "invoked_skills" && Array.isArray(a.skills)) {
+        const names = a.skills.map((s) => (isObj(s) ? str(s.name) : "")).filter(Boolean).sort();
+        if (names.length) r.events.push({ ...base(), type: "skill-put-back", names });
+      }
+      return;
+    }
+
+    const message = isObj(row.message) ? row.message : {};
+    const content = message.content;
+
+    if (row.type === "assistant") {
+      const model = str(message.model);
+      if (model && model !== "<synthetic>") r.models.add(model);
+      if (!Array.isArray(content)) return;
+      for (const b of content) {
+        if (!isObj(b) || b.type !== "tool_use") continue;
+        const name = str(b.name);
+        const input = isObj(b.input) ? b.input : {};
+        let ev: SessionEvent;
+        if (name === "Skill" && str(input.skill)) {
+          ev = { ...base(), type: "skill-loaded", name: str(input.skill), by: "claude", ...(str(input.args) ? { args: str(input.args) } : {}) };
+        } else if ((name === "Bash" || name === "bash") && str(input.command)) {
+          ev = { ...base(), type: "command", command: str(input.command), failed: false };
+        } else if (name === "Edit" && str(input.file_path)) {
+          ev = { ...base(), type: "write", file: str(input.file_path), added: str(input.new_string), replaced: str(input.old_string), failed: false };
+        } else if (name === "Write" && str(input.file_path)) {
+          ev = { ...base(), type: "write", file: str(input.file_path), added: str(input.content), failed: false };
+        } else if (name === "MultiEdit" && str(input.file_path) && Array.isArray(input.edits)) {
+          for (const e of input.edits) {
+            if (!isObj(e)) continue;
+            const part: SessionEvent = { ...base(), type: "write", file: str(input.file_path), added: str(e.new_string), replaced: str(e.old_string), failed: false };
+            r.events.push(part);
+          }
+          ev = { ...base(), type: "tool", name, failed: false };
+        } else {
+          ev = { ...base(), type: "tool", name: name || "unknown", failed: false };
+        }
+        r.events.push(ev);
+        if (str(b.id)) pending.set(str(b.id), ev);
+      }
+      return;
+    }
+
+    // A user line: a prompt the person sent, or the results of tool calls.
+    if (typeof content === "string" || (Array.isArray(content) && content.some((b) => isObj(b) && b.type === "text"))) {
+      const text = typeof content === "string" ? content : (content as unknown[]).map((b) => (isObj(b) && b.type === "text" ? str(b.text) : "")).join("\n");
+      const real = row.isMeta !== true && row.isCompactSummary !== true && !/^\s*<(?:system-reminder|local-command-stdout)>/.test(text);
+      if (real) r.prompts += 1;
+      const typed = typedCommand(text);
+      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}) });
+    }
+    if (Array.isArray(content)) {
+      for (const b of content) {
+        if (!isObj(b) || b.type !== "tool_result" || b.is_error !== true) continue;
+        const ev = pending.get(str(b.tool_use_id));
+        if (ev && "failed" in ev) ev.failed = true;
+      }
+    }
+  });
+  return r;
+}
+
+export interface ReadOptions {
+  /** The repo: only sessions that ran in it, or in a folder inside it, are read. */
+  root: string;
+  /** Where the logs are. Default: Claude Code's own folder. */
+  dir?: string;
+}
+
+/** Every session of this repo, oldest first. Subagent files are folded into their session. */
+export function readSessions(opts: ReadOptions): SessionRead[] {
+  const dir = opts.dir ?? sessionsDir();
+  const files = walk(dir);
+  const mains = files.filter((f) => !isSubagentFile(f));
+  const subs = files.filter(isSubagentFile);
+  const out: SessionRead[] = [];
+
+  for (const file of mains) {
+    let text: string;
+    try {
+      text = fs.readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    const main = readLogText(text);
+    if (!inside(main.cwd, opts.root)) continue;
+    const id = main.sessionId || path.basename(file, ".jsonl");
+    // Claude Code keeps a session's subagent logs in <session file name>/subagents/.
+    const own = path.join(path.dirname(file), path.basename(file, ".jsonl")) + path.sep;
+    const mine = subs.filter((s) => s.startsWith(own));
+    const events = [...main.events];
+    let { lines, notRead } = main;
+    const notReadTypes = new Set(main.notReadTypes);
+    for (const s of mine) {
+      let subText: string;
+      try {
+        subText = fs.readFileSync(s, "utf8");
+      } catch {
+        continue;
+      }
+      const sub = readLogText(subText, path.basename(s, ".jsonl").replace(/^agent-/, ""));
+      events.push(...sub.events);
+      lines += sub.lines;
+      notRead += sub.notRead;
+      for (const t of sub.notReadTypes) notReadTypes.add(t);
+      for (const m of sub.models) main.models.add(m);
+    }
+    out.push({
+      id,
+      file,
+      subagentFiles: mine,
+      startedAt: main.first,
+      endedAt: main.last,
+      cwd: main.cwd,
+      models: [...main.models].sort(),
+      versions: [...main.versions].sort(),
+      skillsListed: [...main.listed].sort(),
+      events,
+      lines,
+      notRead,
+      notReadTypes: [...notReadTypes].sort(),
+      prompts: main.prompts,
+      compactions: main.compactions,
+    });
+  }
+  return out.sort((a, b) => (a.startedAt < b.startedAt ? -1 : a.startedAt > b.startedAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+export interface LoadedSkill {
+  name: string;
+  by: LoadedBy;
+  loads: number;
+  /** "known": one scanned skill has this name. "not-scanned": none does. "which-copy-unknown": several do. */
+  match: "known" | "not-scanned" | "which-copy-unknown";
+}
+
+/** The skills loaded in a session, matched by name against the scanned skills. */
+export function loadedSkills(session: SessionRead, scannedNames: string[]): LoadedSkill[] {
+  const counts = new Map<string, LoadedSkill>();
+  for (const e of session.events) {
+    if (e.type !== "skill-loaded") continue;
+    const key = `${e.name}\n${e.by}`;
+    const bare = e.name.includes(":") ? e.name.slice(e.name.lastIndexOf(":") + 1) : e.name;
+    const hits = scannedNames.filter((n) => n === e.name || n === bare).length;
+    const cur = counts.get(key) ?? { name: e.name, by: e.by, loads: 0, match: hits === 1 ? "known" : hits === 0 ? "not-scanned" : "which-copy-unknown" };
+    cur.loads += 1;
+    counts.set(key, cur);
+  }
+  return [...counts.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.by < b.by ? -1 : 1));
+}
+
+export const countOf = (s: SessionRead, type: SessionEvent["type"]) => s.events.filter((e) => e.type === type).length;

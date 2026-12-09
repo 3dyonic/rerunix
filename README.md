@@ -31,6 +31,7 @@ The app opens at http://localhost:6060 (or the next free port). Node 20.9 or lat
 | `rerunix` | Opens the app over the repo you are in. `--port 7000`, `--no-open`. |
 | `rerunix scan` | Reads every SKILL.md and writes `.rerunix/scan.json`. `--json` prints it. |
 | `rerunix anatomy <skill>` | Takes one SKILL.md apart: every instruction line, its kind and what holds it. Writes `.rerunix/anatomy/`. `--lines` lists them, `--json` prints it. |
+| `rerunix sessions` | Lists this repo's Claude Code sessions: skills loaded and by whom, commands, edits. Asks once before it reads the logs. `--json` prints it. |
 | `rerunix mcp` | Starts the local MCP server over stdio. `--print-config` prints the line for Claude Code. |
 | `rerunix --help` | Lists commands and options. |
 
