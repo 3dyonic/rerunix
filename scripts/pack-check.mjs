@@ -52,6 +52,19 @@ try {
   ok(skills.mode === "real" && skills.data.length === 5, "API serves the real scan");
   const sample = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
   ok(sample.sample === true && sample.data.length === 9, "API serves labelled sample data");
+  // The local guard (RER-90): the three requests from the audit must be refused.
+  const http = await import("node:http");
+  const raw = (method, p, headers, body) =>
+    new Promise((resolve, reject) => {
+      const r = http.request({ host: "127.0.0.1", port, path: p, method, headers }, (res) => (res.resume(), resolve(res.statusCode)));
+      r.on("error", reject);
+      r.end(body);
+    });
+  ok((await raw("POST", "/api/sources", { host: `localhost:${port}`, origin: "https://evil.example", "content-type": "text/plain" }, '{"path":"/etc"}')) === 403, "a page on another site cannot add a source → 403");
+  ok((await raw("POST", "/api/scan", { host: `localhost:${port}`, origin: "https://evil.example" })) === 403, "a page on another site cannot start a scan → 403");
+  ok((await raw("GET", "/api/skills", { host: `evil.example:${port}` })) === 403, "another name pointed at this machine cannot read the skills → 403");
+  ok(!fs.existsSync(path.join(app, ".rerunix/config.json")), "the refused request saved nothing");
+  ok((await raw("POST", "/api/scan", { host: `localhost:${port}`, origin: `http://localhost:${port}` })) === 200, "the app's own page can still start a scan");
 } finally {
   ui.kill("SIGTERM");
 }
