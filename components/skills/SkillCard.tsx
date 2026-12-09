@@ -1,35 +1,35 @@
 import Link from "next/link";
 import { Badge } from "@ds/badge";
-import { Check, Circle } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Category, inkFor, SkillMark, StateBadge, Uses } from "@/components/parts";
-import { cn } from "@/design-system/src/lib/utils";
+import { StateBadge } from "@/components/parts";
+import { namedSource } from "@/components/jobs/JobCard";
+import { plural } from "@/lib/format";
 import type { Job, Skill } from "@/src/api/schema";
 
 const MAX_JOBS = 3;
 
-/** One skill on the index (Figma 2.2): category and uses, mark and name, what it does, its jobs, state. */
-export function SkillCard({ skill, jobs, sample }: { skill: Skill; jobs: Job[]; sample: boolean }) {
+/** One skill on the index: its source, name, what it does, the jobs it claims, one status, and Open skill. */
+export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: boolean }) {
   const mine = jobs.filter((j) => j.claims.some((c) => c.skillId === skill.id));
-  const category = mine[0]?.category;
+  const source = namedSource(skill.origin?.label ?? (skill.maker !== "Unknown" ? skill.maker : undefined));
   return (
     <article className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full">
-      <div className={cn("flex items-center justify-between gap-default border-b pb-map-x2", category ? inkFor(category) : "rx-line")}>
-        {category ? <Category name={category} /> : <span className="text-label rx-muted"># No job yet</span>}
-        <Uses n={skill.uses} />
-      </div>
-      <div className="flex items-start gap-tight min-w-0">
-        <SkillMark name={skill.name} />
-        <div className="flex flex-col min-w-0">
-          <h3 className="text-heading">
-            <Link href={`/skills/${skill.id}`} className="rx-fg hover:underline underline-offset-4">
-              {skill.name}
-            </Link>
-          </h3>
-          <span className="text-caption rx-muted">by {skill.maker}</span>
+      <div className="flex flex-col gap-map-x1 min-w-0">
+        <div className="flex items-start justify-between gap-tight">
+          <p className="text-caption rx-muted pt-map-x1">{source ?? ""}</p>
+          <span className="flex items-center gap-tight shrink-0">
+            {skill.uses > 0 && <span className="text-caption rx-muted">{plural(skill.uses, "use")}</span>}
+            <StateBadge state={skill.state} />
+          </span>
         </div>
+        <h3 className="text-heading font-data break-all">
+          <Link href={`/skills/${skill.id}`} className="rx-fg hover:underline underline-offset-4">
+            {skill.name}
+          </Link>
+        </h3>
+        <p className="text-body rx-muted line-clamp-2">{skill.problem ?? (skill.purpose || skill.description)}</p>
       </div>
-      <p className="text-label font-normal rx-muted line-clamp-3">{skill.problem ?? (skill.purpose || skill.description)}</p>
       {mine.length > 0 ? (
         <ul className="flex flex-wrap gap-map-x1" aria-label="Jobs it claims">
           {mine.slice(0, MAX_JOBS).map((j) => {
@@ -37,7 +37,7 @@ export function SkillCard({ skill, jobs, sample }: { skill: Skill; jobs: Job[]; 
             return (
               <li key={j.id}>
                 <Badge tone={best ? "success" : "neutral"}>
-                  {best ? <Check aria-label="Best for this job" /> : <Circle aria-hidden />}
+                  {best && <Check aria-label="Best for this job" />}
                   {j.title}
                 </Badge>
               </li>
@@ -52,10 +52,9 @@ export function SkillCard({ skill, jobs, sample }: { skill: Skill; jobs: Job[]; 
       ) : (
         <p className="text-caption rx-muted">{skill.problem ? "Fix the front matter, then rescan." : "Names no job in its description."}</p>
       )}
-      <div className="flex items-center justify-between gap-default mt-auto pt-default">
-        <StateBadge state={skill.state} />
-        <Button variant="ghost" disabled title={sample ? "Sample data: nothing to archive" : "Archiving changes files, which comes in a later version"}>
-          Archive
+      <div className="flex items-center justify-end gap-tight mt-auto pt-map-x2 border-t rx-line">
+        <Button variant="secondary" asChild>
+          <Link href={`/skills/${skill.id}`}>Open skill</Link>
         </Button>
       </div>
     </article>
