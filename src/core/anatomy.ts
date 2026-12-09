@@ -282,7 +282,9 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     }
 
     if (!raw.trim()) continue;
-    if (/^\s*(?:<!--.*-->|[-*_]{3,})\s*$/.test(raw)) continue;
+    // A line that is only a comment or a divider carries no instruction.
+    // A comment may close with --> or --!>, as browsers accept both.
+    if (/^\s*(?:<!--.*--!?>|[-*_]{3,})\s*$/i.test(raw)) continue;
     if (/^\s*\|/.test(raw) && kind !== "output") {
       // Table rows: the divider row carries nothing.
       if (/^\s*\|[\s:|-]+\|?\s*$/.test(raw)) continue;

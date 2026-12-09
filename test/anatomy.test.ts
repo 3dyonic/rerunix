@@ -11,6 +11,22 @@ const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
 const pdes = () => anatomyOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
 
 describe("skill anatomy", () => {
+  it("skips a line that is only a comment, however the comment closes", () => {
+    const markdown = [
+      "---",
+      "name: demo",
+      "description: Use when writing a label.",
+      "---",
+      "## Rules",
+      "<!-- a note to the author -->",
+      "<!-- closed the other way --!>",
+      "  <!-- <SCRIPT type='x'>not a line</SCRIPT > -->  ",
+      "- Never write Submit on a button.",
+    ].join("\n");
+    const a = readAnatomy({ skillId: "demo", markdown, files: [] });
+    expect(a.lines.map((l) => l.text)).toEqual(["Use when writing a label.", "Never write Submit on a button."]);
+  });
+
   it("counts pdes-ux-writing as the hand count does: 38 lines", () => {
     const a = pdes();
     expect(a.instructionLines).toBe(38);
