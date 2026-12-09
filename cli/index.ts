@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import readline from "node:readline/promises";
 import { DataMode } from "../src/api/schema";
 import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
+import { forgetEvidence } from "../src/core/evidence";
+import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
 import { countOf, loadedSkills, readSessions, sessionsDir } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
@@ -26,6 +28,7 @@ Usage
   npx rerunix                 Open the app for the repo you are in
   npx rerunix scan            Read the SKILL.md files here and list their jobs
   npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
+  npx rerunix observe [skill] Show, line by line, what Claude did after it loaded a skill here
   npx rerunix sessions        List this repo's Claude Code sessions: skills loaded, commands, edits
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
@@ -39,6 +42,11 @@ Options for scan
 
 Options for anatomy
   --lines                     List every line with its tags
+  --json                      Print the result as JSON
+
+Options for observe
+  --yes                       Allow reading this repo's session logs without being asked
+  --forget                    Delete the proof lines Rerunix kept
   --json                      Print the result as JSON
 
 Options for sessions
@@ -74,7 +82,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if (cmd === "anatomy" && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -234,6 +242,71 @@ async function maySeeSessions(flags: Args["flags"]): Promise<boolean> {
   return allowed;
 }
 
+const STATE_WORD: Record<LineState, string> = { followed: "Followed", broken: "Broken", skipped: "Skipped", "did-not-come-up": "Did not come up" };
+const times = (n: number) => (n === 1 ? "1 session" : `${n} sessions`);
+
+async function observeCmd(flags: Args["flags"]) {
+  if (flags.forget) {
+    const n = forgetEvidence();
+    process.stdout.write(n ? `Deleted the proof lines of ${n === 1 ? "1 skill" : `${n} skills`} from .rerunix/evidence.\n` : "Nothing to delete: Rerunix kept no proof lines here.\n");
+    return;
+  }
+  if (!(await maySeeSessions(flags))) {
+    if (sessionLogsAllowed() === false) process.stdout.write("Not read: you said no. Change it with: npx rerunix observe --yes\n");
+    return;
+  }
+  const scanned = scan().skills;
+  const sessions = readSessions({ root: process.cwd() });
+  const want = typeof flags._arg === "string" ? flags._arg : "";
+
+  if (!want) {
+    const rows = loadedOverview(sessions, scanned.map((s) => s.name));
+    if (flags.json) return void process.stdout.write(JSON.stringify({ sessions: sessions.length, skills: rows }, null, 2) + "\n");
+    if (!sessions.length) return void process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.\n`);
+    const out = [`${times(sessions.length)} of ${pretty(process.cwd())} · ${rows.length} skills loaded`, ""];
+    const missing = rows.filter((r) => r.match === "not-scanned");
+    if (missing.length) {
+      out.push("Loaded, not scanned. Add the folder they live in as a source to observe them:");
+      for (const r of missing) out.push(`  ${r.name}  loaded in ${times(r.sessions)}`);
+      out.push("");
+    }
+    for (const r of rows.filter((x) => x.match !== "not-scanned")) {
+      const who = [r.byClaude ? `${r.byClaude} by Claude` : "", r.byPerson ? `${r.byPerson} by you` : ""].filter(Boolean).join(", ");
+      out.push(`  ${r.name}  loaded in ${times(r.sessions)} (${who})${r.match === "which-copy-unknown" ? " · two skills share this name, which copy is unknown" : ""}`);
+    }
+    if (!rows.length) out.push("No skill was loaded in these sessions.");
+    else out.push("", "See one skill line by line: npx rerunix observe <skill>");
+    return void process.stdout.write(out.join("\n") + "\n");
+  }
+
+  const skill = scanned.find((s) => s.id === want) ?? scanned.find((s) => s.name === want);
+  if (!skill) fail(`no scanned skill named "${want}" here. List what was loaded with: npx rerunix observe`);
+  const copies = scanned.filter((s) => s.name === skill.name).length;
+  const r = observeSkill({ id: skill.id, name: skill.name, file: absolute(skill.path) }, { sessions, copies });
+  if (flags.json) return void process.stdout.write(JSON.stringify(r, null, 2) + "\n");
+  const out = [`${r.skillId} · loaded in ${times(r.loadedIn)} of this repo · ${r.judged} judged`];
+  const why = new Map<string, number>();
+  for (const n of r.notJudged) why.set(n.reason, (why.get(n.reason) ?? 0) + 1);
+  for (const [reason, n] of why) out.push(`  Not judged: ${times(n)}, ${reason === "skill changed since" ? "the SKILL.md changed after they ran" : "the skill was loaded after a compaction"}`);
+  if (copies > 1) out.push("  Two scanned skills share this name. Which copy Claude loaded is unknown, so nothing is counted.");
+  out.push("");
+  if (!r.lines.length) out.push("No line of this skill names a command, a script or a tool, so no check fits yet.");
+  for (const l of r.lines) {
+    out.push(`line ${l.n}  ${l.text.length > 96 ? l.text.slice(0, 95) + "…" : l.text}`);
+    out.push(`  looks for: ${l.target}${l.conditional ? " (the line has a condition, so it is never counted as Skipped)" : ""}`);
+    if (r.judged) {
+      out.push(`  ${(["followed", "skipped", "did-not-come-up"] as LineState[]).map((st) => `${STATE_WORD[st]} in ${l.counts[st]} of ${r.judged}`).join(" · ")}`);
+      for (const s of l.sessions) {
+        if (s.state === "followed") out.push(`    ${s.date}, turn ${s.turn}: ${s.proof}`);
+        if (s.state === "skipped") out.push(`    ${s.date}: ${s.editsAfterLoad === 1 ? "1 edit" : `${s.editsAfterLoad} edits`} after the load, and no run of it`);
+      }
+    }
+  }
+  out.push("", `Only says it: ${r.onlySaysIt.length} of ${r.lines.length + r.onlySaysIt.length} lines. No check fits them yet.`);
+  if (r.judged && r.judged < 5) out.push(`Small sample: ${times(r.judged)}. Read the counts as examples, not as a rate.`);
+  process.stdout.write(out.join("\n") + "\n");
+}
+
 async function sessionsCmd(flags: Args["flags"]) {
   if (flags.forget) {
     answerSessionLogs(false);
@@ -310,6 +383,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "ui") return ui(flags);
   if (cmd === "scan") return scanCmd(flags);
   if (cmd === "anatomy") return anatomyCmd(flags);
+  if (cmd === "observe") return observeCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);
   if (cmd === "mcp") return mcp(flags);
   fail(`unknown command "${cmd}".`);
