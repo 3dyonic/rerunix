@@ -81,7 +81,7 @@ export function ScanProgress({ view, folder, scroll }: { view: ScanView; folder:
           <div className="flex items-baseline justify-between">
             <h3 className="text-label">Just read</h3>
           </div>
-          <ul className="flex flex-col border rx-line rx-radius-control overflow-hidden">
+          <ul className="flex flex-col border rx-line rx-radius-box overflow-hidden">
             {view.recent.map((r, i) => (
               <li
                 key={r.key}

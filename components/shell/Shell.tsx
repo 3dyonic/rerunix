@@ -83,8 +83,8 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           </nav>
           {ov.counts.skills > 0 && (
             <nav aria-label="Sources" className="flex flex-col gap-map-x1">
-              <h2 className="px-map-x2 pb-map-x1">
-                <Link href="/sources" className="rx-chapter hover:underline underline-offset-4">Sources</Link>
+              <h2 className="rx-group-label px-map-x2 pb-map-x1">
+                <Link href="/sources" className="hover:underline underline-offset-4">Sources</Link>
               </h2>
               {ov.sources.length > 0 && (
                 <div className="flex flex-col gap-map-x1">
@@ -115,7 +115,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           )}
           {ov.counts.skills === 0 && (
             <div className="flex flex-col gap-map-x1" aria-hidden>
-              <h2 className="rx-chapter px-map-x2 pb-map-x1">Sources</h2>
+              <h2 className="rx-group-label px-map-x2 pb-map-x1">Sources</h2>
               {["w-3/4", "w-2/3", "w-1/2"].map((w) => (
                 <div key={w} className="flex items-center justify-between gap-tight px-map-x2 rx-row">
                   <Skeleton className={`animate-none h-map-x3 ${w}`} />
@@ -125,10 +125,9 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
             </div>
           )}
           <nav aria-label="More" className="flex flex-col gap-map-x1 mt-auto">
-            <h2 className="text-label px-map-x2 pb-map-x1">More</h2>
+            <h2 className="rx-group-label px-map-x2 pb-map-x1">More</h2>
             <NavLink href="/tests">Test runs</NavLink>
             <NavLink href="/impact">Impact</NavLink>
-            <NavLink href="/create">Create a skill</NavLink>
             <NavLink href="/sources">Sources</NavLink>
             <NavLink href="/mcp">Local MCP</NavLink>
           </nav>

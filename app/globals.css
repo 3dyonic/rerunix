@@ -38,6 +38,18 @@
 @utility rx-line-selected { border-color: var(--color-border-selected); }
 @utility rx-radius { border-radius: var(--radius-surface); }
 @utility rx-radius-control { border-radius: var(--radius-control); }
+/* Sidebar group headings ("Sources", "More"): a small muted label in the body font, so they never
+   read like the nav items under them. */
+@utility rx-group-label {
+  font-family: var(--type-caption-font-family);
+  font-size: var(--type-caption-font-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+@utility rx-radius-box { border-radius: var(--sb-radius-box); }
 @utility rx-row { min-height: var(--size-row); }
 @utility rx-control { min-height: var(--size-control-default); }
 @utility rx-hue-1 { background-color: var(--color-category-1-subtle); color: var(--color-category-1); }
@@ -157,7 +169,7 @@
 /* A soft box inside a card for the evidence (Figma "Evidence"): cream, rounded, no line. */
 @utility rx-well {
   background-color: var(--color-surface-sunken);
-  border-radius: calc(var(--radius-surface) / 1.7);
+  border-radius: var(--sb-radius-box);
   padding: var(--space-gap-tight) var(--space-inset-cell-x);
 }
 @utility rx-tab-on { background-color: var(--color-action-primary); color: var(--color-text-on-action); }

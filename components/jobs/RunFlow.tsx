@@ -80,7 +80,7 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
           </Table>
         </section>
         <div className="flex flex-col gap-default">
-          <div className="flex items-start gap-tight rx-sunken rx-radius-control p-default">
+          <div className="flex items-start gap-tight rx-sunken rx-radius-box p-default">
             <Checkbox id={id} checked={allowed} onCheckedChange={(v) => setAllowed(v === true)} />
             <Label htmlFor={id} className="text-body">
               Allow Rerunix to send this input to the model and spend about {k(estimate.tokens).replace("about ", "")} tokens.
@@ -144,7 +144,7 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
 
 function Fact({ big, small }: { big: string; small: string }) {
   return (
-    <div className="rx-sunken rx-radius-control p-default flex flex-col gap-map-x1">
+    <div className="rx-sunken rx-radius-box p-default flex flex-col gap-map-x1">
       <span className="text-title">{big}</span>
       <span className="text-caption rx-muted">{small}</span>
     </div>

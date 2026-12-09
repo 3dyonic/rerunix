@@ -52,7 +52,7 @@ export default async function LineCheckPage({ params }: { params: Promise<{ id: 
                   ))}
                 </ul>
                 <p className="text-caption rx-muted">Button rows from run 2</p>
-                <pre className="rx-sunken rx-radius p-default text-data font-data overflow-x-auto">
+                <pre className="rx-sunken rx-radius-box p-default text-data font-data overflow-x-auto">
                   {side.rows.map((row) => `| ${row.join(" | ")} |`).join("\n")}
                 </pre>
               </Panel>

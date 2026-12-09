@@ -80,7 +80,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
                             scroll={false}
                             aria-current={l.id === sel.id ? "true" : undefined}
                             className={cn(
-                              "grid grid-cols-[4ch_minmax(0,1fr)_7rem_6rem] items-center gap-default rx-row py-map-x1 px-map-x2 rx-radius-control border",
+                              "grid grid-cols-[4ch_minmax(0,1fr)_7rem_6rem] items-center gap-default rx-row py-map-x1 px-map-x2 rx-radius-box border",
                               l.id === sel.id ? "rx-selected rx-line-selected" : "border-transparent hover:rx-highlight",
                             )}
                           >

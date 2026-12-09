@@ -39,7 +39,7 @@ export function ScanCard({
       </div>
       <div className="flex flex-col gap-tight">
         <p className="text-label">Where to look</p>
-        <ul className="flex flex-col border rx-line rx-radius-control">
+        <ul className="flex flex-col border rx-line rx-radius-box">
           {sources.map((s) => (
             <li key={s.id} className="flex items-center gap-tight px-default rx-row border-b last:border-b-0 rx-line">
               <FolderOpen className="size-[var(--size-icon)] rx-muted" aria-hidden />

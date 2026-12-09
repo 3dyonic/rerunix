@@ -14,14 +14,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "test-results", "screens");
 fs.mkdirSync(out, { recursive: true });
 
-const EMPTY = ["/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact", "/create"];
+const EMPTY = ["/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact"];
 const REAL = ["/scan", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/source", "/sources"];
 const SAMPLE = [
   "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run", "/jobs/fix-error-messages/rate",
   "/jobs/fix-error-messages/rate/pair-1", "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",
   "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/benchmark", "/skills/pdes-ux-writing/promises",
   "/skills/pdes-ux-writing/use", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines",
-  "/skills/pdes-ux-writing/anatomy/held", "/tests", "/tests/pdes-ux-writing", "/impact", "/create", "/sources", "/mcp",
+  "/skills/pdes-ux-writing/anatomy/held", "/tests", "/tests/pdes-ux-writing", "/impact", "/sources", "/mcp",
 ];
 
 async function serve(cwd, port) {
@@ -51,6 +51,19 @@ async function shoot(label, port, routes, cookie) {
     const res = await page.goto(`http://localhost:${port}${r}`, { waitUntil: "networkidle" });
     const status = res?.status() ?? 0;
     const file = `${label}${r.replaceAll("/", "_")}.png`;
+    // The walk (Yonatan, Dec 9): pills are for buttons, fields, chips and tabs only. A box taller than
+    // a control (a list, panel, well, text area) with a pill corner looks wrong.
+    const pills = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          const r = parseFloat(cs.borderTopLeftRadius);
+          const h = el.getBoundingClientRect().height;
+          return r >= 100 && h > 56 && cs.display !== "none" && !["IMG", "svg"].includes(el.tagName);
+        })
+        .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} (${Math.round(el.getBoundingClientRect().height)})`),
+    );
+    if (pills.length) failures.push(`${label} ${r}: pill corner on a box: ${pills.join(", ")}`);
     await page.screenshot({ path: path.join(out, file), fullPage: true });
     if (status >= 500 || errors.length) failures.push(`${label} ${r}: ${status} ${errors.join(" | ")}`);
     console.log(`${status >= 500 || errors.length ? "✗" : "✓"} ${label} ${r} (${status})`);

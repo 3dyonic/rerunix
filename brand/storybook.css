@@ -41,6 +41,10 @@
   /* Big rounded cards frame the illustrations; buttons and fields echo the pill badges. */
   --radius-surface: 1.5rem;
   --radius-control: calc(infinity * 1px);
+  /* Pills are only for buttons, fields, chips and tabs. Any box that holds rows or paragraphs
+     (lists, wells, progress panels, text areas, code) takes this rounded-box corner instead. */
+  --sb-radius-box: 0.875rem;
+  --textarea-radius: var(--sb-radius-box);
 
   /* Yonatan's pick (Dec 9): Plus Jakarta Sans for titles (weights carry the hierarchy), Lexend for body. Code keeps IBM Plex Mono.
      The one heading font: display, title, heading, eyebrow and wordmark all read it. Swap it here. */

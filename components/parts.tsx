@@ -221,7 +221,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
 /** A number tile on a sunken background (Figma 1.5 Run, 2.4 Benchmark). */
 export function Stat({ value, label, note }: { value: ReactNode; label: ReactNode; note?: ReactNode }) {
   return (
-    <div className="rx-sunken rx-radius-control px-default py-map-x3 flex flex-col gap-map-x1">
+    <div className="rx-sunken rx-radius-box px-default py-map-x3 flex flex-col gap-map-x1">
       <span className="text-title">{value}</span>
       <span className="text-caption rx-muted">{label}</span>
       {note && <span className="text-caption rx-muted">{note}</span>}
