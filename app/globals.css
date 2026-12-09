@@ -182,3 +182,22 @@
   border-radius: var(--radius-control);
   padding: var(--component-spacing-map-x1) var(--space-gap-tight);
 }
+
+/* Loading placeholders (components/common/Bones.tsx): soft cobalt bones with a slow sheen,
+   sized to the text they stand for. Still when the reader asks for less motion. */
+@keyframes rx-sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@utility rx-bone {
+  display: block;
+  border-radius: 999em;
+  background-color: var(--sb-skeleton-base);
+  background-image: linear-gradient(90deg, var(--sb-skeleton-base) 25%, var(--sb-skeleton-shine) 50%, var(--sb-skeleton-base) 75%);
+  background-size: 200% 100%;
+  animation: rx-sheen var(--sb-skeleton-speed) ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility rx-bone-caption { height: calc(var(--type-caption-font-size) * 0.5); }
+@utility rx-bone-label { height: calc(var(--type-label-font-size) * 0.55); }
+@utility rx-bone-heading { height: calc(var(--type-heading-font-size) * 0.55); }
+@utility rx-bone-display { height: calc(var(--type-display-font-size) * 0.5); }
+@utility rx-bone-art { border-radius: var(--sb-radius-box); width: 20rem; height: 11.25rem; @media (width < 40rem) { width: 10rem; height: 5.625rem; } }
+@utility rx-bone-still { animation: none; background-image: none; }

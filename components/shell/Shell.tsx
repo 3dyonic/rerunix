@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Check, FlaskConical } from "lucide-react";
 import { Badge } from "@ds/badge";
 import { Input } from "@ds/input";
-import { Skeleton } from "@ds/skeleton";
+import { Bone } from "@/components/common/Bones";
 import { Button } from "@/components/ui/button";
 import { overview, type Snapshot } from "@/src/core/data";
 import { plural, tokensK } from "@/lib/format";
@@ -118,8 +118,8 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
               <h2 className="rx-group-label px-map-x2 pb-map-x1">Sources</h2>
               {["w-3/4", "w-2/3", "w-1/2"].map((w) => (
                 <div key={w} className="flex items-center justify-between gap-tight px-map-x2 rx-row">
-                  <Skeleton className={`animate-none h-map-x3 ${w}`} />
-                  <Skeleton className="animate-none h-map-x3 w-map-x6" />
+                  <Bone kind="label" className={`rx-bone-still ${w}`} />
+                  <Bone kind="label" className="rx-bone-still w-map-x6" />
                 </div>
               ))}
             </div>

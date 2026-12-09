@@ -1,11 +1,15 @@
-import { Skeleton } from "@ds/skeleton";
+import { CardBones, HeaderBones } from "@/components/common/Bones";
 
+/** Shown while a page loads: the header and a few cards, shaped like the real page. */
 export default function Loading() {
   return (
-    <div className="flex flex-col gap-default" aria-busy="true" aria-label="Loading">
-      <Skeleton className="h-[var(--size-control-default)] w-1/2" />
-      <Skeleton className="h-[var(--size-row)] w-3/4" />
-      <Skeleton className="h-[var(--size-row)] w-2/3" />
+    <div className="flex flex-col gap-group" aria-busy="true" aria-label="Loading">
+      <HeaderBones />
+      <div className="grid gap-default rx-cards">
+        {Array.from({ length: 6 }, (_, i) => (
+          <CardBones key={i} />
+        ))}
+      </div>
     </div>
   );
 }

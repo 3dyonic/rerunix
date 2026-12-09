@@ -29,6 +29,12 @@
   --color-surface-sunken: #FAF6EE;
   --color-surface-selected: #E9EFFC;
 
+  /* Loading placeholders: a faint cobalt wash with a paler sheen passing over it. */
+  --sb-skeleton-base: #EEF2FB;
+  --sb-skeleton-shine: #F8FAFE;
+  --sb-skeleton-speed: 1.8s;
+  --skeleton-background: var(--sb-skeleton-base);
+
   /* Soft status tints from the art's confetti colours. Labels keep the scheme's dark inks. */
   --color-status-success-subtle: #E6F4EA;
   --color-status-warning-subtle: #FDF3E1;
