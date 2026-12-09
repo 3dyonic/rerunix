@@ -66,6 +66,10 @@
 @utility rx-app { grid-template-columns: 17.5rem minmax(0, 1fr); }
 @utility rx-page { max-width: 80rem; }
 @utility rx-narrow { max-width: 48rem; }
+/* Job lists (RER-100): the sides of a shared job sit next to each other; single-skill jobs are rows on hairlines. */
+@utility rx-sides { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+@utility rx-job-row { border-top: var(--sb-card-border-width) solid var(--color-border-default); }
+@utility rx-job-group { & + & { border-top: var(--sb-card-border-width) solid var(--color-border-default); } }
 @utility rx-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
 @utility rx-stats { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 @utility rx-num { width: 12ch; }

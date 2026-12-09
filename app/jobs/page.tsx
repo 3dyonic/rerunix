@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/common/Hero";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Pager } from "@/components/common/Pager";
-import { JobCard } from "@/components/jobs/JobCard";
+import { OneSkillJobs, SharedJobCard, groupedBySkill } from "@/components/jobs/JobList";
 import { ScanCard } from "@/components/jobs/ScanCard";
 import { AddSkillField } from "@/components/common/AddSkillField";
 import { NoMatches, type ActiveFilter } from "@/components/common/EmptyState";
@@ -18,7 +18,8 @@ import type { Job } from "@/src/api/schema";
 
 export const metadata: Metadata = { title: "Jobs" };
 
-const PER_PAGE = 6;
+// Shared jobs are full cards and single-skill jobs are rows, so a page holds more than six.
+const PER_PAGE = 20;
 const STATES: Record<string, string> = {
   "needs-rating": "Needs your rating",
   proven: "Proven",
@@ -64,9 +65,17 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         ? a.title.localeCompare(b.title)
         : b.uses - a.uses || b.claims.length - a.claims.length,
   );
+  // RER-100: jobs that two or more skills claim come first; the rest follow, each skill's jobs together.
+  list = [...list.filter((j) => j.claims.length > 1), ...groupedBySkill(list.filter((j) => j.claims.length <= 1))];
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(q.page) || 1));
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const shownShared = shown.filter((j) => j.claims.length > 1);
+  const shownOne = shown.filter((j) => j.claims.length <= 1);
+  // How many single-skill jobs each skill has in the whole filtered list, so a group split over two pages still counts right.
+  const oneTotals: Record<string, number> = {};
+  for (const j of list) if (j.claims.length === 1) oneTotals[j.claims[0].skillId] = (oneTotals[j.claims[0].skillId] ?? 0) + 1;
+  const listShared = list.filter((j) => j.claims.length > 1).length;
   const shared = snap.jobs.filter((j) => j.claims.length > 1).length;
   const proven = snap.jobs.filter((j) => j.state === "proven").length;
   // Coverage (RER-87): a skill that names no job can't be compared or tested, so say how many do.
@@ -135,11 +144,26 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         {shown.length === 0 ? (
           <NoMatches noun="jobs" total={snap.jobs.length} base="/jobs" query={q} active={active} />
         ) : (
-          <div className="grid gap-default rx-cards auto-rows-fr">
-            {shown.map((j) => (
-              <JobCard key={j.id} job={j} skills={snap.skills} />
-            ))}
-          </div>
+          <>
+            {shownShared.length > 0 && (
+              <section aria-labelledby="jobs-shared" className="flex flex-col gap-tight">
+                <h2 id="jobs-shared" className="rx-group-label">
+                  Claimed by more than one skill · {listShared}
+                </h2>
+                {shownShared.map((j) => (
+                  <SharedJobCard key={j.id} job={j} skills={snap.skills} />
+                ))}
+              </section>
+            )}
+            {shownOne.length > 0 && (
+              <section aria-labelledby="jobs-one" className="flex flex-col gap-tight">
+                <h2 id="jobs-one" className="rx-group-label">
+                  One skill each · {list.length - listShared}
+                </h2>
+                <OneSkillJobs jobs={shownOne} skills={snap.skills} totals={oneTotals} />
+              </section>
+            )}
+          </>
         )}
         <Pager page={page} pages={pages} href={qs} total={list.length} shown={[(page - 1) * PER_PAGE + 1, (page - 1) * PER_PAGE + shown.length]} noun="jobs" />
       </section>

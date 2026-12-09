@@ -19,14 +19,13 @@ export function namedSource(label: string | undefined): string | null {
 }
 
 /**
- * One job: its title, a plain line on what it is (the first claiming skill's own purpose), the
+ * One job: its title, the
  * skills that claim it in full, one status, and the next step. Scores and the no-skill side only
  * appear once the job has run. The whole card opens the job; Test is its one button.
  */
 export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   const ran = Boolean(job.result);
   const claimants = job.claims.map((c) => ({ c, sk: skills.find((s) => s.id === c.skillId) }));
-  const purpose = claimants.map(({ sk }) => sk?.purpose).find((p) => p && p.trim().length > 0);
   const source = namedSource(job.category);
   const none = sideLabel(job, null);
   return (
@@ -45,7 +44,6 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
             {job.title}
           </Link>
         </h3>
-        {purpose && <p className="text-caption rx-muted line-clamp-2">{purpose}</p>}
       </div>
       <div className="flex flex-col gap-map-x1 rx-well">
         <p className="text-caption rx-muted">{ran ? "With each skill, and without" : `${plural(job.claims.length, "skill")} claim it`}</p>
