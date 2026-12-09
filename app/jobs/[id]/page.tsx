@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState } from "@/components/common/EmptyState";
 import { notFound } from "next/navigation";
 import { Circle, CircleDashed, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -142,7 +141,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       {r && <p className="text-caption rx-muted">Rerunix runs this job again when one of these skills changes.</p>}
 
       {!r && (
-        <div className="grid gap-default lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
+        <div className="flex flex-col gap-default">
           <Section title="Skills that claim this job">
             <ul className="flex flex-col gap-group">
               {job.claims.map((c) => {
@@ -184,10 +183,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             }
           >
             {job.checks.length === 0 ? (
-              <EmptyState art="no-results" title="No checks fit this job yet" as="h2" bare>
-                Rerunix picks checks from a fixed set by reading the skills&apos; own promise lines. Lines no script can check go to
-                your rating list, so you can still judge this job by hand.
-              </EmptyState>
+              <p className="text-body rx-muted flex gap-tight">
+                <CircleDashed className="size-[var(--size-icon)] mt-map-x1 shrink-0" aria-hidden />
+                <span>
+                  No script fits this job yet. Its promise lines go to your rating, so you judge it by hand.
+                </span>
+              </p>
             ) : (
               <ul className="flex flex-col gap-tight">
                 {job.checks.map((c) => (

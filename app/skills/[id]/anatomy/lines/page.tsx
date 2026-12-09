@@ -44,7 +44,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
       <Section title="Every line that asks for something, with what holds it." note="Pick a line to see what it asks, what holds it today, and what Rerunix can check.">
         {null}
       </Section>
-      <div className="grid gap-default lg:grid-cols-[minmax(0,1fr)_24rem] items-start">
+      <div className="flex flex-col gap-default">
         <section className="rx-card p-container flex flex-col gap-default">
           <nav aria-label="Held by" className="flex flex-wrap gap-map-x1">
             {FILTERS.map((f) => {
@@ -111,7 +111,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
             )}
           </p>
         </section>
-        <Panel className="lg:sticky lg:top-section">
+        <Panel>
           <p className="text-caption rx-muted">
             Line {sel.n} · {sel.section}
           </p>

@@ -32,7 +32,7 @@ export default async function Promises({ params }: { params: Promise<{ id: strin
       >
         {null}
       </Section>
-      <div className="grid gap-default lg:grid-cols-2 items-start">
+      <div className="flex flex-col gap-default">
         <Section
           title={`Tested by scripts · ${scripts.length}`}
           note={<span className="text-caption">Each test passed a correct sample, failed a broken one, and gave the same answer twice.</span>}
