@@ -43,7 +43,7 @@ export const Skill = z.object({
   addedAt: z.string().optional(),
   /** Where the skill came from: a pack, plugin or repo. "how" says which rule found it. */
   origin: z
-    .object({ label: z.string(), url: z.string().optional(), how: z.enum(["manifest", "plugin", "folder", "author"]) })
+    .object({ label: z.string(), url: z.string().optional(), how: z.enum(["manifest", "plugin", "submodule", "front-matter", "parent", "folder", "author", "prefix", "none"]) })
     .optional(),
 });
 export type Skill = z.infer<typeof Skill>;

@@ -28,6 +28,8 @@ import { pretty, repoRoot, scanFile } from "./paths";
 
 /** The origin label for skills no rule could place. */
 export const NOT_GROUPED = "Not grouped";
+/** "Other" and "Not grouped" always list last, whatever their size. */
+const isLeftover = (label: string) => label === "Other" || label === NOT_GROUPED;
 
 /** The group a skill shows under in Sources: its origin, else its maker, else "Not grouped". */
 export function originLabel(sk: Skill): string {
@@ -139,7 +141,7 @@ export function overview(s: Snapshot): Overview {
       proven: s.jobs.filter((j) => j.state === "proven").length,
     },
     tokens: s.skills.reduce((n, sk) => n + sk.tokens, 0),
-    makers: [...makers].map(([maker, count]) => ({ maker, count })).sort((a, b) => b.count - a.count),
+    makers: [...makers].map(([maker, count]) => ({ maker, count })).sort((a, b) => Number(isLeftover(a.maker)) - Number(isLeftover(b.maker)) || b.count - a.count),
   };
 }
 

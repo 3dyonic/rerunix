@@ -110,7 +110,10 @@ function firstSentence(text: string): string {
   return s.length > 140 ? s.slice(0, 137) + "…" : s;
 }
 
-export function readSkill(file: string, sourceId: string): { skill: Skill; jobs: { title: string; quote: string; line?: number }[] } {
+export function readSkill(
+  file: string,
+  sourceId: string,
+): { skill: Skill; jobs: { title: string; quote: string; line?: number }[]; author?: string; source?: string } {
   const raw = fs.readFileSync(file, "utf8");
   const folder = path.basename(path.dirname(file));
   const base: Skill = {
@@ -145,10 +148,9 @@ export function readSkill(file: string, sourceId: string): { skill: Skill; jobs:
     };
   }
   const metadata = (data.metadata ?? {}) as Record<string, unknown>;
-  const maker =
-    (typeof data.author === "string" && data.author) ||
-    (typeof metadata.author === "string" && metadata.author) ||
-    (description.match(/\bby ([A-Z0-9][\w.-]*(?: [A-Z][\w.-]*)?)/)?.[1]?.replace(/[.,;:]+$/, "") ?? "Unknown");
+  const author =
+    (typeof data.author === "string" && data.author.trim()) || (typeof metadata.author === "string" && metadata.author.trim()) || undefined;
+  const maker = author ?? "Unknown";
   const version =
     (typeof data.version === "string" && data.version) ||
     (typeof metadata.version === "string" && metadata.version) ||
@@ -166,6 +168,8 @@ export function readSkill(file: string, sourceId: string): { skill: Skill; jobs:
       jobIds: jobs.map((j) => jobId(j.title)),
     },
     jobs,
+    author,
+    source: frontMatterSource(data),
   };
 }
 
@@ -200,12 +204,70 @@ export function readSourcesManifest(root: string): Map<string, Origin> {
   return out;
 }
 
+/** "owner/repo" from a GitHub or other git URL, or undefined. */
+export function repoFromUrl(u: string): string | undefined {
+  const m = u.match(/(?:github\.com|gitlab\.com|bitbucket\.org)[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/#?]|$)/);
+  return m ? `${m[1]}/${m[2]}` : undefined;
+}
+
+/** path (relative to root) → url, from the repo's .gitmodules. */
+export function readSubmodules(root: string): { path: string; url: string }[] {
+  const file = path.join(root, ".gitmodules");
+  if (!fs.existsSync(file)) return [];
+  const out: { path: string; url: string }[] = [];
+  let cur: { path?: string; url?: string } = {};
+  for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+    if (line.trim().startsWith("[")) {
+      if (cur.path && cur.url) out.push({ path: cur.path, url: cur.url });
+      cur = {};
+    }
+    const m = line.match(/^\s*(path|url)\s*=\s*(.+?)\s*$/);
+    if (m) cur[m[1] as "path" | "url"] = m[2];
+  }
+  if (cur.path && cur.url) out.push({ path: cur.path, url: cur.url });
+  return out;
+}
+
+const SOURCE_KEYS = ["source", "repository", "repo", "homepage", "url"];
+
+/** A source URL named in the front matter (source, repository, repo, homepage, url; also under metadata). */
+export function frontMatterSource(data: Record<string, unknown>): string | undefined {
+  const meta = (data.metadata ?? {}) as Record<string, unknown>;
+  for (const obj of [data, meta]) {
+    for (const k of SOURCE_KEYS) {
+      const v = obj[k];
+      const u = typeof v === "string" ? v : typeof v === "object" && v && typeof (v as { url?: unknown }).url === "string" ? (v as { url: string }).url : undefined;
+      const r = u && repoFromUrl(u);
+      if (r) return r;
+    }
+  }
+  return undefined;
+}
+
+/** owner/repo of the "origin" remote of a git clone at dir (a folder of skills cloned into the repo). */
+export function gitRemote(dir: string): string | undefined {
+  const cfg = path.join(dir, ".git", "config");
+  if (!fs.existsSync(cfg)) return undefined;
+  const m = fs.readFileSync(cfg, "utf8").match(/\[remote "origin"\][^[]*?url\s*=\s*(\S+)/);
+  return m ? repoFromUrl(m[1]) : undefined;
+}
+
+export interface OriginContext {
+  root: string;
+  manifest: Map<string, Origin>;
+  submodules: { path: string; url: string }[];
+}
+
 /**
- * Where a skill came from, by fixed rules in this order: the repo's SKILLS-SOURCES.md; a Claude Code
- * plugin above it (.claude-plugin/plugin.json); the pack folder it sits in (…/<pack>/skills/<skill>);
- * the author in its front matter. Otherwise none, and it shows as "Not grouped".
+ * Where a skill came from, from what is in the files, by fixed rules in this order:
+ * 1. the repo's SKILLS-SOURCES.md; 2. a Claude Code plugin above it (.claude-plugin/plugin.json);
+ * 3. a git submodule that holds it; 4. a source URL in its front matter; 5. the pack folder it sits in
+ * (…/<pack>/skills/<skill>); 6. the author in its front matter. Two more rules need every skill and
+ * run in the scan: a skill inside another skill's folder takes that skill's origin, and names that
+ * share a prefix ("uxr-…") group together. What is left shows as "Other".
  */
-export function originOf(file: string, root: string, manifest: Map<string, Origin>, maker: string): Origin | undefined {
+export function originOf(file: string, ctx: OriginContext, author: string | undefined, source: string | undefined): Origin | undefined {
+  const { root, manifest, submodules } = ctx;
   const folder = path.basename(path.dirname(file));
   const listed = manifest.get(folder);
   if (listed) return listed;
@@ -220,14 +282,65 @@ export function originOf(file: string, root: string, manifest: Map<string, Origi
         /* an unreadable plugin.json is skipped */
       }
     }
+    const remote = gitRemote(dir);
+    if (remote) return { label: remote, url: `https://github.com/${remote}`, how: "submodule" };
     dir = path.dirname(dir);
   }
-  const parts = path.relative(root, file).split(path.sep);
+  const rel = path.relative(root, file).split(path.sep).join("/");
+  const sub = submodules.find((m) => rel.startsWith(m.path.replace(/\/$/, "") + "/"));
+  if (sub) {
+    const r = repoFromUrl(sub.url);
+    return { label: r ?? sub.path, ...(r ? { url: `https://github.com/${r}` } : {}), how: "submodule" };
+  }
+  if (source) return { label: source, url: `https://github.com/${source}`, how: "front-matter" };
+  const parts = rel.split("/");
   const at = parts.lastIndexOf("skills");
   const pack = at > 0 ? parts[at - 1] : undefined;
   if (pack && pack !== ".claude") return { label: pack, how: "folder" };
-  if (maker && maker !== "Unknown") return { label: maker, how: "author" };
+  if (author) return { label: author, how: "author" };
   return undefined;
+}
+
+/** The smallest group a shared name prefix makes before it counts as a source. */
+export const PREFIX_MIN = 5;
+
+/**
+ * The scan-wide rules: a skill nested inside another skill's folder takes that skill's origin; then
+ * skills still without one that share a name prefix (the part before the first "-") with at least
+ * PREFIX_MIN others group under the prefix; the rest get "Other".
+ */
+export function finishOrigins(skills: { skill: Skill; file: string }[]): void {
+  const byDir = new Map(skills.map((s) => [path.dirname(s.file), s]));
+  const parentOf = (s: { file: string }) => {
+    let dir = path.dirname(path.dirname(s.file));
+    for (let i = 0; i < 4 && dir !== path.dirname(dir); i++, dir = path.dirname(dir)) {
+      const p = byDir.get(dir);
+      if (p) return p;
+    }
+    return undefined;
+  };
+  const nested = new Map<{ skill: Skill; file: string }, { skill: Skill; file: string }>();
+  for (const s of skills) {
+    const p = !s.skill.origin ? parentOf(s) : undefined;
+    if (p) nested.set(s, p);
+  }
+  const prefix = (n: string) => (n.includes("-") ? n.split("-")[0] : "");
+  const open = skills.filter((s) => !s.skill.origin && !nested.has(s));
+  const counts = new Map<string, number>();
+  for (const s of open) if (prefix(s.skill.name)) counts.set(prefix(s.skill.name), (counts.get(prefix(s.skill.name)) ?? 0) + 1);
+  for (const s of open) {
+    const p = prefix(s.skill.name);
+    s.skill.origin = p && (counts.get(p) ?? 0) >= PREFIX_MIN ? { label: p, how: "prefix" } : { label: "Other", how: "none" };
+  }
+  // Nested skills last, so they take the parent's final origin (walking up chains of nesting).
+  const resolve = (s: { skill: Skill; file: string }, depth = 0): Origin => {
+    if (s.skill.origin) return s.skill.origin;
+    const p = nested.get(s)!;
+    const po = depth < 5 ? resolve(p, depth + 1) : { label: "Other", how: "none" as const };
+    s.skill.origin = po.how === "none" ? po : { ...po, how: "parent" };
+    return s.skill.origin;
+  };
+  for (const s of nested.keys()) resolve(s);
 }
 
 /** Scans the repo and the configured folders. Pure: returns the result and writes nothing. */
@@ -246,18 +359,18 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
   const sources: Source[] = [];
   const seenFiles = new Set<string>();
   const manifest = readSourcesManifest(root);
+  const found: { skill: Skill; file: string }[] = [];
   for (const { source, dir } of roots) {
+    const ctx: OriginContext = { root: dir, manifest, submodules: readSubmodules(dir) };
     let count = 0;
     for (const file of findSkillFiles(dir)) {
       const real = fs.realpathSync(file);
       if (seenFiles.has(real)) continue;
       seenFiles.add(real);
-      const { skill, jobs } = readSkill(file, source.id);
-      const origin = originOf(file, dir, manifest, skill.maker);
-      if (origin) {
-        skill.origin = origin;
-        if (skill.maker === "Unknown") skill.maker = origin.label;
-      }
+      const { skill, jobs, author, source: from } = readSkill(file, source.id);
+      const origin = originOf(file, ctx, author, from);
+      if (origin) skill.origin = origin;
+      found.push({ skill, file });
       count++;
       if (skill.problem) problems.push({ path: skill.path, problem: skill.problem });
       if (skills.some((s) => s.id === skill.id)) skill.id = `${skill.id}-${source.id}`;
@@ -285,6 +398,8 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
     }
     sources.push({ ...source, skillCount: count });
   }
+  finishOrigins(found);
+  for (const { skill } of found) if (skill.maker === "Unknown" && skill.origin && skill.origin.how !== "none" && skill.origin.how !== "prefix") skill.maker = skill.origin.label;
   const jobs = [...jobMap.values()].sort((a, b) => b.claims.length - a.claims.length || a.title.localeCompare(b.title));
   return { version: 1, root: pretty(root), scannedAt: now.toISOString(), sources, skills, jobs, problems };
 }

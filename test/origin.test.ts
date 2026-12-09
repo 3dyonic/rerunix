@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { originOf, readSourcesManifest, scan } from "../src/core/scan";
+import { frontMatterSource, originOf, readSourcesManifest, repoFromUrl, scan } from "../src/core/scan";
 import { pageWindow } from "../lib/pages";
 
 function repo(files: Record<string, string>): string {
@@ -38,8 +38,51 @@ describe("where a skill came from", () => {
     expect(by.critique).toEqual({ label: "design-plugin", how: "plugin" });
     expect(by.okrs).toEqual({ label: "leaders", how: "folder" });
     expect(by.hue).toEqual({ label: "dominikmartn", how: "author" });
-    expect(by.lonely).toBeUndefined();
-    expect(originOf(path.join(root, ".claude/skills/lonely/SKILL.md"), root, new Map(), "Unknown")).toBeUndefined();
+    expect(by.lonely).toEqual({ label: "Other", how: "none" });
+    expect(originOf(path.join(root, ".claude/skills/lonely/SKILL.md"), { root, manifest: new Map(), submodules: [] }, undefined, undefined)).toBeUndefined();
+  });
+
+  it("works without SKILLS-SOURCES.md: submodule, git clone, front matter, parent, prefix, Other", () => {
+    const files: Record<string, string> = {
+      ".gitmodules": '[submodule "vendor/ux"]\n\tpath = vendor/ux\n\turl = https://github.com/acme/ux-skills.git\n',
+      "vendor/ux/copy/SKILL.md": skill("copy"),
+      "cloned/.git/config": '[remote "origin"]\n\turl = git@github.com:jane/skills.git\n',
+      "cloned/hue/SKILL.md": skill("hue"),
+      ".claude/skills/linter/SKILL.md": skill("linter", "\nmetadata:\n  repository: https://github.com/bob/lint-skill"),
+      ".claude/skills/illustration-animator/SKILL.md": skill("illustration-animator", "\nauthor: Icons8"),
+      ".claude/skills/illustration-animator/complex-animation/SKILL.md": skill("complex-animation"),
+      ".claude/skills/illustration-animator/simple-animation/SKILL.md": skill("simple-animation"),
+      ".claude/skills/solo/SKILL.md": skill("solo"),
+    };
+    for (const n of ["plan", "interview", "survey", "persona", "synth"]) files[`.claude/skills/uxr-${n}/SKILL.md`] = skill(`uxr-${n}`);
+    files[".claude/skills/law-one/SKILL.md"] = skill("law-one");
+    const root = repo(files);
+    const by = Object.fromEntries(scan(root).skills.map((s) => [s.name, s.origin]));
+    expect(by.copy).toEqual({ label: "acme/ux-skills", url: "https://github.com/acme/ux-skills", how: "submodule" });
+    expect(by.hue?.label).toBe("jane/skills");
+    expect(by.linter).toEqual({ label: "bob/lint-skill", url: "https://github.com/bob/lint-skill", how: "front-matter" });
+    expect(by["illustration-animator"]).toEqual({ label: "Icons8", how: "author" });
+    expect(by["complex-animation"]).toEqual({ label: "Icons8", how: "parent" });
+    expect(by["simple-animation"]).toEqual({ label: "Icons8", how: "parent" });
+    expect(by["uxr-plan"]).toEqual({ label: "uxr", how: "prefix" });
+    expect(by["law-one"]).toEqual({ label: "Other", how: "none" });
+    expect(by.solo).toEqual({ label: "Other", how: "none" });
+  });
+
+  it("a nested skill whose parent has no source sits with its parent in Other", () => {
+    const root = repo({
+      ".claude/skills/animator/SKILL.md": skill("animator"),
+      ".claude/skills/animator/loop/SKILL.md": skill("loop"),
+    });
+    const by = Object.fromEntries(scan(root).skills.map((s) => [s.name, s.origin]));
+    expect(by.loop).toEqual({ label: "Other", how: "none" });
+  });
+
+  it("reads repo URLs", () => {
+    expect(repoFromUrl("https://github.com/a/b.git")).toBe("a/b");
+    expect(repoFromUrl("git@github.com:a/b")).toBe("a/b");
+    expect(frontMatterSource({ source: { url: "https://github.com/x/y/tree/main" } })).toBe("x/y");
+    expect(frontMatterSource({ homepage: "https://example.com" })).toBeUndefined();
   });
 });
 
