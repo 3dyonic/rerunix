@@ -55,17 +55,17 @@
   --type-display-font-family: var(--sb-heading-font);
   --type-title-font-family: var(--sb-heading-font);
   --type-heading-font-family: var(--sb-heading-font);
-  --type-display-font-weight: 800;
-  --type-title-font-weight: 700;
+  /* Yonatan (Dec 9): smaller display at 600. All title levels share 600; size alone sets the steps. */
+  --type-display-font-weight: 600;
+  --type-title-font-weight: 600;
   --type-heading-font-weight: 600;
 
-  /* The app's sizes from the Story text styles: display 48, title 32, heading 22. Smaller than the
-     site's hero, because an app screen holds more than one line. */
-  --type-display-font-size: 3rem;
-  --type-display-line-height: 1.08;
-  --type-title-font-size: 2rem;
-  --type-title-line-height: 1.15;
-  --type-heading-font-size: 1.375rem;
+  /* App sizes: display 36, title 26, heading 20. */
+  --type-display-font-size: 2.25rem;
+  --type-display-line-height: 1.15;
+  --type-title-font-size: 1.625rem;
+  --type-title-line-height: 1.2;
+  --type-heading-font-size: 1.25rem;
   --type-heading-line-height: 1.25;
 
   /* Outlined buttons and fields read like the art's ink outline: a darker, slightly thicker line. */
