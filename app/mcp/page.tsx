@@ -10,10 +10,17 @@ export const metadata: Metadata = { title: "Local MCP" };
 
 export default async function McpPage() {
   const snap = await getSnapshot();
-  // Examples from this repo when there is a scan: the job most skills claim, and one skill that claims it.
+  // Examples from the data on screen: the job most skills claim, and one skill that claims it.
+  // Before a scan there is nothing real to show, so the argument stays a placeholder.
   const job = [...snap.jobs].sort((a, b) => b.claims.length - a.claims.length)[0];
-  const example = { job: job?.id ?? "fix-error-messages", skill: job?.claims[0]?.skillId ?? snap.skills[0]?.id ?? "ux-writing" };
+  const skill = job?.claims[0]?.skillId ?? snap.skills[0]?.id;
+  const example = { job: job?.id ?? "<job>", skill: skill ?? "<skill>" };
   const prompts = MCP_PROMPTS.map((p) => ({ ...p, command: [slashCommand(p), p.arg ? example[p.arg.name] : ""].filter(Boolean).join(" ") }));
+  const from = snap.sample
+    ? "The ones that ask for a job or skill show an example from the sample data."
+    : job || skill
+      ? "The ones that ask for a job or skill show an example from this repo."
+      : "Scan the repo to fill in a job or skill from it; until then, replace <job> or <skill> with your own.";
   return (
     <>
       <PageHeader
@@ -29,7 +36,7 @@ export default async function McpPage() {
       </Section>
       <Section
         title="Try asking Claude"
-        note="These prompts come with the MCP server. In Claude Code, type / and pick one, or copy a line below. The ones that ask for a job or skill show an example from this repo."
+        note={`These prompts come with the MCP server. In Claude Code, type / and pick one, or copy a line below. ${from}`}
       >
         <ul className="flex flex-col">
           {prompts.map((p) => (
