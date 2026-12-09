@@ -68,6 +68,11 @@
     "typescript": "5.9",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "@bundled-es-modules/glob": {
+      "glob": "^14.0.9"
+    }
+  },
   "keywords": [
     "claude",
     "skills",
