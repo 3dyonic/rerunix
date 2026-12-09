@@ -1,5 +1,5 @@
 /**
- * Evidence store (RER-112): Rerunix's own copy of the proving lines, in .rerunix/evidence/.
+ * Evidence store: Rerunix's own copy of the proving lines, in .rerunix/evidence/.
  * Claude Code deletes session logs after about 30 days. A finding must still open its proof after that.
  *
  * It keeps the proving line only: the command, or the one line of written text, plus where it came

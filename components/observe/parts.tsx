@@ -1,5 +1,5 @@
 /**
- * Parts of the Real use screens (Figma "Audit proposals", 239:821 and 239:951): a line of the skill,
+ * Parts of the Real use screens: a line of the skill,
  * what the sessions show for it, and the one line that proves it. Counts with their sample size, never a score.
  */
 import Link from "next/link";

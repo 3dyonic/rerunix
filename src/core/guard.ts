@@ -1,5 +1,5 @@
 /**
- * Who may call the local app (RER-90). The app listens on this machine only, but a web page open in
+ * Who may call the local app. The app listens on this machine only, but a web page open in
  * the same browser can still send it requests, and a DNS trick can point another name at it.
  * One guard for every request:
  * - the Host must be this machine (localhost, 127.0.0.1 or [::1]);

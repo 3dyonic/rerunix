@@ -1,5 +1,5 @@
 /**
- * Finding the jobs a skill names, in the ways people really write them (RER-87). Fixed rules and
+ * Finding the jobs a skill names, in the ways people really write them. Fixed rules and
  * fixed word lists only: no model reads the text. A job is a short phrase that starts with a verb of
  * doing, such as "Write release notes".
  */

@@ -1,9 +1,9 @@
 /**
- * Session reader (RER-111): turns a Claude Code session log into a short list of events that every
+ * Session reader: turns a Claude Code session log into a short list of events that every
  * check uses. Checks never read the raw log.
  *
  * Read only. Nothing leaves the machine. No model. Same log, same events.
- * The shapes below are the ones the session census found on real logs (RER-110), not the ones in the docs.
+ * The shapes below are the ones the session census found on real logs, not the ones in the docs.
  * A line the reader does not know is counted under "not read". The reader never guesses.
  */
 import fs from "node:fs";

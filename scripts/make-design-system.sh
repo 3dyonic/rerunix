@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds design-system/ from scratch with Open DS 0.4.2, the way it was first made:
 #   1. take content-first as a full design system project,
-#   2. give the project its own scheme `rerunix`, with rerunix-overlay.json (the Dec 6 answers),
+#   2. give the project its own scheme `rerunix`, with rerunix-overlay.json (the scheme answers),
 #   3. port what an overlay cannot hold (schemes/port-rerunix.mjs: new primitives, records, picks),
 #   4. build the tokens.
 # Run from the repo root. It overwrites design-system/.

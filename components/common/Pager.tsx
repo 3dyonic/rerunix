@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { pageWindow } from "@/lib/pages";
 
 /**
- * As in Figma 1.3: "Showing 1–6 of 28 jobs" on the left; Previous, a short run of page numbers with
+ * "Showing 1–6 of 28 jobs" on the left; Previous, a short run of page numbers with
  * the current one boxed, and Next on the right. Long lists fold the middle into "…".
  */
 export function Pager({ page, pages, href, total, shown, noun }: { page: number; pages: number; href: (p: number) => string; total: number; shown: [number, number]; noun: string }) {

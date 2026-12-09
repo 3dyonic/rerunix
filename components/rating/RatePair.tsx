@@ -7,7 +7,7 @@ import { changedParts } from "@/lib/diff";
 import type { RatingPair, RatingValue } from "@/src/api/schema";
 import { cn } from "@/design-system/src/lib/utils";
 
-/** Stars, from Yonatan (Dec 9): 1 = Not met (0), 2 = Partly (0.5), 3 = Met (1). The words stay as labels. */
+/** Stars: 1 = Not met (0), 2 = Partly (0.5), 3 = Met (1). The words stay as labels. */
 const STARS: { value: RatingValue; label: string }[] = [
   { value: "not-met", label: "Not met" },
   { value: "partly", label: "Partly" },
@@ -67,7 +67,7 @@ const GRID = "grid md:grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)]";
 const BAND = "grid md:grid-cols-[minmax(0,1fr)_11rem_11rem] items-center gap-x-default";
 
 /**
- * The compare sheet (Yonatan, Dec 9: "love c on compare, b on rating"). One grid under a tab
+ * The compare sheet. One grid under a tab
  * that names the test: key, what the skill wrote, what no skill wrote, read across. Under it,
  * the rating band. It sits open on the page: every tap is saved, and the pair saves itself
  * once both sides of every line are rated.

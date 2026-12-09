@@ -24,7 +24,7 @@ export function pretty(p: string): string {
   return home && p.startsWith(home) ? "~" + p.slice(home.length) : p;
 }
 
-/** The reverse of pretty: a path as the file system needs it. Scan results keep the ~ form (RER-89). */
+/** The reverse of pretty: a path as the file system needs it. Scan results keep the ~ form. */
 export function absolute(p: string): string {
   const home = process.env.HOME;
   if (home && (p === "~" || p.startsWith("~/"))) return path.join(home, p.slice(1));
@@ -33,7 +33,7 @@ export function absolute(p: string): string {
 
 /**
  * Makes .rerunix/ and keeps it out of git: the folder gets its own .gitignore, so nothing Rerunix
- * writes shows up in the person's "git status" (RER-112).
+ * writes shows up in the person's "git status".
  */
 export function ensureRerunixDir(root = repoRoot()): string {
   const dir = rerunixDir(root);

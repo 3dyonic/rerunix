@@ -13,7 +13,7 @@ import { findLoop, findSkill } from "@/src/core/data";
 const SHOWN = 6;
 const ADD = "claude mcp add rerunix -- npx rerunix mcp";
 
-/** Figma "Audit proposals", 235:822 (RER-91): the main button opens one page with three stacked steps. */
+/** The main button opens one page with three stacked steps. */
 export default async function TestPage({ searchParams }: { searchParams: Promise<{ job?: string; all?: string }> }) {
   const q = await searchParams;
   const snap = await getSnapshot();

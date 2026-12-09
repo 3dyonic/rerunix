@@ -5,7 +5,7 @@ import { skillFindings, skillFindingsOfFile, skillFindingsText } from "../src/co
 
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
 
-describe("skill-only findings (RER-114)", () => {
+describe("skill-only findings", () => {
   it("pdes-ux-writing: 37 of 38 lines are held by words only", () => {
     const f = skillFindingsOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
     expect(f).toMatchObject({ instructionLines: 38, wordsOnly: 37, missingFiles: [], pastKeptPart: [] });

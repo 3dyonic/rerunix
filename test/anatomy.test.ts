@@ -10,7 +10,7 @@ import { scan } from "../src/core/scan";
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
 const pdes = () => anatomyOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
 
-describe("skill anatomy (RER-71)", () => {
+describe("skill anatomy", () => {
   it("counts pdes-ux-writing as the hand count does: 38 lines", () => {
     const a = pdes();
     expect(a.instructionLines).toBe(38);
@@ -108,7 +108,7 @@ describe("skill anatomy (RER-71)", () => {
   });
 });
 
-describe("skills under the home folder (RER-89)", () => {
+describe("skills under the home folder", () => {
   it("reads the rating lines of a skill whose saved path starts with ~", () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), "rx-home-"));
     const before = process.env.HOME;
@@ -130,7 +130,7 @@ describe("skills under the home folder (RER-89)", () => {
   });
 });
 
-describe("anatomy as the screens show it (RER-70)", async () => {
+describe("anatomy as the screens show it", async () => {
   const { anatomyFor, anatomyView } = await import("../src/core/anatomy-view");
   const { anatomyOfFile } = await import("../src/core/anatomy");
   const { snapshot } = await import("../src/core/data");

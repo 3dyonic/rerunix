@@ -11,7 +11,7 @@ import { observed } from "../mock/sample";
 
 const fixture = path.join(__dirname, "fixtures/observe-repo");
 
-describe("Real use screens (RER-70)", () => {
+describe("Real use screens", () => {
   const o = observed[0];
 
   it("counts every checked line once, under the worst thing seen", () => {

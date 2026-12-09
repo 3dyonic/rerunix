@@ -1,5 +1,5 @@
 /**
- * The rerunix command (RER-59, RER-60). No network calls and no telemetry: the app is served on
+ * The rerunix command. No network calls and no telemetry: the app is served on
  * localhost from the prebuilt files in this package, and the scan only reads files.
  */
 import { spawn } from "node:child_process";

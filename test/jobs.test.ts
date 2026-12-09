@@ -25,7 +25,7 @@ const SHAPES: [string, string[]][] = [
   ["Replace with description of the skill and when it should be used.", []],
 ];
 
-describe("jobs as people really write them (RER-87)", () => {
+describe("jobs as people really write them", () => {
   for (const [description, want] of SHAPES) {
     it(description.slice(0, 70), () => expect(titles(description)).toEqual(want));
   }

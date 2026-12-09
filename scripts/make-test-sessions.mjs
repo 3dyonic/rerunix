@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes the made-up session logs in test/fixtures/sessions (RER-115).
-// The shapes (line types, field names, tool names) are copied from the session census (RER-110).
+// Writes the made-up session logs in test/fixtures/sessions.
+// The shapes (line types, field names, tool names) are copied from the session census.
 // No real text: every prompt and reply is filler with the marked word below, so a test can prove
 // the word never reaches the store or the output.
 //
@@ -118,7 +118,7 @@ files["-fixture-repo/unknown-type.jsonl"] = session("s-unknown", { day: "2026-12
 files["-other-repo/other.jsonl"] = session("s-other", { cwd: "/other/repo", day: "2026-12-08" })
   .listing(LISTED).prompt().skill("lint-copy").bash("python scripts/lint_strings.py x.md").text();
 
-// 9. A rate_job session: two subagents, one reads the SKILL.md and one does not (for RER-92).
+// 9. A rate_job session: two subagents, one reads the SKILL.md and one does not.
 files["-fixture-repo/rate-job.jsonl"] = session("s-rate-job", { day: "2026-12-09" })
   .listing(LISTED).prompt()
   .call("Agent", { description: "with skill", prompt: `filler ${SECRET}`, subagent_type: "general-purpose" })

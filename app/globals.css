@@ -66,7 +66,7 @@
 @utility rx-app { grid-template-columns: 17.5rem minmax(0, 1fr); }
 @utility rx-page { max-width: 80rem; }
 @utility rx-narrow { max-width: 48rem; }
-/* Job lists (RER-100): the sides of a shared job sit next to each other; single-skill jobs are rows on hairlines. */
+/* Job lists: the sides of a shared job sit next to each other; single-skill jobs are rows on hairlines. */
 @utility rx-sides { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 @utility rx-job-row { border-top: var(--sb-card-border-width) solid var(--color-border-default); }
 @utility rx-job-group { & + & { border-top: var(--sb-card-border-width) solid var(--color-border-default); } }
@@ -96,7 +96,7 @@
 @utility rx-dashed { border: var(--border-width-default) dashed var(--color-border-strong); }
 @utility rx-success-solid { background-color: var(--color-status-success); }
 
-/* Figma draws tables inside white cards with a plain header row, so the header takes the card's colour. */
+/* The design draws tables inside white cards with a plain header row, so the header takes the card's colour. */
 :root, .dark { --table-header-background: var(--color-surface-default); }
 @utility rx-info-solid { background-color: var(--color-status-info); }
 
@@ -104,7 +104,7 @@
 [data-slot="select-trigger"].rx-select {
   width: auto;
   max-width: 22rem;
-  /* Storybook: small white pills, like the Figma filter chips. */
+  /* Storybook: small white pills, like the filter chips. */
   height: var(--sb-button-sm-height);
   padding-inline: var(--sb-button-sm-padding-x);
   font-size: var(--type-caption-font-size);
@@ -174,13 +174,13 @@
   --button-font-size: var(--type-caption-font-size);
   --button-gap: var(--component-spacing-map-x1);
 }
-/* A soft box inside a card for the evidence (Figma "Evidence"): cream, rounded, no line. */
+/* A soft box inside a card for the evidence: cream, rounded, no line. */
 @utility rx-well {
   background-color: var(--color-surface-sunken);
   border-radius: var(--sb-radius-box);
   padding: var(--space-gap-tight) var(--space-inset-cell-x);
 }
-/* Tabs read as tabs, not buttons (Yonatan, Dec 10): plain words on one hairline, the current one in cobalt with a line under it. */
+/* Tabs read as tabs, not buttons: plain words on one hairline, the current one in cobalt with a line under it. */
 @utility rx-tabs { display: flex; flex-wrap: wrap; gap: var(--space-gap-default); border-bottom: var(--sb-card-border-width) solid var(--color-border-default); }
 @utility rx-tab { display: inline-flex; align-items: center; gap: var(--space-gap-tight); padding: var(--component-spacing-map-x2) 0; margin-bottom: calc(-1 * var(--sb-card-border-width)); border-bottom: var(--sb-tab-line-width) solid transparent; color: var(--color-text-secondary); }
 @utility rx-tab-on { border-bottom-color: var(--color-action-primary); color: var(--color-text-link); }
@@ -232,7 +232,7 @@
 @utility rx-star-on { fill: currentColor; }
 @utility rx-star-word { min-width: 6ch; }
 
-/* The compare sheet (RatePair, Figma C + B): one grid with a tab that names the test,
+/* The compare sheet (RatePair): one grid with a tab that names the test,
    then the rating band on a faint wash. Structure, not weight. */
 @utility rx-sheet {
   background-color: var(--color-surface-default);

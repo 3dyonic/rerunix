@@ -51,7 +51,7 @@ async function shoot(label, port, routes, cookie) {
     const res = await page.goto(`http://localhost:${port}${r}`, { waitUntil: "networkidle" });
     const status = res?.status() ?? 0;
     const file = `${label}${r.replaceAll("/", "_")}.png`;
-    // The walk (Yonatan, Dec 9): pills are for buttons, fields, chips and tabs only. A box taller than
+    // The walk: pills are for buttons, fields, chips and tabs only. A box taller than
     // a control (a list, panel, well, text area) with a pill corner looks wrong.
     const pills = await page.evaluate(() =>
       [...document.querySelectorAll("body *")]
@@ -64,7 +64,7 @@ async function shoot(label, port, routes, cookie) {
         .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} (${Math.round(el.getBoundingClientRect().height)})`),
     );
     if (pills.length) failures.push(`${label} ${r}: pill corner on a box: ${pills.join(", ")}`);
-    // Squeezed text (Yonatan, Dec 9): a heading or sentence wrapped to about one word a line.
+    // Squeezed text: a heading or sentence wrapped to about one word a line.
     const squeezed = await page.evaluate(() =>
       [...document.querySelectorAll("main h1, main h2, main h3, main p, [data-empty-state] div")]
         .filter((el) => {
@@ -87,13 +87,13 @@ async function shoot(label, port, routes, cookie) {
   await ctx.close();
 }
 
-// Yonatan's rule: 16px from the card's top row to its title. The row is the status badge (the pill itself)
+// The rule: 16px from the card's top row to its title. The row is the status badge (the pill itself)
 // and the source line; whichever ends lower sets the 16px. The row's own box must end there too.
 async function checkBadgeGap(port, cookie) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   if (cookie) await ctx.addCookies([{ name: "rerunix-mode", value: cookie, url: `http://localhost:${port}` }]);
   const page = await ctx.newPage();
-  // The Jobs page is a list since RER-100; job cards with a badge now live on the scan result only.
+  // The Jobs page is a list now; job cards with a badge now live on the scan result only.
   for (const r of cookie ? ["/skills"] : ["/scan", "/skills"]) {
     await page.goto(`http://localhost:${port}${r}`, { waitUntil: "networkidle" });
     const gaps = await page.evaluate(() =>

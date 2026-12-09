@@ -1,5 +1,5 @@
 /**
- * Skill-only findings (RER-114): what the SKILL.md itself shows, with no sessions. Each finding
+ * Skill-only findings: what the SKILL.md itself shows, with no sessions. Each finding
  * comes from a fixed rule on the anatomy. They describe the file. They are never a score and never
  * say the skill is bad.
  */

@@ -17,7 +17,7 @@ const run = (over = {}) => {
   return { store, result: observeSkill(skill, { root: store, sessions, changedAt: OLD, ...over }) };
 };
 
-describe("matching a named command (RER-113)", () => {
+describe("matching a named command", () => {
   it("matches whole words in order, with or without a version", () => {
     expect(commandMatches("npx shadcn info", "npx shadcn@latest info")).toBe(true);
     expect(commandMatches("npx shadcn info", "cd app && npx shadcn info --json")).toBe(true);
@@ -37,7 +37,7 @@ describe("matching a named command (RER-113)", () => {
   });
 });
 
-describe("observe: step happened (RER-113, RER-74)", () => {
+describe("observe: step happened", () => {
   it("counts the sessions it judges and says why it left the others out", () => {
     const { result } = run();
     expect(result).toMatchObject({ skillId: "lint-copy", loadedIn: 3, judged: 3, notJudged: [] });
@@ -117,7 +117,7 @@ describe("observe: step happened (RER-113, RER-74)", () => {
   });
 });
 
-describe("observe: never written (RER-8, RER-74)", () => {
+describe("observe: never written", () => {
   const tokens = { id: "tokens-only", name: "tokens-only", file: path.join(__dirname, "fixtures/observe-repo/.claude/skills/tokens-only/SKILL.md") };
   const runTokens = () => {
     const store = tmp();

@@ -52,7 +52,7 @@ try {
   ok(skills.mode === "real" && skills.data.length === 5, "API serves the real scan");
   const sample = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
   ok(sample.sample === true && sample.data.length === 9, "API serves labelled sample data");
-  // The local guard (RER-90): the three requests from the audit must be refused.
+  // The local guard: the three requests from the audit must be refused.
   const http = await import("node:http");
   const raw = (method, p, headers, body) =>
     new Promise((resolve, reject) => {

@@ -10,7 +10,7 @@ import { hue } from "@/lib/format";
 import type { ProofState } from "@/src/api/schema";
 
 /**
- * The head card of a screen (Figma "Hero"): eyebrow, title, one line, actions, and an
+ * The head card of a screen: eyebrow, title, one line, actions, and an
  * illustration on the right when the screen has one. The back link sits above the card.
  */
 export function PageHeader({
@@ -70,7 +70,7 @@ export function Art({ src, wide }: { src: string; wide?: boolean }) {
   );
 }
 
-/** A white card with a heading: how every block below the head card is drawn in Figma. */
+/** A white card with a heading: how every block below the head card is drawn. */
 export function Section({
   title,
   note,
@@ -218,7 +218,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
   );
 }
 
-/** A number tile on a sunken background (Figma 1.5 Run, 2.4 Benchmark). */
+/** A number tile on a sunken background. */
 export function Stat({ value, label, note }: { value: ReactNode; label: ReactNode; note?: ReactNode }) {
   return (
     <div className="rx-sunken rx-radius-box px-default py-map-x3 flex flex-col gap-map-x1">

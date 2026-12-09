@@ -12,7 +12,7 @@ export interface FilterDef {
 }
 
 /**
- * One row, as in Figma 1.3: "Filter" with a compact select per filter, then the count and Sort on the
+ * One row: "Filter" with a compact select per filter, then the count and Sort on the
  * right. Each choice is in the URL, so a view can be shared or reloaded.
  */
 export function FilterBar({ filters, sort, count }: { filters: FilterDef[]; sort?: FilterDef; count: string }) {

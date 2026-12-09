@@ -1,5 +1,5 @@
 /**
- * What the Real use screens show (RER-70): one skill's lines set against the person's own sessions.
+ * What the Real use screens show: one skill's lines set against the person's own sessions.
  * Reads only when the person has allowed it, and never writes: `rerunix observe` saves the proof lines.
  */
 import type { ObservedUse } from "../api/schema";

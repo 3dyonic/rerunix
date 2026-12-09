@@ -1,5 +1,5 @@
 /**
- * Skill anatomy (RER-71): takes a SKILL.md apart, line by line. Every instruction line gets two tags:
+ * Skill anatomy: takes a SKILL.md apart, line by line. Every instruction line gets two tags:
  * what kind of line it is, and what makes Claude follow it. A script does the reading. No model, no runs.
  *
  * The rules are fixed and written here once:

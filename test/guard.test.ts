@@ -4,7 +4,7 @@ import { guardRequest, type GuardInput } from "../src/core/guard";
 const req = (over: Partial<GuardInput>): GuardInput => ({ method: "GET", host: "localhost:6060", origin: null, secFetchSite: null, contentType: null, ...over });
 const ok = (over: Partial<GuardInput>) => guardRequest(req(over)).ok;
 
-describe("local guard (RER-90)", () => {
+describe("local guard", () => {
   it("refuses the three requests from the audit", () => {
     // A page on another site changes the sources with a form-style request.
     expect(ok({ method: "POST", origin: "https://evil.example", contentType: "text/plain" })).toBe(false);

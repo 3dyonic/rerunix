@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-/** Yonatan's unicorn mark, from the Figma component "Rerunix logo". */
+/** The Rerunix unicorn mark. */
 export function Logo({ size = "default" }: { size?: "small" | "default" | "large" }) {
   return (
     <img
