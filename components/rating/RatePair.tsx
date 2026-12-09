@@ -15,7 +15,7 @@ const OPTIONS: { value: RatingValue; label: string }[] = [
 /** One criterion, one side: Met, Partly or Not met, as a group of toggle buttons. */
 function Choice({ value, onChange, label }: { value?: RatingValue; onChange: (v: RatingValue) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-map-x1">
+    <div role="radiogroup" aria-label={label} className="flex flex-nowrap gap-map-x1">
       {OPTIONS.map((o) => (
         <Button
           key={o.value}
@@ -77,7 +77,7 @@ export function RatePair({ pair, skillName, nextHref }: { pair: RatingPair; skil
             <h2 className="text-heading">{side.title}</h2>
             <dl className="flex flex-col gap-tight">
               {side.rows.map((r) => (
-                <div key={r.key} className="flex flex-col gap-map-x1 border-b rx-line pb-map-x2">
+                <div key={r.key} className="flex flex-col gap-map-x1">
                   <dt className="text-data font-data rx-muted">{r.key}</dt>
                   <dd className="text-body">{r.text}</dd>
                 </div>
@@ -86,12 +86,17 @@ export function RatePair({ pair, skillName, nextHref }: { pair: RatingPair; skil
           </section>
         ))}
       </div>
-      <section className="flex flex-col gap-default">
-        <h2 className="text-heading">Rate each line for both versions</h2>
+      <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+        <div className="flex flex-col gap-map-x1">
+          <h2 className="text-heading">Rate each line for both versions</h2>
+          <p className="text-caption rx-muted">
+            Tap one answer per version. Each line is a promise from the skill that no script can check. Met = 1, Partly = 0.5, Not met = 0.
+          </p>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Promise</TableHead>
+              <TableHead>Criterion</TableHead>
               <TableHead>{skillName}</TableHead>
               <TableHead>No skill</TableHead>
             </TableRow>

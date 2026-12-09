@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/common/Hero";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Pager } from "@/components/common/Pager";
 import { JobCard } from "@/components/jobs/JobCard";
 import { ScanCard } from "@/components/jobs/ScanCard";
+import { AddSkillField } from "@/components/common/AddSkillField";
 import { PageHeader } from "@/components/parts";
 import { RescanButton } from "@/components/jobs/RescanButton";
 import { getSnapshot } from "@/lib/server";
@@ -32,7 +31,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <>
         <Hero
           title="What can your skills get done? And which one does each job best?"
-          line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and later runs every job with each skill and without one. Load your skills first."
+          line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and runs every job with each skill and without one. Load your skills first."
+          image="load-skills.png"
         />
         {snap.lastScan && (
           <p role="status" className="text-body rx-measure">
@@ -46,7 +46,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
   const categories = [...new Set(snap.jobs.map((j) => j.category))].sort();
   let list: Job[] = snap.jobs.filter(
-    (j) => (!q.category || j.category === q.category) && (!q.state || j.state === q.state),
+    (j) =>
+      (!q.category || j.category === q.category) &&
+      (!q.state || j.state === q.state) &&
+      (!q.skills || (q.skills === "shared" ? j.claims.length > 1 : j.claims.length === 1)) &&
+      (!q.q || j.title.toLowerCase().includes(q.q.toLowerCase()) || j.claims.some((c) => c.skillId.includes(q.q!.toLowerCase()))),
   );
   const sort = q.sort ?? "uses";
   list = [...list].sort((a, b) =>
@@ -70,7 +74,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader
-        title="Jobs in this repo"
+        title={q.q ? `Jobs matching “${q.q}”` : "Jobs in this repo"}
+        eyebrow={<>Last scan {ago(snap.lastScan)}</>}
         lead={
           <>
             {plural(snap.jobs.length, "job")} read from {plural(snap.skills.length, "skill")} · {shared} claimed by more than one skill
@@ -78,24 +83,25 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </>
         }
         actions={
-          <>
-            <RescanButton disabled={snap.sample} />
-            <Button variant="ghost" asChild>
-              <Link href="/sources">Add skills</Link>
-            </Button>
-            <span className="text-caption rx-muted">Last scan {ago(snap.lastScan)}</span>
-          </>
+          <div className="flex flex-col gap-tight w-full rx-measure">
+            <AddSkillField note={false} />
+            <div>
+              <RescanButton disabled={snap.sample} />
+            </div>
+          </div>
         }
+        art="jobs.png"
       />
-      <section className="flex flex-col gap-default">
+      <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
           <FilterBar
             count={`Showing ${shown.length} of ${list.length}`}
             filters={[
               { key: "category", label: "Category", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
               { key: "state", label: "State", options: [{ value: "", label: "All" }, ...Object.entries(STATES).map(([value, label]) => ({ value, label }))] },
-              { key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "claims", label: "Most skills" }, { value: "title", label: "A to Z" }] },
+              { key: "skills", label: "Skills", options: [{ value: "", label: "Any" }, { value: "shared", label: "2 or more" }, { value: "one", label: "1" }] },
             ]}
+            sort={{ key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "claims", label: "Most skills" }, { value: "title", label: "A to Z" }] }}
           />
         </Suspense>
         {shown.length === 0 ? (

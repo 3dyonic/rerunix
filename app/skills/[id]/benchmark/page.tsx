@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Panel, Section, SkillMark, Stat } from "@/components/parts";
 import { NotYet } from "@/components/common/NotYet";
-import { k } from "@/components/jobs/parts";
+import { k, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { findSkill, jobsForSkill, PHASE_2 } from "@/src/core/data";
 
@@ -44,14 +44,16 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
   const name = (sid: string | null) => (sid ? (findSkill(snap, sid)?.name ?? sid) : "No skill");
   return (
     <>
-      <Section title={title} note={`Verdict · tested ${new Date(lastRan).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`}>
-        <div className="grid gap-group rx-stats">
+      <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+        <p className="text-caption rx-muted">Verdict · tested {new Date(lastRan).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>
+        <h2 className="text-display">{title}</h2>
+        <div className="grid gap-default rx-stats">
           <Stat value={`${helps} of ${rows.length}`} label="jobs it helps" />
           <Stat value={`${bestOn} of ${rows.length}`} label="jobs where it's the best" />
           <Stat value={`${agree} of ${runs}`} label="runs agree" />
           <Stat value={k(tokens).replace("about", "About")} label="tokens per run" />
         </div>
-      </Section>
+      </section>
       <Section title="Job by job">
         <Table>
           <TableHeader>
@@ -60,30 +62,36 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
               <TableHead>With it</TableHead>
               <TableHead>Without</TableHead>
               <TableHead>Best skill for this job</TableHead>
+              <TableHead>
+                <span className="sr-only">Verdict</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.job.id}>
                 <TableCell>
-                  <Link href={`/jobs/${r.job.id}`} className="text-label hover:underline underline-offset-4">
+                  <Link href={`/jobs/${r.job.id}`} className="text-body rx-fg hover:underline underline-offset-4">
                     {r.job.title}
                   </Link>
                 </TableCell>
-                <TableCell numeric>
+                <TableCell className="text-label">
                   {r.mine.passed} of {r.mine.total}
                 </TableCell>
-                <TableCell numeric>
+                <TableCell className="text-data font-data rx-muted">
                   {r.none.passed} of {r.none.total}
                 </TableCell>
                 <TableCell>
                   <span className="flex items-center gap-tight">
                     <SkillMark name={name(r.best.skillId)} size="small" />
                     <span className="text-label">{name(r.best.skillId)}</span>
-                    <span className="text-data font-data rx-muted">
+                    <span className="text-caption rx-success">
                       {r.best.passed} of {r.best.total}
                     </span>
                   </span>
+                </TableCell>
+                <TableCell>
+                  <VerdictBadge verdict={r.helps ? "helps" : "no-benefit"} />
                 </TableCell>
               </TableRow>
             ))}
@@ -92,19 +100,22 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
       </Section>
       <Panel>
         <h2 className="text-heading">Keep {skill.name}?</h2>
-        <p className="text-body rx-measure">
+        <p className="text-body rx-muted">
           Claude reads this skill whenever a job matches it, {k(skill.tokens)} tokens each time.
           {bestOn < rows.length ? " Another skill does some of its jobs better." : " It is the best skill for every job it was tested on."}
         </p>
         <div className="flex flex-wrap items-center gap-default">
-          <Button variant="secondary" disabled title="Archiving changes your repo; it arrives after Phase 1">
+          <Button disabled title="Archiving changes your repo; it arrives after Phase 1">
             Archive skill
           </Button>
-          <span className="text-caption rx-muted rx-measure">
-            Archive moves it out of .claude/skills, so Claude stops loading it. You can bring it back at any time, and git keeps
-            its history. Phase 1 only reads your repo, so this button is off for now.
-          </span>
+          <Button variant="secondary" disabled>
+            Keep skill
+          </Button>
         </div>
+        <p className="text-caption rx-muted">
+          Archive moves it out of .claude/skills, so Claude stops loading it. You can bring it back at any time, and git keeps its
+          history. This version only reads your repo, so both buttons are off for now.
+        </p>
       </Panel>
     </>
   );

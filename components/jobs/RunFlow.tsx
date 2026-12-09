@@ -8,6 +8,7 @@ import { Progress } from "@ds/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
 import type { Estimate } from "@/src/api/schema";
 import { k } from "./parts";
+import { NoSkillMark, SkillMark } from "@/components/parts";
 
 type Side = { skillId: string | null; name: string; perRun: number; total: number };
 
@@ -41,14 +42,14 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
 
   if (!started) {
     return (
-      <div className="flex flex-col gap-group">
+      <div className="flex flex-col gap-default">
         <div className="grid gap-default rx-stats">
           <Fact big={`${estimate.runs} runs`} small={`${sides.length} ways × ${per} runs each`} />
           <Fact big={`About ${k(estimate.tokens).replace("about ", "")} tokens`} small={estimate.model} />
           <Fact big={`About ${estimate.minutes} minutes`} small={`${estimate.parallel} runs at a time`} />
         </div>
-        <section className="flex flex-col gap-default">
-          <h2 className="text-heading">Where the tokens go</h2>
+        <section className="flex flex-col gap-tight pt-map-x2">
+          <h3 className="text-heading">Where the tokens go</h3>
           <Table>
             <TableHeader>
               <TableRow>
@@ -60,7 +61,12 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
             <TableBody>
               {sides.map((s) => (
                 <TableRow key={s.skillId ?? "none"}>
-                  <TableCell className="text-label">{s.name}</TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-tight">
+                      {s.skillId ? <SkillMark name={s.name} size="small" /> : <NoSkillMark />}
+                      <span className={s.skillId ? "text-body" : "text-body rx-muted"}>{s.name}</span>
+                    </span>
+                  </TableCell>
                   <TableCell numeric>{k(s.perRun)}</TableCell>
                   <TableCell numeric>{k(s.total)}</TableCell>
                 </TableRow>
@@ -73,8 +79,8 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
             </TableBody>
           </Table>
         </section>
-        <div className="flex flex-col gap-default rx-measure">
-          <div className="flex items-start gap-tight">
+        <div className="flex flex-col gap-default">
+          <div className="flex items-start gap-tight rx-sunken rx-radius-control p-default">
             <Checkbox id={id} checked={allowed} onCheckedChange={(v) => setAllowed(v === true)} />
             <Label htmlFor={id} className="text-body">
               Allow Rerunix to send this input to the model and spend about {k(estimate.tokens).replace("about ", "")} tokens.
@@ -83,6 +89,9 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
           <div className="flex items-center gap-default">
             <Button disabled={!allowed} onClick={() => setStarted(true)}>
               Start {estimate.runs} runs
+            </Button>
+            <Button variant="ghost" asChild>
+              <Link href={`/jobs/${jobId}`}>Cancel</Link>
             </Button>
             {!allowed && <span className="text-caption rx-muted">Tick the box to start.</span>}
           </div>
@@ -135,8 +144,8 @@ export function RunFlow({ jobId, estimate, sides, hasResult, needsRating }: { jo
 
 function Fact({ big, small }: { big: string; small: string }) {
   return (
-    <div className="rx-surface border rx-line rx-radius p-container flex flex-col gap-map-x1">
-      <span className="text-heading">{big}</span>
+    <div className="rx-sunken rx-radius-control p-default flex flex-col gap-map-x1">
+      <span className="text-title">{big}</span>
       <span className="text-caption rx-muted">{small}</span>
     </div>
   );

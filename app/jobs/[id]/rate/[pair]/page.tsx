@@ -24,6 +24,7 @@ export default async function RatePairPage({ params }: { params: Promise<{ id: s
         eyebrow={`Job · ${job.title} · pair ${pair.index} of ${pair.of}: ${pair.file}`}
         title={`Rate ${skillName} against no skill`}
         lead="Same file, same prompt. Left: Claude with the skill. Right: Claude with no skill. Our script results stay hidden until you finish."
+        art="rate.png"
       />
       <RatePair key={pair.id} pair={pair} skillName={skillName} nextHref={nextHref} />
     </>

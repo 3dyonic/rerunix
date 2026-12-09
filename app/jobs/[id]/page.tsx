@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleDashed, ScrollText, UserCheck } from "lucide-react";
+import { Circle, CircleDashed, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@ds/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
-import { PageHeader, Panel, Quote, Section, SkillMark, StateBadge } from "@/components/parts";
-import { k, PassFail, VerdictBadge } from "@/components/jobs/parts";
+import { Category, NoSkillMark, PageHeader, Panel, Section, SkillMark, StateBadge, Uses } from "@/components/parts";
+import { k, PassFail, Segments, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
 import { findJob, findSkill, PHASE_2 } from "@/src/core/data";
@@ -39,22 +38,21 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     <>
       <PageHeader
         back={{ href: "/jobs", label: "All jobs" }}
+        big
         eyebrow={
-          <>
-            #{job.category} · {plural(job.uses, "use")} · claimed by {plural(job.claims.length, "skill")}
-          </>
+          <span className="flex flex-col gap-tight">
+            <Category name={job.category} />
+            {r && <span>{job.title}</span>}
+          </span>
         }
+        aside={r ? <StateBadge state={job.state} /> : <Uses n={job.uses} />}
         title={r ? r.title : job.title}
         lead={
-          r ? (
-            <>
-              <span className="text-label rx-fg">{job.title}.</span> {r.summary}
-            </>
-          ) : job.claims.length > 1 ? (
-            `${job.claims.length} skills say they do this job. It hasn't been run yet, so we can't tell which one does it best.`
-          ) : (
-            "One skill says it does this job. It hasn't been run yet, so we can't tell if it does better than no skill."
-          )
+          r
+            ? r.summary
+            : job.claims.length > 1
+              ? `${job.claims.length} skills say they do this job. It hasn't been run yet, so we can't tell which one does it best.`
+              : "One skill says it does this job. It hasn't been run yet, so we can't tell if it does better than no skill."
         }
         actions={
           <>
@@ -102,27 +100,25 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                 <TableRow key={s.skillId ?? "none"}>
                   <TableCell>
                     <span className="flex items-center gap-tight">
-                      {s.skillId && <SkillMark name={name(s.skillId)} size="small" />}
-                      <span className="text-label">{name(s.skillId)}</span>
+                      {s.skillId ? <SkillMark name={name(s.skillId)} size="small" /> : <NoSkillMark />}
+                      <span className={s.skillId ? "text-body" : "text-body rx-muted"}>{name(s.skillId)}</span>
                     </span>
                   </TableCell>
-                  <TableCell numeric>
-                    <span title={`Runs ${s.runIds.join(", ")}`}>
-                      {s.passed} of {s.total}
-                    </span>
+                  <TableCell>
+                    <Segments passed={s.passed} total={s.total} strong={s.verdict === "best" || s.verdict === "helps"} baseline={!s.skillId} />
                   </TableCell>
                   <TableCell numeric>
                     {s.runsAgree} of {s.runs}
                   </TableCell>
                   <TableCell numeric>{k(s.tokensPerRun)}</TableCell>
                   <TableCell>
-                    <VerdictBadge verdict={s.verdict} />
+                    {s.verdict === "baseline" ? <span className="text-caption rx-muted">Baseline</span> : <VerdictBadge verdict={s.verdict} />}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-          <p className="text-caption rx-muted">Runs: {r.sides.flatMap((s) => s.runIds).join(", ")}</p>
+          <p className="text-caption rx-muted">Runs behind these numbers: {r.sides.flatMap((s) => s.runIds).join(", ")}</p>
         </Section>
       )}
 
@@ -150,81 +146,86 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               ))}
             </TableBody>
           </Table>
-          <p className="text-caption rx-muted">Rerunix runs this job again when one of these skills changes.</p>
         </Section>
       )}
+      {r && <p className="text-caption rx-muted">Rerunix runs this job again when one of these skills changes.</p>}
 
       {!r && (
-        <div className="grid gap-group lg:grid-cols-2">
+        <div className="grid gap-default lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
           <Section title="Skills that claim this job">
-            <ul className="flex flex-col gap-default">
+            <ul className="flex flex-col gap-group">
               {job.claims.map((c) => {
                 const sk = findSkill(snap, c.skillId);
                 return (
-                  <li key={c.skillId} className="flex gap-tight">
+                  <li key={c.skillId} className="flex items-start gap-default">
                     <SkillMark name={sk?.name ?? c.skillId} />
-                    <div className="flex flex-col gap-map-x1 min-w-0">
-                      <Link href={`/skills/${c.skillId}`} className="text-label hover:underline underline-offset-4">
+                    <div className="flex flex-col gap-map-x1 min-w-0 flex-1">
+                      <Link href={`/skills/${c.skillId}`} className="text-body rx-fg hover:underline underline-offset-4">
                         {sk?.name ?? c.skillId}
                       </Link>
-                      <Quote from={`by ${sk?.maker ?? "unknown"} · SKILL.md${c.line ? ` line ${c.line}` : ", description"}`}>{c.quote}</Quote>
+                      <span className="text-caption rx-muted">
+                        by {sk?.maker ?? "unknown"} · Says: {c.quote}
+                        {c.line ? ` (SKILL.md line ${c.line})` : ""}
+                      </span>
                     </div>
+                    <StateBadge state="not-run" />
                   </li>
                 );
               })}
-              <li className="flex flex-col gap-map-x1 border-t rx-line pt-default">
-                <span className="text-label">Without a skill</span>
-                <span className="text-caption rx-muted">Same model and input, no skill loaded. This is the baseline.</span>
+              <li className="flex items-start gap-default">
+                <span className="inline-flex size-[var(--size-control-compact)] items-center justify-center">
+                  <NoSkillMark />
+                </span>
+                <div className="flex flex-col gap-map-x1 flex-1">
+                  <span className="text-body rx-muted">Without a skill</span>
+                  <span className="text-caption rx-muted">Same model and input, no skill loaded. This is the baseline.</span>
+                </div>
+                <StateBadge state="not-run" />
               </li>
             </ul>
           </Section>
-          <div className="flex flex-col gap-group">
-            <Section
-              title="How we check it"
-              note={
-                job.checks.length
-                  ? `${plural(job.checks.length, "check")}. A script decides each one, so the same output always gets the same result. No model grades.`
-                  : undefined
-              }
-            >
-              {job.checks.length === 0 ? (
-                <p className="text-body rx-muted rx-measure">
-                  No checks fit this job yet. In Phase 2 Rerunix picks checks from a fixed set by reading the skills&apos; own promise
-                  lines. Lines no script can check go to your rating list.
-                </p>
-              ) : (
-                <ul className="flex flex-col">
-                  {job.checks.map((c) => (
-                    <li key={c.id} className="flex items-start gap-tight border-b rx-line py-map-x2">
-                      {c.by === "script" ? (
-                        <ScrollText className="size-[var(--size-icon)] mt-map-x1 rx-muted" aria-hidden />
-                      ) : (
-                        <UserCheck className="size-[var(--size-icon)] mt-map-x1 rx-muted" aria-hidden />
-                      )}
-                      <div className="flex flex-col gap-map-x1 flex-1">
-                        <span className="text-body">{c.label}</span>
-                        {c.fromLine && <span className="text-caption rx-muted">From: {c.fromLine}</span>}
-                      </div>
-                      <Badge tone="neutral">{c.by === "script" ? (c.kind ?? "Script") : "You rate"}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-            <Section title="Sample input">
+          <Section
+            title="How we check it"
+            note={
+              job.checks.length
+                ? `${plural(job.checks.length, "check")}. Each one is a script, so the same output always gets the same result. No model grades.`
+                : undefined
+            }
+          >
+            {job.checks.length === 0 ? (
+              <p className="text-body rx-muted">
+                No checks fit this job yet. Rerunix picks checks from a fixed set by reading the skills&apos; own promise lines. Lines no
+                script can check go to your rating list.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-tight">
+                {job.checks.map((c) => (
+                  <li key={c.id} className="flex items-start gap-tight">
+                    {c.by === "script" ? (
+                      <Circle className="size-[var(--size-icon)] mt-map-x1 rx-muted shrink-0" aria-hidden />
+                    ) : (
+                      <UserCheck className="size-[var(--size-icon)] mt-map-x1 rx-muted shrink-0" aria-hidden />
+                    )}
+                    <span className="text-body flex-1">
+                      {c.label}
+                      {c.by !== "script" && <span className="text-caption rx-muted"> · you rate</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex flex-col gap-tight border-t rx-line pt-default">
+              <p className="text-label">Sample input</p>
               {job.sampleInput ? (
-                <p className="text-body rx-measure">{job.sampleInput}</p>
+                <p className="text-body rx-muted">{job.sampleInput}</p>
               ) : (
-                <p className="text-body rx-muted rx-measure flex gap-tight">
+                <p className="text-body rx-muted flex gap-tight">
                   <CircleDashed className="size-[var(--size-icon)] mt-map-x1 shrink-0" aria-hidden />
-                  Picked from your repo in Phase 2: real files where this job applies. Every skill gets the same input.
+                  Picked from your repo: real files where this job applies. Every skill gets the same input.
                 </p>
               )}
-            </Section>
-            <div>
-              <StateBadge state={job.state} />
             </div>
-          </div>
+          </Section>
         </div>
       )}
     </>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel, Section, SkillMark, StateBadge, Stat } from "@/components/parts";
+import { PageHeader, Panel, Section, SkillMark, StateBadge } from "@/components/parts";
+import { JobCard } from "@/components/jobs/JobCard";
 import { RescanButton } from "@/components/jobs/RescanButton";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
@@ -18,62 +19,46 @@ export default async function ScanPage() {
   const unread = snap.skills.filter((s) => s.state === "cant-read");
   const shared = snap.jobs.filter((j) => j.claims.length > 1);
   const noJobs = read.filter((s) => s.jobIds.length === 0);
-  const name = (id: string) => snap.skills.find((s) => s.id === id)?.name ?? id;
+  const jobs = [...snap.jobs].sort((a, b) => b.claims.length - a.claims.length || b.uses - a.uses).slice(0, 6);
 
   return (
     <>
       <PageHeader
-        eyebrow={snap.lastScan ? `Scan finished ${ago(snap.lastScan)}` : "Scan results"}
-        title={`${plural(read.length, "skill")} read, ${plural(snap.jobs.length, "job")} found`}
-        lead="Each job is a line where a skill says what it is for. Jobs that more than one skill claims are shown once, so you can compare those skills on the same job later."
+        eyebrow={`Scan finished ${snap.lastScan ? ago(snap.lastScan) : ""} · ${plural(read.length, "skill")} read`}
+        title={`We found ${plural(snap.jobs.length, "job")} in your skills`}
+        lead={`Each job comes from a line in a skill's description. ${shared.length} ${shared.length === 1 ? "job is" : "jobs are"} claimed by more than one skill, so you can compare them. Jobs claimed by the most skills come first.`}
         actions={
           <>
             <Button asChild>
-              <Link href="/jobs">See your jobs</Link>
+              <Link href="/jobs">Show my jobs</Link>
             </Button>
             <RescanButton variant="secondary" />
           </>
         }
       />
 
-      <div className="grid gap-group rx-stats">
-        <Stat value={read.length} label="Skills read" />
-        <Stat value={snap.jobs.length} label="Jobs found" />
-        <Stat value={shared.length} label="Shared jobs" note="Compare these first" />
-        <Stat value={unread.length} label="Can't read" note={unread.length ? "Fix the front matter" : "None"} />
-      </div>
-
-      {shared.length > 0 && (
-        <Section title="Jobs that several skills claim" note="One job, more than one skill. These are the ones worth comparing.">
-          <ul className="flex flex-col gap-tight">
-            {shared.map((j) => (
-              <li key={j.id}>
-                <Panel className="flex flex-col gap-tight">
-                  <Link href={`/jobs/${j.id}`} className="text-heading rx-link w-fit">
-                    {j.title}
-                  </Link>
-                  <ul className="flex flex-col gap-map-x1">
-                    {j.claims.map((c) => (
-                      <li key={c.skillId} className="flex items-start gap-tight text-body">
-                        <SkillMark name={name(c.skillId)} size="small" />
-                        <span className="text-label">{name(c.skillId)}</span>
-                        <span className="rx-muted">“{c.quote}”</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </li>
-            ))}
-          </ul>
-        </Section>
+      {jobs.length > 0 && (
+        <div className="grid gap-default rx-cards auto-rows-fr">
+          {jobs.map((j) => (
+            <JobCard key={j.id} job={j} skills={snap.skills} />
+          ))}
+        </div>
+      )}
+      {snap.jobs.length > jobs.length && (
+        <p className="text-caption rx-muted">
+          Showing {jobs.length} of {plural(snap.jobs.length, "job")}.{" "}
+          <Link href="/jobs" className="rx-fg underline underline-offset-4">
+            See all jobs
+          </Link>
+        </p>
       )}
 
       <Section title="Skills read" note="Where each skill lives and how many jobs it claims.">
         <ul className="flex flex-col gap-tight">
           {read.map((s) => (
             <li key={s.id} className="flex items-center gap-default rx-row border-b rx-line">
-              <SkillMark name={s.name} />
-              <Link href={`/skills/${s.id}`} className="text-label rx-link">
+              <SkillMark name={s.name} size="small" />
+              <Link href={`/skills/${s.id}`} className="text-label rx-fg">
                 {s.name}
               </Link>
               <span className="text-data font-data rx-muted truncate flex-1">{s.path}</span>

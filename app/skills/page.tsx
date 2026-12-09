@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/common/Hero";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Pager } from "@/components/common/Pager";
 import { ScanCard } from "@/components/jobs/ScanCard";
 import { RescanButton } from "@/components/jobs/RescanButton";
 import { SkillCard } from "@/components/skills/SkillCard";
+import { AddSkillField } from "@/components/common/AddSkillField";
 import { PageHeader } from "@/components/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
@@ -25,13 +24,24 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
         <Hero
           title="Does your skill really do the job it needs to? What impact does it give?"
           line="Every job runs twice, with the skill and without it. The same scripts check both answers, so you see the difference, not a guess."
+          image="scan-repo.png"
         />
-        <ScanCard sources={snap.sources} sample={snap.sample} />
+        <ScanCard
+          sources={snap.sources}
+          sample={snap.sample}
+          title="Scan your repo for skills"
+          line="Rerunix looks for SKILL.md files in the folders below and lists the jobs each skill says it does."
+        />
       </>
     );
   }
   const source = snap.sources.find((s) => s.id === q.source);
-  let list = snap.skills.filter((s) => (!q.source || s.sourceId === q.source) && (!q.state || s.state === q.state));
+  let list = snap.skills.filter(
+    (s) =>
+      (!q.source || s.sourceId === q.source) &&
+      (!q.state || s.state === q.state) &&
+      (!q.jobs || (q.jobs === "shared" ? s.jobIds.some((id) => (snap.jobs.find((j) => j.id === id)?.claims.length ?? 0) > 1) : s.jobIds.length === 0)),
+  );
   list = [...list].sort((a, b) => (q.sort === "title" ? a.name.localeCompare(b.name) : q.sort === "tokens" ? b.tokens - a.tokens : b.uses - a.uses));
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(q.page) || 1));
@@ -55,22 +65,23 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
             {cantRead ? ` · ${cantRead} can't be read` : ""}
           </>
         }
+        eyebrow={<>Last scan {ago(snap.lastScan)}</>}
         actions={
-          <>
-            <RescanButton disabled={snap.sample} />
-            <Button variant="ghost" asChild>
-              <Link href="/sources">Add skills</Link>
-            </Button>
-            <span className="text-caption rx-muted">Last scan {ago(snap.lastScan)}</span>
-          </>
+          <div className="flex flex-col gap-tight w-full rx-measure">
+            <AddSkillField note={false} />
+            <div>
+              <RescanButton disabled={snap.sample} />
+            </div>
+          </div>
         }
+        art="skills.png"
       />
-      <section className="flex flex-col gap-default">
+      <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
           <FilterBar
             count={`Showing ${shown.length} of ${list.length}`}
             filters={[
-              { key: "source", label: "Source", options: [{ value: "", label: "All sources" }, ...snap.sources.map((s) => ({ value: s.id, label: s.label }))] },
+              { key: "source", label: "Source", options: [{ value: "", label: "All" }, ...snap.sources.map((s) => ({ value: s.id, label: s.label }))] },
               {
                 key: "state",
                 label: "State",
@@ -83,8 +94,9 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
                   { value: "cant-read", label: "Can't read" },
                 ],
               },
-              { key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "tokens", label: "Most tokens" }, { value: "title", label: "A to Z" }] },
+              { key: "jobs", label: "Jobs", options: [{ value: "", label: "Any" }, { value: "shared", label: "Shared" }, { value: "none", label: "None" }] },
             ]}
+            sort={{ key: "sort", label: "Sort", options: [{ value: "", label: "Most used" }, { value: "tokens", label: "Most tokens" }, { value: "title", label: "A to Z" }] }}
           />
         </Suspense>
         {shown.length === 0 ? (
@@ -92,7 +104,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
         ) : (
           <div className="grid gap-default rx-cards auto-rows-fr">
             {shown.map((s) => (
-              <SkillCard key={s.id} skill={s} jobs={snap.jobs} />
+              <SkillCard key={s.id} skill={s} jobs={snap.jobs} sample={snap.sample} />
             ))}
           </div>
         )}

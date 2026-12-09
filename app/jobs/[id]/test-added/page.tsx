@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck } from "lucide-react";
+import { Check } from "lucide-react";
+import { Badge } from "@ds/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel, Section } from "@/components/parts";
+import { PageHeader, Section, Stat } from "@/components/parts";
 import { getSnapshot } from "@/lib/server";
 import { findJob, findLoop, findSkill } from "@/src/core/data";
 
@@ -25,40 +26,43 @@ export default async function TestAdded({ params, searchParams }: { params: Prom
         eyebrow={`Job · ${job.title} · from your answer`}
         title={`New test: ${d.proposedTest.charAt(0).toLowerCase()}${d.proposedTest.slice(1)}`}
         lead={`You said “useful” includes “no error codes”. Rerunix turned that into a script test from its fixed set and checked it works before using it.`}
-        actions={
-          <Button variant="secondary" asChild>
-            <Link href={`/skills/${d.skillId}/promises`}>See its promises</Link>
-          </Button>
-        }
+        art="test-added.png"
       />
       <Section title="Checked before it counts">
-        <ul className="flex flex-col gap-tight">
-          {[d.proof.goodPass, d.proof.brokenFail, d.proof.twice].map((t) => (
-            <li key={t} className="flex items-center gap-tight text-body">
-              <CircleCheck className="size-[var(--size-icon)] rx-success" aria-hidden /> {t}
+        <ul className="flex flex-col">
+          {(
+            [
+              ["Passes correct messages", d.proof.goodPass],
+              ["Catches broken ones", d.proof.brokenFail],
+              ["Same answer twice", d.proof.twice],
+            ] as const
+          ).map(([tag, t]) => (
+            <li key={tag} className="flex flex-wrap items-center gap-default border-t rx-line py-map-x2 text-body">
+              <Badge tone="success">
+                <Check aria-hidden /> {tag}
+              </Badge>
+              {t}
             </li>
           ))}
         </ul>
       </Section>
       {sc && (
         <Section title="What changes for you">
-          <div className="grid gap-default md:grid-cols-2 rx-narrow">
-            <Panel>
-              <span className="text-caption rx-muted">You rate on {name}</span>
-              <span className="text-title font-data">
-                {sc.rated} → {sc.rated - 1}
-              </span>
-            </Panel>
-            <Panel>
-              <span className="text-caption rx-muted">Scripts test on {name}</span>
-              <span className="text-title font-data">
-                {sc.scriptTests} → {sc.scriptTests + 1}
-              </span>
-            </Panel>
+          <div className="grid gap-default md:grid-cols-2">
+            <Stat label={`You rate on ${name}`} value={`${sc.rated} → ${sc.rated - 1}`} />
+            <Stat label={`Scripts test on ${name}`} value={`${sc.scriptTests} → ${sc.scriptTests + 1}`} />
           </div>
           <p className="text-caption rx-muted">Your old ratings stay as they were. The new test applies from the next run.</p>
         </Section>
       )}
+      <div className="flex flex-wrap items-center gap-default">
+        <Button asChild>
+          <Link href={`/jobs/${id}/run`}>Rerun this job with the new test</Link>
+        </Button>
+        <Button variant="ghost" asChild>
+          <Link href={`/skills/${d.skillId}/promises`}>See its promises</Link>
+        </Button>
+      </div>
     </>
   );
 }

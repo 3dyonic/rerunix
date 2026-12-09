@@ -1,5 +1,6 @@
 import { Check, X, Minus } from "lucide-react";
 import { Badge } from "@ds/badge";
+import { cn } from "@/design-system/src/lib/utils";
 
 export const k = (n: number) => (n >= 1000 ? `about ${Math.round(n / 1000)}k` : String(n));
 
@@ -33,4 +34,23 @@ const VERDICT = {
 export function VerdictBadge({ verdict }: { verdict: keyof typeof VERDICT }) {
   const v = VERDICT[verdict];
   return <Badge tone={v.tone}>{v.word}</Badge>;
+}
+
+/** "▬▬▬▬▬▬ 6 of 6": one block per check, filled for each pass (Figma 1.6). */
+export function Segments({ passed, total, strong, baseline }: { passed: number; total: number; strong?: boolean; baseline?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-tight" title={`${passed} of ${total} checks passed`}>
+      <span className="inline-flex gap-map-hairline" aria-hidden>
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={cn("inline-block w-map-x3 h-map-x2 rx-radius-control", i < passed ? (baseline ? "rx-bar" : "rx-success-solid") : "rx-sunken")}
+          />
+        ))}
+      </span>
+      <span className={cn("text-data font-data whitespace-nowrap", strong ? "rx-success font-semibold" : "rx-fg")}>
+        {passed} of {total}
+      </span>
+    </span>
+  );
 }

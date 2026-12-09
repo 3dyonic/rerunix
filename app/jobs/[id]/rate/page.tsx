@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck, CircleDashed } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
+import { Badge } from "@ds/badge";
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel, Section, SkillMark } from "@/components/parts";
+import { PageHeader, Section, SkillMark } from "@/components/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
 import { findJob, findLoop, findSkill } from "@/src/core/data";
@@ -27,56 +28,72 @@ export default async function RateList({ params }: { params: Promise<{ id: strin
         title={left.length ? `Your turn: rate ${plural(left.length, "pair")} to finish the verdict` : "All rated. The verdict is final."}
         lead="The scripts are done. A few promises need a person. You'll see the skill's version next to the no-skill version of the same file, and mark what each one does."
         actions={
-          next ? (
-            <Button asChild>
-              <Link href={`/jobs/${id}/rate/${next.id}`}>Start rating</Link>
-            </Button>
-          ) : (
+          next ? undefined : (
             <Button asChild>
               <Link href={`/jobs/${id}/score`}>See the score</Link>
             </Button>
           )
         }
+        art="after-run.png"
       />
-      <Section title="Verdict so far">
-        <div className="grid gap-default md:grid-cols-2">
+      <Section
+        title={
+          <span className="flex items-center gap-tight">
+            Verdict so far
+            {left.length > 0 && (
+              <Badge tone="warning">
+                <CircleAlert aria-hidden /> Scripts only
+              </Badge>
+            )}
+          </span>
+        }
+      >
+        <ul className="flex flex-col">
           {loop.scores.map((sc) => (
-            <Panel key={sc.skillId}>
-              <div className="flex items-center gap-tight">
+            <li key={sc.skillId} className="grid gap-default md:grid-cols-4 items-center border-t rx-line py-map-x3">
+              <span className="flex items-center gap-tight">
                 <SkillMark name={name(sc.skillId)} size="small" />
                 <span className="text-label">{name(sc.skillId)}</span>
-              </div>
-              <p className="text-body">
-                {sc.withSkill.scriptPassed} of {sc.withSkill.scriptTotal} scripts pass · no skill: {sc.noSkill.scriptPassed} of{" "}
-                {sc.noSkill.scriptTotal}
-              </p>
-              <p className="text-caption rx-muted">{sc.raters ? "Includes your rating" : "Waiting for your rating"}</p>
-            </Panel>
+              </span>
+              <span className="text-body">
+                {sc.withSkill.scriptPassed} of {sc.withSkill.scriptTotal} scripts pass
+              </span>
+              <span className="text-body rx-muted">
+                no skill: {sc.noSkill.scriptPassed} of {sc.noSkill.scriptTotal}
+              </span>
+              <span className="text-caption rx-muted">{sc.raters ? "includes your rating" : "waiting for your rating"}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
-      <Section title="Pairs to rate" note="About 2 minutes each. The verdict stays “scripts only” until you rate.">
+      <Section title="Pairs to rate · about 2 minutes each">
         <ul className="flex flex-col">
           {loop.pairs.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-default border-b rx-line py-map-x2">
-              <div className="flex items-center gap-tight">
+            <li key={p.id} className="grid gap-default md:grid-cols-[1fr_1fr_auto] items-center border-t rx-line py-map-x2">
+              <span className="flex items-center gap-tight">
                 {p.done ? (
                   <CircleCheck className="size-[var(--size-icon)] rx-success" aria-label="Rated" />
                 ) : (
                   <CircleDashed className="size-[var(--size-icon)] rx-muted" aria-label="Not rated" />
                 )}
-                <div className="flex flex-col">
-                  <span className="text-data font-data">{p.file}</span>
-                  <span className="text-caption rx-muted">{name(p.skillId)} vs no skill</span>
-                </div>
-              </div>
-              <Button variant="ghost" asChild>
-                <Link href={`/jobs/${id}/rate/${p.id}`}>{p.done ? "Change rating" : "Rate"}</Link>
+                <span className="text-data font-data">{p.file}</span>
+              </span>
+              <span className="text-body">{name(p.skillId)} vs no skill</span>
+              <Button variant={p.id === next?.id ? "primary" : "secondary"} asChild>
+                <Link href={`/jobs/${id}/rate/${p.id}`}>{p.done ? "Change rating" : p.id === next?.id ? "Rate now" : "Rate"}</Link>
               </Button>
             </li>
           ))}
         </ul>
       </Section>
+      {left.length > 0 && (
+        <div className="flex flex-wrap items-center gap-default">
+          <Button variant="ghost" asChild>
+            <Link href={`/jobs/${id}`}>Skip for now</Link>
+          </Button>
+          <span className="text-caption rx-muted">The verdict stays “scripts only” until you rate.</span>
+        </div>
+      )}
     </>
   );
 }

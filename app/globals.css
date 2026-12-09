@@ -49,12 +49,26 @@
 @utility rx-measure { max-width: 65ch; }
 
 /* Layout measures. Content first sets no page widths, so these are the app's own, kept in one place. */
-@utility rx-app { grid-template-columns: 16rem minmax(0, 1fr); }
+@utility rx-app { grid-template-columns: 17.5rem minmax(0, 1fr); }
 @utility rx-page { max-width: 80rem; }
 @utility rx-narrow { max-width: 48rem; }
 @utility rx-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
-@utility rx-stats { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+@utility rx-stats { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
 @utility rx-num { width: 12ch; }
-@utility rx-art { width: 20rem; }
+@utility rx-art { width: 20.125rem; }
+@utility rx-art-wide { width: 31.375rem; }
 @utility rx-lines { grid-template-columns: 4ch minmax(0, 1fr) auto; }
 @utility rx-ladder { grid-template-columns: 8rem minmax(0, 1fr) auto; }
+
+/* Category ink: the "# Category" tag and the rule under a card's head take the category's hue. */
+@utility rx-ink-1 { color: var(--color-category-1); border-color: var(--color-category-1-subtle); }
+@utility rx-ink-2 { color: var(--color-category-2); border-color: var(--color-category-2-subtle); }
+@utility rx-ink-3 { color: var(--color-category-3); border-color: var(--color-category-3-subtle); }
+@utility rx-ink-4 { color: var(--color-category-4); border-color: var(--color-category-4-subtle); }
+@utility rx-ink-5 { color: var(--color-category-5); border-color: var(--color-category-5-subtle); }
+@utility rx-dashed { border: var(--border-width-default) dashed var(--color-border-strong); }
+@utility rx-success-solid { background-color: var(--color-status-success); }
+
+/* Figma draws tables inside white cards with a plain header row, so the header takes the card's colour. */
+:root, .dark { --table-header-background: var(--color-surface-default); }
+@utility rx-info-solid { background-color: var(--color-status-info); }

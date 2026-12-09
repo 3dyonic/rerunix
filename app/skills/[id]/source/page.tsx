@@ -26,7 +26,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
     <Section title="SKILL.md" note={`${skill.path} · ${lines.length} lines · read only`}>
       <ol className="rx-surface border rx-line rx-radius p-container overflow-x-auto">
         {lines.map((l, i) => (
-          <li key={i} className="grid rx-lines gap-default text-data font-data">
+          <li key={i} id={`L${i + 1}`} className="grid rx-lines gap-default text-data font-data target:rx-selected">
             <span className="rx-muted text-right select-none">{i + 1}</span>
             <span className="whitespace-pre-wrap break-words">{l || " "}</span>
           </li>

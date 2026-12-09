@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import "./globals.css";
 import { Shell } from "@/components/shell/Shell";
-import { getSnapshot } from "@/lib/server";
+import { getSnapshot, mcpConfigured } from "@/lib/server";
 
 export const metadata: Metadata = {
   title: { default: "Rerunix", template: "%s · Rerunix" },
@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
       </head>
       <body>
-        <Shell snap={snap} port={port}>
+        <Shell snap={snap} port={port} mcp={snap.sample || mcpConfigured()}>
           {children}
         </Shell>
       </body>

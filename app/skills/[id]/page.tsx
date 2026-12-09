@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Quote, Section, StateBadge } from "@/components/parts";
+import { Circle } from "lucide-react";
+import { Badge } from "@ds/badge";
+import { Section, StateBadge } from "@/components/parts";
 import { NotYet } from "@/components/common/NotYet";
 import { getSnapshot } from "@/lib/server";
 import { plural } from "@/lib/format";
@@ -45,12 +47,14 @@ export default async function SkillJobs({ params }: { params: Promise<{ id: stri
           const none = j.result?.sides.find((s) => s.skillId === null);
           const others = j.claims.length - 1;
           return (
-            <li key={j.id} className="flex flex-wrap items-center justify-between gap-default border-b rx-line py-default">
-              <div className="flex flex-col gap-tight min-w-0 flex-1">
-                <Link href={`/jobs/${j.id}`} className="text-heading hover:underline underline-offset-4">
+            <li key={j.id} className="flex flex-wrap items-center justify-between gap-default border-t rx-line py-default">
+              <div className="flex flex-col gap-map-x1 min-w-0 flex-1">
+                <Link href={`/jobs/${j.id}`} className="text-heading rx-fg hover:underline underline-offset-4">
                   {j.title}
                 </Link>
-                <Quote from={`From SKILL.md${others ? ` · also claimed by ${plural(others, "other skill")}` : ""}`}>{claim.quote}</Quote>
+                <span className="text-caption rx-muted">
+                  From SKILL.md: “{claim.quote}”{others ? ` · also claimed by ${plural(others, "other skill")}` : ""}
+                </span>
               </div>
               <div className="flex items-center gap-default">
                 {side && none && (
@@ -58,15 +62,24 @@ export default async function SkillJobs({ params }: { params: Promise<{ id: stri
                     {side.passed} of {side.total} vs {none.passed} without
                   </span>
                 )}
-                <StateBadge state={j.state} />
-                <Button variant="ghost" asChild>
-                  <Link href={`/jobs/${j.id}`}>Open job</Link>
-                </Button>
+                {side ? <StateBadge state={j.state} /> : <Badge tone="neutral"><Circle aria-hidden /> Not tested</Badge>}
               </div>
             </li>
           );
         })}
       </ul>
+      {!tested && (
+        <div className="flex flex-wrap items-center gap-default">
+          {snap.sample ? (
+            <Button asChild>
+              <Link href={`/jobs/${jobs[0].id}/run`}>Test {plural(jobs.length, "job")}</Link>
+            </Button>
+          ) : (
+            <Button disabled>Test {plural(jobs.length, "job")}</Button>
+          )}
+          <span className="text-caption rx-muted">{jobs.length * 6} runs · you approve before it starts</span>
+        </div>
+      )}
     </Section>
   );
 }
