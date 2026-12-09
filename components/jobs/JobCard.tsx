@@ -87,7 +87,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
           </Button>
         ) : (
           <Button variant="secondary" size="compact" className="rx-btn-sm" asChild>
-            <Link href={`/jobs/${job.id}/run`} title="Run this job with each skill and without one, then compare">
+            <Link href={`/test?job=${encodeURIComponent(job.id)}`} title="Run this job with each skill and without one, then compare">
               <FlaskConical aria-hidden /> Test
             </Link>
           </Button>

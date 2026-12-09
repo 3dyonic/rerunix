@@ -60,7 +60,7 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
       <div className="relative flex items-center justify-end gap-tight mt-auto pt-map-x2">
         {mine.length > 0 ? (
           <Button variant="secondary" size="compact" className="rx-btn-sm" asChild>
-            <Link href={`/skills/${skill.id}/benchmark`} title="Run this skill's jobs with it and without it, then compare">
+            <Link href={`/test?job=${encodeURIComponent(mine[0].id)}`} title="Run one of this skill's jobs with it and without it, then compare">
               <FlaskConical aria-hidden /> Test
             </Link>
           </Button>

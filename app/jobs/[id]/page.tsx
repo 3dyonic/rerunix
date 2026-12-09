@@ -8,7 +8,7 @@ import { NoSkillMark, PageHeader, Section, SkillMark, SkillName, StateBadge } fr
 import { k, PassFail, Segments, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
-import { findJob, findLoop, findSkill, originLabel, PHASE_2 } from "@/src/core/data";
+import { findJob, findLoop, findSkill, originLabel } from "@/src/core/data";
 import { OpenRatings } from "@/components/rating/OpenRatings";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -30,8 +30,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       <Link href={`/jobs/${job.id}/run`}>{r ? "Run again" : "Run this job"}</Link>
     </Button>
   ) : (
-    <Button disabled title={PHASE_2}>
-      Run this job
+    <Button asChild>
+      <Link href={`/test?job=${encodeURIComponent(job.id)}`}>Test this job</Link>
     </Button>
   );
 
@@ -60,7 +60,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                   ? `${job.estimate.runs} runs · ${k(job.estimate.tokens)} tokens · you approve before it starts`
                   : canRun
                     ? ""
-                    : "Runs arrive in Phase 2"}
+                    : "Your Claude runs it, you give the stars"}
             </span>
           </>
         }

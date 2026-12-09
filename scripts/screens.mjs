@@ -14,10 +14,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "test-results", "screens");
 fs.mkdirSync(out, { recursive: true });
 
-const EMPTY = ["/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact"];
-const REAL = ["/scan", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/source", "/skills/pdes-ux-writing/use", "/sources"];
+const EMPTY = ["/test", "/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact"];
+const REAL = ["/scan", "/test", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/source", "/skills/pdes-ux-writing/use", "/sources"];
 const SAMPLE = [
-  "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run",
+  "/test", "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run",
   "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",
   "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/benchmark", "/skills/pdes-ux-writing/promises",
   "/skills/pdes-ux-writing/use", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines",
