@@ -37,7 +37,7 @@ function Badge({ job }: { job: Job }) {
 }
 
 /**
- * A job that two or more skills claim (RER-100, Figma 236:821). This is the card worth the room:
+ * A job that two or more skills claim. This is the card worth the room:
  * the sides are laid out next to each other, with the no-skill baseline as the last one.
  */
 export function SharedJobCard({ job, skills }: { job: Job; skills: Skill[] }) {

@@ -13,7 +13,7 @@ const one = (id: string): SessionRead => {
   return s;
 };
 
-describe("session reader (RER-111) on the test sessions (RER-115)", () => {
+describe("session reader on the test sessions", () => {
   it("reads only this repo's sessions, oldest first", () => {
     expect(all().map((s) => s.id)).toEqual(["s-followed", "s-skipped", "s-broken", "s-typed", "s-compaction", "s-subagent", "s-unknown", "s-rate-job"]);
     expect(readSessions({ root: "/other/repo", dir }).map((s) => s.id)).toEqual(["s-other"]);

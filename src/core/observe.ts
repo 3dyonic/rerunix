@@ -1,13 +1,13 @@
 /**
- * Observe (RER-74), harness layer 1: joins a skill's lines (anatomy) with what happened in this repo's
+ * Observe, harness layer 1: joins a skill's lines (anatomy) with what happened in this repo's
  * Claude Code sessions, and gives each line one of five states by fixed rule.
  *
  * Read only, no model, no network. No check is written for one skill: a check kind either fits a
  * line by rule, or the line "only says it".
  *
  * Check kinds so far:
- * - "step happened" (RER-113): the line names a command, a script or a tool. Did it run after the load?
- * - "never written" (RER-8): the line says never to write a quoted or code-marked text. Did Claude add it?
+ * - "step happened": the line names a command, a script or a tool. Did it run after the load?
+ * - "never written": the line says never to write a quoted or code-marked text. Did Claude add it?
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

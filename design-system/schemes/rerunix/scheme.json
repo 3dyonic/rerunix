@@ -135,7 +135,7 @@
             },
             "compact": {
               "use": "The one action on a card in a grid, such as Test: it repeats on every card, so it stays smaller than the page's main action.",
-              "why": "Yonatan, Dec 9: the card button should be the small variant. Rerunix is used at a desk, where 40px is still an easy target.",
+              "why": "The card button should be the small variant. Rerunix is used at a desk, where 40px is still an easy target.",
               "because": [
                 "scenarios.q1"
               ]

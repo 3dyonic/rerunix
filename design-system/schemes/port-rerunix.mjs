@@ -1,12 +1,10 @@
 #!/usr/bin/env node
-// One-time port of the Dec 6 `rerunix` scheme edits onto the scheme written by
+// One-time port of the `rerunix` scheme edits onto the scheme written by
 //   npx open-ds@0.4.2 scheme new rerunix --from content-first --overlay rerunix-overlay.json
 // rerunix-overlay.json carries the answers, picks and usage rules. This script carries what an
 // overlay cannot hold (README: "a new radius or a new brand"): new primitives (IBM Plex Mono, a 4px
 // radius, a fast duration, the slate neutral borrowed from dense-data), the type and control-size
 // records, and the brand's font and corner picks. Each change keeps a why and a because.
-// It mirrors rerunix-design/rerunix-scheme/make-rerunix-scheme.mjs, the script that built the
-// Figma kit, so the code and the kit start from the same values.
 // Run once from design-system/: node schemes/port-rerunix.mjs, then npm run tokens.
 
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";

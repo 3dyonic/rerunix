@@ -1,5 +1,5 @@
 /**
- * Sources config (RER-67): where Rerunix looks for skills. Stored in .rerunix/config.json.
+ * Sources config: where Rerunix looks for skills. Stored in .rerunix/config.json.
  * The repo itself is always a source and cannot be removed. Rerunix never fetches anything:
  * a source is a folder on this machine.
  */
@@ -19,7 +19,7 @@ export type SourceEntry = z.infer<typeof SourceEntry>;
 export const Config = z.object({
   version: z.literal(1),
   sources: z.array(SourceEntry),
-  /** The person's answer to "may Rerunix read this repo's Claude Code session logs?" (RER-112). Asked once. */
+  /** The person's answer to "may Rerunix read this repo's Claude Code session logs?". Asked once. */
   sessionLogs: z.object({ allowed: z.boolean(), answeredAt: z.string() }).optional(),
 });
 export type Config = z.infer<typeof Config>;

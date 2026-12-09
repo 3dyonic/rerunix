@@ -13,7 +13,7 @@ import { ModeSwitch } from "./ModeSwitch";
 import { MCP_TOOLS } from "@/src/mcp/tools";
 
 /**
- * The frame every screen sits in, as drawn in Figma (1.3 Jobs · home): a toolbar across the top,
+ * The frame every screen sits in, as designed: a toolbar across the top,
  * a 280px sidebar with search, Jobs and Skills, and the skill sources; screens below in cards.
  */
 /** How many sources show before "N other sources". */

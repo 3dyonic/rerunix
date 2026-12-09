@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "General score" };
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-/** One side of the score (Figma 4.5): caption, the big percent, the sum behind it, Scripts and You bars. */
+/** One side of the score: caption, the big percent, the sum behind it, Scripts and You bars. */
 function SideCol({ label, part }: { label: string; part: ScorePart }) {
   const total = part.scriptTotal + part.humanTotal;
   return (

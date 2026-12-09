@@ -65,7 +65,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         ? a.title.localeCompare(b.title)
         : b.uses - a.uses || b.claims.length - a.claims.length,
   );
-  // RER-100: jobs that two or more skills claim come first; the rest follow, each skill's jobs together.
+  // Jobs that two or more skills claim come first; the rest follow, each skill's jobs together.
   list = [...list.filter((j) => j.claims.length > 1), ...groupedBySkill(list.filter((j) => j.claims.length <= 1))];
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(q.page) || 1));
@@ -78,7 +78,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const listShared = list.filter((j) => j.claims.length > 1).length;
   const shared = snap.jobs.filter((j) => j.claims.length > 1).length;
   const proven = snap.jobs.filter((j) => j.state === "proven").length;
-  // Coverage (RER-87): a skill that names no job can't be compared or tested, so say how many do.
+  // Coverage: a skill that names no job can't be compared or tested, so say how many do.
   const naming = snap.skills.filter((s) => s.jobIds.length > 0).length;
   const qs = (p: number) => {
     const u = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
@@ -92,7 +92,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     q.state && { key: "state", label: "State", value: (STATES as Record<string, string>)[q.state] ?? q.state },
     q.skills && { key: "skills", label: "Skills", value: q.skills === "shared" ? "2 or more" : "1" },
   ].filter((f): f is ActiveFilter => !!f);
-  // Figma 4.1: jobs with pairs waiting for your rating get a banner above the list.
+  // Jobs with pairs waiting for your rating get a banner above the list.
   const waiting = snap.jobs.filter((j) => j.pendingRatings > 0);
   const pairsWaiting = waiting.reduce((n, j) => n + j.pendingRatings, 0);
   return (

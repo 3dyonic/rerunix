@@ -1,4 +1,4 @@
-"""Crisp pixel art for the app's illustrations (Yonatan's 4px treatment).
+"""Crisp pixel art for the app's illustrations (a 4px treatment).
 
 Usage: python3 scripts/art/pixelate.py <src-dir> <out-dir>
 For each image writes <name>.png (a 160 x 90 cell grid) and <name>-wide.png (240 x 135).

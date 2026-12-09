@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { guardRequest } from "@/src/core/guard";
 
-/** Every request passes the local guard first (RER-90): this machine only, and changes only from the app's own pages. */
+/** Every request passes the local guard first: this machine only, and changes only from the app's own pages. */
 export function proxy(req: NextRequest) {
   const verdict = guardRequest({
     method: req.method,

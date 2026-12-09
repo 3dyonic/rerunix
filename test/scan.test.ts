@@ -62,7 +62,7 @@ describe("read-only skill scan", () => {
   });
 });
 
-describe("what the scan follows and what it skips (RER-96)", () => {
+describe("what the scan follows and what it skips", () => {
   const skill = (dir: string, name: string) => {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "SKILL.md"), `---\nname: ${name}\ndescription: Use for "${name} job".\n---\n# ${name}\n`);

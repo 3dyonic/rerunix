@@ -36,7 +36,7 @@ export function VerdictBadge({ verdict }: { verdict: keyof typeof VERDICT }) {
   return <Badge tone={v.tone}>{v.word}</Badge>;
 }
 
-/** "▬▬▬▬▬▬ 6 of 6": one block per check, filled for each pass (Figma 1.6). */
+/** "▬▬▬▬▬▬ 6 of 6": one block per check, filled for each pass. */
 export function Segments({ passed, total, strong, baseline }: { passed: number; total: number; strong?: boolean; baseline?: boolean }) {
   return (
     <span className="inline-flex items-center gap-tight" title={`${passed} of ${total} checks passed`}>

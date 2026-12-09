@@ -7,7 +7,7 @@ import type { RatingPair } from "@/src/api/schema";
 import { findSkill, type Snapshot } from "@/src/core/data";
 
 /**
- * Rating, open on the page (Yonatan, Dec 9: "no click, all is open"). Every pair still waiting
+ * Rating, open on the page: no click, all is open. Every pair still waiting
  * for you, with its Met, Partly and Not met answers, right here: no list to open, no next button.
  */
 export function OpenRatings({ snap, pairs, jobId, scoreHref }: { snap: Snapshot; pairs: RatingPair[]; jobId?: string; scoreHref?: string }) {

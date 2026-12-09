@@ -1,5 +1,5 @@
 /**
- * The read-only skill scan (RER-66). Walks the repo and each folder source for SKILL.md files,
+ * The read-only skill scan. Walks the repo and each folder source for SKILL.md files,
  * reads their front matter and lists the jobs each skill says it does. Reads only; the one file it
  * writes is .rerunix/scan.json. No network, no model.
  */

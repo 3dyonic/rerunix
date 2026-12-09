@@ -372,7 +372,7 @@ export const Anatomy = z.object({
 });
 export type Anatomy = z.infer<typeof Anatomy>;
 
-/* ---------- Create (RER-34) ---------- */
+/* ---------- Create ---------- */
 
 export const Draft = z.object({
   id: z.string(),

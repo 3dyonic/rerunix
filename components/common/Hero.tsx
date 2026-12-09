@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Art } from "@/components/parts";
 
-/** The first screen before any scan (Figma 1.1, 2.1): the question, one line, and the big illustration. */
+/** The first screen before any scan: the question, one line, and the big illustration. */
 export function Hero({ title, line, image, children }: { title: ReactNode; line: ReactNode; image?: string; children?: ReactNode }) {
   return (
     <section className="rx-card p-container flex flex-wrap items-center justify-between gap-group">

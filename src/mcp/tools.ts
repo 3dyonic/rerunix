@@ -1,5 +1,5 @@
 /**
- * The local MCP server's tools (RER-65). Read only: they answer from the same data as the app.
+ * The local MCP server's tools. Read only: they answer from the same data as the app.
  * Every answer carries the mode and says "Sample data" when it is.
  */
 import { z } from "zod";

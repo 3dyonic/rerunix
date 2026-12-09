@@ -21,7 +21,7 @@ const item = (over: Partial<NewEvidence> = {}): NewEvidence => ({
   ...over,
 });
 
-describe("evidence store (RER-112)", () => {
+describe("evidence store", () => {
   it("keeps the proving line and where it came from, once", () => {
     const root = tmp();
     const [saved] = saveEvidence([item()], root);
