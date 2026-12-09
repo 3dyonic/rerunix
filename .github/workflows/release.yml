@@ -2,8 +2,10 @@ name: Release
 
 # Push a tag like v0.2.0 to build the package and attach it to a GitHub release.
 # The README install line downloads the newest release's rerunix.tgz.
-# The same tarball is then staged on npm through Trusted Publishing: no npm token is stored.
-# A staged version is not public until a maintainer approves it on npmjs.com with 2FA.
+# The same tarball then goes to npm through Trusted Publishing: no npm token is stored.
+# NPM_RELEASE below picks how, and must match what the Trusted Publisher on npmjs.com allows:
+#   stage    the version waits on npmjs.com until a maintainer approves it with 2FA
+#   publish  the version is public as soon as this workflow finishes
 
 on:
   push:
@@ -21,6 +23,7 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      NPM_RELEASE: stage
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,16 +50,29 @@ jobs:
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA"
           gh release upload "$TAG" "$FILE" rerunix.tgz --clobber
-      # Staging needs npm 11.15 or newer. It is installed here, after the build, so the build uses the npm that ships with Node.
-      - name: Stage the same tarball on npm
+      # Trusted Publishing and staging need a newer npm than the one that ships with Node.
+      # It is installed here, after the build, so the build uses the npm that ships with Node.
+      - name: Send the same tarball to npm
         env:
           FILE: ${{ steps.pack.outputs.file }}
         run: |
           version=$(node -p 'require("./package.json").version')
           if npm view "rerunix@$version" version >/dev/null 2>&1; then
-            echo "rerunix@$version is already on npm. Nothing to stage."
+            echo "rerunix@$version is already on npm. Nothing to send."
             exit 0
           fi
           npm install -g npm@latest
-          npm stage publish "$FILE" --access public
-          echo "Staged rerunix@$version. Approve it on npmjs.com (Staged Packages) to make it public."
+          case "$NPM_RELEASE" in
+            stage)
+              npm stage publish "$FILE" --access public
+              echo "Staged rerunix@$version. Approve it on npmjs.com (Staged Packages) to make it public."
+              ;;
+            publish)
+              npm publish "$FILE" --access public
+              echo "Published rerunix@$version."
+              ;;
+            *)
+              echo "NPM_RELEASE must be stage or publish, not '$NPM_RELEASE'." >&2
+              exit 1
+              ;;
+          esac
