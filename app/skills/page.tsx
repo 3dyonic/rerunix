@@ -144,7 +144,7 @@ export default async function SkillsPage({
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
           <FilterBar
-            count={`Showing ${shown.length} of ${list.length}`}
+            count={`Showing ${shown.length} of ${list.length || snap.skills.length}`}
             filters={[
               {
                 key: "origin",

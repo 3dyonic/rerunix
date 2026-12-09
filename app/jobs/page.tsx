@@ -102,7 +102,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>
           <FilterBar
-            count={`Showing ${shown.length} of ${list.length}`}
+            count={`Showing ${shown.length} of ${list.length || snap.jobs.length}`}
             filters={[
               { key: "category", label: "Source", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
               { key: "state", label: "State", options: [{ value: "", label: "All" }, ...Object.entries(STATES).map(([value, label]) => ({ value, label }))] },
