@@ -16,12 +16,14 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
   return (
     <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1 min-w-0">
-        <span className="absolute rx-corner">
-          <StateBadge state={skill.state} />
-        </span>
-        <p className="text-caption rx-muted rx-clear-badge truncate">
-          {[source, skill.uses > 0 ? plural(skill.uses, "use") : null].filter(Boolean).join(" · ")}
-        </p>
+        <div className="flow-root">
+          <span className="rx-corner-float">
+            <StateBadge state={skill.state} />
+          </span>
+          <p className="text-caption rx-muted pt-map-x1">
+            {[source, skill.uses > 0 ? plural(skill.uses, "use") : null].filter(Boolean).join(" · ")}
+          </p>
+        </div>
         <h3 className="text-heading font-data break-all">
           <Link href={`/skills/${skill.id}`} className="rx-fg rx-stretched">
             {skill.name}
@@ -49,14 +51,20 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
           )}
         </ul>
       ) : (
-        <p className="text-caption rx-muted">{skill.problem ? "Fix the front matter, then rescan." : "Names no job in its description."}</p>
+        <p className="text-caption rx-muted">{skill.problem ? "Fix the front matter, then rescan." : "Names no job in its description, so there is nothing to compare yet."}</p>
       )}
-      <div className="relative flex items-center justify-end mt-auto pt-map-x2 border-t rx-line">
-        <Button variant="secondary" asChild>
-          <Link href={`/skills/${skill.id}/benchmark`} title="Run this skill's jobs with it and without it, then compare">
+      <div className="relative flex items-center justify-end gap-tight mt-auto pt-map-x2 border-t rx-line">
+        {mine.length > 0 ? (
+          <Button variant="secondary" asChild>
+            <Link href={`/skills/${skill.id}/benchmark`} title="Run this skill's jobs with it and without it, then compare">
+              <Play aria-hidden /> Compare
+            </Link>
+          </Button>
+        ) : (
+          <Button variant="secondary" disabled title="This skill names no job, so there is nothing to compare">
             <Play aria-hidden /> Compare
-          </Link>
-        </Button>
+          </Button>
+        )}
       </div>
     </article>
   );

@@ -32,12 +32,14 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   return (
     <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1">
-        <span className="absolute rx-corner">
-          <StateBadge state={job.state} count={job.state === "needs-rating" ? job.pendingRatings : undefined} />
-        </span>
-        <p className="text-caption rx-muted rx-clear-badge truncate">
-          {[source, job.uses > 0 ? plural(job.uses, "use") : null].filter(Boolean).join(" · ")}
-        </p>
+        <div className="flow-root">
+          <span className="rx-corner-float">
+            <StateBadge state={job.state} count={job.state === "needs-rating" ? job.pendingRatings : undefined} />
+          </span>
+          <p className="text-caption rx-muted pt-map-x1">
+            {[source, job.uses > 0 ? plural(job.uses, "use") : null].filter(Boolean).join(" · ")}
+          </p>
+        </div>
         <h3 className="text-heading">
           <Link href={`/jobs/${job.id}`} className="rx-fg rx-stretched">
             {job.title}
