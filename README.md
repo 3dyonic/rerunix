@@ -52,6 +52,14 @@ npm ci && npm run build && npm pack     # writes rerunix-<version>.tgz
 npx --yes --package ./rerunix-*.tgz rerunix
 ```
 
+To check that a downloaded `rerunix.tgz` was built from this repository by its release workflow (needs the GitHub CLI):
+
+```sh
+gh attestation verify rerunix.tgz --repo 3dyonic/rerunix
+```
+
+Each release also lists its packages in a CycloneDX SBOM, `rerunix-<version>.cdx.json`.
+
 ## Commands
 
 | Command | What it does |

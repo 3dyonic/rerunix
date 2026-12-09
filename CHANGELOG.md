@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `CHANGELOG.md` ships in the package.
+- Each GitHub release carries a build provenance attestation for its tarballs (`gh attestation verify rerunix.tgz --repo 3dyonic/rerunix`) and a CycloneDX SBOM.
 
 ## [0.2.0]
 
