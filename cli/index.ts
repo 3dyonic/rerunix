@@ -106,7 +106,17 @@ async function ui(flags: Args["flags"]) {
   process.stdout.write(`Rerunix ${VERSION} · reading ${pretty(process.cwd())}\nStarting the app…\n`);
   const { default: next } = await import("next");
   const app = next({ dev: false, dir: pkgRoot, quiet: true });
-  await app.prepare();
+  // The app's own start-up lines (config timing and the like) are not ours to show: keep the output to Rerunix.
+  const write = process.stdout.write.bind(process.stdout);
+  const log = console.log;
+  process.stdout.write = (() => true) as typeof process.stdout.write;
+  console.log = () => {};
+  try {
+    await app.prepare();
+  } finally {
+    process.stdout.write = write;
+    console.log = log;
+  }
   const handle = app.getRequestHandler();
   const server = http.createServer((req, res) => void handle(req, res));
   const used = await listen(server, port);
