@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@ds/dialo
 import { ScanProgress, useStreamingScan } from "./ScanProgress";
 
 /** Rescans the repo and shows the scan as it happens in a dialog, then refreshes the page. */
-export function RescanButton({ disabled, variant = "primary" }: { disabled?: boolean; variant?: "primary" | "secondary" }) {
+export function RescanButton({ disabled, variant = "primary" }: { disabled?: boolean; variant?: "primary" | "secondary" | "ghost" }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const done = useCallback(() => {

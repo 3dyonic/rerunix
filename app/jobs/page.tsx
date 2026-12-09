@@ -32,7 +32,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <Hero
           title="What can your skills get done? And which one does each job best?"
           line="Jobs come from your skills. Rerunix reads each SKILL.md, lists the jobs it says it does, and runs every job with each skill and without one. Load your skills first."
-          image="load-skills.png"
+          image="load-skills.webp"
         />
         {snap.lastScan && (
           <p role="status" className="text-body rx-measure">
@@ -83,14 +83,14 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </>
         }
         actions={
-          <div className="flex flex-col gap-tight w-full rx-measure">
-            <AddSkillField note={false} />
-            <div>
-              <RescanButton disabled={snap.sample} />
+          <div className="flex flex-wrap items-center gap-default w-full rx-measure">
+            <div className="flex-1 min-w-0">
+              <AddSkillField note={false} />
             </div>
+            <RescanButton variant="ghost" disabled={snap.sample} />
           </div>
         }
-        art="jobs.png"
+        art="jobs.webp"
       />
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>

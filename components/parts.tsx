@@ -21,7 +21,6 @@ export function PageHeader({
   back,
   art,
   aside,
-  big,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
@@ -32,20 +31,18 @@ export function PageHeader({
   art?: string;
   /** Anything else for the top-right corner, such as a uses count or a badge. */
   aside?: ReactNode;
-  /** Display size title, for a job or skill page. */
-  big?: boolean;
 }) {
   return (
     <>
       {back && (
-        <Link href={back.href} className="inline-flex items-center gap-map-x1 text-label rx-fg w-fit py-map-x2">
+        <Link href={back.href} className="inline-flex items-center gap-map-x1 text-label rx-link w-fit py-map-x2">
           <ArrowLeft className="size-[var(--size-icon)]" aria-hidden /> {back.label}
         </Link>
       )}
-      <header className="rx-surface border rx-line rx-radius p-container flex flex-wrap items-center justify-between gap-group">
+      <header className="rx-card p-container flex flex-wrap items-center justify-between gap-group">
         <div className="flex flex-col gap-tight min-w-0 flex-1">
-          {eyebrow && <div className="text-caption rx-muted">{eyebrow}</div>}
-          <h1 className={big ? "text-display" : "text-title"}>{title}</h1>
+          {eyebrow && <div className="rx-chapter">{eyebrow}</div>}
+          <h1 className="text-display">{title}</h1>
           {lead && <div className="text-body rx-muted rx-measure">{lead}</div>}
           {actions && <div className="flex flex-wrap items-center gap-default pt-map-x2">{actions}</div>}
         </div>
@@ -83,7 +80,7 @@ export function Section({
   art?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-default", !bare && "rx-surface border rx-line rx-radius p-container", className)}>
+    <section className={cn("flex flex-col gap-default", !bare && "rx-card p-container", className)}>
       {(title || actions) && (
         <div className={cn("flex flex-wrap justify-between gap-default", art ? "items-center" : "items-end")}>
           <div className="flex flex-col gap-map-x1 flex-1 min-w-0">
@@ -204,7 +201,7 @@ export function Quote({ children, from }: { children: ReactNode; from?: ReactNod
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rx-surface border rx-line rx-radius p-container flex flex-col gap-default", className)}>
+    <div className={cn("rx-card p-container flex flex-col gap-default", className)}>
       {children}
     </div>
   );

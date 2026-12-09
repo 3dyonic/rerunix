@@ -29,7 +29,7 @@ export default async function SkillsPage({
         <Hero
           title="Does your skill really do the job it needs to? What impact does it give?"
           line="Every job runs twice, with the skill and without it. The same scripts check both answers, so you see the difference, not a guess."
-          image="scan-repo.png"
+          image="scan-repo.webp"
         />
         <ScanCard
           sources={snap.sources}
@@ -116,15 +116,15 @@ export default async function SkillsPage({
         eyebrow={<>Last scan {ago(snap.lastScan)}</>}
         actions={
           picking ? undefined : (
-            <div className="flex flex-col gap-tight w-full rx-measure">
-              <AddSkillField note={false} />
-              <div>
-                <RescanButton disabled={snap.sample} />
+            <div className="flex flex-wrap items-center gap-default w-full rx-measure">
+              <div className="flex-1 min-w-0">
+                <AddSkillField note={false} />
               </div>
+              <RescanButton variant="ghost" disabled={snap.sample} />
             </div>
           )
         }
-        art="skills.png"
+        art="skills.webp"
       />
       <section className="flex flex-col gap-default pt-map-x2">
         <Suspense>

@@ -32,7 +32,7 @@ export function ScanCard({
   const { view, running, error, run } = useStreamingScan(done);
   if (running) return <ScanProgress scroll view={view} folder={sources.map((s) => s.path).join(", ")} />;
   return (
-    <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+    <section className="rx-card p-container flex flex-col gap-default">
       <div className="flex flex-col gap-map-x1">
         <h2 className="text-title">{title}</h2>
         <p className="text-body rx-muted">{line}</p>

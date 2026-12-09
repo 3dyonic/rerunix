@@ -3,9 +3,12 @@
 @import "@fontsource/inter/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "../design-system/src/styles/index.css";
+/* The storybook brand: token overrides on the scheme, each with its reason. */
+@import "../brand/storybook.css";
 
 @source "../app";
 @source "../components";
+
 
 /* Dark mode follows the system; the scheme's .dark mode carries the values. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -74,7 +77,18 @@
 @utility rx-info-solid { background-color: var(--color-status-info); }
 
 /* Filter selects (shadcn Select from the kit): sized to their text, long lists scroll. */
-[data-slot="select-trigger"].rx-select { width: auto; min-width: 10rem; max-width: 22rem; }
+[data-slot="select-trigger"].rx-select {
+  width: auto;
+  max-width: 22rem;
+  /* Storybook: small white pills, like the Figma filter chips. */
+  height: var(--sb-button-sm-height);
+  padding-inline: var(--sb-button-sm-padding-x);
+  font-size: var(--type-caption-font-size);
+  font-weight: var(--type-label-font-weight);
+  background-color: var(--color-surface-default);
+  border-color: transparent;
+  border-radius: var(--radius-control);
+}
 [data-slot="select-content"].rx-select-list {
   width: auto;
   min-width: var(--radix-select-trigger-width);
@@ -123,3 +137,32 @@
 
 /* Skill names break after a hyphen (<wbr> from SkillName); a single part that still does not fit breaks anywhere. */
 @utility rx-name { overflow-wrap: anywhere; }
+
+/* Storybook parts. Values come from brand/storybook.css and the scheme, never from screens. */
+@utility rx-card {
+  background-color: var(--color-surface-default);
+  border: var(--sb-card-border-width) solid var(--color-border-default);
+  border-radius: var(--radius-surface);
+}
+@utility rx-btn-sm {
+  --button-compact-height: var(--sb-button-sm-height);
+  --button-compact-padding-x: var(--sb-button-sm-padding-x);
+  --button-font-size: var(--type-caption-font-size);
+  --button-gap: var(--component-spacing-map-x1);
+}
+/* A soft box inside a card for the evidence (Figma "Evidence"): cream, rounded, no line. */
+@utility rx-well {
+  background-color: var(--color-surface-sunken);
+  border-radius: calc(var(--radius-surface) / 1.7);
+  padding: var(--space-gap-tight) var(--space-inset-cell-x);
+}
+@utility rx-tab-on { background-color: var(--color-action-primary); color: var(--color-text-on-action); }
+@utility rx-chapter { font: var(--sb-chapter-font); color: var(--color-text-link); }
+@utility rx-serif { font-family: var(--type-heading-font-family); font-weight: var(--type-heading-font-weight); }
+@utility rx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--component-spacing-map-x1);
+  border-radius: var(--radius-control);
+  padding: var(--component-spacing-map-x1) var(--space-gap-tight);
+}

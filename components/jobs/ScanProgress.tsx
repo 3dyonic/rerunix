@@ -29,7 +29,7 @@ export function ScanProgress({ view, folder, scroll }: { view: ScanView; folder:
   const rest = sources.slice(6).reduce((n, [, c]) => n + c, 0);
   const max = top[0]?.[1] ?? 1;
   return (
-    <section ref={ref} aria-live="polite" className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default rx-rise">
+    <section ref={ref} aria-live="polite" className="rx-card p-container flex flex-col gap-default rx-rise">
       <div className="flex flex-wrap items-center justify-between gap-default">
         <div className="flex flex-col gap-default min-w-0 flex-1">
           <p className="text-caption rx-muted">
@@ -50,7 +50,7 @@ export function ScanProgress({ view, folder, scroll }: { view: ScanView; folder:
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- local art, same as Art */}
-        <img src="/illustrations/scan-repo.png" alt="" className={cn("rx-art h-auto shrink-0", !view.done && "rx-float")} />
+        <img src="/illustrations/scan-repo.webp" alt="" className={cn("rx-art h-auto shrink-0", !view.done && "rx-float")} />
       </div>
       <div className="grid gap-default rx-scan-grid">
         <div className="flex flex-col gap-tight">

@@ -10,6 +10,7 @@ import { plural, tokensK } from "@/lib/format";
 import { Logo } from "./Logo";
 import { NavLink } from "./Nav";
 import { ModeSwitch } from "./ModeSwitch";
+import { MCP_TOOLS } from "@/src/mcp/tools";
 
 /**
  * The frame every screen sits in, as drawn in Figma (1.3 Jobs · home): a toolbar across the top,
@@ -27,9 +28,9 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
         <div className="flex flex-wrap items-center gap-group min-w-0">
           <Link href="/jobs" className="flex items-center gap-tight">
             <Logo size="small" />
-            <span className="text-heading">Rerunix</span>
+            <span className="text-heading rx-serif rx-link">Rerunix</span>
           </Link>
-          <p className="text-data font-data rx-muted truncate">
+          <p className="rx-chip rx-sunken text-caption font-data rx-muted truncate">
             {snap.repo} · localhost:{port}
           </p>
           <Link href="/mcp">
@@ -76,11 +77,14 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
             <NavLink href="/skills" count={ov.counts.skills}>
               Skills
             </NavLink>
+            <NavLink href="/mcp" count={plural(MCP_TOOLS.length, "tool")}>
+              MCP
+            </NavLink>
           </nav>
           {ov.counts.skills > 0 && (
             <nav aria-label="Sources" className="flex flex-col gap-map-x1">
-              <h2 className="text-label px-map-x2 pb-map-x1">
-                <Link href="/sources" className="rx-fg hover:underline underline-offset-4">Sources</Link>
+              <h2 className="px-map-x2 pb-map-x1">
+                <Link href="/sources" className="rx-chapter hover:underline underline-offset-4">Sources</Link>
               </h2>
               {ov.sources.length > 0 && (
                 <div className="flex flex-col gap-map-x1">
@@ -111,7 +115,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           )}
           {ov.counts.skills === 0 && (
             <div className="flex flex-col gap-map-x1" aria-hidden>
-              <h2 className="text-label px-map-x2 pb-map-x1">Sources</h2>
+              <h2 className="rx-chapter px-map-x2 pb-map-x1">Sources</h2>
               {["w-3/4", "w-2/3", "w-1/2"].map((w) => (
                 <div key={w} className="flex items-center justify-between gap-tight px-map-x2 rx-row">
                   <Skeleton className={`animate-none h-map-x3 ${w}`} />

@@ -73,7 +73,7 @@ export function RatePair({ pair, skillName, nextHref }: { pair: RatingPair; skil
           { title: skillName, rows: pair.withSkill },
           { title: "No skill", rows: pair.noSkill },
         ].map((side) => (
-          <section key={side.title} className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+          <section key={side.title} className="rx-card p-container flex flex-col gap-default">
             <h2 className="text-heading">{side.title}</h2>
             <dl className="flex flex-col gap-tight">
               {side.rows.map((r) => (
@@ -86,7 +86,7 @@ export function RatePair({ pair, skillName, nextHref }: { pair: RatingPair; skil
           </section>
         ))}
       </div>
-      <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+      <section className="rx-card p-container flex flex-col gap-default">
         <div className="flex flex-col gap-map-x1">
           <h2 className="text-heading">Rate each line for both versions</h2>
           <p className="text-caption rx-muted">

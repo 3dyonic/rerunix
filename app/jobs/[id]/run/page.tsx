@@ -44,7 +44,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
           </span>
         }
       />
-      <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+      <section className="rx-card p-container flex flex-col gap-default">
         <h2 className="text-display">Run this job {est.runs} times?</h2>
         <p className="text-body rx-muted">
           Each of the {plural(job.claims.length, "skill")}, and the model with no skill, runs {est.runsPerSide} times on the same input. Then the{" "}

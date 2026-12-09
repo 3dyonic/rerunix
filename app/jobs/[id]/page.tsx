@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Circle, CircleDashed, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@ds/table";
-import { Category, NoSkillMark, PageHeader, Panel, Section, SkillMark, SkillName, StateBadge, Uses } from "@/components/parts";
+import { NoSkillMark, PageHeader, Panel, Section, SkillMark, SkillName, StateBadge } from "@/components/parts";
 import { k, PassFail, Segments, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
@@ -38,14 +38,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     <>
       <PageHeader
         back={{ href: "/jobs", label: "All jobs" }}
-        big
-        eyebrow={
-          <span className="flex flex-col gap-tight">
-            <Category name={job.category} />
-            {r && <span>{job.title}</span>}
-          </span>
-        }
-        aside={r ? <StateBadge state={job.state} /> : <Uses n={job.uses} />}
+        eyebrow={[job.category, r ? job.title : null, job.uses > 0 ? plural(job.uses, "use") : null].filter(Boolean).join(" · ")}
+        aside={r ? <StateBadge state={job.state} /> : undefined}
+        art="results.webp"
         title={r ? r.title : job.title}
         lead={
           r

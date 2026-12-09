@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/design-system/src/lib/utils";
 
-/** Tabs as links, drawn as in Figma 2.3: quiet words, the current one on a selected tile. */
+/** Tabs as links, drawn as in the storybook Figma (6 · Skill page): small words, the current one a filled cobalt pill. */
 export function SubNav({ items, label }: { items: { href: string; label: string; count?: number; exact?: boolean }[]; label: string }) {
   const path = usePathname();
   return (
@@ -16,8 +16,8 @@ export function SubNav({ items, label }: { items: { href: string; label: string;
             href={it.href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "text-body px-map-x2 py-map-x1 rx-radius-control inline-flex items-center gap-tight",
-              current ? "rx-selected rx-fg" : "rx-muted hover:rx-highlight",
+              "text-label px-default py-map-x1 rx-radius-control inline-flex items-center gap-tight",
+              current ? "rx-tab-on" : "rx-fg hover:rx-highlight",
             )}
           >
             {it.label}

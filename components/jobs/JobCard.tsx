@@ -30,7 +30,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   const source = namedSource(job.category);
   const none = sideLabel(job, null);
   return (
-    <article className="relative rx-surface border rx-line rx-radius p-container flex flex-col gap-default h-full rx-card-link">
+    <article className="relative rx-card p-container flex flex-col gap-default h-full rx-card-link">
       <div className="flex flex-col gap-map-x1">
         <div className="rx-card-top">
           <span className="rx-corner-float">
@@ -45,16 +45,16 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
             {job.title}
           </Link>
         </h3>
-        {purpose && <p className="text-body rx-muted line-clamp-2">{purpose}</p>}
+        {purpose && <p className="text-caption rx-muted line-clamp-2">{purpose}</p>}
       </div>
-      <div className="flex flex-col gap-map-x1">
+      <div className="flex flex-col gap-map-x1 rx-well">
         <p className="text-caption rx-muted">{ran ? "With each skill, and without" : `${plural(job.claims.length, "skill")} claim it`}</p>
         <ul className="flex flex-col gap-map-x1">
           {claimants.map(({ c, sk }) => {
             const r = sideLabel(job, c.skillId);
             return (
               <li key={c.skillId} className="flex items-start justify-between gap-tight">
-                <Link href={`/skills/${c.skillId}`} className="relative text-data font-data hover:underline underline-offset-4">
+                <Link href={`/skills/${c.skillId}`} className={cn("relative hover:underline underline-offset-4 rx-fg", ran ? "text-body" : "text-data font-data")}>
                   <SkillName name={sk?.name ?? c.skillId} />
                 </Link>
                 {ran && (
@@ -74,15 +74,15 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
           )}
         </ul>
       </div>
-      <div className="relative flex items-center justify-end mt-auto pt-map-x2 border-t rx-line">
+      <div className="relative flex items-center justify-end mt-auto pt-map-x2">
         {ran ? (
-          <Button variant="secondary" size="compact" asChild>
+          <Button variant="secondary" size="compact" className="rx-btn-sm" asChild>
             <Link href={`/jobs/${job.id}`}>
               <BarChart3 aria-hidden /> Results
             </Link>
           </Button>
         ) : (
-          <Button variant="secondary" size="compact" asChild>
+          <Button variant="secondary" size="compact" className="rx-btn-sm" asChild>
             <Link href={`/jobs/${job.id}/run`} title="Run this job with each skill and without one, then compare">
               <FlaskConical aria-hidden /> Test
             </Link>

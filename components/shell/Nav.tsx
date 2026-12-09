@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/design-system/src/lib/utils";
 
-export function NavLink({ href, children, count }: { href: string; children: ReactNode; count?: number }) {
+export function NavLink({ href, children, count }: { href: string; children: ReactNode; count?: ReactNode }) {
   const path = usePathname();
   const params = useSearchParams();
   const [base, query] = href.split("?");
@@ -18,7 +18,8 @@ export function NavLink({ href, children, count }: { href: string; children: Rea
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex items-center justify-between gap-tight px-map-x2 py-map-x1 rx-radius-control text-body",
-        current ? "rx-selected rx-fg" : "rx-muted hover:rx-highlight",
+        // A pill, as on the website. The current page is marked by weight as well as colour.
+        current ? "rx-selected rx-link font-semibold" : "rx-fg hover:rx-highlight",
       )}
     >
       <span className="truncate" title={typeof children === "string" ? children : undefined}>

@@ -45,7 +45,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
         {null}
       </Section>
       <div className="grid gap-default lg:grid-cols-[minmax(0,1fr)_24rem] items-start">
-        <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+        <section className="rx-card p-container flex flex-col gap-default">
           <nav aria-label="Held by" className="flex flex-wrap gap-map-x1">
             {FILTERS.map((f) => {
               const n = f.key ? every.filter((l) => l.heldBy === f.key).length : every.length;

@@ -19,15 +19,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const port = host.split(":")[1] ?? "80";
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script
-          // The scheme's dark mode follows the system setting.
-          dangerouslySetInnerHTML={{
-            __html:
-              "if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')",
-          }}
-        />
-      </head>
       <body>
         <Shell snap={snap} port={port} mcp={snap.sample || mcpConfigured()}>
           {children}

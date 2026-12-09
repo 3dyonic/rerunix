@@ -44,7 +44,7 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
   const name = (sid: string | null) => (sid ? (findSkill(snap, sid)?.name ?? sid) : "No skill");
   return (
     <>
-      <section className="rx-surface border rx-line rx-radius p-container flex flex-col gap-default">
+      <section className="rx-card p-container flex flex-col gap-default">
         <p className="text-caption rx-muted">Verdict · tested {new Date(lastRan).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>
         <h2 className="text-display">{title}</h2>
         <div className="grid gap-default rx-stats">

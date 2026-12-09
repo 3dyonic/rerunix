@@ -24,7 +24,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
   const lines = (text ?? `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n(Sample data: only pdes-ux-writing has its full SKILL.md here.)`).split("\n");
   return (
     <Section title="SKILL.md" note={`${skill.path} · ${lines.length} lines · read only`}>
-      <ol className="rx-surface border rx-line rx-radius p-container overflow-x-auto">
+      <ol className="rx-card p-container overflow-x-auto">
         {lines.map((l, i) => (
           <li key={i} id={`L${i + 1}`} className="grid rx-lines gap-default text-data font-data target:rx-selected">
             <span className="rx-muted text-right select-none">{i + 1}</span>

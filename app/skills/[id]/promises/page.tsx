@@ -28,7 +28,7 @@ export default async function Promises({ params }: { params: Promise<{ id: strin
       <Section
         title={`${scripts.length} of ${p.items.length} promises are tested by scripts. You rate the other ${rated.length}.`}
         note="Rerunix reads the promises in this SKILL.md. Each one that fits a test type becomes a script test. The rest become your rating list. Nobody writes a rubric."
-        art="skill-page.png"
+        art="skill-page.webp"
       >
         {null}
       </Section>
