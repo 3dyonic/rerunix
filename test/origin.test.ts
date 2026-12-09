@@ -97,3 +97,19 @@ describe("page numbers", () => {
     expect(pageWindow(37, 37)).toEqual([1, null, 33, 34, 35, 36, 37]);
   });
 });
+
+describe("jobs read from a skill", () => {
+  it("skips template slots and code, and files each job under its skills' source", async () => {
+    const { jobTitle } = await import("../src/core/scan");
+    expect(jobTitle("<scene> - bad", "x")).toBeNull();
+    expect(jobTitle("{name} card", "x")).toBeNull();
+    expect(jobTitle("fix my error messages", "x")).toBe("Fix error messages");
+    const root = repo({
+      "vendor/acme/skills/one/SKILL.md": skill("one"),
+      "packs/leaders/skills/two/SKILL.md": skill("two"),
+      "packs/leaders/skills/three/SKILL.md": skill("three"),
+    });
+    const r = scan(root);
+    expect(r.jobs.find((j) => j.id === "fix-error-messages")?.category).toBe("2 sources");
+  });
+});

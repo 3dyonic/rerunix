@@ -107,7 +107,7 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           {ov.counts.skills === 0 && (
             <div className="flex flex-col gap-map-x1">
               <p className="text-caption rx-muted">Sources</p>
-              <p className="text-caption rx-muted">Makers appear after a scan</p>
+              <p className="text-caption rx-muted">Sources appear after a scan</p>
             </div>
           )}
           <nav aria-label="More" className="flex flex-col gap-map-x1 mt-auto">

@@ -97,7 +97,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           <FilterBar
             count={`Showing ${shown.length} of ${list.length}`}
             filters={[
-              { key: "category", label: "Category", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
+              { key: "category", label: "Source", options: [{ value: "", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))] },
               { key: "state", label: "State", options: [{ value: "", label: "All" }, ...Object.entries(STATES).map(([value, label]) => ({ value, label }))] },
               { key: "skills", label: "Skills", options: [{ value: "", label: "Any" }, { value: "shared", label: "2 or more" }, { value: "one", label: "1" }] },
             ]}

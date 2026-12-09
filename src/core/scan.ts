@@ -61,6 +61,8 @@ export function jobTitle(phrase: string, skillName: string): string | null {
   if (/^run\s/i.test(t) || t.toLowerCase() === skillName.toLowerCase()) return null;
   t = t.replace(/\b(my|this|the|our)\s+/gi, "").replace(/\s+/g, " ").trim();
   if (t.length < 3) return null;
+  // Template slots and code ("<scene> - bad", "{name}", "a|b") are examples in the skill, not jobs.
+  if (/[<>{}[\]|`\\=]/.test(t)) return null;
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -386,7 +388,7 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
           jobMap.set(id, {
             id,
             title: j.title,
-            category: "From your skills",
+            category: "",
             uses: 0,
             state: "not-run",
             claims: [claim],
@@ -402,6 +404,12 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
   }
   finishOrigins(found);
   for (const { skill } of found) if (skill.maker === "Unknown" && skill.origin && skill.origin.how !== "none" && skill.origin.how !== "prefix") skill.maker = skill.origin.label;
+  // A job's category is where its skills came from: one source by name, or how many sources share it.
+  const originBy = new Map(found.map(({ skill }) => [skill.id, skill.origin?.label ?? "Other"]));
+  for (const job of jobMap.values()) {
+    const from = [...new Set(job.claims.map((c) => originBy.get(c.skillId) ?? "Other"))];
+    job.category = from.length === 1 ? from[0] : `${from.length} sources`;
+  }
   const jobs = [...jobMap.values()].sort((a, b) => b.claims.length - a.claims.length || a.title.localeCompare(b.title));
   return { version: 1, root: pretty(root), scannedAt: now.toISOString(), sources, skills, jobs, problems };
 }
