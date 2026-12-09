@@ -97,11 +97,14 @@
 [data-slot="dialog-content"].rx-scan-dialog { max-width: min(60rem, calc(100% - 2rem)); padding: 0; border: 0; }
 
 /* A card's status badge floats in its top-right corner, half the card padding from the edges.
-   The source line wraps around it, so long source names show in full. */
+   The source line wraps around it, so long source names show in full.
+   Below it sits gap-default (16px) before the title: the bottom margin adds what the column gap (map-x1) leaves. */
 @utility rx-corner-float {
   float: right;
+  display: flex;
   position: relative;
-  margin: calc(var(--space-inset-container) / -2) calc(var(--space-inset-container) / -2) 0 var(--space-gap-tight);
+  margin: calc(var(--space-inset-container) / -2) calc(var(--space-inset-container) / -2)
+    calc(var(--space-gap-default) - var(--component-spacing-map-x1)) var(--space-gap-tight);
 }
 
 /* Clickable cards: the title link covers the card; buttons and other links sit above it. */
