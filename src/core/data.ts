@@ -181,13 +181,19 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
             (sum, p) => sum + Object.values(p.answers).reduce((n, a) => n + (a[side] ? POINTS[a[side]!] : 0), 0),
             0,
           ) / done.length;
-    const withSkill = { ...sc.withSkill, humanPoints: avg("skill") };
-    const noSkill = { ...sc.noSkill, humanPoints: avg("none") };
+    // Script part: the lines a script checked on each recorded pair. A line passes on a side when no item breaks it.
+    const checked = loop.pairs.filter((p) => p.skillId === sc.skillId && p.lineChecks?.length);
+    const scriptTotal = checked.length ? Math.max(...checked.map((p) => p.lineChecks!.length)) : sc.withSkill.scriptTotal;
+    const passed = (side: "withSkill" | "noSkill") =>
+      checked.length ? checked.reduce((n, p) => n + p.lineChecks!.filter((c) => c[side].broken.length === 0).length, 0) / checked.length : sc[side].scriptPassed;
+    const withSkill = { ...sc.withSkill, scriptTotal, scriptPassed: passed("withSkill"), humanPoints: avg("skill") };
+    const noSkill = { ...sc.noSkill, scriptTotal, scriptPassed: passed("noSkill"), humanPoints: avg("none") };
     const raters = done.length > 0 ? 1 : 0;
     const general = (p: typeof withSkill) => (p.scriptPassed + p.humanPoints) / (p.scriptTotal + p.humanTotal);
     const verdict: GeneralScore["verdict"] =
       raters === 0 ? "scripts-only" : general(withSkill) > general(noSkill) ? "helps" : "no-benefit";
-    return { ...sc, withSkill, noSkill, raters, verdict };
+    const scriptsOnly = checked.length && scriptTotal ? { withSkill: withSkill.scriptPassed / scriptTotal, noSkill: noSkill.scriptPassed / scriptTotal } : sc.scriptsOnly;
+    return { ...sc, scriptTests: checked.length ? scriptTotal : sc.scriptTests, withSkill, noSkill, scriptsOnly, raters, verdict };
   });
   return { ...loop, scores };
 }

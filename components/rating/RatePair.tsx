@@ -4,7 +4,7 @@ import { Fragment, useRef, useState, useTransition } from "react";
 import { Star } from "lucide-react";
 import { Logo } from "@/components/shell/Logo";
 import { changedParts } from "@/lib/diff";
-import type { RatingPair, RatingValue } from "@/src/api/schema";
+import type { PairLineCheck, RatingPair, RatingValue } from "@/src/api/schema";
 import { cn } from "@/design-system/src/lib/utils";
 
 /** Stars: 1 = Not met (0), 2 = Partly (0.5), 3 = Met (1). The words stay as labels. */
@@ -60,6 +60,20 @@ function Marked({ text, other }: { text: string; other?: string }) {
         ),
       )}
     </>
+  );
+}
+
+/** One side of a script-checked line: how many items hold a text the line bans, and which. */
+function Broke({ side, label }: { side: PairLineCheck["withSkill"]; label: string }) {
+  const n = side.broken.length;
+  return (
+    <span className="flex flex-col gap-map-x1">
+      <span className="text-caption rx-muted md:hidden">{label}</span>
+      <span className={cn("text-label", n === 0 ? "rx-success" : "rx-danger")}>
+        {n} of {side.items} break it
+      </span>
+      {n > 0 && <span className="text-caption font-data rx-muted rx-name">{side.broken.join(", ")}</span>}
+    </span>
   );
 }
 
@@ -156,6 +170,33 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
             </div>
           </div>
         ))}
+        {pair.lineChecks && pair.lineChecks.length > 0 && (
+          <div className="border-t rx-line flex flex-col px-container py-default gap-tight">
+            <div className={BAND}>
+              <div className="flex flex-wrap items-baseline gap-x-default gap-y-map-x1">
+                <h3 className="text-heading">Checked by a script</h3>
+                <span className="text-caption rx-muted">
+                  {pair.lineChecks.length === 1 ? "1 line" : `${pair.lineChecks.length} lines`} · you do not rate {pair.lineChecks.length === 1 ? "it" : "these"}
+                </span>
+              </div>
+              <span className="text-caption rx-link max-md:hidden">{skillName}</span>
+              <span className="text-caption rx-muted max-md:hidden">No skill</span>
+            </div>
+            {pair.lineChecks.map((c) => (
+              <div key={c.lineId} className={cn(BAND, "items-start gap-y-map-x1 py-map-x2")}>
+                <p className="text-body">
+                  <span className="text-caption font-data rx-muted">Line {c.n}</span> {c.text}
+                </p>
+                <Broke side={c.withSkill} label={skillName} />
+                <Broke side={c.noSkill} label="No skill" />
+              </div>
+            ))}
+            <p className="text-caption rx-muted">
+              The script looks in every item for the exact texts the line bans. Both outputs are as Claude reported them; Rerunix has not
+              checked them against the session.
+            </p>
+          </div>
+        )}
         <div className="rx-sheet-seam border-t rx-line" aria-hidden />
         <div className="rx-sheet-band border-t rx-line flex flex-col px-container py-default gap-tight">
           <div className={BAND}>

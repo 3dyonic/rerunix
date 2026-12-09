@@ -181,7 +181,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               <p className="text-body rx-muted flex gap-tight">
                 <CircleDashed className="size-[var(--size-icon)] mt-map-x1 shrink-0" aria-hidden />
                 <span>
-                  No script fits this job yet. Its promise lines go to your rating, so you judge it by hand.
+                  {(findLoop(snap, job.id)?.pairs ?? []).some((p) => p.lineChecks?.length)
+                    ? "A script checks the lines that ban a text, on both outputs of every recorded pair. The other promise lines go to your rating."
+                    : "No script fits this job yet. Its promise lines go to your rating, so you judge it by hand."}
                 </span>
               </p>
             ) : (

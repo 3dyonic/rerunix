@@ -7,6 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { RatingLoop, type GeneralScore, type RatingPair, type Skill } from "../api/schema";
 import { absolute, ensureRerunixDir, rerunixDir } from "./paths";
+import { readAnatomy } from "./anatomy";
+import { checkedByScript, pairLineChecks } from "./pair-checks";
 
 const loopsDir = (root: string) => path.join(rerunixDir(root), "loops");
 const loopFile = (root: string, jobId: string) => path.join(loopsDir(root), `${jobId.replace(/[^a-z0-9-]/gi, "-")}.json`);
@@ -81,7 +83,7 @@ export function recordPair(root: string, input: PairInput): RatingPair {
     ranAt: new Date().toISOString(),
     runs: 0,
     title: input.jobTitle,
-    summary: "Rated by you. No script checks these lines yet, so the score is your marks alone.",
+    summary: "Scripts check the lines that ban a text. You rate the rest.",
     pairs: [],
     scores: [],
     disagreements: [],
@@ -92,7 +94,9 @@ export function recordPair(root: string, input: PairInput): RatingPair {
   } catch {
     /* unreadable: rate only "Did this get the job done?" */
   }
-  const criteria = criteriaFor(md);
+  // Lines that ban a text are checked by a script on both outputs, and leave the rating list.
+  const lineChecks = md ? pairLineChecks(readAnatomy({ skillId: input.skill.id, markdown: md, files: [] }).lines, input.withSkill, input.noSkill) : [];
+  const criteria = criteriaFor(md).filter((c) => !checkedByScript(c.text, lineChecks));
   const n = loop.pairs.length + 1;
   const pair: RatingPair = {
     id: `pair-${n}`,
@@ -107,6 +111,7 @@ export function recordPair(root: string, input: PairInput): RatingPair {
     answers: {},
     done: false,
     run: { ...input.run, noSkillLoaded: false },
+    ...(lineChecks.length ? { lineChecks } : {}),
   };
   const pairs = [...loop.pairs, pair].map((p, i, all) => ({ ...p, index: i + 1, of: all.length }));
   const scores: GeneralScore[] = loop.scores.some((s) => s.skillId === input.skill.id)
@@ -115,7 +120,7 @@ export function recordPair(root: string, input: PairInput): RatingPair {
         ...loop.scores,
         {
           skillId: input.skill.id,
-          promises: criteria.length,
+          promises: criteria.length + lineChecks.length,
           scriptTests: 0,
           rated: criteria.length,
           withSkill: { scriptPassed: 0, scriptTotal: 0, humanPoints: 0, humanTotal: criteria.length },

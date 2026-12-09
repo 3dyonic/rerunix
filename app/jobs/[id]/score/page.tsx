@@ -98,8 +98,10 @@ export default async function ScorePage({
   const raters = Math.max(0, ...loop.scores.map((x) => x.raters));
   // Pairs your Claude recorded are one run per side, and no script reads them yet.
   const scripted = loop.scores.some((x) => x.scriptTests > 0);
+  // Pairs your Claude recorded are one run per side, even when a script checked some of their lines.
+  const recorded = loop.pairs.some((p) => p.run);
   const runs = (side: "with" | "none") =>
-    scripted
+    scripted && !recorded
       ? side === "with"
         ? " · worst of 3 runs"
         : " · best of 3 runs"
@@ -235,7 +237,9 @@ export default async function ScorePage({
               ? `${raters} rater · low confidence`
               : `${raters} raters`}
         </Badge>
-        {scripted
+        {scripted && recorded
+          ? "Helps = the skill's side scores higher than the no-skill side, on the script checks and your marks together."
+          : scripted
           ? "Helps = the worst run with the skill beats the best run without it, on the general score."
           : "Helps = the skill's side scores higher than the no-skill side on your marks."}
       </p>

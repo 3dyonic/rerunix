@@ -63,4 +63,61 @@ describe("rating on a real repo", () => {
     expect(s2.ratingLoops[0].scores[0].verdict).toBe("helps");
     expect(readLoops(root)[0].pairs[0].done).toBe(true);
   });
+
+  it("checks a line that bans a text on both outputs, and takes it off the rating list", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
+    const md = `---
+name: button-copy
+description: Use for "fix my button labels".
+---
+# Button copy
+
+## Rules
+- No button reads "Submit", "OK" or "Click here"
+- A label names what happens next
+`;
+    fs.mkdirSync(path.join(root, ".claude/skills/button-copy"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude/skills/button-copy/SKILL.md"), md);
+    fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(scan(root)));
+    const s0 = snapshot("real", root);
+    const job = s0.jobs[0];
+    const input = {
+      jobId: job.id, jobTitle: job.title, skill: s0.skills[0], file: "src/form.tsx",
+      withSkill: [{ key: "save", text: "Save changes" }, { key: "send", text: "Send invite" }, { key: "next", text: "Submit your review" }],
+      noSkill: [{ key: "save", text: "Submit" }, { key: "send", text: "ok" }, { key: "next", text: "Continue" }],
+      run: { withSkill: "fresh subagent, read SKILL.md", noSkill: "fresh subagent, no skill" },
+    };
+    const pair = recordPair(root, input);
+    expect(pair.lineChecks).toHaveLength(1);
+    const check = pair.lineChecks![0];
+    expect(check.banned).toEqual(["Submit", "OK", "Click here"]);
+    // "Submit your review" is not the banned label: only a whole item or a whole quoted piece counts.
+    expect(check.withSkill).toEqual({ items: 3, broken: [] });
+    expect(check.noSkill).toEqual({ items: 3, broken: ["save", "send"] });
+    expect(pair.criteria.map((c) => c.text)).toEqual(["A label names what happens next", JOB_DONE.text]);
+
+    const score = snapshot("real", root).ratingLoops[0].scores[0];
+    expect(score.scriptTests).toBe(1);
+    expect(score.withSkill).toMatchObject({ scriptPassed: 1, scriptTotal: 1 });
+    expect(score.noSkill).toMatchObject({ scriptPassed: 0, scriptTotal: 1 });
+    // Same pair, same result.
+    expect(recordPair(root, input).lineChecks).toEqual(pair.lineChecks);
+  });
+
+  it("a pair for a skill that bans no text has no script part", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
+    fs.mkdirSync(path.join(root, ".claude/skills/ux-copy"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude/skills/ux-copy/SKILL.md"), MD);
+    fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(scan(root)));
+    const s0 = snapshot("real", root);
+    const pair = recordPair(root, {
+      jobId: s0.jobs[0].id, jobTitle: s0.jobs[0].title, skill: s0.skills[0], file: "src/a.tsx",
+      withSkill: [{ key: "a", text: "x" }], noSkill: [{ key: "a", text: "y" }],
+      run: { withSkill: "a", noSkill: "b" },
+    });
+    expect(pair.lineChecks).toBeUndefined();
+    expect(snapshot("real", root).ratingLoops[0].scores[0].withSkill.scriptTotal).toBe(0);
+  });
 });
