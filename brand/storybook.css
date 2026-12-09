@@ -5,7 +5,8 @@
    text styles Story/*. The app is light only, like the site.
    This file sits beside design-system/, outside app/ and components/, because it is the scheme layer:
    the only place raw values may live. `npm run check:ui` keeps them out of screens. */
-@import "@fontsource-variable/martian-mono/wdth.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/lexend/wght.css";
 
 :root {
   color-scheme: light;
@@ -41,19 +42,22 @@
   --radius-surface: 1.5rem;
   --radius-control: calc(infinity * 1px);
 
-  /* A softer, rounder display serif that matches the art. Still a serif over a sans, as the
-     scheme's typeface answer says. Body, labels and code keep Inter and IBM Plex Mono. */
-  /* The one heading font. Display, title, heading, chapter and wordmark all read it: swap it here. */
-  --sb-heading-font: "Martian Mono Variable", ui-monospace, monospace;
-  /* Narrow cut of the same font (Yonatan's pick C, Dec 9): the half-mono look. */
-  --sb-heading-stretch: 75%;
-  --sb-heading-tracking: -0.04em;
+  /* Yonatan's pick (Dec 9): Plus Jakarta Sans for titles (weights carry the hierarchy), Lexend for body. Code keeps IBM Plex Mono.
+     The one heading font: display, title, heading, eyebrow and wordmark all read it. Swap it here. */
+  --sb-heading-font: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --sb-heading-stretch: 100%;
+  --sb-heading-tracking: -0.01em;
+  /* The one body font: body, labels, captions and buttons all read it. */
+  --sb-body-font: "Lexend Variable", system-ui, sans-serif;
+  --type-body-font-family: var(--sb-body-font);
+  --type-label-font-family: var(--sb-body-font);
+  --type-caption-font-family: var(--sb-body-font);
   --type-display-font-family: var(--sb-heading-font);
   --type-title-font-family: var(--sb-heading-font);
   --type-heading-font-family: var(--sb-heading-font);
-  --type-display-font-weight: 700;
+  --type-display-font-weight: 800;
   --type-title-font-weight: 700;
-  --type-heading-font-weight: 700;
+  --type-heading-font-weight: 600;
 
   /* The app's sizes from the Story text styles: display 48, title 32, heading 22. Smaller than the
      site's hero, because an app screen holds more than one line. */
@@ -76,7 +80,7 @@
   --sb-button-sm-padding-x: 0.75rem;
 
   /* Eyebrow: the small line above a title ("Last scan 2 minutes ago", "Sources"). */
-  --sb-chapter-font: 600 0.875rem/1.3 var(--sb-heading-font);
+  --sb-chapter-font: 600 0.9375rem/1.3 var(--sb-heading-font);
 }
 
 /* The scheme's type sizes set no font family on their own, so the app's page titles and section
