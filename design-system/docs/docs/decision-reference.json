@@ -2011,6 +2011,13 @@
       "kind": "variants",
       "items": [
        {
+        "text": "Button's compact size. The one action on a card in a grid, such as Test: it repeats on every card, so it stays smaller than the page's main action.",
+        "link": {
+         "label": "Button",
+         "href": "components/button"
+        }
+       },
+       {
         "text": "Field's responsive orientation isn't used. One stacked layout reads the same on phones and laptops.",
         "link": {
          "label": "Field",
@@ -7377,13 +7384,6 @@
       "items": [
        {
         "text": "Button's default size. Every button, at touch size: many readers are on phones.",
-        "link": {
-         "label": "Button",
-         "href": "components/button"
-        }
-       },
-       {
-        "text": "Button's compact size isn't used. Many readers are on phones: no compact controls.",
         "link": {
          "label": "Button",
          "href": "components/button"

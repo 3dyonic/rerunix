@@ -191,7 +191,13 @@
        "subject": "responsive",
        "text": "One stacked layout reads the same on phones and laptops."
       }
-     ]
+     ],
+     "also": {
+      "label": "It also shapes",
+      "items": [
+       "Button: compact"
+      ]
+     }
     },
     {
      "kind": "change",

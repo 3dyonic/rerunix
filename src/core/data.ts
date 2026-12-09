@@ -125,10 +125,10 @@ export function snapshot(mode: DataMode, root = repoRoot()): Snapshot {
 }
 
 export function overview(s: Snapshot): Overview {
-  const makers = new Map<string, number>();
+  const sources = new Map<string, number>();
   for (const sk of s.skills) {
     const o = originLabel(sk);
-    makers.set(o, (makers.get(o) ?? 0) + 1);
+    sources.set(o, (sources.get(o) ?? 0) + 1);
   }
   return {
     mode: s.mode,
@@ -141,7 +141,7 @@ export function overview(s: Snapshot): Overview {
       proven: s.jobs.filter((j) => j.state === "proven").length,
     },
     tokens: s.skills.reduce((n, sk) => n + sk.tokens, 0),
-    makers: [...makers].map(([maker, count]) => ({ maker, count })).sort((a, b) => Number(isLeftover(a.maker)) - Number(isLeftover(b.maker)) || b.count - a.count),
+    sources: [...sources].map(([label, count]) => ({ label, count })).sort((a, b) => Number(isLeftover(a.label)) - Number(isLeftover(b.label)) || b.count - a.count),
   };
 }
 

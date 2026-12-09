@@ -8,7 +8,7 @@ import { Category, NoSkillMark, PageHeader, Panel, Section, SkillMark, StateBadg
 import { k, PassFail, Segments, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
-import { findJob, findSkill, PHASE_2 } from "@/src/core/data";
+import { findJob, findSkill, originLabel, PHASE_2 } from "@/src/core/data";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const snap = await getSnapshot();
@@ -164,7 +164,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                         {sk?.name ?? c.skillId}
                       </Link>
                       <span className="text-caption rx-muted">
-                        by {sk?.maker ?? "unknown"} · Says: {c.quote}
+                        {sk ? `${originLabel(sk)} · ` : ""}Says: {c.quote}
                         {c.line ? ` (SKILL.md line ${c.line})` : ""}
                       </span>
                     </div>

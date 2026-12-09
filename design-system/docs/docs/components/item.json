@@ -205,8 +205,7 @@
      "also": {
       "label": "It also shapes",
       "items": [
-       "Button: default",
-       "Button: compact"
+       "Button: default"
       ]
      }
     },

@@ -13,7 +13,7 @@ Not this, use link: Navigation to another page or section.
 - variant danger: The confirm of a delete, with the full verb. Deleting a draft is rare and final.
 - variant ghost: Alternatives as a text link, and row actions with a word.
 - size default: Every button, at touch size: many readers are on phones.
-- size compact: not used. Many readers are on phones: no compact controls.
+- size compact: The one action on a card in a grid, such as Test: it repeats on every card, so it stays smaller than the page's main action.
 - size icon: not used. Occasional visitors do not know icons: always add a word.
 - size large: not used. Attention belongs to the text: one clear action per section, at the normal size.
 - state hover: Moderate feedback that feels calm.

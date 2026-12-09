@@ -4,11 +4,11 @@
  */
 import { z } from "zod";
 import type { DataMode } from "../api/schema";
-import { findJob, findLoop, findSkill, jobsForSkill, overview, snapshot } from "../core/data";
+import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
-  { name: "list_skills", description: "Every skill found, with its maker, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
+  { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared.", input: {} },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
@@ -36,7 +36,7 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       return wrap(
         s.skills
           .filter((k) => !args.source || k.sourceId === args.source)
-          .map(({ id, name, maker, sourceId, path, purpose, state, jobIds, problem }) => ({ id, name, maker, sourceId, path, purpose, state, jobIds, ...(problem ? { problem } : {}) })),
+          .map((sk) => ({ ...sk, source: originLabel(sk) })).map(({ id, name, source, sourceId, path, purpose, state, jobIds, problem }) => ({ id, name, source, sourceId, path, purpose, state, jobIds, ...(problem ? { problem } : {}) })),
       );
     case "get_skill": {
       const id = String(args.id ?? "");

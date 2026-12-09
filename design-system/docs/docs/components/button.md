@@ -125,7 +125,7 @@ Every button, at touch size: many readers are on phones.
 - [What is the smallest target? **Compact, for a pointer**](#why-accessibility-values) · `accessibility.values`
 :::
 
-:::panel{title="compact" note="size" label="Not used in Rerunix" tone="neutral"}
+:::panel{title="compact" note="size" label="Used in Rerunix" tone="success"}
 ::preview{id="button/size/compact"}
 
 **What it is for**
@@ -136,11 +136,11 @@ Denser, for toolbars and table rows that sit beside content.
 
 **In Rerunix**
 
-Many readers are on phones: no compact controls.
+The one action on a card in a grid, such as Test: it repeats on every card, so it stays smaller than the page's main action.
 
 **Because**
 
-- [What is the smallest target? **Compact, for a pointer**](#why-accessibility-values) · `accessibility.values`
+- [Where do people use it? **At a desk**](#why-scenarios-q1) · `scenarios.q1`
 :::
 
 :::panel{title="icon" note="size" label="Not used in Rerunix" tone="neutral"}
@@ -286,7 +286,7 @@ Occasional visitors need the word.
 
 ## Why it works this way
 
-Button looks the way it does because of 9 answers about this product. Each card is one answer, in three steps: the answer, what it decided for Button, and what would move if it changed.
+Button looks the way it does because of 10 answers about this product. Each card is one answer, in three steps: the answer, what it decided for Button, and what would move if it changed.
 
 ::reason-chain{id="button/tasks.q2"}
 
@@ -297,6 +297,8 @@ Button looks the way it does because of 9 answers about this product. Each card 
 ::reason-chain{id="button/human.q2"}
 
 ::reason-chain{id="button/accessibility.values"}
+
+::reason-chain{id="button/scenarios.q1"}
 
 ::reason-chain{id="button/iconography.roles"}
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Check, Play } from "lucide-react";
+import { BarChart3, Check, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StateBadge } from "@/components/parts";
 import { cn } from "@/design-system/src/lib/utils";
@@ -21,7 +21,7 @@ export function namedSource(label: string | undefined): string | null {
 /**
  * One job: its title, a plain line on what it is (the first claiming skill's own purpose), the
  * skills that claim it in full, one status, and the next step. Scores and the no-skill side only
- * appear once the job has run. The whole card opens the job; Compare is its one button.
+ * appear once the job has run. The whole card opens the job; Test is its one button.
  */
 export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
   const ran = Boolean(job.result);
@@ -76,15 +76,15 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
       </div>
       <div className="relative flex items-center justify-end mt-auto pt-map-x2 border-t rx-line">
         {ran ? (
-          <Button variant="secondary" asChild>
+          <Button variant="secondary" size="compact" asChild>
             <Link href={`/jobs/${job.id}`}>
               <BarChart3 aria-hidden /> Results
             </Link>
           </Button>
         ) : (
-          <Button variant="secondary" asChild>
+          <Button variant="secondary" size="compact" asChild>
             <Link href={`/jobs/${job.id}/run`} title="Run this job with each skill and without one, then compare">
-              <Play aria-hidden /> Compare
+              <FlaskConical aria-hidden /> Test
             </Link>
           </Button>
         )}

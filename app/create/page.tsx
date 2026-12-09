@@ -81,7 +81,7 @@ export default async function Create() {
           {d.duplicates.map((x) => (
             <Panel key={x.skill}>
               <p className="text-heading">
-                {x.skill} <span className="text-caption rx-muted">by {x.maker} · shares {x.overlap}</span>
+                {x.skill} <span className="text-caption rx-muted">from {x.maker} · shares {x.overlap}</span>
               </p>
               <ul className="list-disc pl-default text-body">
                 {x.shared.map((s) => (

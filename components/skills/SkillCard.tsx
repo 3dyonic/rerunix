@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@ds/badge";
-import { Check, Play } from "lucide-react";
+import { Check, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StateBadge } from "@/components/parts";
 import { namedSource } from "@/components/jobs/JobCard";
@@ -51,18 +51,18 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
           )}
         </ul>
       ) : (
-        <p className="text-caption rx-muted">{skill.problem ? "Fix the front matter, then rescan." : "Names no job in its description, so there is nothing to compare yet."}</p>
+        <p className="text-caption rx-muted">{skill.problem ? "Fix the front matter, then rescan." : "Names no job in its description, so there is nothing to test yet."}</p>
       )}
       <div className="relative flex items-center justify-end gap-tight mt-auto pt-map-x2 border-t rx-line">
         {mine.length > 0 ? (
-          <Button variant="secondary" asChild>
+          <Button variant="secondary" size="compact" asChild>
             <Link href={`/skills/${skill.id}/benchmark`} title="Run this skill's jobs with it and without it, then compare">
-              <Play aria-hidden /> Compare
+              <FlaskConical aria-hidden /> Test
             </Link>
           </Button>
         ) : (
-          <Button variant="secondary" disabled title="This skill names no job, so there is nothing to compare">
-            <Play aria-hidden /> Compare
+          <Button variant="secondary" size="compact" disabled title="This skill names no job, so there is nothing to test">
+            <FlaskConical aria-hidden /> Test
           </Button>
         )}
       </div>

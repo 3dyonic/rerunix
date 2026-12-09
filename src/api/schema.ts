@@ -384,7 +384,7 @@ export const Overview = z.object({
   lastScan: z.string().nullable(),
   counts: z.object({ jobs: z.number().int(), skills: z.number().int(), shared: z.number().int(), proven: z.number().int() }),
   tokens: z.number().int(),
-  makers: z.array(z.object({ maker: z.string(), count: z.number().int() })),
+  sources: z.array(z.object({ label: z.string(), count: z.number().int() })),
 });
 export type Overview = z.infer<typeof Overview>;
 
