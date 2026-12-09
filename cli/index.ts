@@ -12,6 +12,7 @@ import { DataMode } from "../src/api/schema";
 import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
 import { forgetEvidence } from "../src/core/evidence";
 import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
+import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
 import { countOf, loadedSkills, readSessions, sessionsDir } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
@@ -46,6 +47,7 @@ Options for anatomy
 
 Options for observe
   --yes                       Allow reading this repo's session logs without being asked
+  --skill-only                Show what the SKILL.md itself shows. Reads no sessions
   --forget                    Delete the proof lines Rerunix kept
   --json                      Print the result as JSON
 
@@ -249,6 +251,16 @@ async function observeCmd(flags: Args["flags"]) {
   if (flags.forget) {
     const n = forgetEvidence();
     process.stdout.write(n ? `Deleted the proof lines of ${n === 1 ? "1 skill" : `${n} skills`} from .rerunix/evidence.\n` : "Nothing to delete: Rerunix kept no proof lines here.\n");
+    return;
+  }
+  if (flags["skill-only"]) {
+    const all = scan().skills;
+    const name = typeof flags._arg === "string" ? flags._arg : "";
+    if (!name) fail(`name a skill, such as: npx rerunix observe ${all[0]?.id ?? "my-skill"} --skill-only`);
+    const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
+    if (!sk) fail(`no scanned skill named "${name}" here.`);
+    const found = skillFindingsOfFile(sk.id, absolute(sk.path));
+    process.stdout.write((flags.json ? JSON.stringify(found, null, 2) : skillFindingsText(found)) + "\n");
     return;
   }
   if (!(await maySeeSessions(flags))) {
