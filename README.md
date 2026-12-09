@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://rerunix.dev"><img src="https://raw.githubusercontent.com/3dyonic/rerunix/main/.github/rerunix-hero.png" alt="Rerunix: does your skill really do the job? A pixel-art unicorn weighs a skill on a scale." width="100%"></a>
+  <a href="https://rerunix.dev"><img src=".github/rerunix-hero.png" alt="Rerunix: does your skill really do the job? A pixel-art unicorn weighs a skill on a scale." width="100%"></a>
 </p>
 
 <h1 align="center">Rerunix</h1>
