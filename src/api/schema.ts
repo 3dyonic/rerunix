@@ -131,6 +131,20 @@ export type Job = z.infer<typeof Job>;
 export const RatingValue = z.enum(["met", "partly", "not-met"]);
 export type RatingValue = z.infer<typeof RatingValue>;
 
+/** One "never write this" line of the skill, checked by a script on both outputs of a pair. */
+const CheckedSide = z.object({ items: z.number().int().nonnegative(), broken: z.array(z.string()) });
+export const PairLineCheck = z.object({
+  lineId: z.string(),
+  n: z.number().int().positive(),
+  text: z.string(),
+  /** The texts the line bans, in its own words. */
+  banned: z.array(z.string()),
+  /** Per side: how many items it holds, and the keys of the items that hold a banned text. */
+  withSkill: CheckedSide,
+  noSkill: CheckedSide,
+});
+export type PairLineCheck = z.infer<typeof PairLineCheck>;
+
 export const RatingPair = z.object({
   id: z.string(),
   jobId: z.string(),
@@ -146,6 +160,8 @@ export const RatingPair = z.object({
   done: z.boolean(),
   /** How each side ran, as Claude reported it to record_pair. The no-skill side must run without the skill. */
   run: z.object({ withSkill: z.string(), noSkill: z.string(), noSkillLoaded: z.literal(false) }).optional(),
+  /** Lines a script checked on both outputs. They are left out of `criteria`. */
+  lineChecks: z.array(PairLineCheck).optional(),
 });
 export type RatingPair = z.infer<typeof RatingPair>;
 
