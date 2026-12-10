@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.4]
+
 ### Added
 
 - A "sentence form" kind of test, for a line that asks every item to open with a verb ("Every commit message starts with a verb", "Start each bullet with an action verb"). It flags only the clear breaks: an item that opens in the past tense, with an -ing form, with a word such as The or Your, or with a verb that ends in s. It is a proxy and reads English only. A line about one kind of thing, such as buttons, gets no test.
@@ -82,7 +84,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/3dyonic/rerunix/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/3dyonic/rerunix/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/3dyonic/rerunix/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/3dyonic/rerunix/compare/v0.2.0...v0.2.1
