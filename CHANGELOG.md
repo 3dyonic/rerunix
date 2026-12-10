@@ -6,13 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Three kinds of test that read tables: "table shape" (the output has the tables and columns of the skill's own template), "cell value" (a cell holds only the values the template lists for its column, such as yes or no) and "column filled" (a line that asks every row for a column the template names). They run on a recorded pair when one of the two outputs holds a table. Tables are read by a Markdown parser, and its exact version is part of the test pack hash.
+
 ## [0.2.1]
 
 ### Added
 
 - `CHANGELOG.md` ships in the package.
 - `rerunix anatomy <skill> --tests` lists the tests Rerunix makes from the skill's own words. A line that bans a text gets a "never written" test, and a line that names a script, command or tool gets a "step happened" test. Each test is proven on made-up samples before it is kept; one that fails its proof is dropped and listed with the reason. Lines that fit no kind are listed with no test. The tests are saved as a pack with a hash in `.rerunix/tests/`.
-- Three kinds of test that read tables: "table shape" (the output has the tables and columns of the skill's own template), "cell value" (a cell holds only the values the template lists for its column, such as yes or no) and "column filled" (a line that asks every row for a column the template names). They run on a recorded pair when one of the two outputs holds a table. Tables are read by a Markdown parser, and its exact version is part of the test pack hash.
 - Three more kinds of test: "always written" (the output must hold a text the line names), "text pattern" (a ban on texts "like" an example catches every text of the same shape, so a ban on `bg-blue-500` also catches `text-red-600`) and "length limit" ("under 60 characters", "25 words or fewer"). Each test says in plain words what it checks. One that catches a clear break but cannot show the line was fully kept is marked a proxy.
 - Script checks on a recorded pair now run every kind that reads what Claude wrote, and the rating view shows what each one checks.
 - A recorded pair keeps the hash of the test pack its script checks came from, and the rating view shows it.
