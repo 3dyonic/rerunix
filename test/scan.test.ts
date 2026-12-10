@@ -100,3 +100,53 @@ describe("what the scan follows and what it skips", () => {
     expect(by.dangling).toMatch(/not there/);
   });
 });
+
+describe("skills that load in every repo", () => {
+  const make = () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "rx-home-"));
+    const skill = (dir: string, name: string, body = "Do it.") => {
+      fs.mkdirSync(path.join(base, dir), { recursive: true });
+      fs.writeFileSync(path.join(base, dir, "SKILL.md"), `---\nname: ${name}\ndescription: Use when "making ${name}".\n---\n## Run\n1. ${body}\n`);
+    };
+    skill("repo/.claude/skills/mine", "mine");
+    skill("home/skills/notes", "notes");
+    fs.mkdirSync(path.join(base, "home/plugins/cache/market/figma/1.0.0/.claude-plugin"), { recursive: true });
+    fs.writeFileSync(path.join(base, "home/plugins/cache/market/figma/1.0.0/.claude-plugin/plugin.json"), JSON.stringify({ name: "figma" }));
+    skill("home/plugins/cache/market/figma/1.0.0/skills/figma-use", "figma-use");
+    // The same skill again, as the marketplace's own copy, and an older version with other text.
+    skill("home/plugins/marketplaces/market/figma/skills/figma-use", "figma-use");
+    skill("home/plugins/cache/market/figma/0.9.0/skills/figma-use", "figma-use", "Do it the old way.");
+    return base;
+  };
+  const withHome = <T>(home: string, run: () => T): T => {
+    const before = process.env.RERUNIX_CLAUDE_HOME;
+    process.env.RERUNIX_CLAUDE_HOME = home;
+    try {
+      return run();
+    } finally {
+      process.env.RERUNIX_CLAUDE_HOME = before;
+    }
+  };
+
+  it("scans the home folder and installed plugins as their own sources", () => {
+    const base = make();
+    const r = withHome(path.join(base, "home"), () => scan(path.join(base, "repo")));
+    expect(r.sources.map((s) => [s.id, s.skillCount, s.builtIn])).toEqual([["repo", 1, true], ["home", 1, true], ["plugins", 2, true]]);
+    expect(r.skills.filter((s) => s.name === "figma-use").map((s) => [s.origin?.label, s.origin?.how])).toEqual([["figma", "folder"], ["figma", "plugin"]]);
+    fs.rmSync(base, { recursive: true, force: true });
+  });
+
+  it("a plugin skill kept twice with the same text counts once, and another version stays", () => {
+    const base = make();
+    const r = withHome(path.join(base, "home"), () => scan(path.join(base, "repo")));
+    expect(r.skills.filter((s) => s.name === "figma-use")).toHaveLength(2);
+    fs.rmSync(base, { recursive: true, force: true });
+  });
+
+  it("reads only the repo when the home folder is switched off", () => {
+    const base = make();
+    const r = withHome("off", () => scan(path.join(base, "repo")));
+    expect(r.sources.map((s) => s.id)).toEqual(["repo"]);
+    fs.rmSync(base, { recursive: true, force: true });
+  });
+});

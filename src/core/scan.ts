@@ -50,11 +50,11 @@ export interface Skipped {
  * listed as skipped when it could hold skills: a dot folder with a "skills" folder inside, a folder
  * past the depth limit, a link that points nowhere, a folder that can't be opened.
  */
-export function walkSkills(dir: string): { files: string[]; skipped: Skipped[] } {
+export function walkSkills(dir: string, maxDepth = MAX_DEPTH): { files: string[]; skipped: Skipped[] } {
   const files: string[] = [];
   const skipped: Skipped[] = [];
   const walked = new Set<string>();
-  const walk = (d: string, depth: number) => {
+  const walk = (d: string, depth: number, inSkill = false) => {
     let real: string;
     let entries: fs.Dirent[];
     try {
@@ -66,7 +66,11 @@ export function walkSkills(dir: string): { files: string[]; skipped: Skipped[] }
       if (depth > 0) skipped.push({ path: d, reason: "The folder can't be opened." });
       return;
     }
-    for (const e of entries) if (e.name === "SKILL.md" && isFile(path.join(d, e.name))) files.push(path.join(d, e.name));
+    for (const e of entries) {
+      if (e.name !== "SKILL.md" || !isFile(path.join(d, e.name))) continue;
+      files.push(path.join(d, e.name));
+      inSkill = true;
+    }
     for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const full = path.join(d, e.name);
       if (SKIP.has(e.name)) continue;
@@ -84,15 +88,25 @@ export function walkSkills(dir: string): { files: string[]; skipped: Skipped[] }
         if (fs.existsSync(path.join(full, "skills"))) skipped.push({ path: full, reason: "A hidden folder Rerunix does not know. Add it as a source to scan it." });
         continue;
       }
-      if (depth + 1 > MAX_DEPTH) {
-        skipped.push({ path: full, reason: `More than ${MAX_DEPTH} folders deep. Add it as a source to scan it.` });
+      if (depth + 1 > maxDepth) {
+        // Deep folders inside a skill's own folder are its files, not a place skills hide.
+        if (inSkill) continue;
+        skipped.push({ path: full, reason: `More than ${maxDepth} folders deep. Add it as a source to scan it.` });
         continue;
       }
-      walk(full, depth + 1);
+      walk(full, depth + 1, inSkill);
     }
   };
   if (fs.existsSync(dir)) walk(dir, 0);
   return { files, skipped };
+}
+
+function textOf(file: string): string {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch {
+    return "";
+  }
 }
 
 function isFile(p: string): boolean {
@@ -102,6 +116,21 @@ function isFile(p: string): boolean {
     return false;
   }
 }
+
+/**
+ * Claude Code's own folder in the home folder. Skills there, and in the plugins installed there, load in
+ * every repo, so the scan reads them too. RERUNIX_CLAUDE_HOME points somewhere else, or says "off".
+ */
+export function claudeHome(): string | null {
+  const set = process.env.RERUNIX_CLAUDE_HOME;
+  if (set === "off") return null;
+  if (set) return path.resolve(set);
+  const home = process.env.HOME;
+  return home ? path.join(home, ".claude") : null;
+}
+
+/** Plugins sit deeper than a repo's skills: marketplace, plugin, version, skills, skill. */
+const PLUGIN_DEPTH = 10;
 
 /** Every SKILL.md under dir, nearest first. */
 export function findSkillFiles(dir: string): string[] {
@@ -371,11 +400,12 @@ export function originOf(file: string, ctx: OriginContext, author: string | unde
   if (listed) return listed;
   let dir = path.dirname(path.dirname(file));
   while (dir.startsWith(root) && dir !== root) {
-    const plugin = path.join(dir, ".claude-plugin", "plugin.json");
-    if (fs.existsSync(plugin)) {
+    // A plugin names itself in .claude-plugin/plugin.json, or in a plugin.json at its top.
+    for (const plugin of [path.join(dir, ".claude-plugin", "plugin.json"), path.join(dir, "plugin.json")]) {
+      if (!fs.existsSync(plugin)) continue;
       try {
-        const name = (JSON.parse(fs.readFileSync(plugin, "utf8")) as { name?: string }).name;
-        if (name) return { label: name, how: "plugin" };
+        const name = (JSON.parse(fs.readFileSync(plugin, "utf8")) as { name?: unknown }).name;
+        if (typeof name === "string" && name) return { label: name, how: "plugin" };
       } catch {
         /* an unreadable plugin.json is skipped */
       }
@@ -393,7 +423,9 @@ export function originOf(file: string, ctx: OriginContext, author: string | unde
   if (source) return { label: source, url: `https://github.com/${source}`, how: "front-matter" };
   const parts = rel.split("/");
   const at = parts.lastIndexOf("skills");
-  const pack = at > 0 ? parts[at - 1] : undefined;
+  // A version folder ("1.2.0") is not a pack name: the folder above it is.
+  const isVersion = (p: string | undefined) => !!p && /^v?\d+(?:\.\d+)+$/.test(p);
+  const pack = at > 0 ? (isVersion(parts[at - 1]) && at > 1 ? parts[at - 2] : parts[at - 1]) : undefined;
   if (pack && pack !== ".claude") return { label: pack, how: "folder" };
   if (author) return { label: author, how: "author" };
   return undefined;
@@ -460,12 +492,18 @@ export function scan(root = repoRoot(), now = new Date()): ScanResult {
 /** The scan as steps: a start event with how many SKILL.md files there are, then one event per file. */
 export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanEvent, ScanResult> {
   const config = readConfig(root);
-  const roots: { source: Omit<Source, "skillCount">; dir: string }[] = [
+  const home = claudeHome();
+  const own = (id: string, label: string, dir: string, depth?: number) =>
+    fs.existsSync(dir) ? [{ source: { id, kind: "folder" as const, label, path: pretty(dir), builtIn: true }, dir, depth }] : [];
+  const roots: { source: Omit<Source, "skillCount">; dir: string; depth?: number }[] = [
     { source: { id: "repo", kind: "repo", label: "This repo", path: pretty(root), builtIn: true }, dir: root },
     ...config.sources.map((s) => ({
       source: { id: s.id, kind: "folder" as const, label: s.label, path: pretty(s.path), builtIn: false },
       dir: path.resolve(root, s.path),
     })),
+    // The skills that load in every repo: the home folder's own, and those of installed plugins.
+    ...(home ? own("home", "Your home folder", path.join(home, "skills")) : []),
+    ...(home ? own("plugins", "Installed plugins", path.join(home, "plugins"), PLUGIN_DEPTH) : []),
   ];
   const skills: Skill[] = [];
   const problems: ScanResult["problems"] = [];
@@ -476,7 +514,7 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
   const manifest = readSourcesManifest(root);
   const found: { skill: Skill; file: string }[] = [];
   const ids = new Set<string>();
-  const plan = roots.map((r) => ({ ...r, ...walkSkills(r.dir) }));
+  const plan = roots.map((r) => ({ ...r, ...walkSkills(r.dir, r.depth) }));
   const skipped = plan.flatMap((r) => r.skipped.map((k) => ({ path: pretty(k.path), reason: k.reason })));
   const total = plan.reduce((n, r) => n + r.files.length, 0);
   yield { type: "start", total, folders: plan.map((r) => r.source.path) };
@@ -484,12 +522,19 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
   for (const { source, dir, files } of plan) {
     const ctx: OriginContext = { root: dir, manifest, submodules: readSubmodules(dir) };
     let count = 0;
+    // A plugin folder often holds one skill several times: a copy per version, and the marketplace's own.
+    const sameCopy = new Set<string>();
     for (const file of files) {
       read++;
       const real = fs.realpathSync(file);
       if (seenFiles.has(real)) continue;
       seenFiles.add(real);
       const { skill, jobs, author, source: from } = readSkill(file, source.id);
+      if (source.id === "plugins") {
+        const key = `${skill.name}\n${textOf(file)}`;
+        if (sameCopy.has(key)) continue;
+        sameCopy.add(key);
+      }
       const origin = originOf(file, ctx, author, from);
       if (origin) skill.origin = origin;
       found.push({ skill, file });
@@ -499,7 +544,10 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
       // its id; the others take their folder path, so every skill page shows the right skill.
       if (ids.has(skill.id)) {
         const rel = path.relative(dir, path.dirname(file)).split(path.sep).join("/");
-        let id = jobId(`${source.id === "repo" ? "" : source.id + "-"}${rel}`) || skill.id;
+        // Where the skill's origin is known, the id says it ("figma-figma-use"); otherwise its folder path does.
+        // Only for the home folder and plugins: a repo skill keeps the id its saved ratings use.
+        const named = source.builtIn && source.id !== "repo" && origin && origin.how !== "none" ? jobId(`${origin.label}-${skill.name}`) : "";
+        let id = (named && !ids.has(named) ? named : jobId(`${source.id === "repo" ? "" : source.id + "-"}${rel}`)) || skill.id;
         for (let n = 2; ids.has(id); n++) id = `${jobId(rel)}-${n}`;
         skill.id = id;
       }
