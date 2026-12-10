@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0]
+
 ### Added
 
 - `rerunix doctor` puts Claude Code's `/skill-doctor` report next to what Rerunix reads in your session logs, skill by skill. Uses and last use are compared; where they differ, the cause is named (the use is older than your oldest session log, or Rerunix read only this repo) or the row says it is not explained. Skill doctor's listing cost, paid every turn, is shown next to Rerunix's estimate of a full load, paid when the skill runs, and never compared with it. It reads only the report Claude Code wrote to the log, and this repo's sessions unless you add `--all-folders`. The same comparison is in the MCP server (`get_skill_doctor`) and the app's API (`/api/doctor`), and `get_real_use` now carries what happened around each load.
@@ -133,7 +135,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/3dyonic/rerunix/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/3dyonic/rerunix/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/3dyonic/rerunix/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/3dyonic/rerunix/compare/v0.2.2...v0.2.3
