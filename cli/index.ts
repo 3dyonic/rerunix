@@ -181,6 +181,24 @@ function checkCmd(flags: Args["flags"]) {
       failed += 1;
       head.push(...r.fails.map((f) => `  FAIL ${f.message}`));
     }
+    const how: Record<string, string> = {
+      manifest: "listed in SKILLS-SOURCES.md",
+      plugin: "the plugin it ships in",
+      submodule: "the git repository it was cloned from",
+      "front-matter": "named in its front matter",
+      folder: "the folder it sits in",
+      author: "its author",
+      parent: "the skill folder it sits in",
+      prefix: "a guess: other skills share the start of its name",
+    };
+    head.push(skill.origin && skill.origin.how !== "none" ? `  Source: ${skill.origin.label} (${how[skill.origin.how] ?? skill.origin.how})` : "  Source: not found in its files");
+    head.push(
+      skill.maker === "Unknown"
+        ? "  Maker: not named in its files"
+        : skill.origin && skill.maker === skill.origin.label && skill.origin.how !== "author"
+          ? `  Maker: not named in its files; shown as its source, ${skill.maker}`
+          : `  Maker: ${skill.maker}`,
+    );
     if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
     head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
     const tr = r.report.triggers ?? [];

@@ -420,6 +420,25 @@ export function originOf(file: string, ctx: OriginContext, author: string | unde
   return undefined;
 }
 
+/** The author a Claude Code plugin above the skill names in its plugin.json ("author": {"name": …} or a string). */
+export function pluginMaker(file: string, root: string): string | undefined {
+  let dir = path.dirname(path.dirname(file));
+  while (dir.startsWith(root) && dir !== root) {
+    for (const plugin of [path.join(dir, ".claude-plugin", "plugin.json"), path.join(dir, "plugin.json")]) {
+      if (!fs.existsSync(plugin)) continue;
+      try {
+        const a = (JSON.parse(fs.readFileSync(plugin, "utf8")) as { author?: unknown }).author;
+        const name = typeof a === "string" ? a : a && typeof a === "object" && typeof (a as { name?: unknown }).name === "string" ? (a as { name: string }).name : "";
+        return name.trim() || undefined;
+      } catch {
+        return undefined;
+      }
+    }
+    dir = path.dirname(dir);
+  }
+  return undefined;
+}
+
 /** The smallest group a shared name prefix makes before it counts as a source. */
 export const PREFIX_MIN = 5;
 
@@ -526,6 +545,9 @@ export function* scanSteps(root = repoRoot(), now = new Date()): Generator<ScanE
       }
       const origin = originOf(file, ctx, author, from);
       if (origin) skill.origin = origin;
+      // A plugin's maker is the author its plugin.json names, not the plugin's own name.
+      const madeBy = !author && origin?.how === "plugin" ? pluginMaker(file, ctx.root) : undefined;
+      if (madeBy) skill.maker = madeBy;
       found.push({ skill, file });
       count++;
       if (skill.problem) problems.push({ path: skill.path, problem: skill.problem });
