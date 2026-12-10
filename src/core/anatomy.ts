@@ -124,11 +124,13 @@ const HEADING_WORDS: [RegExp, SectionKind][] = [
   [/\bwhen (?:not )?to\b|\btriggers?\b/, "when"],
   [/\b(?:checklist|criteria|quality)\b/, "promise"],
   [/\b(?:output|deliverables?|template|format)\b/, "output"],
+  // A warning heading is rules even when it names the process ("Red Flags - STOP and Follow Process").
+  [/\b(?:never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?)\b/, "rule"],
   [/\b(?:workflow|steps|process|procedure)\b/, "step"],
   [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts|never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|edge cases|failure modes)\b/, "rule"],
 ];
 
-function kindOfHeading(title: string): SectionKind {
+export function kindOfHeading(title: string): SectionKind {
   const key = headingKey(title);
   return HEADINGS[key] ?? HEADING_WORDS.find(([words]) => words.test(key))?.[1] ?? "unsorted";
 }
@@ -189,7 +191,7 @@ interface Names {
   missingFiles: string[];
 }
 
-function frontMatterBlock(lines: string[]): { end: number; data: Record<string, unknown>; descLine: number } {
+export function frontMatterBlock(lines: string[]): { end: number; data: Record<string, unknown>; descLine: number } {
   if (lines[0]?.trim() !== "---") return { end: 0, data: {}, descLine: 0 };
   const close = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
   if (close === -1) return { end: 0, data: {}, descLine: 0 };

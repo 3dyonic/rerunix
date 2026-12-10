@@ -20,6 +20,7 @@ import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import type { ScriptPowers } from "../src/core/script-powers";
+import type { Part } from "../src/core/parts";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -216,7 +217,7 @@ function checkCmd(flags: Args["flags"]) {
     }
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
-    if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);
+    head.push(...partLines(r.report.parts ?? []));
     for (const f of r.report.toolFindings ?? []) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
       head.push(`  Tool ${f.name} (${f.where}): ${what}`);
@@ -246,6 +247,23 @@ function checkCmd(flags: Args["flags"]) {
   }
   if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools, skillNames })), null, 2) + "\n");
   if (failed) process.exit(1);
+}
+
+/** The parts map as lines for the check output: where each part is, and which are not found. */
+function partLines(parts: Part[]): string[] {
+  if (!parts.length) return [];
+  const where = (p: Part) =>
+    p.spans
+      .slice(0, 3)
+      .map((s) => `${s.start === s.end ? `line ${s.start}` : `lines ${s.start}-${s.end}`}${p.name === "front matter" || p.name === "description" ? "" : ` ("${s.heading}")`}${s.template ? ", a template to fill" : ""}`)
+      .join("; ") + (p.spans.length > 3 ? `; and ${p.spans.length - 3} more` : "");
+  const found = parts.filter((p) => p.found);
+  const missing = parts.filter((p) => !p.found).map((p) => p.name);
+  return [
+    "  Parts:",
+    ...found.map((p) => `    ${p.name}: ${where(p)}`),
+    ...(missing.length ? [`    not found: ${missing.join(", ")}`] : []),
+  ];
 }
 
 /** What a skill's scripts can do, as lines for the check output: facts with their lines, no verdict. */

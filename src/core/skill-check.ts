@@ -2,6 +2,7 @@
  * Folder shape gate: fixed rules on front matter and named files. Fails stop the check;
  * other findings are reported only.
  */
+import { partsOf, type Part, type PartName } from "./parts";
 import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,7 +10,8 @@ import { frontMatter } from "./scan";
 import { skillFolderFiles } from "./anatomy";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
-const HOUSE_SECTIONS = ["why", "when", "input", "run", "done"] as const;
+/** The house sections, each with the part that holds it. */
+const HOUSE_SECTIONS: [string, PartName][] = [["why", "why"], ["when", "when"], ["input", "inputs"], ["run", "steps"], ["done", "done check"]];
 
 export interface ShapeFail {
   kind: "yaml" | "name" | "missing-file";
@@ -41,6 +43,8 @@ export interface ShapeReport {
   scripts?: ScriptPowers[];
   /** What a load puts in the conversation, in characters, and about how many tokens that is. */
   loadCost?: { chars: number; tokens: number };
+  /** The skill's parts, each found and named, with the lines it spans. */
+  parts?: Part[];
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -211,27 +215,6 @@ export function longSteps(body: string): { line: number; words: number }[] {
   return out;
 }
 
-/**
- * Headings that say why the skill exists or when it fires, as a fixed list. A topic heading
- * such as "Why repositories fail" or "When to use surveys" is about the subject, not the skill.
- */
-const WHY_HEADINGS = /^(why|purpose|why (this|the|use this) skill( exists)?|why (this|it) exists|why use (this|it))$/;
-const WHEN_HEADINGS = /^(when|use when|when to use|when to use (it|this|this skill)|when to (apply|activate)( (it|this skill))?|when this skill (applies|triggers|fires)|triggers)$/;
-
-const sectionIds = (body: string): Set<string> => {
-  const out = new Set<string>();
-  for (const line of body.split("\n")) {
-    const m = line.match(/^#{1,6}\s+(.+)/);
-    if (!m) continue;
-    const h = m[1].trim().toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, " ");
-    if (WHY_HEADINGS.test(h)) out.add("why");
-    if (WHEN_HEADINGS.test(h)) out.add("when");
-    if (h.includes("input") || h.includes("what you need") || h.includes("prerequisite")) out.add("input");
-    if (/^(run|steps|workflow|process|instructions|how to use)$/.test(h) || h.includes("how to")) out.add("run");
-    if (h.includes("done") || h.includes("quality bar") || h.includes("success criteria") || h.includes("acceptance")) out.add("done");
-  }
-  return out;
-};
 
 /**
  * Trigger phrases: what the description quotes as a person's words ("check my survey for bias"). Only the
@@ -405,10 +388,12 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.loadCost = { chars, tokens: estimateTokens(chars) };
   if (bodyChars > keptChars) report.size.firstLostLine = raw.slice(0, start + keptChars).split("\n").length;
   report.mentions = skillMentions(parsed.content, opts.skillNames ?? new Set(), folder, path.dirname(skillMdPath)).map((m) => ({ ...m, line: m.line + shift }));
-  const have = sectionIds(parsed.content);
-  for (const s of HOUSE_SECTIONS) if (!have.has(s)) report.missingSections.push(s);
-  report.saysWhy = have.has("why");
-  report.saysWhen = useWhen ? "description" : have.has("when") ? "section" : "no";
+  // One reader for the parts: the house sections are read from the same map the check prints.
+  report.parts = partsOf(raw);
+  const has = (name: PartName) => report.parts!.some((p) => p.name === name && p.found);
+  for (const [s, part] of HOUSE_SECTIONS) if (!has(part)) report.missingSections.push(s);
+  report.saysWhy = has("why");
+  report.saysWhen = useWhen ? "description" : has("when") ? "section" : "no";
 
   const dir = path.dirname(skillMdPath);
   const files = new Set(skillFolderFiles(dir).map((f) => f.replace(/^\.\//, "")));
