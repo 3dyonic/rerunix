@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { release, scrub } from "../scripts/changelog.mjs";
+import { release, scrub, whatsNew } from "../scripts/changelog.mjs";
 
 const BASE = `# Changelog
 
@@ -55,5 +55,30 @@ describe("changelog on release", () => {
     const out = release(BASE, "0.2.1", () => "- RER-70: Scan (RER-71, RER-72) on 2026-12-10 https://claude.ai/code/x https://www.figma.com/design/y\n");
     expect(out.changelog).not.toMatch(/RER-\d|claude\.ai|figma\.com|2026-12-10/);
     expect(scrub("- RER-114, RER-90: skill-only findings")).toBe("- skill-only findings");
+  });
+});
+
+describe("what's new in the packaged README", () => {
+  const README = "<h1>Rerunix</h1>\n\nIntro.\n\n## Use it\n\nnpx rerunix\n";
+  const section = "### Added\n\n- A check.";
+
+  it("puts the version's section above the first heading, with a link to every version", () => {
+    const out = whatsNew(README, "0.2.5", section);
+    expect(out).toBe(
+      "<h1>Rerunix</h1>\n\nIntro.\n\n## What's new in 0.2.5\n\n### Added\n\n- A check.\n\nEvery version: [CHANGELOG.md](https://github.com/3dyonic/rerunix/blob/main/CHANGELOG.md).\n\n## Use it\n\nnpx rerunix\n",
+    );
+  });
+
+  it("replaces an earlier section, so a second run changes nothing", () => {
+    const once = whatsNew(README, "0.2.5", section);
+    expect(whatsNew(once, "0.2.5", section)).toBe(once);
+    const next = whatsNew(once, "0.2.6", "### Fixed\n\n- A bug.");
+    expect(next).not.toContain("0.2.5");
+    expect(next.match(/## What's new in/g)).toHaveLength(1);
+    expect(next).toContain("## Use it");
+  });
+
+  it("adds the section at the end of a README with no heading", () => {
+    expect(whatsNew("Just text.\n", "1.0.0", "- One.")).toMatch(/^Just text\.\n\n## What's new in 1\.0\.0\n\n- One\.\n/);
   });
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes the CHANGELOG.md section for a release and the notes of its GitHub release.
 //
-//   node scripts/changelog.mjs <version> [--notes <file>] [--check]
+//   node scripts/changelog.mjs <version> [--notes <file>] [--readme] [--check]
 //
 // The release workflow runs it once per new version, before the package is built,
 // so the CHANGELOG.md inside the package already lists that version.
@@ -11,6 +11,9 @@
 //   3. Otherwise git-cliff writes it from the squash-merge titles since the last
 //      release tag (cliff.toml says how).
 // --notes writes the section body, plus a link to the full diff, for the GitHub release.
+// --readme puts the section in README.md as "What's new in <version>", above its first "##" heading.
+//   The release runs it before the build, so the npm and GitHub Packages pages, which show only the
+//   README, show what changed in that version. The README in the repository is not changed.
 // --check prints what would change and writes nothing.
 
 import { execFileSync } from "node:child_process";
@@ -110,6 +113,17 @@ export function release(text, version, generate) {
   };
 }
 
+/**
+ * The README with a "What's new in <version>" section above its first "##" heading. A section from an
+ * earlier run is replaced, so running it twice gives the same file.
+ */
+export function whatsNew(readme, version, content) {
+  const without = readme.replace(/^## What's new in [^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "");
+  const block = `## What's new in ${version}\n\n${content.trim()}\n\nEvery version: [CHANGELOG.md](${REPO_URL}/blob/main/CHANGELOG.md).\n\n`;
+  const at = without.search(/^## /m);
+  return at === -1 ? `${without.trimEnd()}\n\n${block.trimEnd()}\n` : without.slice(0, at) + block + without.slice(at);
+}
+
 function gitCliff(version) {
   return execFileSync(
     "npx",
@@ -127,6 +141,7 @@ function main(argv) {
   const notesAt = argv.indexOf("--notes");
   const notesFile = notesAt === -1 ? undefined : argv[notesAt + 1];
   const check = argv.includes("--check");
+  const readme = argv.includes("--readme");
   const before = readFileSync("CHANGELOG.md", "utf8");
   const { changelog, notes, source } = release(before, version, () => gitCliff(version));
   const said = {
@@ -138,6 +153,11 @@ function main(argv) {
   if (check) return;
   if (changelog !== before) writeFileSync("CHANGELOG.md", changelog);
   if (notesFile) writeFileSync(notesFile, notes);
+  if (readme) {
+    const section = parse(changelog).sections.find((s) => s.name === version);
+    writeFileSync("README.md", whatsNew(readFileSync("README.md", "utf8"), version, section.content));
+    console.log(`README.md now opens with what's new in ${version}.`);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
