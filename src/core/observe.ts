@@ -15,7 +15,7 @@ import path from "node:path";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
 import { saveEvidence, type NewEvidence } from "./evidence";
 import { repoRoot } from "./paths";
-import { readSessions, type SessionEvent, type SessionRead } from "./sessions";
+import { copyOf, readSessions, type Copy, type SessionEvent, type SessionRead } from "./sessions";
 
 export type LineState = "followed" | "broken" | "skipped" | "did-not-come-up";
 
@@ -68,6 +68,8 @@ export interface ObserveResult {
   /** Of those, the ones the findings count. This is the sample size. */
   judged: number;
   notJudged: NotJudged[];
+  /** Sessions left out because several scanned skills share the name and the copy they loaded is unknown. */
+  copyUnknown?: number;
   lines: ObservedLine[];
   /** Instruction lines no check kind fits. */
   onlySaysIt: { lineId: string; n: number; text: string }[];
@@ -227,25 +229,41 @@ export interface ObserveOptions {
   changedAt?: Date;
   /** Save the proving lines to the evidence store. Default true. */
   save?: boolean;
-  /** How many scanned skills share this skill's name. More than one: nothing is counted. */
-  copies?: number;
+  /**
+   * The scanned skills that share this skill's name. A session counts only when the copy it loaded is this one.
+   * A bare number of 2 or more, with no files to tell the copies apart, counts nothing.
+   */
+  copies?: number | Copy[];
 }
 
+type Load = Extract<SessionEvent, { type: "skill-loaded" }>;
 const loadsOf = (s: SessionRead, skill: ObservedSkill) =>
-  s.events.filter((e) => e.type === "skill-loaded" && (e.name === skill.name || e.name.slice(e.name.lastIndexOf(":") + 1) === skill.name));
+  s.events.filter((e): e is Load => e.type === "skill-loaded" && (e.name === skill.name || e.name.slice(e.name.lastIndexOf(":") + 1) === skill.name));
 
 export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): ObserveResult {
   const root = opts.root ?? repoRoot();
   const anatomy: AnatomyRecord = anatomyOfFile(skill.id, skill.file);
   const sessions = opts.sessions ?? readSessions({ root, dir: opts.sessionsDir });
   const changedAt = opts.changedAt ?? skillChangedAt(skill.file);
-  const loaded = sessions.filter((s) => loadsOf(s, skill).length);
+  const copies = Array.isArray(opts.copies) && opts.copies.length > 1 ? opts.copies : null;
+  // With several copies of one name, a session of another copy is not a session of this skill.
+  const mine = (s: SessionRead) => (copies ? copyOf(loadsOf(s, skill)[0], copies) : null);
+  const isOther = (s: SessionRead) => {
+    const c = mine(s);
+    return !!c && typeof c !== "string" && path.resolve(c.file) !== path.resolve(skill.file);
+  };
+  const loaded = sessions.filter((s) => loadsOf(s, skill).length && !isOther(s));
+  let copyUnknown = 0;
   const notJudged: NotJudged[] = [];
   const windows: { session: SessionRead; events: SessionEvent[] }[] = [];
 
   for (const s of loaded) {
     const load = loadsOf(s, skill)[0];
     const date = s.startedAt.slice(0, 10);
+    if (mine(s) === "which-copy-unknown") {
+      copyUnknown += 1;
+      continue;
+    }
     if (s.startedAt && new Date(s.startedAt) < changedAt) {
       notJudged.push({ sessionId: s.id, date, reason: "skill changed since" });
       continue;
@@ -259,7 +277,8 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
     windows.push({ session: s, events });
   }
 
-  const judgedSessions = (opts.copies ?? 1) > 1 ? [] : windows;
+  if (typeof opts.copies === "number" && opts.copies > 1) copyUnknown = loaded.length;
+  const judgedSessions = typeof opts.copies === "number" && opts.copies > 1 ? [] : windows;
   const lines: ObservedLine[] = [];
   const onlySaysIt: ObserveResult["onlySaysIt"] = [];
   const evidence: { input: NewEvidence; at: LineInSession }[] = [];
@@ -351,6 +370,7 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
     skillHash: anatomy.skillHash,
     loadedIn: loaded.length,
     judged: judgedSessions.length,
+    ...(copyUnknown ? { copyUnknown } : {}),
     notJudged,
     lines,
     onlySaysIt,
@@ -369,14 +389,16 @@ export interface LoadedOverview {
 }
 
 /** Every skill loaded in this repo's sessions, most loaded first. */
-export function loadedOverview(sessions: SessionRead[], scannedNames: string[]): LoadedOverview[] {
+export function loadedOverview(sessions: SessionRead[], scanned: (string | Copy)[]): LoadedOverview[] {
   const by = new Map<string, LoadedOverview & { seen: Set<string> }>();
   for (const s of sessions) {
     for (const e of s.events) {
       if (e.type !== "skill-loaded") continue;
-      const bare = e.name.slice(e.name.lastIndexOf(":") + 1);
-      const hits = scannedNames.filter((n) => n === e.name || n === bare).length;
-      const cur = by.get(e.name) ?? { name: e.name, sessions: 0, loads: 0, byClaude: 0, byPerson: 0, match: hits === 1 ? "known" : hits === 0 ? "not-scanned" : "which-copy-unknown", seen: new Set<string>() };
+      const c = copyOf(e, scanned);
+      const match = typeof c === "string" ? c : "known";
+      const cur = by.get(e.name) ?? { name: e.name, sessions: 0, loads: 0, byClaude: 0, byPerson: 0, match, seen: new Set<string>() };
+      // One load whose copy is unknown marks the whole row.
+      if (match === "which-copy-unknown") cur.match = match;
       cur.loads += 1;
       if (e.by === "claude") cur.byClaude += 1;
       else cur.byPerson += 1;
