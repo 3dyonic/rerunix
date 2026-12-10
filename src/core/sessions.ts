@@ -52,6 +52,8 @@ export interface SessionRead {
   notRead: number;
   notReadTypes: string[];
   prompts: number;
+  /** Replies Claude itself gave. None means the session did not run, such as a failed sign-in. */
+  replies: number;
   compactions: number;
 }
 
@@ -132,6 +134,8 @@ interface FileRead {
   versions: Set<string>;
   listed: Set<string>;
   prompts: number;
+  /** Replies Claude itself gave. None means the session did not run, such as a failed sign-in. */
+  replies: number;
   compactions: number;
 }
 
@@ -139,7 +143,7 @@ interface FileRead {
 export function readLogText(text: string, agent?: string): FileRead {
   const r: FileRead = {
     events: [], lines: 0, notRead: 0, notReadTypes: new Set(), sessionId: "", cwd: "", first: "", last: "",
-    models: new Set(), versions: new Set(), listed: new Set(), prompts: 0, compactions: 0,
+    models: new Set(), versions: new Set(), listed: new Set(), prompts: 0, replies: 0, compactions: 0,
   };
   let compacted = false;
   /** tool_use id → the event it made, so the result line can mark a failure. */
@@ -205,6 +209,8 @@ export function readLogText(text: string, agent?: string): FileRead {
     if (row.type === "assistant") {
       const model = str(message.model);
       if (model && model !== "<synthetic>") r.models.add(model);
+      // An error line Claude Code writes in Claude's name, such as a failed sign-in, is not a reply.
+      if (model !== "<synthetic>" && row.isApiErrorMessage !== true) r.replies += 1;
       if (!Array.isArray(content)) return;
       for (const b of content) {
         if (!isObj(b) || b.type !== "tool_use") continue;
@@ -271,6 +277,8 @@ export interface ReadOptions {
   root: string;
   /** Where the logs are. Default: Claude Code's own folder. */
   dir?: string;
+  /** Also give the sessions that did not run: Claude gave no reply in them. Default: they are left out. */
+  all?: boolean;
 }
 
 /** Every session of this repo, oldest first. Subagent files are folded into their session. */
@@ -290,6 +298,7 @@ export function readSessions(opts: ReadOptions): SessionRead[] {
     }
     const main = readLogText(text);
     if (!inside(main.cwd, opts.root)) continue;
+    if (!opts.all && main.replies === 0) continue;
     const id = main.sessionId || path.basename(file, ".jsonl");
     // Claude Code keeps a session's subagent logs in <session file name>/subagents/.
     const own = path.join(path.dirname(file), path.basename(file, ".jsonl")) + path.sep;
@@ -326,6 +335,7 @@ export function readSessions(opts: ReadOptions): SessionRead[] {
       notRead,
       notReadTypes: [...notReadTypes].sort(),
       prompts: main.prompts,
+      replies: main.replies,
       compactions: main.compactions,
     });
   }

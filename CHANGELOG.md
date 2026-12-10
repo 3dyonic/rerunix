@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A session in which Claude gave no reply, such as one that stopped at a failed sign-in, is no longer listed, counted as a load or judged. `rerunix sessions` says how many were left out.
+- The note for same-named skills gives their real number instead of always saying two.
+
 ## [0.2.1]
 
 ### Added

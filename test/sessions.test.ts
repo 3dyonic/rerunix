@@ -165,3 +165,25 @@ describe("which skill a load used", () => {
     fs.rmSync(base, { recursive: true, force: true });
   });
 });
+
+describe("sessions that did not run", () => {
+  const row = (o: object) => JSON.stringify({ sessionId: "s-fail", cwd: "/work/app", timestamp: "2026-12-01T10:00:00Z", ...o });
+  const prompt = row({ type: "user", message: { role: "user", content: "<command-name>/build-brief</command-name>" } });
+  const failed = row({ type: "assistant", isApiErrorMessage: true, message: { role: "assistant", model: "<synthetic>", content: [{ type: "text", text: "Please run /login" }] } });
+  const reply = row({ type: "assistant", message: { role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "text", text: "Done." }] } });
+
+  it("counts Claude's own replies, not an error line written in its name", () => {
+    expect(readLogText([prompt, failed].join("\n")).replies).toBe(0);
+    expect(readLogText([prompt, failed, reply].join("\n")).replies).toBe(1);
+  });
+
+  it("a session with no reply is left out, unless all are asked for", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-fail-"));
+    fs.mkdirSync(path.join(dir, "p"));
+    fs.writeFileSync(path.join(dir, "p", "s-fail.jsonl"), [prompt, failed].join("\n"));
+    fs.writeFileSync(path.join(dir, "p", "s-ok.jsonl"), [prompt, reply].join("\n").replaceAll("s-fail", "s-ok"));
+    expect(readSessions({ root: "/work/app", dir }).map((s) => s.id)).toEqual(["s-ok"]);
+    expect(readSessions({ root: "/work/app", dir, all: true }).map((s) => [s.id, s.replies])).toEqual([["s-fail", 0], ["s-ok", 1]]);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
