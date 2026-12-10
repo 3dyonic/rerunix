@@ -119,6 +119,12 @@ export interface AfterLoad {
 const bare = (n: string) => n.slice(n.lastIndexOf(":") + 1);
 const isMine = (name: string, skill: string) => name === skill || bare(name) === skill;
 const norm = (s: string) => s.toLowerCase().replace(/[*_`#|]/g, " ").replace(/\s+/g, " ").trim();
+/**
+ * The lines of a reply that can hold a template's marks: headings, table rows, and lines that open with a field
+ * ("Owner:", "**Date**"). A reply that only talks about the work names the same words in passing, and is not the output.
+ */
+const STRUCTURE = /^\s*(?:#{1,6}\s|\||(?:[-*+]\s+)?\*\*[^*]+\*\*|(?:[-*+]\s+)?[^\s:][^:\n]{0,40}:(?:\s|$))/;
+const structured = (text: string) => text.split("\n").filter((l) => STRUCTURE.test(l)).join("\n");
 
 /** Claude says a command ran, or that it passed. The command is in backticks. */
 const CLAIM = /\b(?:ran|re-ran|reran|executed|run(?:ning)?)\b[^.\n`]{0,60}`([^`\n]{2,160})`|`([^`\n]{2,160})`[^.\n`]{0,40}\b(?:passe[sd]|succeeded|is green|exits? 0|returned 0|reports? no (?:errors|problems|issues))\b/gi;
@@ -136,6 +142,9 @@ export function dropBlanks(text: string): string {
 }
 /** A path the skill tells Claude to write its result to. */
 const WRITE_TO = /\b(?:save|saved|write|written|writes|put|create|store|output)\b[^.\n]{0,40}?\b(?:to|in|into|at|as)\b[^.\n`]{0,20}`([^`\s]*[/.][^`\s]*)`/gi;
+
+/** Words that say a command did not run, or that its result is not known: such a sentence claims nothing. */
+const NOT_RAN = /\b(?:skip(?:ped|ping)?|didn['’]t|did not|not run|never ran|couldn['’]t|could not|can['’]t|cannot|unable|unverified|won['’]t|will not|without running|instead of running)\b/i;
 
 const sentenceAround = (text: string, at: number) => {
   const start = Math.max(text.lastIndexOf("\n", at), text.lastIndexOf(". ", at)) + 1;
@@ -195,7 +204,7 @@ export function outputIn(templates: TemplateMarks[], events: SessionEvent[], cwd
   const share = (c: OutputCheck) => c.kept.length / (c.kept.length + c.missing.length);
   for (const t of templates) {
     for (const o of texts) {
-      const body = norm(o.text);
+      const body = norm(o.where === "Claude's reply" ? structured(o.text) : o.text);
       const kept = t.marks.filter((m) => body.includes(norm(m)));
       if (kept.length * 2 < t.marks.length) continue;
       const check: OutputCheck = { sessionId, where: o.where, logLine: o.line, kept, missing: t.marks.filter((m) => !kept.includes(m)), blanksLeft: t.blanks.filter((b) => o.text.includes(b)) };
@@ -219,9 +228,12 @@ export function claimsIn(named: string[], events: SessionEvent[], sessionId: str
       const said = (m[1] ?? m[2]).trim();
       const cmd = named.find((n) => ran(n, said) || said.includes(n));
       if (!cmd) continue;
+      const sentence = sentenceAround(e.text, m.index ?? 0);
       const runs = events.filter((x): x is Extract<SessionEvent, { type: "command" }> => x.type === "command" && x.line < e.line && ran(cmd, x.command));
       const state: Claim["state"] = !runs.length ? "not in the log" : runs[runs.length - 1].failed ? "ran and failed" : "backed";
-      claims.push({ sessionId, logLine: e.line, command: said, sentence: sentenceAround(e.text, m.index ?? 0), state });
+      // "I skipped `x`, so I can't say it passes" claims nothing. A backed claim is kept whatever its words.
+      if (state !== "backed" && NOT_RAN.test(sentence)) continue;
+      claims.push({ sessionId, logLine: e.line, command: said, sentence, state });
     }
   }
   return claims;

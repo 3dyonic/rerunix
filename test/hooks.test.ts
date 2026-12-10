@@ -87,9 +87,15 @@ describe("the hooks", () => {
     expect(stopOutput([doneUnbacked], {})).toMatchObject({ hookSpecificOutput: { hookEventName: "Stop" } });
     expect(stopOutput([doneUnbacked], { strict: true })).toMatchObject({ decision: "block" });
     expect((stopOutput([doneUnbacked], { strict: true }) as { reason: string }).reason).toContain("npm run check:brief` never ran");
-    expect(stopOutput([doneUnbacked], { strict: true, stopHookActive: true })).not.toHaveProperty("decision");
+    // Whatever a Stop hook says makes Claude go on: while Claude is already going on because of one, it says nothing.
+    expect(stopOutput([doneUnbacked], { strict: true, stopHookActive: true })).toBeNull();
+    expect(stopOutput([doneUnbacked], { stopHookActive: true })).toBeNull();
+    // A "done" whose check ran and passed later in the turn is no longer held against Claude.
+    expect(stopOutput([{ ...doneUnbacked, doneSaid: [{ ...doneUnbacked.doneSaid[0], fixedLater: true }] }], { strict: true })).toBeNull();
     // A failed step alone never blocks, even in strict mode.
-    expect(stopOutput([verdict({ totals: { passed: 0, failed: 1, notRun: 0 } })], { strict: true })).not.toHaveProperty("decision");
+    const skipped = verdict({ lines: [{ lineId: "l1", n: 11, text: "Run the check", check: "step-happened", target: "npm run check:brief", state: "skipped" }], totals: { passed: 0, failed: 1, notRun: 0 } });
+    expect(stopOutput([skipped], { strict: true })).toMatchObject({ hookSpecificOutput: { hookEventName: "Stop" } });
+    expect(stopOutput([skipped], { strict: true })).not.toHaveProperty("decision");
   });
 
   it("never throws: bad input, an unknown hook or a missing log means no output", () => {

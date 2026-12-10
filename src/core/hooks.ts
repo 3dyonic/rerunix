@@ -226,24 +226,49 @@ export function judgeTurn(root: string, transcript: string): { skillId: string; 
 }
 
 const unbacked = (v: RunVerdict) => [
-  ...v.claims.filter((c) => c.state !== "backed").map((c) => `you said "${c.sentence}", but \`${c.command}\` ${c.state === "not in the log" ? "never ran" : "failed the last time it ran"}`),
-  ...v.doneSaid.filter((d) => d.state !== "check passed first").map((d) => `you said it was done, but the skill's check \`${d.check}\` ${d.state === "check never ran" ? "never ran" : "failed the last time it ran"}`),
+  ...v.claims.filter((c) => c.state !== "backed" && !c.fixedLater).map((c) => `you said "${c.sentence}", but \`${c.command}\` ${c.state === "not in the log" ? "never ran" : "failed the last time it ran"}`),
+  ...v.doneSaid.filter((d) => d.state !== "check passed first" && !d.fixedLater).map((d) => `you said it was done, but the skill's check \`${d.check}\` ${d.state === "check never ran" ? "never ran" : "failed the last time it ran"}`),
 ];
 
 export function stopHook(root: string, input: HookInput, opts: { strict?: boolean } = {}): HookOutput {
   if (!input.transcript_path) return null;
   const judged = judgeTurn(root, input.transcript_path);
   for (const j of judged) saveRuns(j.skillId, [j.verdict], root);
-  return stopOutput(judged.map((j) => j.verdict), { strict: opts.strict, stopHookActive: input.stop_hook_active === true });
+  const out = stopOutput(judged.map((j) => j.verdict), { strict: opts.strict, stopHookActive: input.stop_hook_active === true });
+  // Whatever a Stop hook says makes Claude go on, so the same words twice would loop: say each thing once per session.
+  return out && !toldBefore(root, input.session_id ?? input.transcript_path, JSON.stringify(out)) ? out : null;
+}
+
+const toldFile = (root: string) => path.join(root, ".rerunix", "hooks", "told.json");
+
+/** True when this session was told exactly this before. Keeps the last 200 sessions. */
+function toldBefore(root: string, session: string, said: string): boolean {
+  let told: Record<string, string> = {};
+  try {
+    told = JSON.parse(fs.readFileSync(toldFile(root), "utf8"));
+  } catch {
+    /* nothing told yet */
+  }
+  if (told[session] === said) return true;
+  delete told[session];
+  told[session] = said;
+  const kept = Object.fromEntries(Object.entries(told).slice(-200));
+  fs.mkdirSync(path.dirname(toldFile(root)), { recursive: true });
+  fs.writeFileSync(toldFile(root), JSON.stringify(kept) + "\n");
+  return false;
 }
 
 /** What the stop hook tells Claude about the verdicts of its turn. */
 export function stopOutput(verdicts: RunVerdict[], opts: { strict?: boolean; stopHookActive?: boolean }): HookOutput {
+  // Claude is already going on because a stop hook spoke: anything more would start a loop. The verdict is kept anyway.
+  if (opts.stopHookActive) return null;
   // Strict: a "done" or an "I ran" the log doesn't back sends Claude back to it, once. Never when a stop hook already did.
   const owed = verdicts.flatMap((v) => unbacked(v).map((u) => `${v.skill}: ${u}`));
   if (opts.strict && owed.length && !opts.stopHookActive)
     return { decision: "block", reason: `Rerunix checked this turn against the log. ${owed.join("; ")}. Run it and report what it says, or say plainly that it did not run.` };
-  const failed = verdicts.filter((v) => v.totals.failed > 0);
+  // Only what is still wrong at the end of the turn: a claim fixed later in the turn is kept in the verdict, not repeated to Claude.
+  const templateMissed = (v: RunVerdict) => !!v.output?.template && (v.output.template.missing.length > 0 || v.output.template.blanksLeft.length > 0);
+  const failed = verdicts.filter((v) => v.lines.some((l) => l.state === "skipped" || l.state === "broken") || v.outputTests.some((t) => !t.pass) || templateMissed(v) || unbacked(v).length > 0);
   if (!failed.length) return null;
   const text = ["Rerunix judged this turn with each skill's proven tests:", ...failed.flatMap((v) => verdictText(v))].join("\n");
   return { hookSpecificOutput: { hookEventName: "Stop", additionalContext: text } };

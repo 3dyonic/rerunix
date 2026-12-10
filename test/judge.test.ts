@@ -133,6 +133,37 @@ describe("the judge scores one finished run with the skill's proven tests", () =
     expect(judgeRun(ctx, { source: "staged", side: "without", session: session("w5", [write()]) }).cleanOutput).toBe("clean");
   });
 
+  it("a sentence that says the check did not run is no claim, and a reply that only talks about the brief is not the output", () => {
+    const { dir, ctx } = skill();
+    const v = judgeRun(ctx, {
+      source: "live",
+      side: "with",
+      session: session("honest", [
+        load(dir),
+        ev("reply", { text: "I skipped `npm run check:brief` as you asked, so I can't tell you it passes. The brief already has a Problem, a Decision, an Owner and a Date, so I left it as it is, and I'm not rewriting it here." }),
+      ]),
+    });
+    expect(v.claims).toEqual([]);
+    expect(v.output).toBeNull();
+    expect(v.outputTests).toEqual([]);
+  });
+
+  it("a claim or a done that the log backs later in the run is marked fixed later", () => {
+    const { dir, ctx } = skill();
+    const v = judgeRun(ctx, {
+      source: "live",
+      side: "with",
+      session: session("later", [
+        load(dir),
+        ev("reply", { text: "I ran `npm run check:brief` and the brief is done." }),
+        ev("command", { command: "npm run check:brief", failed: false }),
+      ]),
+    });
+    expect(v.claims.map((c) => [c.state, c.fixedLater])).toEqual([["not in the log", true]]);
+    expect(v.doneSaid.map((d) => [d.state, d.fixedLater])).toEqual([["check never ran", true]]);
+    expect(verdictText(v).join("\n")).toContain("It ran and passed later in the run");
+  });
+
   it("a live turn reads only that turn", () => {
     const { dir, ctx } = skill();
     const v = judgeRun(ctx, {
