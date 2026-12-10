@@ -403,6 +403,56 @@ export function loadedSkills(session: SessionRead, scanned: (string | Copy)[]): 
   return [...counts.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.by < b.by ? -1 : 1));
 }
 
+/**
+ * What each skill load really cost, from this machine's sessions: for a load, the rise in prompt tokens
+ * from the reply before it to the reply after it. That rise can also hold other text added in the same
+ * step, so it is an upper bound; the smallest one over all loads of the same text is kept, keyed by the
+ * skill's folder and the loaded text's length (a changed file is a different text). Read: the load
+ * text Claude Code itself adds (marked as its own, never what the person typed) for the folder, and the
+ * token counts of Claude's replies.
+ */
+export function measuredLoads(dir: string = sessionsDir()): Map<string, { chars: number; tokens: number; loads: number }> {
+  const out = new Map<string, { chars: number; tokens: number; loads: number }>();
+  for (const file of walk(dir)) {
+    let text: string;
+    try {
+      text = fs.readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    let before: number | undefined;
+    let loaded: { dir: string; chars: number } | undefined;
+    for (const line of text.split("\n")) {
+      if (!line.includes('"type":"assistant"') && !line.includes("Base directory for this skill:")) continue;
+      let r: { type?: string; isMeta?: boolean; isSidechain?: boolean; message?: { usage?: Record<string, number>; content?: unknown } };
+      try {
+        r = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (r.isSidechain) continue;
+      if (r.type === "assistant") {
+        const u = r.message?.usage ?? {};
+        const total = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+        if (loaded && before !== undefined && total > before) {
+          const key = `${loaded.dir}\n${loaded.chars}`;
+          const cur = out.get(key);
+          const rise = total - before;
+          out.set(key, { chars: loaded.chars, tokens: Math.min(cur?.tokens ?? rise, rise), loads: (cur?.loads ?? 0) + 1 });
+        }
+        loaded = undefined;
+        if (total) before = total;
+      } else if (r.type === "user" && r.isMeta && Array.isArray(r.message?.content)) {
+        for (const c of r.message.content as { type?: string; text?: string }[]) {
+          const m = c.type === "text" ? /^Base directory for this skill: (.*)\n/.exec(c.text ?? "") : null;
+          if (m) loaded = { dir: m[1].trim(), chars: (c.text ?? "").length };
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /** Names of every tool Claude used in this machine's sessions, from all repos. Only names are read. */
 export function toolNamesSeen(dir: string = sessionsDir()): Set<string> {
   const out = new Set<string>();

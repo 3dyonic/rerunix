@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { bodyStart, CUT_MARKER, keptBodyChars, putBackHeader, skillFindings, skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
+import { bodyStart, CUT_MARKER, estimateTokens, keptBodyChars, loadedChars, putBackHeader, skillFindings, skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
 
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
 
@@ -53,6 +53,13 @@ describe("skill-only findings", () => {
     expect(f.pastKeptPart.at(-1)).toMatchObject({ text: "The last promise" });
     expect(f.pastKeptPart.length).toBeLessThan(f.instructionLines);
     expect(skillFindingsText(f)).toContain("Past the part Claude Code keeps after a compaction");
+  });
+
+  it("counts a load as the header naming the folder and the body, with its trailing newline", () => {
+    const dir = "/home/me/.claude/skills/brief";
+    const md = "---\nname: brief\ndescription: x\n---\n\n# Brief\nWrite it.\n";
+    expect(loadedChars(md, dir)).toBe(putBackHeader(dir).length + "# Brief\nWrite it.\n".length);
+    expect(estimateTokens(250)).toBe(100);
   });
 
   it("keeps 20,000 characters in all: the header naming the folder, the body, and the cut marker", () => {

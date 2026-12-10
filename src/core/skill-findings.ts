@@ -31,8 +31,18 @@ export function bodyStart(markdown: string): number {
   return at;
 }
 
-/** The same rough measure the scan uses: four characters to a token. */
-const CHARS_PER_TOKEN = 4;
+/**
+ * Characters to a token in what Claude Code loads, for an estimate when no load was measured. Measured on
+ * real loads of large skills: 2.5 to 2.8 characters per token (markdown with code). The lower end is used,
+ * so the estimate leans high rather than low.
+ */
+export const CHARS_PER_TOKEN = 2.5;
+/**
+ * What Claude Code puts in the conversation when it loads a skill: the header naming its folder, then the body
+ * with leading blank lines dropped. Unlike a compaction put-back, a load keeps the file's trailing newline.
+ */
+export const loadedChars = (markdown: string, dir: string) => putBackHeader(dir).length + Math.max(0, markdown.length - bodyStart(markdown));
+export const estimateTokens = (chars: number) => Math.round(chars / CHARS_PER_TOKEN);
 
 /** The line without its quoted examples: a claim word inside quotes is an example, not a claim. */
 const unquoted = (text: string) => text.replace(/"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g, " ");
@@ -53,7 +63,7 @@ export interface SkillFindings {
   missingFiles: (LineRef & { files: string[] })[];
   /** How many instruction lines are held by words only. */
   wordsOnly: number;
-  /** Rough size of the file in tokens. */
+  /** About how many tokens a load of the skill costs: an estimate from its characters. */
   tokens: number;
   /** Characters in the body, and how many of them Claude Code keeps after a compaction. */
   bodyChars: number;
@@ -88,7 +98,7 @@ export function skillFindings(skillId: string, markdown: string, files: string[]
       .map((l) => ({ ...ref(l), word: unquoted(l.text).match(CLAIM)![0].toLowerCase() })),
     missingFiles: judged.filter((l) => l.missingFiles.length).map((l) => ({ ...ref(l), files: l.missingFiles })),
     wordsOnly: a.heldBy.words,
-    tokens: Math.round(markdown.length / CHARS_PER_TOKEN),
+    tokens: estimateTokens(loadedChars(markdown, dir)),
     bodyChars: Math.max(0, bodyChars),
     keptChars,
     pastKeptPart: judged.filter((l) => (starts[l.n - 1] ?? 0) >= limit).map(ref),

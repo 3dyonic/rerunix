@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
 import { skillFolderFiles } from "./anatomy";
-import { bodyStart, keptBodyChars } from "./skill-findings";
+import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 const HOUSE_SECTIONS = ["why", "when", "input", "run", "done"] as const;
 
@@ -36,6 +36,8 @@ export interface ShapeReport {
   unfoundFiles?: { path: string; line: number }[];
   /** The body's size against what Claude Code keeps after a compaction, and the first file line it would lose. */
   size?: { bodyChars: number; keptChars: number; firstLostLine?: number };
+  /** What a load puts in the conversation, in characters, and about how many tokens that is. */
+  loadCost?: { chars: number; tokens: number };
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -396,6 +398,8 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   const keptChars = keptBodyChars(path.dirname(path.resolve(skillMdPath)));
   const bodyChars = Math.max(0, raw.trimEnd().length - start);
   report.size = { bodyChars, keptChars };
+  const chars = loadedChars(raw, path.dirname(path.resolve(skillMdPath)));
+  report.loadCost = { chars, tokens: estimateTokens(chars) };
   if (bodyChars > keptChars) report.size.firstLostLine = raw.slice(0, start + keptChars).split("\n").length;
   report.mentions = skillMentions(parsed.content, opts.skillNames ?? new Set(), folder, path.dirname(skillMdPath)).map((m) => ({ ...m, line: m.line + shift }));
   const have = sectionIds(parsed.content);

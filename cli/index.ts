@@ -13,7 +13,7 @@ import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
 import { forgetEvidence } from "../src/core/evidence";
 import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
 import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
-import { countOf, loadedSkills, readSessions, sessionsDir, toolNamesSeen } from "../src/core/sessions";
+import { countOf, loadedSkills, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
@@ -172,6 +172,7 @@ function checkCmd(flags: Args["flags"]) {
   if (want && !skills.length) fail(`no skill named "${want}" here.`);
   let failed = 0;
   const seenTools = toolNamesSeen();
+  const measured = measuredLoads();
   const skillNames = new Set(result.skills.map((s) => s.name));
   const shared = sharedClaims(result.skills, result.jobs);
   for (const skill of skills) {
@@ -225,6 +226,10 @@ function checkCmd(flags: Args["flags"]) {
     const here = (r.report.mentions ?? []).filter((m) => m.here);
     if (here.length) head.push(`  Mentions ${here.length} other ${here.length === 1 ? "skill" : "skills"} (${here.filter((m) => m.linked).length} linked): ${here.map((m) => m.name).join(", ")}`);
     for (const u of r.report.unfoundFiles ?? []) head.push(`  Line ${u.line}: names ${u.path}, which is not in the skill's folder (it may live in your project)`);
+    const cost = r.report.loadCost;
+    const real = cost && measured.get(`${path.dirname(absolute(skill.path))}\n${cost.chars}`);
+    if (real) head.push(`  Load cost: at most ${real.tokens.toLocaleString("en-US")} tokens, measured over ${real.loads} ${real.loads === 1 ? "load" : "loads"} in your sessions`);
+    else if (cost) head.push(`  Load cost: about ${cost.tokens.toLocaleString("en-US")} tokens, estimated from ${cost.chars.toLocaleString("en-US")} characters; never loaded in your sessions`);
     const size = r.report.size;
     if (size) head.push(size.firstLostLine
       ? `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters. After a compaction Claude Code keeps the first ${size.keptChars.toLocaleString("en-US")}, so from line ${size.firstLostLine} on can be lost`

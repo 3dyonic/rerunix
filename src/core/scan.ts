@@ -3,6 +3,7 @@
  * reads their front matter and lists the jobs each skill says it does. Reads only; the one file it
  * writes is .rerunix/scan.json. No network, no model.
  */
+import { estimateTokens, loadedChars } from "./skill-findings";
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -229,7 +230,7 @@ export function readSkill(
     path: pretty(file),
     description: "",
     purpose: "",
-    tokens: Math.round(raw.length / 4),
+    tokens: estimateTokens(loadedChars(raw, path.dirname(path.resolve(file)))),
     uses: 0,
     state: "not-run",
     version: "",
