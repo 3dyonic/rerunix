@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { casesFor, evalCommand, filesUnder, gradersFor, importResult, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
 import type { RunVerdict } from "../src/core/judge";
 import { makeTests } from "../src/core/line-tests";
-import { sideBySide, sideBySideText } from "../src/core/runs";
+import { lineAcross, sideBySide, sideBySideText } from "../src/core/runs";
 
 const SKILL = `---
 name: brief-writer
@@ -172,6 +172,23 @@ describe("staged with the skill against without it", () => {
     expect(text).toContain("No line held more often without the skill than with it");
     expect(text).toContain("No line held in every fair run without the skill");
     expect(sideBySideText(sideBySide([v("with", [["a", "followed"]])])).join("\n")).not.toContain("No line held");
+  });
+
+  it("one line across the judged runs, by source: held, came up, or never checked", () => {
+    const runs = [
+      v("with", [["a", "followed"], ["b", "followed"]], { case: "c1" }),
+      v("with", [["a", "followed"]], { case: "c1" }),
+      v("without", [["a", "skipped"]], { case: "c1" }),
+      v("with", [["a", "skipped"]], { source: "live" }),
+    ];
+    const a = lineAcross(runs, "a");
+    expect(a.checked).toBe(true);
+    expect(a.sources.map((s) => [s.bucket, s.held, s.cameUp])).toEqual([["staged-with", 2, 2], ["staged-without", 0, 1], ["live", 0, 1]]);
+    // Line b ran only once: the other sources count it as not come up, never as failed.
+    expect(lineAcross(runs, "b").sources.map((s) => [s.bucket, s.held, s.cameUp])).toEqual([["staged-with", 1, 1], ["staged-without", 0, 0], ["live", 0, 0]]);
+    // A line no proven test holds was never checked; no runs at all gives no sources.
+    expect(lineAcross(runs, "z").checked).toBe(false);
+    expect(lineAcross([], "a")).toEqual({ checked: false, sources: [] });
   });
 
   it("says what it could not check instead of guessing", () => {

@@ -101,6 +101,29 @@ export function summarize(verdicts: RunVerdict[]): BucketSummary[] {
   return out;
 }
 
+/** How to get a judged run. A run spends tokens on the person's own plan, so it starts only when they confirm it. */
+export const HOW_TO_JUDGE = (skill: string) =>
+  `Press Run to try a task here with the skill and without it: you see what it will cost before anything starts. You can also score a run you made yourself with npx rerunix judge ${skill} --log <session file>, or judge real work as it happens with npx rerunix hooks install.`;
+
+export interface LineAcross {
+  /** Whether any judged run checked this line: only a line with a proven test is ever checked. */
+  checked: boolean;
+  /** Per source: in how many fair runs the line came up, and in how many of those it held. */
+  sources: { bucket: Bucket; label: string; fair: number; held: number; cameUp: number }[];
+}
+
+/** One line of the skill across its judged runs, by source. Sources are never added together. */
+export function lineAcross(verdicts: RunVerdict[], lineId: string): LineAcross {
+  const checked = verdicts.some((v) => v.lines.some((l) => l.lineId === lineId) || v.outputTests.some((t) => t.lineId === lineId));
+  return {
+    checked,
+    sources: summarize(verdicts).map((b) => {
+      const l = b.lines.find((x) => x.lineId === lineId);
+      return { bucket: b.bucket, label: BUCKET_LABEL[b.bucket], fair: b.fair, held: l?.held ?? 0, cameUp: l?.cameUp ?? 0 };
+    }),
+  };
+}
+
 const share = (x: { yes: number; of: number }) => (x.of ? `${x.yes} of ${x.of}` : "none to judge");
 
 /** The summary in plain words: one block per source, never added together. */

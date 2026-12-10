@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Panel, Section } from "@/components/parts";
+import { Section } from "@/components/parts";
 import { LineRow, Proof, StateChip, chipsOf, lineHeadline, type Tone } from "@/components/observe/parts";
 import { getSnapshot } from "@/lib/server";
 import { dayOnly, plural } from "@/lib/format";
@@ -7,6 +7,11 @@ import { findSkill } from "@/src/core/data";
 import { anatomyFor } from "@/src/core/anatomy-view";
 import { observedUse } from "@/src/core/real-use";
 import type { LineState, ObservedLine } from "@/src/api/schema";
+import { JudgedLine } from "@/components/judged/JudgedLine";
+import { RunPair } from "@/components/judged/RunPair";
+import { firstPrompt, runningStage } from "@/src/core/stage";
+import { absolute } from "@/src/core/paths";
+import { lineAcross, readRuns } from "@/src/core/runs";
 
 const SHOWN = 5;
 const WORD: Record<LineState, { word: string; tone: Tone }> = {
@@ -75,13 +80,8 @@ export default async function LinePage({ params }: { params: Promise<{ id: strin
             </p>
           </>
         )}
-        <Panel className="rx-sunken">
-          <h3 className="text-heading">With the skill and without it</h3>
-          <p className="text-body rx-muted rx-measure">
-            Not run yet. A run uses your own Claude and your own plan, only when you press Run, and shows the token estimate first.
-          </p>
-          <StateChip tone="says">Comes with the runner</StateChip>
-        </Panel>
+        {/* Judged runs are real verdicts kept in this repo: never shown with sample data. */}
+        <JudgedLine across={snap.sample ? null : lineAcross(readRuns(skill.id), line)} skill={skill.name} benchmark={`/skills/${skill.id}/benchmark`} run={!snap.sample && <RunPair skillId={skill.id} prompt={firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) })} running={runningStage(skill.id)} />} />
       </Section>
       {o.lines.length + o.onlySaysIt.length > 1 && (
         <Section title={o.judged ? `The other lines, same ${plural(o.judged, "session")}` : "The other lines"}>
