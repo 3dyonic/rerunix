@@ -14,22 +14,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { Hold, LineKind, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
-import { bannedTexts, targetHit, targetsOf, type Banned, type Probe, type Target } from "./observe";
+import { bannedTexts, sameClause, targetHit, targetsOf, type Banned, type Probe, type Target } from "./observe";
 import { itemBreaks } from "./pair-checks";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
+import type { PairLineCheck } from "../api/schema";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 1;
+export const KINDS_VERSION = 2;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
-export const TestKind = z.enum(["never-written", "step-happened"]);
+export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit"]);
 export type TestKind = z.infer<typeof TestKind>;
 
 export const TestTarget = z.object({
   /** The text, command, script or tool, exactly as the line names it. */
   name: z.string().min(1),
   /** How the line names it: quoted copy, code, a script file, a command or a tool. */
-  as: z.enum(["copy", "code", "script", "command", "tool"]),
+  as: z.enum(["copy", "code", "script", "command", "tool", "example", "limit"]),
+  /** "example": the shape of the text, as a pattern. Letters, digits and separators in the same order. */
+  shape: z.string().optional(),
+  /** "limit": the most an item may hold, and of what. */
+  max: z.number().int().positive().optional(),
+  unit: z.enum(["characters", "words"]).optional(),
 });
 export type TestTarget = z.infer<typeof TestTarget>;
 
@@ -44,6 +50,10 @@ export const LineTest = z.object({
   heldBy: Hold,
   kind: TestKind,
   targets: z.array(TestTarget).min(1),
+  /** What the test looks at, in plain words. */
+  checks: z.string(),
+  /** "proxy": the test catches a clear break, but passing it does not show the line was fully kept. */
+  strength: z.enum(["firm", "proxy"]),
   proof: z.object({ state: z.enum(["proven", "dropped"]), reason: z.string().optional() }),
   /** Another line whose test already covers everything this one names. */
   sharesWith: z.string().optional(),
@@ -69,11 +79,70 @@ type Item = { key: string; text: string };
 const banned = (t: TestTarget): Banned => ({ text: t.name, as: t.as === "code" ? "code" : "copy" });
 const step = (t: TestTarget): Target => ({ kind: t.as as Target["kind"], name: t.name });
 
+/** Kinds that read what Claude wrote. "Step happened" reads what Claude did. */
+export const OUTPUT_KINDS: TestKind[] = ["never-written", "always-written", "text-pattern", "length-limit"];
+
+const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The shape of an example text: runs of capitals, small letters and digits become classes, every
+ * other character stays as it is. `bg-blue-500` gives `[a-z]+-[a-z]+-\d+`. Null when the shape is
+ * too loose to tell anything apart: it needs a digit run or a separator, and two runs.
+ */
+export function shapeOf(example: string): string | null {
+  const parts = example.match(/[A-Z]+|[a-z]+|\d+|[^A-Za-z\d]/g) ?? [];
+  const runs = parts.filter((x) => /[A-Za-z\d]/.test(x)).length;
+  const firm = parts.some((x) => /^\d+$/.test(x) || /^[^A-Za-z\d\s]$/.test(x));
+  if (runs < 2 || !firm || /\s/.test(example)) return null;
+  return parts.map((x) => (/^[A-Z]+$/.test(x) ? "[A-Z]+" : /^[a-z]+$/.test(x) ? "[a-z]+" : /^\d+$/.test(x) ? "\\d+" : escapeRe(x))).join("");
+}
+
+const shaped = (shape: string) => new RegExp(`(?<![\\w-])${shape}(?![\\w-])`);
+const graphemes = (x: string) => [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(x)].length;
+const wordsIn = (x: string) => x.trim().split(/\s+/).filter(Boolean).length;
+/** How long an item is, in the unit the limit names. */
+export const lengthOf = (text: string, unit: "characters" | "words") => (unit === "words" ? wordsIn(text) : graphemes(text.trim()));
+
+export interface OutputResult {
+  pass: boolean;
+  /** The keys of the items that break the line. Empty when the whole output is what fails. */
+  broken: string[];
+  /** One line on why it fails, when no single item is to blame. */
+  why?: string;
+}
+
+/** Runs one test on what a side wrote. Same items, same result. */
+export function runOnOutput(test: Pick<LineTest, "kind" | "targets">, items: Item[]): OutputResult {
+  const hit = (keep: (i: Item) => boolean): OutputResult => {
+    const broken = items.filter(keep).map((i) => i.key);
+    return { pass: broken.length === 0, broken };
+  };
+  if (test.kind === "never-written") {
+    const texts = test.targets.map(banned);
+    return hit((i) => texts.some((b) => itemBreaks(b, i.text)));
+  }
+  if (test.kind === "text-pattern") {
+    const shapes = test.targets.map((t) => shaped(t.shape ?? escapeRe(t.name)));
+    return hit((i) => shapes.some((re) => re.test(i.text)));
+  }
+  if (test.kind === "length-limit") {
+    const t = test.targets[0];
+    return hit((i) => lengthOf(i.text, t.unit ?? "characters") > (t.max ?? Infinity));
+  }
+  if (test.kind === "always-written") {
+    const missing = test.targets.filter((t) => {
+      const want = t.as === "code" ? t.name : t.name.toLowerCase();
+      return !items.some((i) => (t.as === "code" ? i.text : i.text.toLowerCase()).includes(want));
+    });
+    return missing.length ? { pass: false, broken: [], why: `Not found: ${missing.map((t) => (t.as === "code" ? t.name : `"${t.name}"`)).join(", ")}` } : { pass: true, broken: [] };
+  }
+  throw new Error(`A "${test.kind}" test does not read output items.`);
+}
+
 /** The keys of the items that hold a text the test bans. */
 export function brokenItems(test: Pick<LineTest, "kind" | "targets">, items: Item[]): string[] {
   if (test.kind !== "never-written") throw new Error(`A "${test.kind}" test does not read output items.`);
-  const texts = test.targets.map(banned);
-  return items.filter((i) => texts.some((b) => itemBreaks(b, i.text))).map((i) => i.key);
+  return runOnOutput(test, items).broken;
 }
 
 /** The proof that one of these actions is the step the test names, or null. */
@@ -117,12 +186,29 @@ function stepSample(t: TestTarget): { good: Probe; damaged: Probe; nearMiss: Pro
   return { good: { type: "tool", name: t.name }, damaged: { type: "command", command: "echo done" }, nearMiss: { type: "tool", name: `${t.name}zz` } };
 }
 
+/** Made-up outputs for one target: one that keeps the line, one that breaks it, one that only looks like a break. */
+function outputSample(kind: TestKind, t: TestTarget): Sample {
+  if (kind === "never-written") return writtenSample(t);
+  if (kind === "text-pattern") {
+    // The example itself breaks the line. The same letters with no digit or separator do not.
+    const plainWord = t.name.replace(/[^A-Za-z]/g, "") || "plain";
+    return { good: PLAIN, damaged: [...PLAIN, { key: "x", text: `set ${t.name} on it` }], nearMiss: [...PLAIN, { key: "n", text: `the ${plainWord} one` }] };
+  }
+  if (kind === "length-limit") {
+    const max = t.max ?? 1;
+    const piece = t.unit === "words" ? "word " : "x";
+    return { good: [{ key: "a", text: piece.repeat(1).trim() }], damaged: [{ key: "x", text: piece.repeat(max + 1).trim() }], nearMiss: [{ key: "n", text: piece.repeat(max).trim() }] };
+  }
+  // always-written: the text is there, the text is gone, the text is there in other letter case.
+  return { good: [...PLAIN, { key: "g", text: `Ends with ${t.name}` }], damaged: PLAIN, nearMiss: [...PLAIN, { key: "n", text: t.as === "code" ? `Ends with ${t.name}` : `ends with ${t.name.toUpperCase()}` }] };
+}
+
 /** Runs the proof once and returns every answer, so two runs can be compared. */
 function proofRun(kind: TestKind, t: TestTarget): { good: boolean; damaged: boolean; nearMiss: boolean } {
   const one = { kind, targets: [t] };
-  if (kind === "never-written") {
-    const s = writtenSample(t);
-    return { good: brokenItems(one, s.good).length === 0, damaged: brokenItems(one, s.damaged).length > 0, nearMiss: brokenItems(one, s.nearMiss).length === 0 };
+  if (kind !== "step-happened") {
+    const s = outputSample(kind, t);
+    return { good: runOnOutput(one, s.good).pass, damaged: !runOnOutput(one, s.damaged).pass, nearMiss: runOnOutput(one, s.nearMiss).pass };
   }
   const s = stepSample(t);
   return { good: stepProof(one, [s.good]) !== null, damaged: stepProof(one, [s.damaged]) === null, nearMiss: stepProof(one, [s.nearMiss]) === null };
@@ -134,25 +220,107 @@ export function prove(kind: TestKind, targets: TestTarget[]): LineTest["proof"] 
     const first = proofRun(kind, t);
     const second = proofRun(kind, t);
     if (JSON.stringify(first) !== JSON.stringify(second)) return { state: "dropped", reason: `Two runs on the same sample disagreed for "${t.name}".` };
-    if (kind === "never-written") {
-      if (!first.good) return { state: "dropped", reason: `"${t.name}" is found in plain text that does not break the line, so the test can't tell.` };
-      if (!first.damaged) return { state: "dropped", reason: `A sample that holds "${t.name}" was not caught.` };
-      if (!first.nearMiss) return { state: "dropped", reason: `A longer word that starts with "${t.name}" was caught by mistake.` };
+    const said = t.as === "limit" ? `${t.max} ${t.unit}` : `"${t.name}"`;
+    if (kind === "step-happened") {
+      if (!first.good) return { state: "dropped", reason: `A sample where ${said} ran was not seen.` };
+      if (!first.damaged) return { state: "dropped", reason: `${said} was seen in a sample where it did not run.` };
+      if (!first.nearMiss) return { state: "dropped", reason: `Something that only looks like ${said} was counted as it.` };
     } else {
-      if (!first.good) return { state: "dropped", reason: `A sample where "${t.name}" ran was not seen.` };
-      if (!first.damaged) return { state: "dropped", reason: `"${t.name}" was seen in a sample where it did not run.` };
-      if (!first.nearMiss) return { state: "dropped", reason: `Something that only looks like "${t.name}" was counted as it.` };
+      if (!first.good) return { state: "dropped", reason: `A plain sample that keeps the line failed the test for ${said}, so the test can't tell.` };
+      if (!first.damaged) return { state: "dropped", reason: `A sample that breaks the line was not caught (${said}).` };
+      if (!first.nearMiss) return { state: "dropped", reason: `A sample that only looks like a break was caught by mistake (${said}).` };
     }
   }
   return { state: "proven" };
 }
 
-/** The one rule that picks a kind for a line. A line that names a script, command or tool gets a step test; else a line that bans a text gets a never-written test. */
-function fit(line: AnatomyEntry): { kind: TestKind; targets: TestTarget[] } | null {
+const QUOTED = /"[^"\n]{1,80}"|“[^”\n]{1,80}”|`[^`\n]{1,80}`/g;
+const mask = (x: string) => x.replace(QUOTED, (q) => " ".repeat(q.length));
+const NEVER_WORD = /\b(?:never|no|not|don't|do not|avoid|without)\b/i;
+/** "like", "such as": the text after it is an example of what is banned, not the whole ban. */
+const LIKE = /\b(?:like|such as|e\.g\.|for example)\s*$/i;
+const ALWAYS = /\b(?:always|must|every|each)\b[^.]*?\b(?:includes?|contains?|adds?|ends? with|starts? with|begins? with|has|have|carr(?:y|ies))\b/i;
+const LIMIT_BEFORE = /(?:\b(?:under|below|at most|no more than|up to|max(?:imum)?(?: of)?|within|fewer than|less than)|≤|<=?)\s*(\d{1,5})\s*(characters?|chars?|words?)\b/i;
+const LIMIT_AFTER = /\b(\d{1,5})\s*(characters?|chars?|words?)\s*(?:or (?:less|fewer|under)|max(?:imum)?|at most|or shorter)\b/i;
+
+type Fit = Pick<LineTest, "kind" | "targets" | "checks" | "strength">;
+const quote = (t: TestTarget) => (t.as === "copy" ? `"${t.name}"` : t.name);
+const list = (ts: TestTarget[]) => ts.map(quote).join(", ");
+
+/** Examples the line bans after "like" or "such as": in quotes or backticks, or a bare code-like word with a digit. */
+function bannedExamples(text: string): TestTarget[] {
+  const out: TestTarget[] = [];
+  for (const sentence of text.split(/(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
+    const neg = mask(sentence).match(NEVER_WORD);
+    if (!neg || neg.index === undefined) continue;
+    const rest = sentence.slice(neg.index);
+    const marked = [...rest.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)];
+    const firstLike = marked.find((m) => LIKE.test(rest.slice(0, m.index)) && sameClause(rest.slice(neg[0].length, m.index)));
+    if (firstLike) {
+      // Every marked text from the "like" on, up to the end of the sentence, is an example.
+      for (const m of marked.filter((x) => (x.index ?? 0) >= (firstLike.index ?? 0))) {
+        const name = (m[1] ?? m[2] ?? m[3]).trim();
+        const shape = shapeOf(name);
+        if (shape) out.push({ name, as: "example", shape });
+      }
+      continue;
+    }
+    const bare = mask(rest).match(/\b(?:like|such as)\s+([A-Za-z]+(?:[_-][A-Za-z0-9]+)+)\b/);
+    if (bare && /\d/.test(bare[1]) && sameClause(mask(rest).slice(neg[0].length, bare.index))) {
+      const shape = shapeOf(bare[1]);
+      if (shape) out.push({ name: bare[1], as: "example", shape });
+    }
+  }
+  return out.filter((t, i) => out.findIndex((x) => x.shape === t.shape) === i);
+}
+
+/** Texts the line says the output always holds. */
+function requiredTexts(text: string): TestTarget[] {
+  const out: TestTarget[] = [];
+  for (const sentence of text.split(/(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
+    const masked = mask(sentence);
+    if (NEVER_WORD.test(masked)) continue;
+    const verb = masked.match(ALWAYS);
+    if (!verb || verb.index === undefined) continue;
+    for (const m of sentence.slice(verb.index + verb[0].length).matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
+      const name = (m[1] ?? m[2] ?? m[3]).trim();
+      if (name) out.push({ name, as: m[3] !== undefined ? "code" : "copy" });
+    }
+  }
+  return out.filter((t, i) => out.findIndex((x) => x.name === t.name) === i);
+}
+
+/** A length the line sets, read outside any quoted text. */
+function lengthLimit(text: string): TestTarget | null {
+  const masked = mask(text);
+  const m = masked.match(LIMIT_BEFORE) ?? masked.match(LIMIT_AFTER);
+  if (!m) return null;
+  const strict = /\b(?:under|below|fewer than|less than)\b|<(?!=)/i.test(m[0]);
+  const max = Number(m[1]) - (strict ? 1 : 0);
+  if (!(max > 0)) return null;
+  const unit = /^w/i.test(m[2]) ? "words" : "characters";
+  return { name: `${max} ${unit}`, as: "limit", max, unit };
+}
+
+/**
+ * The one rule that picks a kind for a line. In this order, and the first that fits wins:
+ * a named script, command or tool; a ban on texts "like" an example; a ban on exact texts;
+ * a text the output always holds; a length limit.
+ */
+function fit(line: AnatomyEntry): Fit | null {
   const steps = targetsOf(line);
-  if (steps.length) return { kind: "step-happened", targets: [{ name: steps[0].name, as: steps[0].kind }] };
-  const texts = bannedTexts(line.text);
-  if (texts.length) return { kind: "never-written", targets: texts.map((b) => ({ name: b.text, as: b.as })) };
+  if (steps.length) {
+    const t: TestTarget = { name: steps[0].name, as: steps[0].kind };
+    return { kind: "step-happened", targets: [t], checks: `${t.name} ran after Claude loaded the skill.`, strength: "firm" };
+  }
+  const examples = bannedExamples(line.text);
+  if (examples.length) return { kind: "text-pattern", targets: examples, checks: `No item holds a text shaped like ${list(examples)}.`, strength: "proxy" };
+  const texts = bannedTexts(line.text).map((b): TestTarget => ({ name: b.text, as: b.as }));
+  if (texts.length) return { kind: "never-written", targets: texts, checks: `No item is, or quotes, ${list(texts)}.`, strength: "firm" };
+  const required = requiredTexts(line.text);
+  if (required.length) return { kind: "always-written", targets: required, checks: `The output holds ${list(required)}.`, strength: "proxy" };
+  const limit = lengthLimit(line.text);
+  if (limit) return { kind: "length-limit", targets: [limit], checks: `No item is longer than ${limit.name}.`, strength: "proxy" };
   return null;
 }
 
@@ -194,6 +362,20 @@ export function runnable(pack: TestPack, kind: TestKind): LineTest[] {
   return pack.tests.filter((t) => t.kind === kind && t.proof.state === "proven" && !t.sharesWith);
 }
 
+/** Every test that reads what Claude wrote, run on both sides of a recorded pair. */
+export function pairChecks(pack: TestPack, withSkill: Item[], noSkill: Item[]): PairLineCheck[] {
+  const side = (t: LineTest, items: Item[]) => {
+    const r = runOnOutput(t, items);
+    return { items: items.length, broken: r.broken, pass: r.pass, ...(r.why ? { why: r.why } : {}) };
+  };
+  return OUTPUT_KINDS.flatMap((k) => runnable(pack, k))
+    .sort((a, b) => a.n - b.n)
+    .map((t) => ({
+      lineId: t.lineId, n: t.n, text: t.text, lineHash: t.lineHash, kind: t.kind, checks: t.checks, strength: t.strength,
+      banned: t.targets.map((x) => x.name), withSkill: side(t, withSkill), noSkill: side(t, noSkill),
+    }));
+}
+
 export type TestState = "current" | "line gone";
 
 /** A test whose line is no longer in the SKILL.md, word for word, is marked "line gone" and is not run. */
@@ -229,7 +411,7 @@ export function parseTests(raw: string): TestPack {
   return pack;
 }
 
-const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened" };
+export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit" };
 
 /** What `rerunix anatomy <skill> --tests` prints. */
 export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
@@ -249,10 +431,12 @@ export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
   ];
   const short = (s: string, max: number) => (s.length > max ? s.slice(0, max - 1) + "…" : s);
   for (const t of [...pack.tests].sort((a, b) => a.n - b.n)) {
-    const what = t.targets.map((x) => (x.as === "copy" ? `"${x.name}"` : x.name)).join(", ");
-    const state = t.proof.state === "dropped" ? `dropped: ${t.proof.reason}` : t.sharesWith ? `shares the test of line ${pack.tests.find((o) => o.lineId === t.sharesWith)?.n ?? "?"}` : "proven";
+    const what = t.targets.map((x) => (x.as === "copy" ? `"${x.name}"` : x.as === "example" ? `like ${x.name}` : x.as === "limit" ? `at most ${x.name}` : x.name)).join(", ");
+    const kept = t.strength === "proxy" ? "proven, a proxy" : "proven";
+    const state = t.proof.state === "dropped" ? `dropped: ${t.proof.reason}` : t.sharesWith ? `shares the test of line ${pack.tests.find((o) => o.lineId === t.sharesWith)?.n ?? "?"}` : kept;
     out.push(`  ${String(t.n).padStart(4)}  ${KIND_LABEL[t.kind].padEnd(13)}  ${short(what, 44).padEnd(44)}  ${state}`);
   }
+  if (pack.tests.some((t) => t.strength === "proxy" && t.proof.state === "proven")) out.push("", "A proxy catches a clear break. Passing it does not show the line was fully kept.");
   if (pack.noTest.length) {
     out.push("", "No test: no check kind fits these lines. A person rates them.");
     for (const l of pack.noTest) out.push(`  ${String(l.n).padStart(4)}  ${short(l.text, 96)}`);

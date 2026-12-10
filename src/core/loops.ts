@@ -8,8 +8,8 @@ import path from "node:path";
 import { RatingLoop, type GeneralScore, type RatingPair, type Skill } from "../api/schema";
 import { absolute, ensureRerunixDir, rerunixDir } from "./paths";
 import { readAnatomy } from "./anatomy";
-import { makeTests, runnable } from "./line-tests";
-import { checkedByScript, pairLineChecks } from "./pair-checks";
+import { makeTests, pairChecks } from "./line-tests";
+import { checkedByScript } from "./pair-checks";
 
 const loopsDir = (root: string) => path.join(rerunixDir(root), "loops");
 const loopFile = (root: string, jobId: string) => path.join(loopsDir(root), `${jobId.replace(/[^a-z0-9-]/gi, "-")}.json`);
@@ -84,7 +84,7 @@ export function recordPair(root: string, input: PairInput): RatingPair {
     ranAt: new Date().toISOString(),
     runs: 0,
     title: input.jobTitle,
-    summary: "Scripts check the lines that ban a text. You rate the rest.",
+    summary: "Scripts check the lines they can read. You rate the rest.",
     pairs: [],
     scores: [],
     disagreements: [],
@@ -98,7 +98,7 @@ export function recordPair(root: string, input: PairInput): RatingPair {
   // Lines that ban a text are checked by a script on both outputs, and leave the rating list.
   // The tests come from the skill's frozen test pack: proven, and one per shared ban.
   const pack = md ? makeTests(readAnatomy({ skillId: input.skill.id, markdown: md, files: [] })) : null;
-  const lineChecks = pack ? pairLineChecks(runnable(pack, "never-written"), input.withSkill, input.noSkill) : [];
+  const lineChecks = pack ? pairChecks(pack, input.withSkill, input.noSkill) : [];
   const criteria = criteriaFor(md).filter((c) => !checkedByScript(c.text, lineChecks));
   const n = loop.pairs.length + 1;
   const pair: RatingPair = {
