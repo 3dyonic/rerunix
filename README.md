@@ -68,7 +68,7 @@ Each release also lists its packages in a CycloneDX SBOM, `rerunix-<version>.cdx
 | --- | --- |
 | `rerunix` | Opens the app over the repo you are in. `--port 7000`, `--no-open`. |
 | `rerunix scan` | Reads every SKILL.md and writes `.rerunix/scan.json`. `--json` prints it. |
-| `rerunix anatomy <skill>` | Takes one SKILL.md apart: every instruction line, its kind and what holds it. Writes `.rerunix/anatomy/`. `--lines` lists them, `--json` prints it. `--tests` lists the tests made from the skill's own words: a line that bans a text, demands one, sets a length or names a command gets one, each is proven on made-up samples before it is kept, and the rest are listed with no test. |
+| `rerunix anatomy <skill>` | Takes one SKILL.md apart: every instruction line, its kind and what holds it. Writes `.rerunix/anatomy/`. `--lines` lists them, `--json` prints it. `--tests` lists the tests made from the skill's own words: a line that bans a text, demands one, sets a length, names a command or asks for a table gets one, each is proven on made-up samples before it is kept, and the rest are listed with no test. |
 | `rerunix observe [skill]` | Shows, line by line, what Claude did after it loaded a skill in this repo: followed, skipped or did not come up, with the command that proves it. With no skill, lists every skill loaded here. `--forget` deletes the kept proof lines. |
 | `rerunix sessions` | Lists this repo's Claude Code sessions: skills loaded and by whom, commands, edits. Asks once before it reads the logs. `--json` prints it. |
 | `rerunix mcp` | Starts the local MCP server over stdio. `--print-config` prints the line for Claude Code. |

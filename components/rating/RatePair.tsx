@@ -192,7 +192,7 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
               <span className="text-caption rx-muted max-md:hidden">No skill</span>
             </div>
             {pair.lineChecks.map((c) => (
-              <div key={c.lineId} className={cn(BAND, "items-start gap-y-map-x1 py-map-x2")}>
+              <div key={`${c.lineId}:${c.kind ?? ""}`} className={cn(BAND, "items-start gap-y-map-x1 py-map-x2")}>
                 <p className="text-body">
                   <span className="text-caption font-data rx-muted">Line {c.n}</span> {c.text}
                   {c.checks ? (

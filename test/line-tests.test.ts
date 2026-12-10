@@ -49,8 +49,8 @@ describe("tests from a skill's own words", () => {
     expect(words).toBe(anatomy.heldBy.words);
     expect(testsSummary(anatomy, pack).split("\n").slice(0, 3)).toEqual([
       "pdes-ux-writing   tests from the skill's own words",
-      "Words only              37 lines: 2 with a proven test · 0 dropped · 35 with no test",
-      "Script, tool, template  1 line: 0 with a proven test · 0 dropped · 1 with no test",
+      "Words only              37 lines: 3 with a proven test · 0 dropped · 34 with no test",
+      "Script, tool, template  1 line: 1 with a proven test · 0 dropped · 0 with no test",
     ]);
   });
 
@@ -171,5 +171,82 @@ describe("more kinds, each filled from the line's own words", () => {
     expect(checks.map((c) => c.noSkill.pass)).toEqual([false, false, false]);
     expect(checks[2].noSkill.why).toBe('Not found: "Thanks"');
     expect(JSON.stringify(pairChecks(pack, items("Save", "Thanks"), items("Submit", "bg-red-200")))).toBe(JSON.stringify(checks));
+  });
+
+  const deck = (strings: string, errors: string) =>
+    [
+      "# UX Writing Copy Deck",
+      "## Strings",
+      "| Id | Screen | Element type | Copy | Limit | Longest realistic version | Approval needed | Status |",
+      "|---|---|---|---|---|---|---|---|",
+      strings,
+      "## Errors",
+      "| Id | Screen | Cause | Message | Next step offered | Shown where | Input kept |",
+      "|---|---|---|---|---|---|---|",
+      errors,
+    ].join("\n");
+  const goodDeck = deck(
+    "| S01 | Invite | button | Send invite | 20 | Einladung senden | none | draft |",
+    "| E01 | Invite | Address not valid | Check the address and try again. | Edit the address | beside field | yes |",
+  );
+  const table = (kind: string) => makeTests(pdes()).tests.find((t) => t.kind === kind)!;
+
+  it("table shape: the skill's own template gives the tables and columns the output must have", () => {
+    const test = table("table-shape");
+    expect(test.n).toBe(34);
+    expect(test.heldBy).toBe("template");
+    expect(test.targets.map((t) => [t.name, t.columns?.length])).toEqual([["Strings", 8], ["Errors", 7]]);
+    expect(test.strength).toBe("firm");
+    expect(test.proof).toEqual({ state: "proven" });
+    expect(runOnOutput(test, items(goodDeck))).toEqual({ pass: true, broken: [] });
+    const noLimit = goodDeck.replace(" Limit |", "").replace("|---|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|---|").replace(" 20 |", "");
+    expect(runOnOutput(test, items(noLimit)).why).toContain("No table with the columns Id, Screen, Element type, Copy, Limit");
+    expect(runOnOutput(test, items("Send invite", "Check the address.")).pass).toBe(false);
+  });
+
+  it("table shape: a table inside a fenced block is read, and column order is free", () => {
+    const test = table("table-shape");
+    expect(runOnOutput(test, items("```markdown\n" + goodDeck + "\n```")).pass).toBe(true);
+  });
+
+  it("cell value: a cell holds only the values the template lists for its column", () => {
+    const test = table("cell-value");
+    expect(test.n).toBe(34);
+    expect(test.targets.map((t) => t.name)).toEqual(["Element type", "Approval needed", "Shown where", "Input kept"]);
+    expect(test.targets[3].values).toEqual(["yes", "no"]);
+    expect(test.proof).toEqual({ state: "proven" });
+    expect(runOnOutput(test, items(goodDeck)).pass).toBe(true);
+    const r = runOnOutput(test, items(goodDeck.replace("| beside field | yes |", "| in a toast | maybe |")));
+    expect(r.pass).toBe(false);
+    expect(r.why).toContain('"Shown where" holds a value that is not listed in 1 of 1 rows');
+    expect(r.why).toContain('"Input kept"');
+  });
+
+  it("column filled: a line that asks every row for a column the template names", () => {
+    const test = table("column-filled");
+    expect(test.n).toBe(57);
+    expect(test.heldBy).toBe("words");
+    expect(test.targets.map((t) => t.name)).toEqual(["Limit", "Longest realistic version"]);
+    expect(test.strength).toBe("proxy");
+    expect(test.proof).toEqual({ state: "proven" });
+    expect(runOnOutput(test, items(goodDeck)).pass).toBe(true);
+    expect(runOnOutput(test, items(goodDeck.replace("| 20 |", "|  |"))).why).toBe('"Limit" is empty in 1 of 1 rows');
+  });
+
+  it("column filled: no test without a template table, or when the line names no whole column", () => {
+    expect(makeTests(skill("- Every row has a limit and an owner.")).tests).toEqual([]);
+    const withTable = skill("- Every row has an owner.", "", "## Output", "```markdown", "| Id | Limit |", "|---|---|", "| [id] | [limit] |", "```");
+    expect(makeTests(withTable).tests.some((t) => t.kind === "column-filled")).toBe(false);
+  });
+
+  it("pair checks: table tests run only when an output holds a table, and one line can give two checks", () => {
+    const pack = makeTests(pdes());
+    const plain = pairChecks(pack, items("Send invite"), items("Submit"));
+    expect(plain.some((c) => ["table-shape", "cell-value", "column-filled"].includes(c.kind!))).toBe(false);
+    const checks = pairChecks(pack, items(goodDeck), items("Submit"));
+    expect(checks.filter((c) => c.n === 34).map((c) => c.kind)).toEqual(["table-shape", "cell-value"]);
+    const shape = checks.find((c) => c.kind === "table-shape")!;
+    expect(shape.withSkill.pass).toBe(true);
+    expect(shape.noSkill.pass).toBe(false);
   });
 });
