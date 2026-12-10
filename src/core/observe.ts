@@ -114,6 +114,8 @@ const NEVER = /\b(?:never|no|not|don't|do not|avoid|without)\b/i;
 /** After one of these words the sentence says what to do instead: texts named there are not banned. */
 const INSTEAD = /\b(?:instead|but|use|prefer|rather)\b/i;
 
+const QUOTED = /"[^"\n]{1,80}"|“[^”\n]{1,80}”|`[^`\n]{1,80}`/g;
+
 export interface Banned {
   text: string;
   /** "copy": text in quotes, matched as a whole string or a whole piece of visible text. "code": text in backticks, matched as a whole token. */
@@ -127,7 +129,8 @@ export interface Banned {
 export function bannedTexts(lineText: string): Banned[] {
   const out: Banned[] = [];
   for (const sentence of lineText.split(/(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
-    const neg = sentence.match(NEVER);
+    // The "never" word must be the sentence's own: one inside a quoted text does not count.
+    const neg = sentence.replace(QUOTED, (q) => " ".repeat(q.length)).match(NEVER);
     if (!neg || neg.index === undefined) continue;
     let rest = sentence.slice(neg.index + neg[0].length);
     // "Never use X" names what is banned: an "instead" word right after the "never" word is skipped.
@@ -150,12 +153,12 @@ export function writtenLineWith(banned: Banned, added: string): string | null {
   return added.split(/\r?\n/).find((l) => re.test(l)) ?? null;
 }
 
-interface Target {
+export interface Target {
   kind: "script" | "command" | "tool";
   name: string;
 }
 
-function targetsOf(line: AnatomyEntry): Target[] {
+export function targetsOf(line: AnatomyEntry): Target[] {
   return [
     ...line.scripts.map((name) => ({ kind: "script" as const, name })),
     ...line.commands.map((name) => ({ kind: "command" as const, name })),
@@ -168,12 +171,20 @@ function isConditional(line: AnatomyEntry, target: Target): boolean {
   return CONDITION.test(at === -1 ? line.text : line.text.slice(0, at));
 }
 
-function hit(target: Target, e: SessionEvent): string | null {
+/** The three things Claude can do that a step check looks at. */
+export type Probe = { type: "command"; command: string } | { type: "write"; file: string } | { type: "tool"; name: string };
+
+/** The proof that this one action is the step the line names, or null. */
+export function targetHit(target: Target, e: Probe): string | null {
   if (target.kind === "script") return e.type === "command" && scriptMatches(target.name, e.command) ? e.command : null;
   if (target.kind === "command") return e.type === "command" && commandMatches(target.name, e.command) ? e.command : null;
   if (target.name === "Bash") return e.type === "command" ? e.command : null;
   if (target.name === "Edit" || target.name === "Write") return e.type === "write" ? `${target.name} ${e.file}` : null;
   return e.type === "tool" && e.name === target.name ? `tool call: ${e.name}` : null;
+}
+
+function hit(target: Target, e: SessionEvent): string | null {
+  return e.type === "command" || e.type === "write" || e.type === "tool" ? targetHit(target, e) : null;
 }
 
 /** When the SKILL.md last changed: its last commit when it is in git and unchanged since, else the file time. */

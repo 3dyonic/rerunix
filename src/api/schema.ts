@@ -137,6 +137,8 @@ export const PairLineCheck = z.object({
   lineId: z.string(),
   n: z.number().int().positive(),
   text: z.string(),
+  /** The hash of the line's text when the check was made. */
+  lineHash: z.string().optional(),
   /** The texts the line bans, in its own words. */
   banned: z.array(z.string()),
   /** Per side: how many items it holds, and the keys of the items that hold a banned text. */
@@ -162,6 +164,8 @@ export const RatingPair = z.object({
   run: z.object({ withSkill: z.string(), noSkill: z.string(), noSkillLoaded: z.literal(false) }).optional(),
   /** Lines a script checked on both outputs. They are left out of `criteria`. */
   lineChecks: z.array(PairLineCheck).optional(),
+  /** The hash of the frozen test pack the script checks came from. */
+  testPack: z.string().optional(),
 });
 export type RatingPair = z.infer<typeof RatingPair>;
 

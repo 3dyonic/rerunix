@@ -90,6 +90,8 @@ description: Use for "fix my button labels".
     };
     const pair = recordPair(root, input);
     expect(pair.lineChecks).toHaveLength(1);
+    expect(pair.testPack).toMatch(/^[0-9a-f]{12}$/);
+    expect(pair.lineChecks![0].lineHash).toMatch(/^[0-9a-f]{12}$/);
     const check = pair.lineChecks![0];
     expect(check.banned).toEqual(["Submit", "OK", "Click here"]);
     // "Submit your review" is not the banned label: only a whole item or a whole quoted piece counts.

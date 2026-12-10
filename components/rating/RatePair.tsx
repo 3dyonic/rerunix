@@ -201,6 +201,11 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
             <p className="text-caption rx-muted">
               The script looks in every item for the exact texts the line bans. Both outputs are as Claude reported them; Rerunix has not
               checked them against the session.
+              {pair.testPack ? (
+                <>
+                  {" "}Test pack <span className="font-data">{pair.testPack}</span>: each test was proven on made-up samples before this run.
+                </>
+              ) : null}
             </p>
           </div>
         )}
