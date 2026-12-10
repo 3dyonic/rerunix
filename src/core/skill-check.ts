@@ -219,7 +219,7 @@ export function skillMentions(body: string, names: Set<string>, self: string, di
   return [...out.values()];
 }
 
-/** Steps longer than this many words are reported. The number is Orchestra's. */
+/** Steps longer than this many words are reported. */
 export const LONG_STEP_WORDS = 20;
 
 /** Numbered steps outside code blocks with more than LONG_STEP_WORDS words. Line numbers count from the top of the text given. */
