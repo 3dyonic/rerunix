@@ -12,6 +12,8 @@ import path from "node:path";
 import type { LineTest } from "./line-tests";
 import type { DescriptionTest } from "./description-tests";
 import { repoRoot } from "./paths";
+import { judgeContext, judgeRun, type JudgeSkill, type RunCost, type RunVerdict } from "./judge";
+import { readSessionFile } from "./sessions";
 
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 /** A blank the skill leaves for Claude to fill, such as [name] or {topic}: any run of non-space characters fills it. */
@@ -71,6 +73,43 @@ export function gradersFor(tests: LineTest[], name: string): { graders: Grader[]
   return { graders, notExported };
 }
 
+/** Tools a case needs to be able to keep the skill's lines. Plugin eval runs in "don't ask" mode: anything else is refused. */
+export interface CaseTools {
+  /** For the case's allowed_tools. */
+  allowed: string[];
+  /** The ones the person must also grant on the command line (plugin eval calls them gated). */
+  gated: string[];
+  /** Files a step names that are not in the skill's folder. The eval runs in an empty folder, so they won't be there. */
+  outside: { n: number; path: string }[];
+}
+
+const RUNNER: Record<string, string> = { ".py": "python3", ".sh": "bash", ".js": "node", ".mjs": "node", ".ts": "npx tsx" };
+/** A command as a permission rule: up to the first blank, then any arguments. */
+const ruleFor = (cmd: string) => {
+  const cut = cmd.search(/\[|\{|</);
+  return `Bash(${(cut === -1 ? cmd : cmd.slice(0, cut)).trim()}:*)`;
+};
+
+export function toolsFor(tests: LineTest[], skillDir: string): CaseTools {
+  const bash = new Set<string>();
+  const outside: CaseTools["outside"] = [];
+  for (const t of tests.filter((x) => x.proof.state === "proven" && x.kind === "step-happened")) {
+    for (const target of t.targets) {
+      if (target.as === "script") {
+        const runner = RUNNER[path.extname(target.name)];
+        bash.add(`Bash(${runner ? `${runner} ` : "./"}${target.name}:*)`);
+        if (!fs.existsSync(path.join(skillDir, target.name))) outside.push({ n: t.n, path: target.name });
+      } else if (target.as === "command") {
+        bash.add(ruleFor(target.name));
+        for (const word of target.name.split(/\s+/))
+          if (/^[\w.-]+\/[\w./-]+$/.test(word) && !fs.existsSync(path.join(skillDir, word))) outside.push({ n: t.n, path: word });
+      }
+    }
+  }
+  const gated = ["Write", "Edit", ...[...bash].sort()];
+  return { allowed: ["Skill", "Read", "Glob", "Grep", ...gated], gated, outside };
+}
+
 export interface EvalCase {
   /** The case folder name. */
   name: string;
@@ -89,7 +128,7 @@ export function casesFor(fromDescription: DescriptionTest[], prompts: string[]):
   return cases;
 }
 
-const yaml = (front: Record<string, string | number | string[]>) =>
+const yaml = (front: Record<string, string | number | string[]>): string =>
   Object.entries(front)
     .map(([k, v]) => `${k}: ${Array.isArray(v) ? `[${v.map((x) => JSON.stringify(x)).join(", ")}]` : typeof v === "number" ? v : JSON.stringify(v)}`)
     .join("\n");
@@ -103,14 +142,16 @@ export interface ExportPlan {
   cases: EvalCase[];
   graders: Grader[];
   notExported: NotExported[];
+  tools: CaseTools;
 }
 
 export const evalsDir = (skillId: string, root = repoRoot()) => path.join(root, ".rerunix", "evals", skillId.replace(/[^A-Za-z0-9._-]/g, "_"));
 
 /** The command that runs the suite. Rerunix prints it and never runs it. The report stays on this machine. */
-export function evalCommand(dir: string, runs: number, root = repoRoot()): string {
+export function evalCommand(dir: string, runs: number, gated: string[], root = repoRoot()): string {
   const rel = path.relative(root, dir) || ".";
-  return `claude plugin eval ${rel} --runs ${runs} --no-publish --json ${path.join(rel, "result.json")}`;
+  const grant = gated.length ? ` --allow-tools ${gated.map((g) => JSON.stringify(g)).join(" ")}` : "";
+  return `claude plugin eval ${rel} --runs ${runs} --no-publish --keep-temp --trust-plugin${grant} --json ${path.join(rel, "result.json")}`;
 }
 
 /**
@@ -129,7 +170,7 @@ export function writeSuite(skillFile: string, plan: ExportPlan, root = repoRoot(
   for (const c of plan.cases) {
     const caseDir = path.join(dir, "evals", c.name);
     fs.mkdirSync(path.join(caseDir, "graders"), { recursive: true });
-    fs.writeFileSync(path.join(caseDir, "prompt.md"), `---\n${yaml({ name: c.name, description: c.kind === "loads" ? `${plan.name} should load and its proven lines should hold.` : `The description rules this prompt out: ${plan.name} should not load.`, runs: plan.runs })}\n---\n${c.prompt}\n`);
+    fs.writeFileSync(path.join(caseDir, "prompt.md"), `---\n${yaml({ name: c.name, description: c.kind === "loads" ? `${plan.name} should load and its proven lines should hold.` : `The description rules this prompt out: ${plan.name} should not load.`, runs: plan.runs, allowed_tools: plan.tools.allowed })}\n---\n${c.prompt}\n`);
     const graders: Grader[] =
       c.kind === "loads"
         ? plan.graders
@@ -142,3 +183,88 @@ export function writeSuite(skillFile: string, plan: ExportPlan, root = repoRoot(
 
 /** How many runs the command starts: each case runs with the plugin and without it. */
 export const runCount = (plan: Pick<ExportPlan, "cases" | "runs">) => plan.cases.length * plan.runs * 2;
+
+/* ---------- Import: the runs plugin eval made, through the judge ---------- */
+
+
+/** The parts of plugin eval's result file that Rerunix reads. */
+interface EvalResult {
+  suite?: { root?: string };
+  cases?: {
+    name: string;
+    arms?: Partial<Record<"with" | "without", { startedAt?: string; tracePath?: string; costUsd?: number; graders?: { name: string; passed: boolean }[] }[]>>;
+  }[];
+}
+
+/** The run's own report of what it cost: the last "result" line of its trace. */
+export function traceCost(trace: string): RunCost | null {
+  let text: string;
+  try {
+    text = fs.readFileSync(trace, "utf8");
+  } catch {
+    return null;
+  }
+  for (const line of text.trim().split("\n").reverse()) {
+    try {
+      const r = JSON.parse(line);
+      if (r?.type !== "result" || typeof r.total_cost_usd !== "number") continue;
+      const u = r.usage ?? {};
+      const n = (x: unknown) => (typeof x === "number" ? x : 0);
+      return { usd: r.total_cost_usd, tokens: { input: n(u.input_tokens), cacheWrite: n(u.cache_creation_input_tokens), cacheRead: n(u.cache_read_input_tokens), output: n(u.output_tokens) } };
+    } catch {
+      /* not JSON: keep looking */
+    }
+  }
+  return null;
+}
+
+export interface ImportResult {
+  verdicts: RunVerdict[];
+  /** Runs meant to keep the skill out: did it load? */
+  staysOut: { case: string; side: "with" | "without"; loaded: boolean }[];
+  /** Where plugin eval's own "skill fired" grader and the log disagree: the call was made, but the skill never loaded. */
+  disagree: { case: string; side: "with" | "without"; run: number; why: string }[];
+  notRead: { case: string; side: "with" | "without"; run: number; why: string }[];
+}
+
+/**
+ * Reads plugin eval's result file and judges each run's own trace with the skill's proven tests. A case that should
+ * keep the skill out is not judged line by line: only whether the skill loaded. Read only, except what the caller saves.
+ */
+export function importResult(resultFile: string, skill: JudgeSkill, root = repoRoot()): ImportResult {
+  const result = JSON.parse(fs.readFileSync(resultFile, "utf8")) as EvalResult;
+  const suiteRoot = result.suite?.root ?? path.dirname(resultFile);
+  let plan: Partial<ExportPlan> = {};
+  try {
+    plan = JSON.parse(fs.readFileSync(path.join(suiteRoot, "rerunix.json"), "utf8"));
+  } catch {
+    /* a suite Rerunix did not write: every case is judged as a "loads" case */
+  }
+  const ctx = judgeContext(skill, root);
+  const out: ImportResult = { verdicts: [], staysOut: [], disagree: [], notRead: [] };
+  for (const c of result.cases ?? []) {
+    const kind = plan.cases?.find((x) => x.name === c.name)?.kind ?? "loads";
+    for (const side of ["with", "without"] as const) {
+      (c.arms?.[side] ?? []).forEach((r, i) => {
+        const where = { case: c.name, side, run: i + 1 };
+        const session = r.tracePath ? readSessionFile(r.tracePath) : null;
+        if (!session) {
+          out.notRead.push({ ...where, why: "Its trace is gone. Run plugin eval with --keep-temp, and import before the temp folders are cleaned." });
+          return;
+        }
+        // Every trace of a suite has the same file name: the case, side, run and start time tell the runs apart.
+        const run = { ...session, id: `${c.name}/${side}/${i + 1}/${r.startedAt ?? session.startedAt}` };
+        const v = judgeRun(ctx, { session: run, source: "staged", side, case: c.name });
+        if (kind === "stays-out") {
+          out.staysOut.push({ case: c.name, side, loaded: v.loaded });
+          return;
+        }
+        const cost = traceCost(r.tracePath!);
+        out.verdicts.push(cost ? { ...v, cost } : v);
+        const fired = r.graders?.find((g) => g.name === "00-skill-fired");
+        if (fired?.passed && !v.loaded) out.disagree.push({ ...where, why: "plugin eval counted the Skill call, but the call was refused or failed, so the skill never loaded" });
+      });
+    }
+  }
+  return out;
+}

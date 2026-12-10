@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile } from "../src/core/anatomy";
-import { casesFor, evalCommand, gradersFor, runCount, skillFiredPattern, writeSuite } from "../src/core/evals";
+import { casesFor, evalCommand, gradersFor, runCount, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
 import type { RunVerdict } from "../src/core/judge";
 import { makeTests } from "../src/core/line-tests";
 import { sideBySide } from "../src/core/runs";
@@ -75,15 +75,20 @@ describe("a plugin eval suite from the proven tests", () => {
   it("writes a plugin of its own with a copy of the skill, and prints a command that keeps the report local", () => {
     const { root, file, pack } = skill();
     const { graders, notExported } = gradersFor(pack.tests, "brief-writer");
-    const plan = { skillId: "brief-writer", name: "brief-writer", skillHash: "h", testPack: pack.hash, runs: 2, cases: casesFor([], ["Write a brief"]).concat([{ name: "stays-out-d2", prompt: "Fix the build", from: "description", kind: "stays-out" }]), graders, notExported };
+    const tools = toolsFor(pack.tests, path.dirname(file));
+    expect(tools.gated).toEqual(["Write", "Edit", "Bash(python3 tools/check_brief.py:*)"]);
+    expect(tools.outside).toEqual([]);
+    const plan = { tools, skillId: "brief-writer", name: "brief-writer", skillHash: "h", testPack: pack.hash, runs: 2, cases: casesFor([], ["Write a brief"]).concat([{ name: "stays-out-d2", prompt: "Fix the build", from: "description", kind: "stays-out" }]), graders, notExported };
     const dir = writeSuite(file, plan, root);
     expect(JSON.parse(fs.readFileSync(path.join(dir, ".claude-plugin", "plugin.json"), "utf8")).name).toBe("rerunix-eval-brief-writer");
     expect(fs.readFileSync(path.join(dir, "skills", "brief-writer", "SKILL.md"), "utf8")).toBe(SKILL);
     expect(fs.existsSync(path.join(dir, "skills", "brief-writer", "tools", "check_brief.py"))).toBe(true);
-    expect(fs.readFileSync(path.join(dir, "evals", "task-1", "prompt.md"), "utf8")).toContain("runs: 2\n---\nWrite a brief\n");
+    expect(fs.readFileSync(path.join(dir, "evals", "task-1", "prompt.md"), "utf8")).toContain('runs: 2\nallowed_tools: ["Skill", "Read", "Glob", "Grep", "Write", "Edit", "Bash(python3 tools/check_brief.py:*)"]\n---\nWrite a brief\n');
     expect(fs.readdirSync(path.join(dir, "evals", "task-1", "graders"))).toHaveLength(3);
     expect(fs.readFileSync(path.join(dir, "evals", "stays-out-d2", "graders", "00-skill-stays-out.md"), "utf8")).toContain("min: 0\nmax: 0");
-    expect(evalCommand(dir, 2, root)).toBe("claude plugin eval .rerunix/evals/brief-writer --runs 2 --no-publish --json .rerunix/evals/brief-writer/result.json");
+    expect(evalCommand(dir, 2, tools.gated, root)).toBe(
+      'claude plugin eval .rerunix/evals/brief-writer --runs 2 --no-publish --keep-temp --trust-plugin --allow-tools "Write" "Edit" "Bash(python3 tools/check_brief.py:*)" --json .rerunix/evals/brief-writer/result.json',
+    );
     expect(runCount(plan)).toBe(8);
   });
 });
@@ -102,8 +107,10 @@ describe("staged with the skill against without it", () => {
       v("with", [["a", "followed"], ["b", "skipped"]], { case: "c1" }),
       v("with", [["a", "followed"], ["b", "followed"]], { case: "c1" }),
       v("with", [], { loaded: false, fair: false, case: "c1" }),
-      v("without", [["a", "skipped"], ["b", "followed"]]),
-      v("without", [["a", "followed"], ["b", "followed"]], { fair: false }),
+      v("without", [["a", "skipped"], ["b", "followed"]], { case: "c1" }),
+      v("without", [["a", "followed"], ["b", "followed"]], { fair: false, case: "c1" }),
+      // A run with no case can't be paired with anything: it is left out of the comparison.
+      v("without", [["a", "followed"], ["b", "followed"]]),
     ]);
     expect(s.benefit).toEqual({ with: { passed: 4, of: 6 }, without: { passed: 1, of: 2 } });
     expect(s.harm.map((h) => [h.n, h.with, h.without])).toEqual([[11, "1 of 3", "1 of 1"]]);
@@ -117,5 +124,6 @@ describe("staged with the skill against without it", () => {
     const s = sideBySide([v("with", [["a", "followed"]])]);
     expect([s.benefit, s.consistency]).toEqual([null, null]);
     expect(s.notChecked).toHaveLength(2);
+    expect(s.notChecked[0]).toContain("No case has fair runs both with the skill and without it");
   });
 });

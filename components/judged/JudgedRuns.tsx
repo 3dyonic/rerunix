@@ -35,6 +35,17 @@ export function JudgedRuns({
     b.fair ? f(b) : "No fair run";
   const rows: { label: string; value: (b: BucketSummary) => string }[] = [
     { label: "Runs judged", value: (b) => `${b.fair} fair of ${b.runs}` },
+    ...(sources.some((b) => b.cost)
+      ? [
+          {
+            label: "Cost per run",
+            value: (b: BucketSummary) =>
+              b.cost
+                ? `$${b.cost.usd.toFixed(2)} · about ${b.cost.tokens.toLocaleString("en-US")} tokens`
+                : "Not reported",
+          },
+        ]
+      : []),
     {
       label: "Checks passed",
       value: (b) =>

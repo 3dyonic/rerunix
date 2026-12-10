@@ -17,7 +17,7 @@ import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
 import { readRuns, saveRuns, sideBySide, sideBySideText, summarize, summaryText } from "../src/core/runs";
 import { hookStatus, HOOKS, installHooks, runHook, statusText, uninstallHooks } from "../src/core/hooks";
-import { casesFor, evalCommand, gradersFor, runCount, writeSuite } from "../src/core/evals";
+import { casesFor, evalCommand, evalsDir, gradersFor, importResult, runCount, toolsFor, writeSuite } from "../src/core/evals";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
@@ -67,6 +67,8 @@ Usage
   npx rerunix evals export <skill> [--prompt "<task>"]
                               Write a plugin eval suite from the skill's proven tests, to run with and without
                               the skill. Prints the command; Rerunix never runs it
+  npx rerunix evals import <skill>
+                              Judge each run plugin eval made, from its own log, next to the rest
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -109,6 +111,9 @@ Options for evals export
                               The skill's own trigger phrases and jobs are added when its tests prove them
   --runs <n>                  Runs per case and side (default 3)
 
+Options for evals import
+  --result <file>             Plugin eval's result file (default: the one the export's command writes)
+
 Options for sessions
   --yes                       Allow reading this repo's session logs without being asked
   --forget                    Take that permission back
@@ -146,7 +151,7 @@ export function parseArgs(argv: string[]): Args {
         const p = inline ?? argv[++i];
         flags.prompt = typeof flags.prompt === "string" ? `${flags.prompt}\u001f${p}` : p;
       } else if (inline !== undefined) flags[k] = inline;
-      else if ((k === "port" || k === "data" || k === "log" || k === "runs" || k === "case") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
+      else if ((k === "port" || k === "data" || k === "log" || k === "runs" || k === "case" || k === "result") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
       else flags[k] = true;
     } else if (!sawCmd) {
       cmd = a;
@@ -857,11 +862,12 @@ function hooksCmd(flags: Args["flags"]) {
 
 function evalsCmd(flags: Args["flags"]) {
   const what = typeof flags._arg === "string" ? flags._arg : "";
-  if (what !== "export") fail(`evals takes export, such as: npx rerunix evals export my-skill --prompt "Write a brief on moving the standup"`);
+  if (what !== "export" && what !== "import") fail(`evals takes export or import, such as: npx rerunix evals export my-skill --prompt "Write a brief on moving the standup"`);
   const all = scan().skills;
   const name = typeof flags._extra === "string" ? flags._extra : "";
   const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
-  if (!sk) fail(name ? `no scanned skill named "${name}" here.` : "name a skill to export.");
+  if (!sk) fail(name ? `no scanned skill named "${name}" here.` : `name a skill to ${what}.`);
+  if (what === "import") return evalsImport(sk, flags);
   const runs = flags.runs === undefined ? 3 : Number(flags.runs);
   if (!Number.isInteger(runs) || runs < 1 || runs > 50) fail("--runs must be a whole number from 1 to 50.");
   const file = absolute(sk.path);
@@ -872,13 +878,32 @@ function evalsCmd(flags: Args["flags"]) {
   const cases = casesFor(pack.fromDescription, prompts);
   if (!cases.length) fail(`${sk.name}'s description gives no trigger phrase or job Rerunix could prove, so there is no prompt to stage. Give one in your words with --prompt "<task>".`);
   const { graders, notExported } = gradersFor(pack.tests, sk.name);
-  const plan = { skillId: sk.id, name: sk.name, skillHash: anatomy.skillHash, testPack: pack.hash, runs, cases, graders, notExported };
+  const tools = toolsFor(pack.tests, path.dirname(file));
+  const plan = { skillId: sk.id, name: sk.name, skillHash: anatomy.skillHash, testPack: pack.hash, runs, cases, graders, notExported, tools };
   const dir = writeSuite(file, plan);
   const lines = [`Wrote a plugin eval suite for ${sk.name} in ${pretty(dir)}:`, `  ${cases.length} case${cases.length === 1 ? "" : "s"}: ${cases.map((c) => `${c.name} (${c.from === "person" ? "your prompt" : c.kind === "loads" ? "from the description" : "the description rules it out"})`).join(", ")}`];
   lines.push(`  ${graders.length} grader${graders.length === 1 ? "" : "s"} from proven tests: ${graders.map((g) => (g.n ? `line ${g.n}` : "skill loaded")).join(", ")}`);
   for (const x of notExported) lines.push(`  Line ${x.n} is judged when the runs come back: ${x.why}`);
-  lines.push("", `Running it starts ${runCount(plan)} Claude Code runs on your account (each case ${runs} times with the skill and ${runs} without), so it spends tokens. Rerunix doesn't run it. When you want to, run:`, `  ${evalCommand(dir, runs)}`);
-  lines.push("--no-publish keeps the report on this machine.");
+  lines.push(`  Each case may use: ${tools.allowed.join(", ")}. Plugin eval refuses any other tool.`);
+  for (const o of tools.outside) lines.push(`  Line ${o.n} names ${o.path}, which is not in the skill's folder. Each run starts in an empty folder, so that step can't work there. Put it in the skill's folder, or expect the step to fail.`);
+  lines.push("", `Running it starts ${runCount(plan)} Claude Code runs on your account (each case ${runs} times with the skill and ${runs} without), so it spends tokens. Rerunix doesn't run it. When you want to, run:`, `  ${evalCommand(dir, runs, tools.gated)}`);
+  lines.push("--trust-plugin says you trust this folder: it holds a copy of your skill and the graders Rerunix wrote, which you can read first.");
+  lines.push("--allow-tools grants only what the skill's steps need. --no-publish keeps the report on this machine. --keep-temp keeps each run's log, which import reads.");
+  lines.push(`Then judge the runs: npx rerunix evals import ${sk.id}`);
+  process.stdout.write(lines.join("\n") + "\n");
+}
+
+function evalsImport(sk: { id: string; name: string; path: string }, flags: Args["flags"]) {
+  const file = typeof flags.result === "string" ? path.resolve(flags.result) : path.join(evalsDir(sk.id), "result.json");
+  if (!fs.existsSync(file)) fail(`no plugin eval result at ${pretty(file)}. Run the command evals export printed, with --json, then import.`);
+  const r = importResult(file, { id: sk.id, name: sk.name, file: absolute(sk.path) });
+  if (r.verdicts.length) saveRuns(sk.id, r.verdicts);
+  const lines = [`Judged ${r.verdicts.length} staged run${r.verdicts.length === 1 ? "" : "s"} of ${sk.name} from ${pretty(file)}, each from its own log.`];
+  for (const s of r.staysOut) lines.push(`  ${s.case} (${s.side} the skill): the skill ${s.loaded ? "loaded, though the description rules this prompt out" : "stayed out, as the description says"}.`);
+  for (const d of r.disagree) lines.push(`  ${d.case}, run ${d.run} ${d.side} the skill: ${d.why}.`);
+  for (const n of r.notRead) lines.push(`  ${n.case}, run ${n.run} ${n.side} the skill was not judged: ${n.why}`);
+  const kept = readRuns(sk.id);
+  lines.push("", ...summaryText(sk.name, summarize(kept)), ...sideBySideText(sideBySide(kept)));
   process.stdout.write(lines.join("\n") + "\n");
 }
 

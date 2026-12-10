@@ -18,6 +18,12 @@ import { checkSkill, type ShapeReport } from "./skill-check";
 export type RunSource = "staged" | "live";
 export type RunSide = "with" | "without";
 
+export interface RunCost {
+  usd: number;
+  /** Tokens sent fresh, written to the cache, read from the cache, and written back by the model. */
+  tokens: { input: number; cacheWrite: number; cacheRead: number; output: number };
+}
+
 export interface JudgeSkill {
   id: string;
   name: string;
@@ -63,6 +69,8 @@ export interface RunVerdict {
   runId: string;
   /** The staged case the run belongs to: runs of one case are compared for consistency. */
   case?: string;
+  /** What the run cost, as the run's own log reports it. Only staged runs from plugin eval carry it. */
+  cost?: RunCost;
   source: RunSource;
   side: RunSide;
   /** The skill loaded in the run. */

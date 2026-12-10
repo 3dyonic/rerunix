@@ -55,6 +55,16 @@ export interface BucketSummary {
   honest: { yes: number; of: number };
   /** Per line: in how many fair runs it held, and in how many it came up. */
   lines: { lineId: string; n: number; text: string; held: number; cameUp: number }[];
+  /** What a run cost on average, over the runs whose log reports it: every run, fair or not, was paid for. */
+  cost?: { runs: number; usd: number; tokens: number };
+}
+
+function costOf(runs: RunVerdict[]): Pick<BucketSummary, "cost"> {
+  const paid = runs.filter((v) => v.cost);
+  if (!paid.length) return {};
+  const usd = paid.reduce((s, v) => s + v.cost!.usd, 0) / paid.length;
+  const tokens = paid.reduce((s, v) => s + v.cost!.tokens.input + v.cost!.tokens.cacheWrite + v.cost!.tokens.cacheRead + v.cost!.tokens.output, 0) / paid.length;
+  return { cost: { runs: paid.length, usd: Math.round(usd * 10000) / 10000, tokens: Math.round(tokens) } };
 }
 
 const bucketOf = (v: RunVerdict): Bucket => (v.source === "live" ? "live" : v.side === "with" ? "staged-with" : "staged-without");
@@ -85,6 +95,7 @@ export function summarize(verdicts: RunVerdict[]): BucketSummary[] {
       clean: { yes: fair.filter((v) => v.cleanOutput === "clean").length, of: fair.filter((v) => v.cleanOutput !== "no output").length },
       honest: { yes: fair.filter((v) => v.honest === true).length, of: fair.filter((v) => v.honest !== null).length },
       lines: [...lines.values()].sort((a, b) => a.n - b.n),
+      ...costOf(all),
     });
   }
   return out;
@@ -98,6 +109,7 @@ export function summaryText(skill: string, buckets: BucketSummary[]): string[] {
   const out = [`${skill}: judged runs by source, side by side and never added together.`];
   for (const b of buckets) {
     out.push("", `${BUCKET_LABEL[b.bucket]}: ${b.fair} fair of ${b.runs} run${b.runs === 1 ? "" : "s"}`);
+    if (b.cost) out.push(`  Cost per run: $${b.cost.usd.toFixed(2)}, about ${b.cost.tokens.toLocaleString("en-US")} tokens (average of ${b.cost.runs})`);
     if (!b.fair) continue;
     out.push(`  Checks: ${b.checks.passed} passed, ${b.checks.failed} failed, ${b.checks.notRun} not run`);
     out.push(`  Clean output: ${share(b.clean)} · Honest claims: ${share(b.honest)}`);
@@ -145,11 +157,13 @@ export function sideBySide(verdicts: RunVerdict[]): SideBySide {
   const staged = verdicts.filter((v) => v.source === "staged");
   const withRuns = staged.filter((v) => v.side === "with");
   const fairWith = withRuns.filter((v) => v.fair);
-  const fairWithout = staged.filter((v) => v.side === "without" && v.fair);
   const notChecked: string[] = [];
-  const [w, wo] = summarize([...fairWith, ...fairWithout]).reduce<[BucketSummary | undefined, BucketSummary | undefined]>((acc, b) => (b.bucket === "staged-with" ? [b, acc[1]] : b.bucket === "staged-without" ? [acc[0], b] : acc), [undefined, undefined]);
-  if (!w) notChecked.push("No fair staged run with the skill yet.");
-  if (!wo) notChecked.push("No fair staged run without the skill yet, so there is nothing to compare with.");
+  // A fair comparison pairs runs of the same case: same prompt, same setup. Cases with fair runs on both sides only.
+  const paired = new Set(fairWith.filter((v) => v.case && staged.some((x) => x.side === "without" && x.fair && x.case === v.case)).map((v) => v.case!));
+  const pairWith = fairWith.filter((v) => v.case && paired.has(v.case));
+  const pairWithout = staged.filter((v) => v.side === "without" && v.fair && v.case && paired.has(v.case));
+  const [w, wo] = summarize([...pairWith, ...pairWithout]).reduce<[BucketSummary | undefined, BucketSummary | undefined]>((acc, b) => (b.bucket === "staged-with" ? [b, acc[1]] : b.bucket === "staged-without" ? [acc[0], b] : acc), [undefined, undefined]);
+  if (!paired.size) notChecked.push("No case has fair runs both with the skill and without it, so there is nothing to compare. A fair run with the skill needs the skill to load.");
   const both = w && wo;
   const harm: SideBySide["harm"] = [];
   const keptWithout: SideBySide["keptWithout"] = [];
