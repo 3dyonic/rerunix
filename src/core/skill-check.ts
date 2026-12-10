@@ -2,6 +2,7 @@
  * Folder shape gate: fixed rules on front matter and named files. Fails stop the check;
  * other findings are reported only.
  */
+import { skillInputs, type SkillInputs } from "./inputs";
 import { frontMatterFields, listingLength, type FrontMatterField } from "./front-matter";
 import { partsOf, type Part, type PartName } from "./parts";
 import { skillScriptPowers, type ScriptPowers } from "./script-powers";
@@ -48,6 +49,8 @@ export interface ShapeReport {
   frontMatter?: FrontMatterField[];
   /** Characters of description and when_to_use together, and how many fall past what Claude sees. */
   listing?: { chars: number; cut: number };
+  /** What the skill needs before it can start. */
+  inputs?: SkillInputs;
   /** The skill's parts, each found and named, with the lines it spans. */
   parts?: Part[];
   missingSections: string[];
@@ -397,6 +400,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.mentions = skillMentions(parsed.content, opts.skillNames ?? new Set(), folder, path.dirname(skillMdPath)).map((m) => ({ ...m, line: m.line + shift }));
   // One reader for the parts: the house sections are read from the same map the check prints.
   report.parts = partsOf(raw);
+  report.inputs = skillInputs(raw);
   const has = (name: PartName) => report.parts!.some((p) => p.name === name && p.found);
   for (const [s, part] of HOUSE_SECTIONS) if (!has(part)) report.missingSections.push(s);
   report.saysWhy = has("why");

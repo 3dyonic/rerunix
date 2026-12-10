@@ -21,6 +21,7 @@ import { absolute, pretty } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import type { ScriptPowers } from "../src/core/script-powers";
 import type { Part } from "../src/core/parts";
+import type { SkillInputs } from "../src/core/inputs";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -220,6 +221,7 @@ function checkCmd(flags: Args["flags"]) {
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
     head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
     head.push(...partLines(r.report.parts ?? []));
+    if (r.report.inputs) head.push(...inputLines(r.report.inputs));
     for (const f of r.report.toolFindings ?? []) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
       head.push(`  Tool ${f.name} (${f.where}): ${what}`);
@@ -263,6 +265,24 @@ function frontMatterLines(fields: FrontMatterField[], listing?: { chars: number;
   if (ignored.length) out.push(`    never read by Claude Code: ${ignored.map((f) => (f.meant ? `${f.key} (Claude Code reads ${f.meant})` : f.key)).join(", ")}`);
   for (const f of fields) if (f.problem) out.push(`    ${f.key} ${f.problem}`);
   if (listing?.cut) out.push(`    description and when_to_use run to ${listing.chars} characters; Claude sees the first ${LISTING_CAP}, so the last ${listing.cut} never reach it`);
+  return out;
+}
+
+/** What the skill needs before it can start, as lines for the check output. */
+function inputLines(i: SkillInputs): string[] {
+  const out: string[] = [];
+  const a = i.arguments;
+  if (!i.found) out.push("  Inputs: no section says what it needs before it can start");
+  else if (!i.items.length) out.push("  Inputs: a section, with no list of what it needs");
+  else {
+    const opt = i.items.filter((x) => x.optional).length;
+    const files = i.items.filter((x) => x.file).length;
+    const extra = [opt ? `${opt} optional` : "", files ? `${files} ${files === 1 ? "is a file or link" : "are files or links"}` : ""].filter(Boolean).join(", ");
+    out.push(`  Inputs: ${i.items.length}${extra ? ` (${extra})` : ""}: ${i.items.slice(0, 5).map((x) => `${x.label}${x.optional ? " (optional)" : ""}, line ${x.line}`).join("; ")}${i.items.length > 5 ? `; and ${i.items.length - 5} more` : ""}`);
+    out.push(i.fallback.length ? `    says what it does when one is missing (line ${i.fallback[0]})` : "    does not say what it does when one is missing");
+  }
+  if (a.hint || a.names.length) out.push(`  Arguments: ${[a.hint ? `hint ${a.hint}` : "", a.names.length ? `named ${a.names.join(", ")}` : ""].filter(Boolean).join("; ")}`);
+  else if (a.usedInBody) out.push("  Arguments: the body uses $ARGUMENTS, but no argument-hint tells a person what to type");
   return out;
 }
 
