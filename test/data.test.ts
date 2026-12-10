@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, beforeEach } from "vitest";
-import { acceptTest, finishPair, findLoop, generalScore, ratePair, resetSample, snapshot } from "../src/core/data";
+import { acceptTest, finishPair, findLoop, ratingRate, ratePair, resetSample, scriptRate, snapshot } from "../src/core/data";
 import { callTool, MCP_TOOLS } from "../src/mcp/tools";
 import { scan, writeScan } from "../src/core/scan";
 import { parseArgs } from "../cli/index";
@@ -35,12 +35,11 @@ describe("rating loop", () => {
     }
     expect(finishPair("sample", loop.jobId, pair.id)).toEqual({ ok: true });
     const sc = findLoop(snapshot("sample"), loop.jobId)!.scores.find((s) => s.skillId === pair.skillId)!;
-    expect(sc.withSkill.humanPoints).toBe(5);
-    expect(sc.noSkill.humanPoints).toBe(2.5);
-    // (5 + 5) ÷ 11 vs (3 + 2.5) ÷ 11
-    expect(generalScore(sc.withSkill)).toBeCloseTo(10 / 11);
-    expect(generalScore(sc.noSkill)).toBeCloseTo(5.5 / 11);
-    expect(sc.verdict).toBe("helps");
+    expect(sc.rating.withSkill.points).toBe(5);
+    expect(sc.rating.noSkill.points).toBe(2.5);
+    expect(scriptRate(sc.script.withSkill)).toBeCloseTo(5 / 6);
+    expect(ratingRate(sc.rating.withSkill)).toBe(1);
+    expect(sc.status).toBe("rated");
     expect(snapshot("sample").jobs.find((j) => j.id === loop.jobId)!.pendingRatings).toBe(2);
   });
 

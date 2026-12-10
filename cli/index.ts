@@ -18,6 +18,7 @@ import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
+import { checkSkill } from "../src/core/skill-check";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -29,6 +30,7 @@ const HELP = `rerunix ${VERSION}: does your skill really do the job?
 Usage
   npx rerunix                 Open the app for the repo you are in
   npx rerunix scan            Read the SKILL.md files here and list their jobs
+  npx rerunix check [skill]   Fail on broken YAML, wrong name, or a missing file; report shape gaps
   npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
   npx rerunix observe [skill] Show, line by line, what Claude did after it loaded a skill here
   npx rerunix sessions        List this repo's Claude Code sessions: skills loaded, commands, edits
@@ -86,7 +88,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -159,6 +161,34 @@ async function ui(flags: Args["flags"]) {
   const stop = () => server.close(() => process.exit(0));
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
+}
+
+function checkCmd(flags: Args["flags"]) {
+  const result = scan();
+  const want = typeof flags._arg === "string" ? flags._arg : "";
+  const skills = want
+    ? result.skills.filter((s) => s.id === want || s.name === want)
+    : result.skills.filter((s) => s.state !== "cant-read");
+  if (want && !skills.length) fail(`no skill named "${want}" here.`);
+  let failed = 0;
+  for (const skill of skills) {
+    const r = checkSkill(skill.id, absolute(skill.path));
+    const head = [`${skill.id} (${pretty(skill.path)})`];
+    if (r.fails.length) {
+      failed += 1;
+      head.push(...r.fails.map((f) => `  FAIL ${f.message}`));
+    }
+    if (r.report.useWhen) head.push(`  Use when: ${r.report.useWhen}`);
+    if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);
+    if (r.report.tools.length) head.push(`  Tools: ${r.report.tools.join(", ")}`);
+    if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
+    if (!r.fails.length && flags.json) {
+      /* json mode below */
+    }
+    if (!flags.json) process.stdout.write(head.join("\n") + "\n\n");
+  }
+  if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path))), null, 2) + "\n");
+  if (failed) process.exit(1);
 }
 
 function scanCmd(flags: Args["flags"]) {
@@ -431,6 +461,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (flags._extra) fail(`unexpected "${String(flags._extra)}".`);
   if (cmd === "ui") return ui(flags);
   if (cmd === "scan") return scanCmd(flags);
+  if (cmd === "check") return checkCmd(flags);
   if (cmd === "anatomy") return anatomyCmd(flags);
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);

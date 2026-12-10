@@ -49,8 +49,8 @@ export default async function TestAdded({ params, searchParams }: { params: Prom
       {sc && (
         <Section title="What changes for you">
           <div className="grid gap-default md:grid-cols-2">
-            <Stat label={`You rate on ${name}`} value={`${sc.rated} → ${sc.rated - 1}`} />
-            <Stat label={`Scripts test on ${name}`} value={`${sc.scriptTests} → ${sc.scriptTests + 1}`} />
+            <Stat label={`You rate on ${name}`} value={`${sc.rating.criteria} → ${sc.rating.criteria - 1}`} />
+            <Stat label={`Scripts test on ${name}`} value={`${sc.script.tests} → ${sc.script.tests + 1}`} />
           </div>
           <p className="text-caption rx-muted">Your old ratings stay as they were. The new test applies from the next run.</p>
         </Section>

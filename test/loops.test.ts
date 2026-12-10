@@ -4,11 +4,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { criteriaFor, JOB_DONE, readLoops, recordPair } from "../src/core/loops";
 import { finishPair, ratePair, snapshot } from "../src/core/data";
-import { scan } from "../src/core/scan";
+import { migrateScore } from "../src/core/loops";
+import { scan, writeScan } from "../src/core/scan";
 
 const MD = `---
 name: ux-copy
-description: Use for "fix my error messages".
+description: Use when the user asks to fix error messages.
 ---
 # UX copy
 
@@ -40,7 +41,7 @@ describe("rating on a real repo", () => {
     fs.writeFileSync(path.join(root, ".claude/skills/ux-copy/SKILL.md"), MD);
     const result = scan(root);
     fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(result));
+    writeScan(result, root);
     const s0 = snapshot("real", root);
     const job = s0.jobs[0];
     const pair = recordPair(root, {
@@ -60,7 +61,7 @@ describe("rating on a real repo", () => {
     expect(finishPair("real", job.id, pair.id, root).ok).toBe(true);
     const s2 = snapshot("real", root);
     expect(s2.jobs[0].pendingRatings).toBe(0);
-    expect(s2.ratingLoops[0].scores[0].verdict).toBe("helps");
+    expect(s2.ratingLoops[0].scores[0].status).toBe("rated");
     expect(readLoops(root)[0].pairs[0].done).toBe(true);
   });
 
@@ -68,7 +69,7 @@ describe("rating on a real repo", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
     const md = `---
 name: button-copy
-description: Use for "fix my button labels".
+description: Use when the user asks to fix button labels.
 ---
 # Button copy
 
@@ -78,8 +79,7 @@ description: Use for "fix my button labels".
 `;
     fs.mkdirSync(path.join(root, ".claude/skills/button-copy"), { recursive: true });
     fs.writeFileSync(path.join(root, ".claude/skills/button-copy/SKILL.md"), md);
-    fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(scan(root)));
+    writeScan(scan(root), root);
     const s0 = snapshot("real", root);
     const job = s0.jobs[0];
     const input = {
@@ -100,37 +100,36 @@ description: Use for "fix my button labels".
     expect(pair.criteria.map((c) => c.text)).toEqual(["A label names what happens next", JOB_DONE.text]);
 
     const score = snapshot("real", root).ratingLoops[0].scores[0];
-    expect(score.scriptTests).toBe(1);
-    expect(score.withSkill).toMatchObject({ scriptPassed: 1, scriptTotal: 1 });
-    expect(score.noSkill).toMatchObject({ scriptPassed: 0, scriptTotal: 1 });
+    expect(score.script.tests).toBe(1);
+    expect(score.script.withSkill).toMatchObject({ passed: 1, total: 1 });
+    expect(score.script.noSkill).toMatchObject({ passed: 0, total: 1 });
     // Same pair, same result.
     expect(recordPair(root, input).lineChecks).toEqual(pair.lineChecks);
   });
 
   it("leaves a script check out of the score while no side has broken it, and lists it", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
-    const md = ["---", "name: button-copy", 'description: Use for "fix my button labels".', "---", "# Button copy", "", "## Rules", '- No button reads "Submit", "OK" or "Click here"', "- A label names what happens next", ""].join("\n");
+    const md = ["---", "name: button-copy", 'description: Use when the user asks to fix button labels.', "---", "# Button copy", "", "## Rules", '- No button reads "Submit", "OK" or "Click here"', "- A label names what happens next", ""].join("\n");
     fs.mkdirSync(path.join(root, ".claude/skills/button-copy"), { recursive: true });
     fs.writeFileSync(path.join(root, ".claude/skills/button-copy/SKILL.md"), md);
-    fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(scan(root)));
+    writeScan(scan(root), root);
     const s0 = snapshot("real", root);
     const base = { jobId: s0.jobs[0].id, jobTitle: s0.jobs[0].title, skill: s0.skills[0], file: "src/form.tsx", run: { withSkill: "a", noSkill: "b" } };
 
     // Both sides keep to the line: the check can't tell them apart yet.
     recordPair(root, { ...base, withSkill: [{ key: "save", text: "Save changes" }], noSkill: [{ key: "save", text: "Save" }] });
     const quiet = snapshot("real", root).ratingLoops[0].scores[0];
-    expect(quiet.scriptTests).toBe(0);
-    expect(quiet.withSkill.scriptTotal).toBe(0);
-    expect(quiet.noSignal).toEqual([{ lineId: expect.any(String), n: 8, text: 'No button reads "Submit", "OK" or "Click here"', pairs: 1 }]);
+    expect(quiet.script.tests).toBe(0);
+    expect(quiet.script.withSkill.total).toBe(0);
+    expect(quiet.script.noSignal).toEqual([{ lineId: expect.any(String), n: 8, text: 'No button reads "Submit", "OK" or "Click here"', pairs: 1 }]);
 
     // One side breaks it in a later pair: the check counts again, over both pairs.
     recordPair(root, { ...base, withSkill: [{ key: "save", text: "Save changes" }], noSkill: [{ key: "save", text: "Submit" }] });
     const loud = snapshot("real", root).ratingLoops[0].scores[0];
-    expect(loud.noSignal).toBeUndefined();
-    expect(loud.scriptTests).toBe(1);
-    expect(loud.withSkill).toMatchObject({ scriptPassed: 1, scriptTotal: 1 });
-    expect(loud.noSkill).toMatchObject({ scriptPassed: 0.5, scriptTotal: 1 });
+    expect(loud.script.noSignal).toBeUndefined();
+    expect(loud.script.tests).toBe(1);
+    expect(loud.script.withSkill).toMatchObject({ passed: 1, total: 1 });
+    expect(loud.script.noSkill).toMatchObject({ passed: 0.5, total: 1 });
   });
 
   it("a pair for a skill with no line a script can read has no script part", () => {
@@ -146,6 +145,23 @@ description: Use for "fix my button labels".
       run: { withSkill: "a", noSkill: "b" },
     });
     expect(pair.lineChecks).toBeUndefined();
-    expect(snapshot("real", root).ratingLoops[0].scores[0].withSkill.scriptTotal).toBe(0);
+    expect(snapshot("real", root).ratingLoops[0].scores[0].script.withSkill.total).toBe(0);
+  });
+
+  it("loads old GeneralScore loops into SkillLoopScore", () => {
+    const legacy = migrateScore({
+      skillId: "x",
+      promises: 1,
+      scriptTests: 0,
+      rated: 1,
+      withSkill: { scriptPassed: 0, scriptTotal: 0, humanPoints: 1, humanTotal: 1 },
+      noSkill: { scriptPassed: 0, scriptTotal: 0, humanPoints: 0, humanTotal: 1 },
+      scriptsOnly: { withSkill: 0, noSkill: 0 },
+      tokens: { withSkill: 0, noSkill: 0 },
+      raters: 1,
+      verdict: "helps",
+    });
+    expect(legacy.status).toBe("rated");
+    expect(legacy.rating.withSkill.points).toBe(1);
   });
 });

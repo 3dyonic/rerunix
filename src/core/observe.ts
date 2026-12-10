@@ -15,6 +15,7 @@ import path from "node:path";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
 import { saveEvidence, type NewEvidence } from "./evidence";
 import { repoRoot } from "./paths";
+import { loadTestPack } from "./line-tests";
 import { copyOf, readSessions, type Copy, type SessionEvent, type SessionRead } from "./sessions";
 
 export type LineState = "followed" | "broken" | "skipped" | "did-not-come-up";
@@ -63,6 +64,8 @@ export interface NotJudged {
 export interface ObserveResult {
   skillId: string;
   skillHash: string;
+  /** Frozen test pack: loaded, or not checked with a reason. */
+  testPack?: { hash: string } | { notChecked: string };
   /** Sessions of this repo where the skill was loaded. */
   loadedIn: number;
   /** Of those, the ones the findings count. This is the sample size. */
@@ -217,11 +220,14 @@ export interface Target {
   name: string;
 }
 
+/** A bare tool name names no specific step. Those lines are "only says it", not step-happened. */
+export const BARE_STEP_TOOLS = new Set(["Bash", "Edit", "Write"]);
+
 export function targetsOf(line: AnatomyEntry): Target[] {
   return [
     ...line.scripts.map((name) => ({ kind: "script" as const, name })),
     ...line.commands.map((name) => ({ kind: "command" as const, name })),
-    ...line.tools.map((name) => ({ kind: "tool" as const, name })),
+    ...line.tools.filter((name) => !BARE_STEP_TOOLS.has(name)).map((name) => ({ kind: "tool" as const, name })),
   ];
 }
 
@@ -237,13 +243,13 @@ export type Probe = { type: "command"; command: string } | { type: "write"; file
 export function targetHit(target: Target, e: Probe): string | null {
   if (target.kind === "script") return e.type === "command" && scriptMatches(target.name, e.command) ? e.command : null;
   if (target.kind === "command") return e.type === "command" && commandMatches(target.name, e.command) ? e.command : null;
-  if (target.name === "Bash") return e.type === "command" ? e.command : null;
-  if (target.name === "Edit" || target.name === "Write") return e.type === "write" ? `${target.name} ${e.file}` : null;
   return e.type === "tool" && e.name === target.name ? `tool call: ${e.name}` : null;
 }
 
 function hit(target: Target, e: SessionEvent): string | null {
-  return e.type === "command" || e.type === "write" || e.type === "tool" ? targetHit(target, e) : null;
+  if (e.type !== "command" && e.type !== "write" && e.type !== "tool") return null;
+  if (e.failed) return null;
+  return targetHit(target, e);
 }
 
 /** When the SKILL.md last changed: its last commit when it is in git and unchanged since, else the file time. */
@@ -287,6 +293,8 @@ const loadsOf = (s: SessionRead, skill: ObservedSkill) =>
 export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): ObserveResult {
   const root = opts.root ?? repoRoot();
   const anatomy: AnatomyRecord = anatomyOfFile(skill.id, skill.file);
+  const packLoad = loadTestPack(skill.id, anatomy.skillHash, root);
+  const testPack = packLoad.ok ? { hash: packLoad.pack.hash } : { notChecked: packLoad.reason };
   const sessions = opts.sessions ?? readSessions({ root, dir: opts.sessionsDir });
   const changedAt = opts.changedAt ?? skillChangedAt(skill.file);
   const copies = Array.isArray(opts.copies) && opts.copies.length > 1 ? opts.copies : null;
@@ -435,6 +443,7 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
   return {
     skillId: skill.id,
     skillHash: anatomy.skillHash,
+    testPack,
     loadedIn: loaded.length,
     judged: judgedSessions.length,
     ...(copyUnknown ? { copyUnknown } : {}),

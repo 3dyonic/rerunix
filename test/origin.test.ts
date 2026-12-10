@@ -13,7 +13,7 @@ function repo(files: Record<string, string>): string {
   }
   return root;
 }
-const skill = (name: string, extra = "") => `---\nname: ${name}\ndescription: Use for "fix my error messages".${extra}\n---\n`;
+const skill = (name: string, extra = "") => `---\nname: ${name}\ndescription: Use when the user asks to fix error messages.${extra}\n---\n`;
 
 describe("where a skill came from", () => {
   it("reads SKILLS-SOURCES.md first", () => {

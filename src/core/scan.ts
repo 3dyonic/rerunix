@@ -16,8 +16,10 @@ export function frontMatter(raw: string): { data: Record<string, unknown>; conte
 }
 import type { Claim, Job, Skill, Source } from "../api/schema";
 import { readConfig } from "./config";
-import { isStatement, jobInOpening, jobKey, jobsInList, jobsInSentence, sentences } from "./job-phrases";
-import { ensureRerunixDir, pretty, repoRoot, rerunixDir, scanFile } from "./paths";
+import { jobKey, jobsInList, jobsInSentence, sentences } from "./job-phrases";
+import { anatomyOfFile } from "./anatomy";
+import { makeTests, writeTests } from "./line-tests";
+import { ensureRerunixDir, pretty, repoRoot, rerunixDir, resolveSkillPath, scanFile } from "./paths";
 
 const SKIP = new Set(["node_modules", ".git", ".next", "dist", "build", ".rerunix", "coverage", ".turbo"]);
 const MAX_DEPTH = 6;
@@ -168,25 +170,19 @@ export function jobId(title: string): string {
 
 /**
  * The jobs a skill claims, by fixed rules only:
- * 1. quoted phrases after "Use for" or "Use when" in its description (a quote that states something is dropped);
- * 2. plain "Use when the user asks to …" lists in its description;
- * 3. bullets under a "Use for" or "When to use" heading in its body;
- * 4. when all of that finds nothing, what its first sentence says it does.
+ * 1. plain "Use when the user asks to …" lists in its description (quoted trigger lists are not jobs);
+ * 2. bullets under a "Use for" or "When to use" heading in its body.
+ * "Done when" attaches a check to a job; it does not name one.
  */
 export function claimedJobs(description: string, body: string, name: string): { title: string; quote: string; line?: number }[] {
   const out: { title: string; quote: string; line?: number }[] = [];
-  const use = description.search(/\buse (for|when|it for|it when|this for|this when)\b/i);
-  if (use >= 0) {
-    for (const m of description.slice(use).matchAll(QUOTED)) {
-      if (isStatement(m[1])) continue;
-      const title = jobTitle(m[1], name);
-      if (title) out.push({ title, quote: m[1] });
+  const plain = description.replace(QUOTED, " ");
+  for (const s of sentences(plain)) {
+    for (const j of jobsInSentence(s)) {
+      const titled = jobTitle(j.title, name);
+      if (titled) out.push({ ...j, title: titled });
     }
   }
-  // Jobs the skill names outright (quotes, a "Use for" list) are all kept. The cap is for the ones read out of plain sentences.
-  const plain = description.replace(QUOTED, " ");
-  let outright = out.length;
-  for (const s of sentences(plain)) for (const j of jobsInSentence(s)) if (jobTitle(j.title, name)) out.push(j);
   const lines = body.split("\n");
   let under: "use-for" | "when" | null = null;
   lines.forEach((line, i) => {
@@ -196,17 +192,10 @@ export function claimedJobs(description: string, body: string, name: string): { 
       if (!m) return;
       if (under === "use-for") {
         const title = jobTitle(m[1].replace(/["“”]/g, ""), name);
-        if (title) {
-          out.splice(outright, 0, { title, quote: m[1], line: i + 1 });
-          outright++;
-        }
+        if (title) out.push({ title, quote: m[1], line: i + 1 });
       } else for (const j of jobsInList(m[1].replace(QUOTED, "$1"))) out.push({ ...j, quote: m[1], line: i + 1 });
     }
   });
-  if (!out.length) {
-    const opening = jobInOpening(sentences(plain)[0] ?? "");
-    if (opening && jobTitle(opening.title, name)) out.push(opening);
-  }
   const seen = new Set<string>();
   return out
     .filter((j) => {
@@ -215,7 +204,7 @@ export function claimedJobs(description: string, body: string, name: string): { 
       seen.add(id);
       return true;
     })
-    .slice(0, Math.max(MAX_JOBS, outright));
+    .slice(0, MAX_JOBS);
 }
 
 /** A skill that lists twenty things is describing itself, not naming jobs. The first ones are kept. */
@@ -599,6 +588,15 @@ export function writeScan(result: ScanResult, root = repoRoot()): string {
   fs.mkdirSync(rerunixDir(root), { recursive: true });
   const file = scanFile(root);
   fs.writeFileSync(file, JSON.stringify(result, null, 2) + "\n");
+  for (const skill of result.skills) {
+    if (skill.state === "cant-read" || skill.problem) continue;
+    try {
+      const anatomy = anatomyOfFile(skill.id, resolveSkillPath(skill.path, root));
+      writeTests(makeTests(anatomy), root);
+    } catch {
+      /* unreadable or empty: no pack written */
+    }
+  }
   return file;
 }
 

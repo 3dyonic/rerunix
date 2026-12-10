@@ -81,6 +81,17 @@ describe("observe: step happened", () => {
     ]);
   });
 
+  it("a failed command is not Followed", () => {
+    const sessions = readSessions({ root: "/fixture/repo", dir: sessionsDir }).map((s) => ({
+      ...s,
+      events: s.events.map((e) =>
+        e.type === "command" && e.command.includes("lint_strings") ? { ...e, failed: true } : e,
+      ),
+    }));
+    const line = observeSkill(skill, { root: tmp(), sessions, changedAt: OLD, save: false }).lines.find((l) => l.n === 9)!;
+    expect(line.sessions.find((x) => x.sessionId === "s-followed")!.state).toBe("skipped");
+  });
+
   it("Followed: the script ran after the load, and the proof opens from the store", () => {
     const { result, store } = run();
     const line = result.lines.find((l) => l.n === 9)!;
@@ -145,6 +156,11 @@ describe("observe: step happened", () => {
     const { result } = run();
     expect(result.onlySaysIt.map((l) => l.text)).toEqual(["Check the tables", "Finish", "Plain words a user would say"]);
     expect(result.lines.length + result.onlySaysIt.length).toBe(result.instructionLines - 1);
+  });
+
+  it("reports when the frozen test pack is missing", () => {
+    const { result } = run({ save: false });
+    expect(result.testPack).toEqual({ notChecked: expect.stringContaining("frozen test pack") });
   });
 
   it("gives the same output for the same sessions, byte for byte, and can run without saving", () => {

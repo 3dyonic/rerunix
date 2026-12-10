@@ -499,13 +499,36 @@ export function testsDir(root = repoRoot()): string {
 
 const safeName = (id: string) => id.replace(/[^\w.-]+/g, "_");
 
-/** Stored per SKILL.md hash: a changed SKILL.md gets a new file, the old one stays. Same input, same bytes. */
+/** Stored per skill id; the pack inside carries the SKILL.md hash. Scan overwrites when the file changes. */
 export function writeTests(pack: TestPack, root = repoRoot()): string {
   ensureRerunixDir(root);
   fs.mkdirSync(testsDir(root), { recursive: true });
-  const file = path.join(testsDir(root), `${safeName(pack.skillId)}@${pack.skillHash}.json`);
+  const file = path.join(testsDir(root), `${safeName(pack.skillId)}.json`);
   fs.writeFileSync(file, JSON.stringify(pack, null, 2) + "\n");
   return file;
+}
+
+export type PackLoad = { ok: true; pack: TestPack } | { ok: false; reason: string };
+
+/** Loads the frozen pack for a skill. parseTests throws become not checked; missing file or hash mismatch too. */
+export function loadTestPack(skillId: string, skillHash: string, root = repoRoot()): PackLoad {
+  const file = path.join(testsDir(root), `${safeName(skillId)}.json`);
+  if (!fs.existsSync(file)) return { ok: false, reason: "No frozen test pack for this skill. Run scan." };
+  let raw = "";
+  try {
+    raw = fs.readFileSync(file, "utf8");
+  } catch {
+    return { ok: false, reason: "Could not read the frozen test pack." };
+  }
+  try {
+    const pack = parseTests(raw);
+    if (pack.skillId !== skillId) return { ok: false, reason: "The frozen test pack is for another skill." };
+    if (pack.skillHash !== skillHash) return { ok: false, reason: "The frozen test pack is for an older SKILL.md. Run scan." };
+    return { ok: true, pack };
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : "The frozen test pack could not be loaded.";
+    return { ok: false, reason };
+  }
 }
 
 /** Reads a stored pack. A test of a kind that is not on the list, or a hash that no longer fits the tests, fails the whole pack. */
