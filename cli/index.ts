@@ -14,7 +14,9 @@ import { forgetEvidence } from "../src/core/evidence";
 import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
 import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
 import { doctorFor, doctorText } from "../src/core/skill-doctor";
-import { countOf, loadedSkills, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
+import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
+import { readRuns, saveRuns, summarize, summaryText } from "../src/core/runs";
+import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { coverageLine, makeTests, testsSummary, writeTests } from "../src/core/line-tests";
@@ -53,6 +55,9 @@ Usage
   npx rerunix load-tests --grade
                               Read the runs from your session logs: did Claude load the skill?
   npx rerunix doctor          Put Claude Code's /skill-doctor report next to what Rerunix reads in your sessions
+  npx rerunix judge <skill> --log <session file>
+                              Score one finished run with the skill's proven tests, and keep the verdict
+  npx rerunix judge <skill>   Show the kept verdicts by source: staged with, staged without, live
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -77,6 +82,12 @@ Options for observe
 Options for doctor
   --yes                       Allow reading this repo's session logs without being asked
   --all-folders               Read the session logs of every folder, as skill doctor does
+  --json                      Print the result as JSON
+
+Options for judge
+  --log <file>                The session log of the run to score
+  --without                   The run was meant to be without the skill (default: with it)
+  --live                      The run is a turn of real work, not a staged run
   --json                      Print the result as JSON
 
 Options for sessions
@@ -112,12 +123,12 @@ export function parseArgs(argv: string[]): Args {
     else if (a.startsWith("--")) {
       const [k, inline] = a.slice(2).split("=", 2);
       if (inline !== undefined) flags[k] = inline;
-      else if ((k === "port" || k === "data") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
+      else if ((k === "port" || k === "data" || k === "log") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
       else flags[k] = true;
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -781,6 +792,24 @@ async function doctorCmd(flags: Args["flags"]) {
   process.stdout.write(doctorText(a.compare).join("\n") + "\n");
 }
 
+async function judgeCmd(flags: Args["flags"]) {
+  const all = scan().skills;
+  const name = typeof flags._arg === "string" ? flags._arg : "";
+  if (!name) fail(`name a skill, such as: npx rerunix judge ${all[0]?.id ?? "my-skill"} --log <session file>`);
+  const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
+  if (!sk) fail(`no scanned skill named "${name}" here.`);
+  if (typeof flags.log !== "string") {
+    const buckets = summarize(readRuns(sk.id));
+    process.stdout.write(flags.json ? JSON.stringify(buckets, null, 2) + "\n" : summaryText(sk.name, buckets).join("\n") + "\n");
+    return;
+  }
+  const session = readSessionFile(path.resolve(flags.log));
+  if (!session) fail(`can't read the log ${flags.log}.`);
+  const v = judgeRun(judgeContext({ id: sk.id, name: sk.name, file: absolute(sk.path) }), { session, source: flags.live ? "live" : "staged", side: flags.without ? "without" : "with" });
+  saveRuns(sk.id, [v]);
+  process.stdout.write(flags.json ? JSON.stringify(v, null, 2) + "\n" : verdictText(v).join("\n") + "\nKept in .rerunix/runs/. See all: npx rerunix judge " + sk.id + "\n");
+}
+
 export async function main(argv = process.argv.slice(2)) {
   process.env.NEXT_TELEMETRY_DISABLED = "1";
   process.env.RERUNIX_ROOT ??= process.cwd();
@@ -794,6 +823,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "anatomy") return anatomyCmd(flags);
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "doctor") return doctorCmd(flags);
+  if (cmd === "judge") return judgeCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);
   if (cmd === "load-tests") return loadTestsCmd(flags);
   if (cmd === "mcp") return mcp(flags);

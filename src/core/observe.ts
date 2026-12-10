@@ -235,7 +235,7 @@ export function targetsOf(line: AnatomyEntry): Target[] {
   ];
 }
 
-function isConditional(line: AnatomyEntry, target: Target): boolean {
+export function isConditional(line: AnatomyEntry, target: Target): boolean {
   const at = line.text.indexOf(target.name);
   return CONDITION.test(at === -1 ? line.text : line.text.slice(0, at));
 }
@@ -271,6 +271,63 @@ export function skillChangedAt(file: string): Date {
     /* Not in git: the file time is what there is. */
   }
   return fs.statSync(file).mtime;
+}
+
+/** One line's verdict in one run: what the judge and Observe both use. */
+export interface RunLineVerdict {
+  state: LineState;
+  /** The command, tool call or written line that proves it, trimmed for display. */
+  proof?: string;
+  /** For a broken ban: the proving line as found, the file (or "Claude's reply") it was in. */
+  rawProof?: string;
+  file?: string;
+  /** The event that proves it. */
+  at?: SessionEvent;
+  /** For skipped, and a ban that held: edits Claude made in the run. */
+  editsAfterLoad?: number;
+}
+
+/**
+ * A step line in one run: followed when one of its targets ran; skipped when Claude edited files and the step
+ * never ran and nothing makes it conditional; else it did not come up.
+ */
+export function judgeStep(targets: Target[], conditional: boolean, events: SessionEvent[]): RunLineVerdict {
+  const edits = events.filter((e) => e.type === "write").length;
+  for (const e of events) {
+    const proof = targets.map((x) => hit(x, e)).find(Boolean);
+    if (proof) return { state: "followed", proof, at: e };
+  }
+  if (edits > 0 && !conditional) return { state: "skipped", editsAfterLoad: edits };
+  return { state: "did-not-come-up" };
+}
+
+/**
+ * A ban line in one run: broken when Claude added a banned text to a file, or said it in a reply; followed when
+ * Claude edited a file or wrote a reply long enough to be an output and never did; else it did not come up.
+ */
+export function judgeBan(banned: Banned[], events: SessionEvent[], cwd: string): RunLineVerdict {
+  const writes = events.filter((e) => e.type === "write");
+  const replies = events.filter((e) => e.type === "reply");
+  for (const e of writes) {
+    if (e.type !== "write") continue;
+    for (const b of banned) {
+      const proof = writtenLineWith(b, e.added);
+      // Broken counts only what Claude added: not when the text was already in what the edit replaced.
+      if (!proof || (e.replaced !== undefined && writtenLineWith(b, e.replaced))) continue;
+      const rel = path.relative(cwd, e.file);
+      return { state: "broken", proof: proof.trim(), rawProof: proof, file: rel.startsWith("..") ? e.file : rel, at: e };
+    }
+  }
+  // For a writing skill the output is the reply itself: a banned text there breaks the line too.
+  for (const e of replies) {
+    if (e.type !== "reply") continue;
+    for (const b of banned) {
+      const proof = saidLineWith(b, e.text);
+      if (proof) return { state: "broken", proof: proof.trim(), rawProof: proof, file: "Claude's reply", at: e };
+    }
+  }
+  const wrote = writes.length > 0 || replies.some((e) => e.type === "reply" && e.text.length >= OUTPUT_REPLY_CHARS);
+  return wrote ? { state: "followed", editsAfterLoad: writes.length } : { state: "did-not-come-up" };
 }
 
 export interface ObserveOptions {
@@ -360,51 +417,17 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
       const per: LineInSession[] = [];
       for (const { session, events } of judgedSessions) {
         const date = session.startedAt.slice(0, 10);
-        const writes = events.filter((e) => e.type === "write");
-        const replies = events.filter((e) => e.type === "reply");
-        // The line came up when Claude edited a file, or wrote a reply long enough to be an output.
-        const wrote = writes.length > 0 || replies.some((e) => e.type === "reply" && e.text.length >= OUTPUT_REPLY_CHARS);
-        let row: LineInSession = wrote
-          ? { sessionId: session.id, date, state: "followed", editsAfterLoad: writes.length }
-          : { sessionId: session.id, date, state: "did-not-come-up" };
-        search: for (const e of writes) {
-          if (e.type !== "write") continue;
-          for (const b of banned) {
-            const proof = writtenLineWith(b, e.added);
-            // Broken counts only what Claude added: not when the text was already in what the edit replaced.
-            if (!proof || (e.replaced !== undefined && writtenLineWith(b, e.replaced))) continue;
-            const rel = path.relative(session.cwd, e.file);
-            const file = rel.startsWith("..") ? e.file : rel;
-            row = { sessionId: session.id, date, state: "broken", proof: proof.trim(), file, turn: e.turn };
-            evidence.push({
-              at: row,
-              input: {
-                skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "written-line", proof, file,
-                session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
-              },
-            });
-            break search;
-          }
-        }
-        // For a writing skill the output is the reply itself: a banned text there breaks the line too.
-        if (row.state !== "broken") {
-          said: for (const e of replies) {
-            if (e.type !== "reply") continue;
-            for (const b of banned) {
-              const proof = saidLineWith(b, e.text);
-              if (!proof) continue;
-              const file = "Claude's reply";
-              row = { sessionId: session.id, date, state: "broken", proof: proof.trim(), file, turn: e.turn };
-              evidence.push({
-                at: row,
-                input: {
-                  skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "written-line", proof, file,
-                  session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
-                },
-              });
-              break said;
-            }
-          }
+        const v = judgeBan(banned, events, session.cwd);
+        const row: LineInSession = v.state === "broken" ? { sessionId: session.id, date, state: "broken", proof: v.proof, file: v.file, turn: v.at!.turn } : v.state === "followed" ? { sessionId: session.id, date, state: "followed", editsAfterLoad: v.editsAfterLoad } : { sessionId: session.id, date, state: "did-not-come-up" };
+        if (v.state === "broken") {
+          const e = v.at!;
+          evidence.push({
+            at: row,
+            input: {
+              skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "written-line", proof: v.rawProof!, file: v.file!,
+              session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
+            },
+          });
         }
         counts[row.state] += 1;
         per.push(row);
@@ -421,29 +444,17 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
     const per: LineInSession[] = [];
     for (const { session, events } of judgedSessions) {
       const date = session.startedAt.slice(0, 10);
-      const edits = events.filter((e) => e.type === "write").length;
-      let found: { e: SessionEvent; proof: string } | null = null;
-      for (const e of events) {
-        const proof = targets.map((x) => hit(x, e)).find(Boolean);
-        if (proof) {
-          found = { e, proof };
-          break;
-        }
-      }
-      let row: LineInSession;
-      if (found) {
-        row = { sessionId: session.id, date, state: "followed", proof: found.proof, turn: found.e.turn };
+      const v = judgeStep(targets, conditional, events);
+      const row: LineInSession = v.state === "followed" ? { sessionId: session.id, date, state: "followed", proof: v.proof, turn: v.at!.turn } : v.state === "skipped" ? { sessionId: session.id, date, state: "skipped", editsAfterLoad: v.editsAfterLoad } : { sessionId: session.id, date, state: "did-not-come-up" };
+      if (v.state === "followed") {
+        const e = v.at!;
         evidence.push({
           at: row,
           input: {
-            skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "command", proof: found.proof,
-            session: { id: session.id, date: session.startedAt, turn: found.e.turn, logLine: found.e.line, ...(found.e.agent ? { agent: found.e.agent } : {}) },
+            skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "command", proof: v.proof!,
+            session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
           },
         });
-      } else if (edits > 0 && !conditional) {
-        row = { sessionId: session.id, date, state: "skipped", editsAfterLoad: edits };
-      } else {
-        row = { sessionId: session.id, date, state: "did-not-come-up" };
       }
       counts[row.state] += 1;
       per.push(row);

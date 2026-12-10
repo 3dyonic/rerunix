@@ -71,6 +71,7 @@ Each release also lists its packages in a CycloneDX SBOM, `rerunix-<version>.cdx
 | `rerunix anatomy <skill>` | Takes one SKILL.md apart: every instruction line, its kind and what holds it. Writes `.rerunix/anatomy/`. `--lines` lists them, `--json` prints it. `--tests` lists the tests made from the skill's own words: a line that bans a text, demands one, sets a length, names a command or asks for a table gets one, each is proven on made-up samples before it is kept, and the rest are listed with no test. |
 | `rerunix observe [skill]` | Shows, line by line, what Claude did after it loaded a skill in this repo: followed, skipped or did not come up, with the command that proves it. With no skill, lists every skill loaded here. `--forget` deletes the kept proof lines. |
 | `rerunix doctor` | Puts Claude Code's `/skill-doctor` report next to what Rerunix reads in your sessions: uses and last use per skill, and the cause of each difference. Reads this repo's sessions unless you add `--all-folders`. |
+| `rerunix judge <skill> --log <file>` | Scores one finished run of a skill from its session log, with the skill's proven tests only: steps that ran or were skipped, banned text written, whether the output kept the template, and whether each "I ran" and "done" Claude said is backed by the log. Add `--without` for a run meant to be without the skill, or `--live` for a turn of real work. A run only counts when it is fair. The verdict is kept in `.rerunix/runs/`. With no `--log`, it shows the kept verdicts by source, side by side. |
 | `rerunix sessions` | Lists this repo's Claude Code sessions: skills loaded and by whom, commands, edits. Asks once before it reads the logs. `--json` prints it. |
 | `rerunix mcp` | Starts the local MCP server over stdio. `--print-config` prints the line for Claude Code. |
 | `rerunix --help` | Lists commands and options. |
@@ -82,13 +83,13 @@ npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
-Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `list_jobs`, `get_job`, `get_results` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
+Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `list_jobs`, `get_job`, `get_results` (which also gives the judged runs by source) and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
 
 ## What it reads and writes
 
 - It reads `SKILL.md` files under your repo, in `~/.claude/skills`, in `~/.claude/plugins`, and in any folder you add on the Sources screen. It skips `node_modules`, `.git` and build folders.
 - It reads your Claude Code session logs only after you say yes, and only the sessions that ran in this repo. It reads what Claude did and wrote: commands, edits and replies. It never keeps what you typed.
-- It writes only `.rerunix/` in your repo: the scan, your settings, each skill's anatomy and tests, the lines that prove a finding, and the runs you rate. Add `.rerunix/` to your `.gitignore` if you don't want to commit it.
+- It writes only `.rerunix/` in your repo: the scan, your settings, each skill's anatomy and tests, the lines that prove a finding, the runs you rate, and the verdicts of the runs Rerunix judged. Add `.rerunix/` to your `.gitignore` if you don't want to commit it.
 - It sends nothing anywhere. No telemetry, no network calls.
 
 ## Data on screen

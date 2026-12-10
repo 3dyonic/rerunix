@@ -7,6 +7,8 @@ import { NotYet } from "@/components/common/NotYet";
 import { k, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { findSkill, jobsForSkill, PHASE_2 } from "@/src/core/data";
+import { JudgedRuns } from "@/components/judged/JudgedRuns";
+import { readRuns, summarize } from "@/src/core/runs";
 
 export default async function Benchmark({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,6 +24,9 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
       const best = [...r.sides].filter((s) => s.skillId).sort((a, b) => b.passed - a.passed || a.tokensPerRun - b.tokensPerRun)[0];
       return { job: j, mine, none, best, helps: mine.passed > none.passed };
     });
+  // Judged runs are real verdicts kept in this repo: never shown with sample data.
+  const judged = snap.sample ? [] : summarize(readRuns(id));
+  if (rows.length === 0 && judged.length) return <JudgedRuns sources={judged} skill={skill.name} />;
   if (rows.length === 0) {
     return (
       <NotYet title="No benchmark yet">
@@ -98,6 +103,7 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
           </TableBody>
         </Table>
       </Section>
+      {judged.length > 0 && <JudgedRuns sources={judged} skill={skill.name} />}
       <Panel>
         <h2 className="text-heading">Keep {skill.name}?</h2>
         <p className="text-body rx-muted">
