@@ -172,8 +172,9 @@ function checkCmd(flags: Args["flags"]) {
   if (want && !skills.length) fail(`no skill named "${want}" here.`);
   let failed = 0;
   const seenTools = toolNamesSeen();
+  const skillNames = new Set(result.skills.map((s) => s.name));
   for (const skill of skills) {
-    const r = checkSkill(skill.id, absolute(skill.path), { seenTools });
+    const r = checkSkill(skill.id, absolute(skill.path), { seenTools, skillNames });
     const head = [`${skill.id} (${pretty(skill.path)})`];
     if (r.fails.length) {
       failed += 1;
@@ -188,15 +189,20 @@ function checkCmd(flags: Args["flags"]) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
       head.push(`  Tool ${f.name} (${f.where}): ${what}`);
     }
+    for (const m of r.report.mentions ?? []) {
+      if (!m.here) head.push(`  Line ${m.line}: mentions the skill ${m.name}, which is not installed here`);
+    }
+    const here = (r.report.mentions ?? []).filter((m) => m.here);
+    if (here.length) head.push(`  Mentions ${here.length} other ${here.length === 1 ? "skill" : "skills"} (${here.filter((m) => m.linked).length} linked): ${here.map((m) => m.name).join(", ")}`);
     const long = r.report.longSteps ?? [];
-    if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))})`);
+    if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))} words, line ${long.reduce((a, s) => (s.words > a.words ? s : a)).line})`);
     if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
     if (!r.fails.length && flags.json) {
       /* json mode below */
     }
     if (!flags.json) process.stdout.write(head.join("\n") + "\n\n");
   }
-  if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools })), null, 2) + "\n");
+  if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools, skillNames })), null, 2) + "\n");
   if (failed) process.exit(1);
 }
 

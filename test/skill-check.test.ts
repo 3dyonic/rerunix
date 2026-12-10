@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkSkill, findUseWhen, judgeTools, longSteps, splitToolList, toolOf } from "../src/core/skill-check";
+import { checkSkill, findUseWhen, judgeTools, longSteps, skillMentions, splitToolList, toolOf } from "../src/core/skill-check";
 
 const pdes = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
 
@@ -75,6 +75,28 @@ describe("rerunix check shape gate", () => {
     const long = "1. " + "word ".repeat(21);
     const body = ["1. Short step.", long, "```", long, "```", "- " + "word ".repeat(30)].join("\n");
     expect(longSteps(body)).toEqual([{ line: 2, words: 21 }]);
+  });
+
+  it("finds the skills a skill mentions, and which are not here", () => {
+    const names = new Set(["tdd", "code-review", "self"]);
+    const body = [
+      "Run the `tdd` skill first.",
+      "Then use the code-review skill.",
+      "Hand off to the `aws-cdk` skill.",
+      "When building a `pdf-editor` skill, keep it short.",
+      "This is a self-contained skill.",
+      "```",
+      "use the `ghost` skill",
+      "```",
+      "See [review](../code-review/SKILL.md).",
+      "Back to `self`.",
+    ].join("\n");
+    const m = skillMentions(body, names, "self");
+    expect(m).toEqual([
+      { name: "tdd", line: 1, here: true, linked: false },
+      { name: "code-review", line: 2, here: true, linked: true },
+      { name: "aws-cdk", line: 3, here: false, linked: false },
+    ]);
   });
 
   it("reports the description's word count", () => {

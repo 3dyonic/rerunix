@@ -27,6 +27,8 @@ export interface ShapeReport {
   toolFindings?: ToolFinding[];
   /** Numbered steps longer than LONG_STEP_WORDS words. */
   longSteps?: { line: number; words: number }[];
+  /** Other skills the body mentions. */
+  mentions?: SkillMention[];
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -124,10 +126,62 @@ export function bodyToolNames(body: string): string[] {
   return [...new Set([...text.matchAll(/\bmcp__[A-Za-z0-9_-]+__[A-Za-z0-9_*-]+/g)].map((m) => m[0]))];
 }
 
+export interface SkillMention {
+  name: string;
+  /** Line in the body where it is first mentioned. */
+  line: number;
+  /** The skill is among the scanned skills, or its linked SKILL.md exists. */
+  here: boolean;
+  /** Some mention links to its SKILL.md. */
+  linked: boolean;
+}
+
+const SKILL_NAME = "[a-z0-9]+(?:-[a-z0-9]+)+|[a-z0-9]{3,}";
+
+/**
+ * Other skills the body mentions, outside code blocks: a link to a SKILL.md, a scanned skill's name in
+ * backticks, or a name next to the word "skill" ("the `tdd` skill"). A plain word that happens to be a skill
+ * name, or an example ("a `pdf-editor` skill"), is not a mention of a skill that should be here.
+ */
+export function skillMentions(body: string, names: Set<string>, self: string, dir?: string): SkillMention[] {
+  const out = new Map<string, SkillMention>();
+  const add = (name: string, line: number, here: boolean, linked: boolean) => {
+    if (name === self) return;
+    const had = out.get(name);
+    if (had) {
+      had.linked ||= linked;
+      had.here ||= here;
+    } else out.set(name, { name, line, here, linked });
+  };
+  let fence = false;
+  body.split("\n").forEach((l, i) => {
+    if (/^\s*(```|~~~)/.test(l)) {
+      fence = !fence;
+      return;
+    }
+    if (fence) return;
+    for (const m of l.matchAll(/\]\(([^)\s]*?)([a-z0-9][a-z0-9_-]*)\/SKILL\.md\)/gi)) {
+      const target = `${m[1]}${m[2]}/SKILL.md`;
+      const exists = !!dir && fs.existsSync(path.resolve(dir, target));
+      add(m[2], i + 1, names.has(m[2]) || exists, true);
+    }
+    for (const m of l.matchAll(new RegExp("`(" + SKILL_NAME + ")`", "g"))) if (names.has(m[1])) add(m[1], i + 1, true, false);
+    // A name next to the word "skill". A plain word counts only for a scanned skill, since "a self-contained
+    // skill" is no mention. A name in backticks after "a" or "an" is an example ("building a `pdf-editor` skill").
+    const near = new RegExp("(?:`(" + SKILL_NAME + ")`|\\b([a-z0-9]+(?:-[a-z0-9]+)+))\\s+skill\\b|\\bskill\\s+`(" + SKILL_NAME + ")`", "gi");
+    for (const m of l.matchAll(near)) {
+      const name = (m[1] ?? m[2] ?? m[3]).toLowerCase();
+      if (names.has(name)) add(name, i + 1, true, false);
+      else if (m[2] === undefined && !/\ban?\s*$/i.test(l.slice(0, m.index))) add(name, i + 1, false, false);
+    }
+  });
+  return [...out.values()];
+}
+
 /** Steps longer than this many words are reported. The number is Orchestra's. */
 export const LONG_STEP_WORDS = 20;
 
-/** Numbered steps outside code blocks with more than LONG_STEP_WORDS words. Line numbers count from the top of the body. */
+/** Numbered steps outside code blocks with more than LONG_STEP_WORDS words. Line numbers count from the top of the text given. */
 export function longSteps(body: string): { line: number; words: number }[] {
   const out: { line: number; words: number }[] = [];
   let fence = false;
@@ -204,7 +258,7 @@ const innerShipped = (dir: string): { kind: string; path: string }[] => {
   return out;
 };
 
-export function checkSkill(skillId: string, skillMdPath: string, opts: { seenTools?: Set<string> } = {}): ShapeResult {
+export function checkSkill(skillId: string, skillMdPath: string, opts: { seenTools?: Set<string>; skillNames?: Set<string> } = {}): ShapeResult {
   const fails: ShapeFail[] = [];
   const report: ShapeReport = { missingSections: [], tools: [], innerChecks: [] };
   let raw = "";
@@ -237,7 +291,10 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
     [...report.tools.map((t) => ({ name: toolOf(t), where: "front matter" as const })), ...bodyToolNames(parsed.content).map((name) => ({ name, where: "body" as const }))],
     opts.seenTools ?? new Set(),
   );
-  report.longSteps = longSteps(parsed.content);
+  // Lines before the body (the front matter), so line numbers point into the SKILL.md file itself.
+  const shift = Math.max(0, raw.split("\n").length - parsed.content.split("\n").length);
+  report.longSteps = longSteps(parsed.content).map((s) => ({ ...s, line: s.line + shift }));
+  report.mentions = skillMentions(parsed.content, opts.skillNames ?? new Set(), folder, path.dirname(skillMdPath)).map((m) => ({ ...m, line: m.line + shift }));
   const have = sectionIds(parsed.content);
   for (const s of HOUSE_SECTIONS) if (!have.has(s)) report.missingSections.push(s);
   report.saysWhy = have.has("why");
