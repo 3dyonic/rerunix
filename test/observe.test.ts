@@ -157,6 +157,15 @@ describe("observe: never written", () => {
     ]);
     expect(bannedTexts('Never write "Oops"; use "Enter your email" instead.').map((b) => b.text)).toEqual(["Oops"]);
     expect(bannedTexts("Plain words a user would say")).toEqual([]);
+    // The words before the text must be about writing. A line about a file or an object bans no text.
+    expect(bannedTexts("Never ship while `recalc.py` reports `errors_found`.")).toEqual([]);
+    expect(bannedTexts("Never share one `shadow` object between two calls.")).toEqual([]);
+    expect(bannedTexts("Don't lowball `max_tokens`.")).toEqual([]);
+    expect(bannedTexts("Lists: never a literal `•` (renders double bullets). Set `breakLine: true`.").map((b) => b.text)).toEqual(["•"]);
+    // The list ends at the first text that is not joined to the one before.
+    expect(bannedTexts("Never use `XLOOKUP`, `XMATCH` or `SORT` because `LibreOffice` cannot read them.").map((b) => b.text)).toEqual(["XLOOKUP", "XMATCH", "SORT"]);
+    // One plain character is in nearly every output.
+    expect(bannedTexts("Hex colors: never `#`.")).toEqual([]);
     expect(bannedTexts("No error codes like ERR_402 are shown to people")).toEqual([]);
     expect(bannedTexts('A button reads "Send invite"')).toEqual([]);
   });

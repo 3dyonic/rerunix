@@ -121,6 +121,33 @@ export function sameClause(between: string): boolean {
   return !/[,;:()]|\s[-–—]\s/.test(between) && between.trim().split(/\s+/).filter(Boolean).length <= 10;
 }
 
+/**
+ * The only words that may stand between a "never" word and the text it bans. Fixed list.
+ * "Never use `X`" and "never a literal `•`" ban a text. "Never ship while `recalc.py` reports errors"
+ * and "never share one `shadow` object" name a thing, and ban no text.
+ */
+const WRITING_WORDS = new Set([
+  "use", "using", "write", "writing", "say", "saying", "insert", "add", "include", "output", "put", "type", "show", "print", "emit",
+  "a", "an", "the", "any", "literal", "raw", "bare", "word", "words", "phrase", "phrases", "label", "labels", "text", "string", "like", "such", "as", "with", "in",
+]);
+
+const SAYS = new Set(["reads", "says", "shows", "contains", "includes", "uses", "is", "named", "called", "labelled", "labeled"]);
+
+/** The gap between a "never" word and the text: only writing words, and none at all after "no", "not" or "without". */
+function bansWhatFollows(never: string, between: string): boolean {
+  const words = between.toLowerCase().split(/\s+/).filter(Boolean);
+  // "Never use raw colors such as X": a short name for the class, then its examples.
+  const like = words.join(" ").match(/^(.*?)\s*\b(?:such as|like)$/);
+  if (like && like[1].split(/\s+/).filter(Boolean).length <= 4) return true;
+  // "No button reads X": a short subject, then a word for what it says.
+  if (/^no$/i.test(never) && words.length > 1 && words.length <= 4 && SAYS.has(words[words.length - 1])) return true;
+  if (/^(?:no|not|without)$/i.test(never)) return words.length === 0;
+  return words.every((w) => WRITING_WORDS.has(w));
+}
+
+/** What may join two banned texts in one list: a comma, a slash, "or", "and", "nor". */
+const JOINER = /^\s*(?:[,/]|,?\s*(?:or|and|nor))?\s*$/i;
+
 const QUOTED = /"[^"\n]{1,80}"|“[^”\n]{1,80}”|`[^`\n]{1,80}`/g;
 
 export interface Banned {
@@ -148,14 +175,21 @@ export function bannedTexts(lineText: string): Banned[] {
     const marked = [...rest.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)];
     // The first text must sit in the same clause as the "never" word: "if no target file), … `x`" bans nothing.
     if (marked.length && !sameClause(rest.slice(0, marked[0].index))) continue;
+    // And the words in between must be about writing: the line then bans a text, not a thing the text names.
+    if (marked.length && !bansWhatFollows(neg[0], rest.slice(from, marked[0].index).replace(/^\s*(?:use|prefer)\b/i, ""))) continue;
     // never "correct" its kind: a quoted word used as the sentence's own verb is not a text to ban.
     if (marked.length && !rest.slice(0, marked[0].index).trim()) {
       const after = rest.slice((marked[0].index ?? 0) + marked[0][0].length);
       if (/^\s+(?!(?:or|and|nor)\b)[A-Za-z]/.test(after)) continue;
     }
+    let end = -1;
     for (const m of marked) {
+      // The list of banned texts ends at the first text that is not joined to the one before it.
+      if (end >= 0 && !JOINER.test(rest.slice(end, m.index))) break;
+      end = (m.index ?? 0) + m[0].length;
       const text = (m[1] ?? m[2] ?? m[3]).trim();
-      if (text) out.push({ text, as: m[3] !== undefined ? "code" : "copy" });
+      // One plain character, such as a dot, is in nearly every output: no test can tell a break from normal text.
+      if (text.length > 1 || /[^\x00-\x7f]/.test(text)) out.push({ text, as: m[3] !== undefined ? "code" : "copy" });
     }
   }
   return out.filter((b, i) => out.findIndex((x) => x.text === b.text) === i);

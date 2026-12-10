@@ -8,10 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The anatomy reads many more skills. A heading that is not on the list is sorted by a word it holds ("Form layout rules" is a Rule heading, "Worked examples" is not judged). Under any other heading, such as "Layout" or "Labels", each list item is read as a rule. A plain paragraph there stays unsorted. On the 20 skills of anthropics/skills this reads 1,041 instruction lines, up from 102.
 - Three kinds of test that read tables: "table shape" (the output has the tables and columns of the skill's own template), "cell value" (a cell holds only the values the template lists for its column, such as yes or no) and "column filled" (a line that asks every row for a column the template names). They run on a recorded pair when one of the two outputs holds a table. Tables are read by a Markdown parser, and its exact version is part of the test pack hash.
 
 ### Fixed
 
+- The rule that reads a banned text from a line is stricter, so fewer lines get a wrong "never written" test. The words between the "never" word and the text must be about writing ("never use", "never a literal", "No button reads"). "Never ship while `recalc.py` reports errors" names a file and bans no text. A list of banned texts ends at the first text that is not joined by a comma, "or" or "and". One plain character, such as a dot, is never a banned text.
 - A session in which Claude gave no reply, such as one that stopped at a failed sign-in, is no longer listed, counted as a load or judged. `rerunix sessions` says how many were left out.
 - The note for same-named skills gives their real number instead of always saying two.
 

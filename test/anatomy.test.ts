@@ -176,3 +176,38 @@ describe("anatomy as the screens show it", async () => {
     expect(anatomyFor(snap, "nope")).toBeNull();
   });
 });
+
+describe("headings Rerunix does not know", () => {
+  const md = [
+    "---", "name: form-design", "description: Use for a form.", "---",
+    "# Form design",
+    "## Layout",
+    "Forms are hard to get right.",
+    "- Use one column",
+    "- Group related fields",
+    "## Labels and Instructions",
+    "1. Put the label above the field",
+    "## Form layout rules",
+    "Keep the form short.",
+    "## Worked examples",
+    "- A sign-up form",
+    "## Review checklist",
+    "- Every field has a label",
+  ].join("\n");
+  const a = readAnatomy({ skillId: "form-design", markdown: md, files: [] });
+  const kindOf = (text: string) => a.lines.find((l) => l.text === text)?.kind;
+
+  it("reads a list item under an unknown heading as a rule, and leaves a paragraph unsorted", () => {
+    expect(kindOf("Use one column")).toBe("rule");
+    expect(kindOf("Group related fields")).toBe("rule");
+    expect(kindOf("Put the label above the field")).toBe("rule");
+    expect(kindOf("Forms are hard to get right.")).toBe("unsorted");
+  });
+
+  it("sorts a heading by a word it holds", () => {
+    expect(kindOf("Keep the form short.")).toBe("rule");
+    expect(kindOf("Every field has a label")).toBe("promise");
+    expect(kindOf("A sign-up form")).toBeUndefined();
+    expect(a.notJudged.map((s) => s.section)).toEqual(["Worked examples"]);
+  });
+});
