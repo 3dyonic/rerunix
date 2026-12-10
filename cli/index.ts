@@ -194,6 +194,10 @@ function checkCmd(flags: Args["flags"]) {
     }
     const here = (r.report.mentions ?? []).filter((m) => m.here);
     if (here.length) head.push(`  Mentions ${here.length} other ${here.length === 1 ? "skill" : "skills"} (${here.filter((m) => m.linked).length} linked): ${here.map((m) => m.name).join(", ")}`);
+    const size = r.report.size;
+    if (size) head.push(size.firstLostLine
+      ? `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters. After a compaction Claude Code keeps the first ${size.keptChars.toLocaleString("en-US")}, so from line ${size.firstLostLine} on can be lost`
+      : `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters and fits in what Claude Code keeps after a compaction`);
     const long = r.report.longSteps ?? [];
     if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))} words, line ${long.reduce((a, s) => (s.words > a.words ? s : a)).line})`);
     if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);

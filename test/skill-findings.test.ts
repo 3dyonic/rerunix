@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { skillFindings, skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
+import { bodyStart, CUT_MARKER, keptBodyChars, putBackHeader, skillFindings, skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
 
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
 
@@ -44,15 +44,25 @@ describe("skill-only findings", () => {
     expect(skillFindingsText(f)).toContain("line 10 (scripts/lint.py)");
   });
 
-  it("lists the lines past the first 5,000 tokens", () => {
+  it("lists the lines past the part Claude Code keeps after a compaction", () => {
     const filler = Array.from({ length: 260 }, (_, i) => `- Rule number ${i + 1} is a long filler line that only exists to make this made-up skill file large enough.`);
     const big = ["## Rules", ...filler, "## Done When", "- The last promise"].join("\n");
     const f = skillFindings("big", big);
-    expect(f.tokens).toBeGreaterThan(5000);
+    expect(f.bodyChars).toBeGreaterThan(f.keptChars);
     expect(f.pastKeptPart.length).toBeGreaterThan(10);
     expect(f.pastKeptPart.at(-1)).toMatchObject({ text: "The last promise" });
     expect(f.pastKeptPart.length).toBeLessThan(f.instructionLines);
-    expect(skillFindingsText(f)).toContain("Past the first 5,000 tokens");
+    expect(skillFindingsText(f)).toContain("Past the part Claude Code keeps after a compaction");
+  });
+
+  it("keeps 20,000 characters in all: the header naming the folder, the body, and the cut marker", () => {
+    const dir = "/home/me/.claude/skills/big";
+    const kept = keptBodyChars(dir);
+    expect(kept + putBackHeader(dir).length + CUT_MARKER.length).toBe(20000);
+    const md = ["---", "name: big", "description: x", "---", "", "", "a".repeat(kept - 1), "b"].join("\n");
+    expect(md.slice(bodyStart(md), bodyStart(md) + 3)).toBe("aaa");
+    const f = skillFindings("big", md, [], dir);
+    expect(f.bodyChars).toBe(kept + 1);
   });
 
   it("runs on every fixture skill without error, same output twice", () => {

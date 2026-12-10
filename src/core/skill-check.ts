@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
 import { skillFolderFiles } from "./anatomy";
+import { bodyStart, keptBodyChars } from "./skill-findings";
 
 const HOUSE_SECTIONS = ["why", "when", "input", "run", "done"] as const;
 
@@ -29,6 +30,8 @@ export interface ShapeReport {
   longSteps?: { line: number; words: number }[];
   /** Other skills the body mentions. */
   mentions?: SkillMention[];
+  /** The body's size against what Claude Code keeps after a compaction, and the first file line it would lose. */
+  size?: { bodyChars: number; keptChars: number; firstLostLine?: number };
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -294,6 +297,11 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   // Lines before the body (the front matter), so line numbers point into the SKILL.md file itself.
   const shift = Math.max(0, raw.split("\n").length - parsed.content.split("\n").length);
   report.longSteps = longSteps(parsed.content).map((s) => ({ ...s, line: s.line + shift }));
+  const start = bodyStart(raw);
+  const keptChars = keptBodyChars(path.dirname(path.resolve(skillMdPath)));
+  const bodyChars = Math.max(0, raw.trimEnd().length - start);
+  report.size = { bodyChars, keptChars };
+  if (bodyChars > keptChars) report.size.firstLostLine = raw.slice(0, start + keptChars).split("\n").length;
   report.mentions = skillMentions(parsed.content, opts.skillNames ?? new Set(), folder, path.dirname(skillMdPath)).map((m) => ({ ...m, line: m.line + shift }));
   const have = sectionIds(parsed.content);
   for (const s of HOUSE_SECTIONS) if (!have.has(s)) report.missingSections.push(s);
