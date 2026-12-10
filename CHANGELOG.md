@@ -15,6 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `rerunix evals export` takes `--files <path>` for the files each run starts with, such as the scripts a skill's steps run (each plugin eval run otherwise starts in an empty folder), and `--avoid "<task>"` for a task the skill should stay out of. The files go in place through a scaffold script that holds them, and the printed command adds `--scaffold`.
 - `rerunix evals import <skill>` judges each run plugin eval made from that run's own log, with the same judge, and keeps what each run cost in money and tokens. Runs are compared with and without the skill only within the same case, so one prompt is never set against another. Where plugin eval counted a refused Skill call as the skill firing, import says the skill never loaded. The exported suite now lists the tools each case needs, the printed command grants only those, and the export warns when a step names a file outside the skill's folder, because each eval run starts in an empty folder.
 
+### Fixed
+
+- When a skill says where to save its result, a reply is no longer taken for the output, so a reply that only sketches a brief doesn't count as one. A file written somewhere else still counts, and "where it writes" reports the wrong place.
+- `rerunix evals import` now gives plugin eval's own reason when it refused a run, instead of saying the run's log was gone. On a Mac with Docker Desktop, plugin eval refuses to grant Bash.
+- With runs to compare with and without the skill, `rerunix judge` and the Benchmark tab now say so when no line held more often without the skill, or in every run without it, instead of leaving those lines out. The Benchmark tab also shows the checks passed with and without the skill.
+
 ## [0.4.0]
 
 ### Added
