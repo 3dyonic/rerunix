@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The README says what Rerunix does today, and what it reads and writes. The lines about sample data and about a later phase are gone.
+
 ### Removed
 
 - The "Show sample data" switch and the "See it with sample data" button. The app shows your own scan only, and `--data` takes `empty` or `real`. The made-up repo stays inside the project for its own screen checks and cannot be turned on in the installed app.
