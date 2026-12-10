@@ -115,7 +115,8 @@ export function scriptMatches(script: string, command: string): boolean {
 }
 
 /** Words that make a sentence a "never" sentence. Fixed list. */
-const NEVER = /\b(?:never|no|not|don't|do not|avoid|without)\b/i;
+// "Without" is left out: "without `await`" and "Without `width` it falls back" name what is missing, not a text to ban.
+const NEVER = /\b(?:never|no|not|don't|do not|avoid)\b/i;
 /** After one of these words the sentence says what to do instead: texts named there are not banned. */
 const INSTEAD = /\b(?:instead|but|use|prefer|rather)\b/i;
 
@@ -165,7 +166,8 @@ export interface Banned {
  */
 export function bannedTexts(lineText: string): Banned[] {
   const out: Banned[] = [];
-  for (const sentence of lineText.split(/(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
+  // A sentence ends at . ! or ?, but not after "e.g.", "i.e.", "etc." or "vs.".
+  for (const sentence of lineText.split(/(?<!\b(?:e\.g|i\.e|etc|vs|cf)\.)(?<=[.!?])\s+(?=[A-Z"“(`])/)) {
     // The "never" word must be the sentence's own: one inside a quoted text does not count.
     const neg = sentence.replace(QUOTED, (q) => " ".repeat(q.length)).match(NEVER);
     if (!neg || neg.index === undefined) continue;
@@ -243,7 +245,8 @@ export type Probe = { type: "command"; command: string } | { type: "write"; file
 export function targetHit(target: Target, e: Probe): string | null {
   if (target.kind === "script") return e.type === "command" && scriptMatches(target.name, e.command) ? e.command : null;
   if (target.kind === "command") return e.type === "command" && commandMatches(target.name, e.command) ? e.command : null;
-  return e.type === "tool" && e.name === target.name ? `tool call: ${e.name}` : null;
+  // A tool named by its short name also matches its full MCP name: get_component is mcp__server__get_component.
+  return e.type === "tool" && (e.name === target.name || e.name.endsWith(`__${target.name}`)) ? `tool call: ${e.name}` : null;
 }
 
 function hit(target: Target, e: SessionEvent): string | null {
@@ -346,7 +349,9 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
 
   for (const line of anatomy.lines) {
     if (line.kind === "unsorted" || line.kind === "when") continue;
-    const target = provenOf(line.id, ["step-happened"]).length ? targetsOf(line)[0] : undefined;
+    // A line can name more than one way to do its step ("call `check_layout` or run `kit check`"): any of them counts.
+    const targets = provenOf(line.id, ["step-happened"]).length ? targetsOf(line) : [];
+    const target = targets[0];
     const banned = target ? [] : bannedTexts(line.text).filter((b) => provenBan(line.id, b.text));
     if (!target && banned.length) {
       const counts: Record<LineState, number> = { followed: 0, broken: 0, skipped: 0, "did-not-come-up": 0 };
@@ -417,7 +422,7 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
       const edits = events.filter((e) => e.type === "write").length;
       let found: { e: SessionEvent; proof: string } | null = null;
       for (const e of events) {
-        const proof = hit(target, e);
+        const proof = targets.map((x) => hit(x, e)).find(Boolean);
         if (proof) {
           found = { e, proof };
           break;
@@ -441,7 +446,7 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
       counts[row.state] += 1;
       per.push(row);
     }
-    lines.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0], kind: line.kind, check: "step-happened", target: target.name, conditional, counts, sessions: per });
+    lines.push({ lineId: line.id, n: line.n, text: line.text.split("\n")[0], kind: line.kind, check: "step-happened", target: targets.map((x) => x.name).join(" or "), conditional, counts, sessions: per });
   }
 
   if (opts.save !== false && evidence.length) {

@@ -23,7 +23,7 @@ import { asksCommandFirst, clearlyNotCommand, SENTENCE_READER } from "./sentence
 import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 8;
+export const KINDS_VERSION = 9;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
 export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"]);
@@ -371,6 +371,20 @@ function lengthLimit(text: string): TestTarget | null {
   return { name: `${max} ${unit}`, as: "limit", max, unit };
 }
 
+/** A text in backticks joined by "or" to a step the line names, that is not itself a step Rerunix reads: "`check_layout` or `kit check`". */
+export function unreadAlternative(text: string, targets: string[]): string | null {
+  const codes = [...text.matchAll(/`([^`\n]+)`/g)];
+  for (let i = 1; i < codes.length; i++) {
+    const between = text.slice((codes[i - 1].index ?? 0) + codes[i - 1][0].length, codes[i].index);
+    if (!/^\s*(?:,\s*)?(?:or|or run|or call|or use)\s*$/i.test(between)) continue;
+    const [a, b] = [codes[i - 1][1].trim(), codes[i][1].trim()];
+    const known = (x: string) => targets.some((n) => x === n || x.startsWith(`${n} `) || n.startsWith(x));
+    if (known(a) && !known(b)) return b;
+    if (known(b) && !known(a)) return a;
+  }
+  return null;
+}
+
 /**
  * The one rule that picks a kind for a line. In this order, and the first that fits wins:
  * a named script, command or tool; a ban on texts "like" an example; a ban on exact texts;
@@ -471,7 +485,11 @@ export function makeTests(anatomy: AnatomyRecord, name = anatomy.skillId): TestP
       noTest.push({ lineId: line.id, n: line.n, text, lineKind: line.kind, heldBy: line.heldBy });
       continue;
     }
-    for (const f of found) tests.push({ lineId: line.id, n: line.n, text, lineHash: line.hash, lineKind: line.kind, heldBy: line.heldBy, ...f, proof: prove(f.kind, f.targets) });
+    for (const f of found) {
+      const other = f.kind === "step-happened" ? unreadAlternative(line.text, targetsOf(line).map((x) => x.name)) : null;
+      const proof: LineTest["proof"] = other ? { state: "dropped", reason: `The line names another way to do the step, \`${other}\`, that Rerunix can't read, so a session that did it that way would look skipped.` } : prove(f.kind, f.targets);
+      tests.push({ lineId: line.id, n: line.n, text, lineHash: line.hash, lineKind: line.kind, heldBy: line.heldBy, ...f, proof });
+    }
   }
   // Two lines that ban the same texts share one test: the one that names the most texts carries it.
   const names = (t: LineTest) => t.targets.map((x) => x.name);

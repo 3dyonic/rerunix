@@ -2,6 +2,7 @@
  * What the Real use screens show: one skill's lines set against the person's own sessions.
  * Reads only when the person has allowed it, and never writes: `rerunix observe` saves the proof lines.
  */
+import { afterLoadOfFile } from "./after-load";
 import type { ObservedUse } from "../api/schema";
 import { sessionLogsAllowed } from "./config";
 import type { Snapshot } from "./data";
@@ -92,5 +93,6 @@ export function observedUse(snap: Snapshot, skillId: string, root = repoRoot()):
     })),
     onlySaysIt: r.onlySaysIt,
     skillSide: side,
+    afterLoad: afterLoadOfFile({ id: skill.id, name: skill.name, file }, sessions, copies, root),
   };
 }

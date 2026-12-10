@@ -30,6 +30,7 @@ import type { BundledFile } from "../src/core/bundle";
 import { programOf, type ToolFit } from "../src/core/tool-fit";
 import type { DescriptionTest } from "../src/core/description-tests";
 import { gradeLoadRuns, loadCommand, loadGradeText, planLoadRuns, readLoadRuns } from "../src/core/load-tests";
+import { afterLoadOfFile, afterLoadText } from "../src/core/after-load";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -657,7 +658,8 @@ async function observeCmd(flags: Args["flags"]) {
   if (!skill) fail(`no scanned skill named "${want}" here. List what was loaded with: npx rerunix observe`);
   const copies = scanned.filter((s) => s.name === skill.name).map((s) => ({ name: s.name, file: absolute(s.path) }));
   const r = observeSkill({ id: skill.id, name: skill.name, file: absolute(skill.path) }, { sessions, copies });
-  if (flags.json) return void process.stdout.write(JSON.stringify(r, null, 2) + "\n");
+  const around = afterLoadOfFile({ id: skill.id, name: skill.name, file: absolute(skill.path) }, sessions, copies, process.cwd());
+  if (flags.json) return void process.stdout.write(JSON.stringify({ ...r, afterLoad: around }, null, 2) + "\n");
   const out = [`${r.skillId} · loaded in ${times(r.loadedIn)} of this repo · ${r.judged} judged`];
   const why = new Map<string, number>();
   for (const n of r.notJudged) why.set(n.reason, (why.get(n.reason) ?? 0) + 1);
@@ -686,6 +688,7 @@ async function observeCmd(flags: Args["flags"]) {
   }
   out.push("", `Only says it: ${r.onlySaysIt.length} of ${r.lines.length + r.onlySaysIt.length} lines. No check fits them yet.`);
   if (r.judged && r.judged < 5) out.push(`Small sample: ${times(r.judged)}. Read the counts as examples, not as a rate.`);
+  out.push("", ...afterLoadText(around));
   process.stdout.write(out.join("\n") + "\n");
 }
 

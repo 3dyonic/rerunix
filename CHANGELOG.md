@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `rerunix observe <skill>` now says what happened around the skill in your sessions, with every count out of its total:
+  - how often it was loaded, in which sessions, by Claude or by you, by the main conversation or a helper agent, and on which request;
+  - how many sessions offered it to Claude and never loaded it, and which other skills were loaded with it;
+  - whether the whole skill came, and whether it was cut short when Claude Code put it back after a compaction;
+  - which of its files Claude opened, whether its steps ran in its order, and the tools used outside its allowed list (a count, never a break);
+  - files written three times or more, and commands that failed and whether they were run again;
+  - whether the output kept its template and filled its blanks, and whether Claude wrote it where the skill says;
+  - when Claude said it ran one of the skill's checks, or said it was done, whether the log shows the check ran and passed first.
+
+  What no fixed rule can see is listed as not checked, with the reason: where the skill says to stop, the tokens and time a skill costs inside a session, and its "always" rules. The same answers come from the app's API and the `get_real_use` tool.
+
+### Changed
+
+- A sentence with "without" no longer gives a never-written test: "without `await`" names what is missing, not a text to ban. A sentence no longer ends after "e.g.". Saved test packs are made again on the next scan.
+- A step that names a tool by its short name (`get_component`) is followed when Claude calls its full name (`mcp__server__get_component`). A step that names another way to do it that Rerunix can't read ("`check_layout` or `kit check`") has its test dropped, with the reason, instead of being marked skipped.
+
 ## [0.3.0]
 
 ### Added
