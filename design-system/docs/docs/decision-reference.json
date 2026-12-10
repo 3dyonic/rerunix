@@ -1037,7 +1037,7 @@
         }
        },
        {
-        "text": "Button's large size isn't used. Attention belongs to the text: one clear action per section, at the normal size.",
+        "text": "Button's large size. Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there.",
         "link": {
          "label": "Button",
          "href": "components/button"
@@ -1188,7 +1188,7 @@
       "kind": "variants",
       "items": [
        {
-        "text": "Button's large size isn't used. Attention belongs to the text: one clear action per section, at the normal size.",
+        "text": "Button's large size. Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there.",
         "link": {
          "label": "Button",
          "href": "components/button"

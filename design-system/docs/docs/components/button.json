@@ -107,10 +107,10 @@
        "text": "One clear action per section."
       },
       {
-       "used": false,
-       "verb": "does not use",
+       "used": true,
+       "verb": "uses",
        "subject": "large",
-       "text": "Attention belongs to the text: one clear action per section, at the normal size."
+       "text": "Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there."
       }
      ],
      "also": {
@@ -383,10 +383,10 @@
      "title": "So Button",
      "lines": [
       {
-       "used": false,
-       "verb": "does not use",
+       "used": true,
+       "verb": "uses",
        "subject": "large",
-       "text": "Attention belongs to the text: one clear action per section, at the normal size."
+       "text": "Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there."
       }
      ],
      "also": {
@@ -1244,8 +1244,8 @@
      },
      "values": [
       {
-       "token": "size.44",
-       "text": "2.75rem"
+       "token": "size.52",
+       "text": "3.25rem"
       }
      ]
     },

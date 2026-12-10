@@ -216,10 +216,6 @@
        "where": "semantic"
       },
       {
-       "token": "size.control.large",
-       "where": "semantic"
-      },
-      {
        "token": "size.row",
        "where": "semantic"
       },
@@ -237,6 +233,20 @@
       "value": "3rem"
      },
      "usedBy": []
+    },
+    {
+     "primitive": "size.52",
+     "value": "3.25rem (52px)",
+     "sample": {
+      "kind": "bar",
+      "value": "3.25rem"
+     },
+     "usedBy": [
+      {
+       "token": "size.control.large",
+       "where": "semantic"
+      }
+     ]
     }
    ]
   }

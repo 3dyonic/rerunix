@@ -9,7 +9,7 @@ hide_title: true
 hide_table_of_contents: true
 ---
 
-:::hero{eyebrow="Design system · built from 81 answered questions" action="Explore the foundations" href="foundations/" stats="37 components|190 primitives|2 themes"}
+:::hero{eyebrow="Design system · built from 81 answered questions" action="Explore the foundations" href="foundations/" stats="37 components|191 primitives|2 themes"}
 # Rerunix
 
 Large, calm type and generous space, for people who come to read.

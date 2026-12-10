@@ -49,8 +49,8 @@
    "cards": [
     {
      "title": "Space and size",
-     "text": "15 primitives",
-     "note": "13 in use",
+     "text": "16 primitives",
+     "note": "14 in use",
      "href": "./space-and-size",
      "samples": [
       {
@@ -83,9 +83,9 @@
       }
      ],
      "meter": {
-      "value": 13,
-      "max": 15,
-      "label": "13 of 15 in use"
+      "value": 14,
+      "max": 16,
+      "label": "14 of 16 in use"
      }
     },
     {

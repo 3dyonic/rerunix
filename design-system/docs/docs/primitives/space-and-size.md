@@ -8,7 +8,7 @@ description: "Space and size primitives in Rerunix."
 
 # Space and size
 
-15 primitives, 13 used.
+16 primitives, 14 used.
 
 ## `space`
 

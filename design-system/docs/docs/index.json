@@ -121,7 +121,7 @@
     {
      "href": "primitives/",
      "title": "Primitives",
-     "text": "All 190 raw values, and the tokens that point to each.",
+     "text": "All 191 raw values, and the tokens that point to each.",
      "samples": [
       {
        "kind": "color",

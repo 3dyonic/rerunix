@@ -184,7 +184,7 @@ export function RunPair({
             Run again
           </Button>
         ) : (
-          <Button onClick={() => setOpen(true)}>
+          <Button size="large" onClick={() => setOpen(true)}>
             Run compare
           </Button>
         )}

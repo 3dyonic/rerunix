@@ -15,7 +15,7 @@ Not this, use link: Navigation to another page or section.
 - size default: Every button, at touch size: many readers are on phones.
 - size compact: The one action on a card in a grid, such as Test: it repeats on every card, so it stays smaller than the page's main action.
 - size icon: not used. Occasional visitors do not know icons: always add a word.
-- size large: not used. Attention belongs to the text: one clear action per section, at the normal size.
+- size large: Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there.
 - state hover: Moderate feedback that feels calm.
 - state focus: Always visible.
 - state disabled: not used. Keep it enabled and explain on press: visitors see the interface fresh each time.

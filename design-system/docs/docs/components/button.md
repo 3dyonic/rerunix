@@ -163,7 +163,7 @@ Occasional visitors do not know icons: always add a word.
 - [How do people recall the interface? **They see it fresh each time**](#why-human-q2) · `human.q2`
 :::
 
-:::panel{title="large" note="size" label="Not used in Rerunix" tone="neutral"}
+:::panel{title="large" note="size" label="Used in Rerunix" tone="success"}
 ::preview{id="button/size/large"}
 
 **What it is for**
@@ -175,7 +175,7 @@ The largest size: the one action that must stand out most.
 
 **In Rerunix**
 
-Attention belongs to the text: one clear action per section, at the normal size.
+Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there.
 
 **Because**
 
