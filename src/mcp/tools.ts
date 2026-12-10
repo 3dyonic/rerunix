@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { DataMode } from "../api/schema";
 import { recordPair } from "../core/loops";
 import { repoRoot } from "../core/paths";
-import { anatomyFor } from "../core/anatomy-view";
+import { anatomyFor, checkFor } from "../core/anatomy-view";
 import { observedUse } from "../core/real-use";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
 
@@ -18,6 +18,7 @@ export const MCP_TOOLS = [
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output) and impact grades. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
+  { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
   {
     name: "record_pair",
@@ -83,6 +84,12 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       if (!findSkill(s, id)) return wrap({ error: `No skill with id "${id}". Call list_skills for the ids.` });
       const anatomy = anatomyFor(s, id);
       return wrap(anatomy ?? { error: `The SKILL.md of "${id}" could not be read.` });
+    }
+    case "get_check": {
+      const id = String(args.id ?? "");
+      if (!findSkill(s, id)) return wrap({ error: `No skill with id "${id}". Call list_skills for the ids.` });
+      if (s.mode !== "real") return wrap({ error: s.sample ? "The check reads a real SKILL.md. Sample data is on: turn it off to check your own skills." : "Scan the repo first: npx rerunix scan" });
+      return wrap(checkFor(s, id) ?? { error: `The SKILL.md of "${id}" could not be read.` });
     }
     case "get_real_use": {
       const id = String(args.id ?? "");

@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import type { Anatomy, HeldBy } from "../api/schema";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
+import { checkSkill, type ShapeResult } from "./skill-check";
 import type { Snapshot } from "./data";
 import { bannedTexts } from "./observe";
 import { absolute } from "./paths";
@@ -57,6 +58,7 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
       ? `Left out of every count, because they tell Claude nothing to do: ${r.notJudged.map((s) => `${s.section} (${s.lines} ${s.lines === 1 ? "line" : "lines"})`).join(", ")}.`
       : "Every section of the file is counted.",
     comparison: "What holds a line is a fact about the file. It is not a score.",
+    examples: r.examples.map(({ n, section, kind, text }) => ({ n, section, kind, text })),
     lines: r.lines.map((l) => ({ id: l.id, n: l.n, section: l.section, text: l.text, kind: l.kind, heldBy: l.heldBy, holdsToday: holdsToday(l), canCheck: canCheck(l) })),
     focusLine: (checkable ?? r.lines[0])?.id ?? "",
     lineChecks: [],
@@ -74,6 +76,24 @@ export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
   if (!fs.existsSync(file)) return null;
   try {
     return anatomyView(anatomyOfFile(skill.id, file));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One skill's check report in a real repo: its parts, inputs, rules, done check, bundled files and whether its
+ * allowed tools fit. It reads no session logs, so a tool name is judged without the person's past sessions.
+ * Null when there is no real skill to read.
+ */
+export function checkFor(snap: Snapshot, skillId: string): ShapeResult | null {
+  if (snap.mode !== "real") return null;
+  const skill = snap.skills.find((s) => s.id === skillId);
+  if (!skill || skill.problem) return null;
+  const file = absolute(skill.path);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return checkSkill(skill.id, file, { seenTools: new Set(), skillNames: new Set(snap.skills.map((s) => s.name)) });
   } catch {
     return null;
   }

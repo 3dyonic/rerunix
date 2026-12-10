@@ -13,11 +13,21 @@ import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
 import { forgetEvidence } from "../src/core/evidence";
 import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
 import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
-import { countOf, loadedSkills, readSessions, sessionsDir } from "../src/core/sessions";
+import { countOf, loadedSkills, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
+import { checkSkill, sharedClaims } from "../src/core/skill-check";
+import type { ScriptPowers } from "../src/core/script-powers";
+import type { Part } from "../src/core/parts";
+import type { SkillInputs } from "../src/core/inputs";
+import type { Rule } from "../src/core/rules";
+import type { TemplateShape } from "../src/core/template";
+import type { DoneCriterion } from "../src/core/done-check";
+import type { BundledFile } from "../src/core/bundle";
+import { programOf, type ToolFit } from "../src/core/tool-fit";
+import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -29,6 +39,7 @@ const HELP = `rerunix ${VERSION}: does your skill really do the job?
 Usage
   npx rerunix                 Open the app for the repo you are in
   npx rerunix scan            Read the SKILL.md files here and list their jobs
+  npx rerunix check [skill]   Fail on broken YAML, wrong name, or a missing file; report shape gaps
   npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
   npx rerunix observe [skill] Show, line by line, what Claude did after it loaded a skill here
   npx rerunix sessions        List this repo's Claude Code sessions: skills loaded, commands, edits
@@ -86,7 +97,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -159,6 +170,265 @@ async function ui(flags: Args["flags"]) {
   const stop = () => server.close(() => process.exit(0));
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
+}
+
+function checkCmd(flags: Args["flags"]) {
+  const result = scan();
+  const want = typeof flags._arg === "string" ? flags._arg : "";
+  const skills = want
+    ? result.skills.filter((s) => s.id === want || s.name === want)
+    : result.skills.filter((s) => s.state !== "cant-read");
+  if (want && !skills.length) fail(`no skill named "${want}" here.`);
+  let failed = 0;
+  const seenTools = toolNamesSeen();
+  const measured = measuredLoads();
+  const skillNames = new Set(result.skills.map((s) => s.name));
+  const shared = sharedClaims(result.skills, result.jobs);
+  for (const skill of skills) {
+    const r = checkSkill(skill.id, absolute(skill.path), { seenTools, skillNames });
+    const head = [`${skill.id} (${pretty(skill.path)})`];
+    if (r.fails.length) {
+      failed += 1;
+      head.push(...r.fails.map((f) => `  FAIL ${f.message}`));
+    }
+    const how: Record<string, string> = {
+      manifest: "listed in SKILLS-SOURCES.md",
+      plugin: "the plugin it ships in",
+      submodule: "the git repository it was cloned from",
+      "front-matter": "named in its front matter",
+      folder: "the folder it sits in",
+      author: "its author",
+      parent: "the skill folder it sits in",
+      prefix: "a guess: other skills share the start of its name",
+    };
+    head.push(skill.origin && skill.origin.how !== "none" ? `  Source: ${skill.origin.label} (${how[skill.origin.how] ?? skill.origin.how})` : "  Source: not found in its files");
+    head.push(
+      skill.maker === "Unknown"
+        ? "  Maker: not named in its files"
+        : skill.origin && skill.maker === skill.origin.label && skill.origin.how !== "author"
+          ? `  Maker: not named in its files; shown as its source, ${skill.maker}`
+          : `  Maker: ${skill.maker}`,
+    );
+    if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
+    head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
+    const tr = r.report.triggers ?? [];
+    head.push(tr.length
+      ? `  Triggers: ${tr.length} quoted ${tr.length === 1 ? "phrase" : "phrases"} in the description: ${tr.slice(0, 5).map((q) => `"${q}"`).join(", ")}${tr.length > 5 ? ", …" : ""}`
+      : "  Triggers: the description quotes no phrase a person would say");
+    for (const c of shared.get(skill.id) ?? []) {
+      const what = [
+        c.jobs.length ? `${c.jobs.length === 1 ? "the job" : "the jobs"} ${c.jobs.map((j) => `"${j}"`).join(", ")}` : "",
+        c.triggers.length ? `${c.triggers.length === 1 ? "the phrase" : `${c.triggers.length} phrases:`} ${c.triggers.slice(0, 3).map((q) => `"${q}"`).join(", ")}${c.triggers.length > 3 ? ", …" : ""}` : "",
+      ].filter(Boolean).join(" and ");
+      head.push(`  Same claim as ${c.skill}: ${what}`);
+    }
+    head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
+    if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
+    head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
+    head.push(...partLines(r.report.parts ?? []));
+    if (r.report.inputs) head.push(...inputLines(r.report.inputs));
+    head.push(...templateLines(r.report.templates ?? []));
+    head.push(...doneLines(r.report.done ?? []));
+    head.push(...bundleLines(r.report.bundle ?? []));
+    if (r.report.toolFit) head.push(...toolFitLines(r.report.toolFit));
+    head.push(...ruleLines(r.report.rules ?? []));
+    const ex = r.report.examples ?? [];
+    const exPart = (r.report.parts ?? []).find((p) => p.name === "examples" && p.found);
+    if (ex.length || exPart) {
+      const bad = ex.filter((e) => e.kind === "bad").length;
+      const at = [...new Set(ex.map((e) => e.n))];
+      const parts = [
+        exPart ? `a section of examples (${exPart.spans.map((s) => `lines ${s.start}-${s.end}`).join("; ")})` : "",
+        ex.length ? `${ex.length} example ${ex.length === 1 ? "line" : "lines"} among the instructions${bad ? `, ${bad} of them what not to write` : ""} (line${at.length === 1 ? "" : "s"} ${at.slice(0, 6).join(", ")}${at.length > 6 ? ", …" : ""})` : "",
+      ].filter(Boolean);
+      head.push(`  Examples: ${parts.join("; ")}. Kept apart: they show, they do not instruct`);
+    }
+    for (const f of r.report.toolFindings ?? []) {
+      const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
+      head.push(`  Tool ${f.name} (${f.where}): ${what}`);
+    }
+    for (const m of r.report.mentions ?? []) {
+      if (!m.here) head.push(`  Line ${m.line}: mentions the skill ${m.name}, which is not installed here`);
+    }
+    const here = (r.report.mentions ?? []).filter((m) => m.here);
+    if (here.length) head.push(`  Mentions ${here.length} other ${here.length === 1 ? "skill" : "skills"} (${here.filter((m) => m.linked).length} linked): ${here.map((m) => m.name).join(", ")}`);
+    for (const u of r.report.unfoundFiles ?? []) head.push(`  Line ${u.line}: names ${u.path}, which is not in the skill's folder (it may live in your project)`);
+    const cost = r.report.loadCost;
+    const real = cost && measured.get(`${path.dirname(absolute(skill.path))}\n${cost.chars}`);
+    if (real) head.push(`  Load cost: at most ${real.tokens.toLocaleString("en-US")} tokens, measured over ${real.loads} ${real.loads === 1 ? "load" : "loads"} in your sessions`);
+    else if (cost) head.push(`  Load cost: about ${cost.tokens.toLocaleString("en-US")} tokens, estimated from ${cost.chars.toLocaleString("en-US")} characters; never loaded in your sessions`);
+    const size = r.report.size;
+    if (size) head.push(size.firstLostLine
+      ? `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters. After a compaction Claude Code keeps the first ${size.keptChars.toLocaleString("en-US")}, so from line ${size.firstLostLine} on can be lost`
+      : `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters and fits in what Claude Code keeps after a compaction`);
+    const long = r.report.longSteps ?? [];
+    if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))} words, line ${long.reduce((a, s) => (s.words > a.words ? s : a)).line})`);
+    if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
+    head.push(...scriptLines(r.report.scripts ?? []));
+    if (!r.fails.length && flags.json) {
+      /* json mode below */
+    }
+    if (!flags.json) process.stdout.write(head.join("\n") + "\n\n");
+  }
+  if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools, skillNames })), null, 2) + "\n");
+  if (failed) process.exit(1);
+}
+
+/** The front matter as lines for the check output: what Claude Code acts on, accepts, and never reads. */
+function frontMatterLines(fields: FrontMatterField[], listing?: { chars: number; cut: number }): string[] {
+  if (!fields.length) return [];
+  const of = (s: FrontMatterField["status"]) => fields.filter((f) => f.status === s).map((f) => f.key);
+  const acted = of("acted-on");
+  const accepted = of("accepted");
+  const ignored = fields.filter((f) => f.status === "ignored");
+  const out = [`  Front matter: ${fields.length} ${fields.length === 1 ? "field" : "fields"}. Claude Code acts on ${acted.join(", ") || "none"}`];
+  if (accepted.length) out.push(`    accepted but not acted on: ${accepted.join(", ")}`);
+  if (ignored.length) out.push(`    never read by Claude Code: ${ignored.map((f) => (f.meant ? `${f.key} (Claude Code reads ${f.meant})` : f.key)).join(", ")}`);
+  for (const f of fields) if (f.problem) out.push(`    ${f.key} ${f.problem}`);
+  if (listing?.cut) out.push(`    description and when_to_use run to ${listing.chars} characters; Claude sees the first ${LISTING_CAP}, so the last ${listing.cut} never reach it`);
+  return out;
+}
+
+/** The output templates as lines for the check output: where each is and the shape it asks for. */
+function templateLines(ts: TemplateShape[]): string[] {
+  if (!ts.length) return ["  Output template: none, so the result has no fixed shape to check"];
+  const list = (xs: string[], n = 4) => xs.slice(0, n).join(", ") + (xs.length > n ? `, and ${xs.length - n} more` : "");
+  const out = [`  Output template${ts.length === 1 ? "" : "s"}: ${ts.length}`];
+  for (const t of ts.slice(0, 4)) {
+    const where = t.lines ? `${t.source} lines ${t.lines.start}-${t.lines.end}` : t.source;
+    const shape = [
+      t.headings.length ? `headings ${list(t.headings)}` : "",
+      t.tables.length ? `${t.tables.length === 1 ? "a table" : `${t.tables.length} tables`} with columns ${list(t.tables[0].columns)}` : "",
+      t.fields.length ? `fields ${list(t.fields)}` : "",
+      t.placeholders.length ? `${t.placeholders.length} ${t.placeholders.length === 1 ? "blank" : "blanks"} to fill` : "",
+    ].filter(Boolean);
+    out.push(`    ${where} (${t.format}): ${shape.length ? shape.join("; ") : "no headings, tables, fields or blanks read"}`);
+  }
+  if (ts.length > 4) out.push(`    and ${ts.length - 4} more (all of them with --json)`);
+  return out;
+}
+
+/** Whether the allowed-tools list fits what the skill runs, as lines for the check output. */
+function toolFitLines(f: ToolFit): string[] {
+  const programs = (cmds: string[] = []) => [...new Set(cmds.map(programOf))].join(", ");
+  const bash = f.uses.find((u) => u.tool === "Bash");
+  if (!f.listed.length)
+    return bash ? [`  Allowed tools: none listed, so Claude Code asks before each command the skill runs (${programs(bash.commands)}) unless your own settings allow it`] : [];
+  const out = [`  Allowed tools: ${f.listed.length} listed. Commands and MCP tools are checked against what the skill uses`];
+  for (const m of f.missing) {
+    const what = m.tool === "Bash" ? (m.commands ?? []).slice(0, 3).map((c) => (c === "script" ? "a bundled script" : `\`${c.length > 60 ? c.slice(0, 59) + "…" : c}\``)).join(", ") : m.tool;
+    out.push(`    Used but not allowed, so Claude Code asks each time unless your own settings allow it: ${what} (line${m.lines.length === 1 ? "" : "s"} ${m.lines.slice(0, 5).join(", ")})`);
+  }
+  if (f.wideBash) out.push(`    Wider than needed: plain Bash lets any shell command run without asking, and the skill runs only ${f.wideBash.join(", ")}`);
+  const unused = [...f.unused, ...f.unusedPatterns];
+  if (unused.length) out.push(`    Allowed but never used: ${unused.slice(0, 5).join(", ")}${unused.length > 5 ? `, and ${unused.length - 5} more` : ""}`);
+  if (f.notChecked.length) out.push(`    Not checked: ${f.notChecked.join(", ")}. Only commands and MCP tools are read from the skill's words`);
+  return out;
+}
+
+/** The bundled files as lines for the check output: counts by kind, how each is reached, and the ones nothing points to. */
+function bundleLines(b: BundledFile[]): string[] {
+  if (!b.length) return [];
+  const kinds = (["script", "reference", "template", "asset", "other"] as const)
+    .map((k) => [k, b.filter((x) => x.kind === k).length] as const)
+    .filter(([, n]) => n)
+    .map(([k, n]) => `${n} ${k === "other" ? "other" : k}${n === 1 ? "" : "s"}`);
+  const named = b.filter((x) => x.lines.length).length;
+  const folder = b.filter((x) => !x.lines.length && x.byFolder).length;
+  const via = b.filter((x) => !x.lines.length && !x.byFolder && x.via).length;
+  const none = b.filter((x) => !x.reached);
+  const out = [`  Bundled files: ${b.length} (${kinds.join(", ")}). SKILL.md names ${named}, names the folder of ${folder}, and ${via} are named by another bundled file`];
+  for (const x of b.filter((x) => x.lines.length).slice(0, 4)) out.push(`    ${x.path}: line${x.lines.length === 1 ? "" : "s"} ${x.lines.slice(0, 5).join(", ")}${x.lines.length > 5 ? ", …" : ""}`);
+  if (none.length) out.push(`  Nothing points to ${none.length} bundled ${none.length === 1 ? "file" : "files"}, so Claude has no reason to open ${none.length === 1 ? "it" : "them"}: ${none.slice(0, 4).map((x) => x.path).join(", ")}${none.length > 4 ? `, and ${none.length - 4} more` : ""}`);
+  return out;
+}
+
+/** The done check as lines for the check output: each criterion and what a fixed rule could check in it. */
+function doneLines(d: DoneCriterion[]): string[] {
+  if (!d.length) return ["  Done check: nothing says what must be true before it is done"];
+  const judged = d.filter((x) => !x.checkable.length).length;
+  const out = [`  Done check: ${d.length} ${d.length === 1 ? "criterion" : "criteria"}; ${d.length - judged} ${d.length - judged === 1 ? "names" : "name"} something a fixed rule could check, ${judged} ${judged === 1 ? "is" : "are"} judgment only`];
+  for (const x of d.slice(0, 6)) out.push(`    line ${x.line}${x.checkable.length ? ` (names a ${x.checkable.join(", a ")})` : " (judgment only)"}: ${x.text.length > 100 ? x.text.slice(0, 99) + "…" : x.text}`);
+  if (d.length > 6) out.push(`    and ${d.length - 6} more (all of them with --json)`);
+  return out;
+}
+
+/** The skill's rules as lines for the check output: counts, then the first few with their lines. */
+function ruleLines(rules: Rule[]): string[] {
+  if (!rules.length) return ["  Rules: no line says never, always or must"];
+  const n = (s: Rule["strength"]) => rules.filter((r) => r.strength === s).length;
+  const outside = rules.filter((r) => !r.inRules).length;
+  const held = rules.filter((r) => r.heldBy !== "words").length;
+  const kinds = [n("forbids") ? `${n("forbids")} forbid` : "", n("requires") ? `${n("requires")} require` : "", n("advises") ? `${n("advises")} advise` : ""].filter(Boolean).join(", ");
+  const out = [
+    `  Rules: ${rules.length} (${kinds}); ${outside} sit outside a rules section; ${held ? `${held} held by a script, tool or template, the rest by words only` : "all held by words only"}`,
+  ];
+  for (const r of rules.slice(0, 8)) out.push(`    line ${r.line} (${r.word}): ${r.text.length > 110 ? r.text.slice(0, 109) + "…" : r.text}`);
+  if (rules.length > 8) out.push(`    and ${rules.length - 8} more (all of them with --json)`);
+  return out;
+}
+
+/** What the skill needs before it can start, as lines for the check output. */
+function inputLines(i: SkillInputs): string[] {
+  const out: string[] = [];
+  const a = i.arguments;
+  if (!i.found) out.push("  Inputs: no section says what it needs before it can start");
+  else if (!i.items.length) out.push("  Inputs: a section, with no list of what it needs");
+  else {
+    const opt = i.items.filter((x) => x.optional).length;
+    const files = i.items.filter((x) => x.file).length;
+    const extra = [opt ? `${opt} optional` : "", files ? `${files} ${files === 1 ? "is a file or link" : "are files or links"}` : ""].filter(Boolean).join(", ");
+    out.push(`  Inputs: ${i.items.length}${extra ? ` (${extra})` : ""}: ${i.items.slice(0, 5).map((x) => `${x.label}${x.optional ? " (optional)" : ""}, line ${x.line}`).join("; ")}${i.items.length > 5 ? `; and ${i.items.length - 5} more` : ""}`);
+    out.push(i.fallback.length ? `    says what it does when one is missing (line ${i.fallback[0]})` : "    does not say what it does when one is missing");
+  }
+  if (a.hint || a.names.length) out.push(`  Arguments: ${[a.hint ? `hint ${a.hint}` : "", a.names.length ? `named ${a.names.join(", ")}` : ""].filter(Boolean).join("; ")}`);
+  else if (a.usedInBody) out.push("  Arguments: the body uses $ARGUMENTS, but no argument-hint tells a person what to type");
+  return out;
+}
+
+/** The parts map as lines for the check output: where each part is, and which are not found. */
+function partLines(parts: Part[]): string[] {
+  if (!parts.length) return [];
+  const where = (p: Part) =>
+    p.spans
+      .slice(0, 3)
+      .map((s) => `${s.start === s.end ? `line ${s.start}` : `lines ${s.start}-${s.end}`}${p.name === "front matter" || p.name === "description" ? "" : ` ("${s.heading}")`}${s.template ? ", a template to fill" : ""}`)
+      .join("; ") + (p.spans.length > 3 ? `; and ${p.spans.length - 3} more` : "");
+  const found = parts.filter((p) => p.found);
+  const missing = parts.filter((p) => !p.found).map((p) => p.name);
+  return [
+    "  Parts:",
+    ...found.map((p) => `    ${p.name}: ${where(p)}`),
+    ...(missing.length ? [`    not found: ${missing.join(", ")}`] : []),
+  ];
+}
+
+/** What a skill's scripts can do, as lines for the check output: facts with their lines, no verdict. */
+function scriptLines(scripts: ScriptPowers[]): string[] {
+  if (!scripts.length) return [];
+  const WHAT: Record<string, string> = {
+    network: "can reach the network",
+    programs: "starts programs",
+    "writes-outside": "writes outside the skill and the project",
+    environment: "reads environment variables or a secrets file",
+    "unnamed-command": "runs a program the skill's text never names",
+  };
+  const off = scripts.filter((s) => !s.checked);
+  const none = scripts.every((s) => !s.powers.length);
+  const out = [
+    `  Scripts: ${scripts.length}, read and never run${none && !off.length ? ". None reaches the network, starts a program, writes outside the project or reads the environment" : ""}${off.length ? `; ${off.length} in a language Rerunix does not read, not checked: ${off.map((s) => s.file).join(", ")}` : ""}`,
+  ];
+  for (const s of scripts) {
+    for (const kind of Object.keys(WHAT)) {
+      const hits = s.powers.filter((p) => p.kind === kind);
+      if (!hits.length) continue;
+      const first = hits[0];
+      const named = kind === "programs" || kind === "unnamed-command" ? [...new Set(hits.map((h) => h.command).filter(Boolean))] : [];
+      const extra = named.length ? `: ${named.slice(0, 5).join(", ")}${named.length > 5 ? ", …" : ""}` : "";
+      out.push(`    ${s.file} ${WHAT[kind]}${extra} (line ${first.line}${hits.length > 1 ? ` and ${hits.length - 1} more` : ""}: ${first.code})`);
+    }
+  }
+  return out;
 }
 
 function scanCmd(flags: Args["flags"]) {
@@ -431,6 +701,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (flags._extra) fail(`unexpected "${String(flags._extra)}".`);
   if (cmd === "ui") return ui(flags);
   if (cmd === "scan") return scanCmd(flags);
+  if (cmd === "check") return checkCmd(flags);
   if (cmd === "anatomy") return anatomyCmd(flags);
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);

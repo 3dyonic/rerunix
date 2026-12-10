@@ -5,14 +5,38 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { RatingLoop, type GeneralScore, type RatingPair, type Skill } from "../api/schema";
-import { absolute, ensureRerunixDir, rerunixDir } from "./paths";
-import { readAnatomy } from "./anatomy";
-import { makeTests, pairChecks } from "./line-tests";
+import { GeneralScore, RatingLoop, SkillLoopScore, type RatingPair, type Skill } from "../api/schema";
+import { ensureRerunixDir, rerunixDir, resolveSkillPath } from "./paths";
+import { readAnatomy, skillFolderFiles } from "./anatomy";
+import { loadTestPack, pairChecks } from "./line-tests";
 import { checkedByScript } from "./pair-checks";
 
 const loopsDir = (root: string) => path.join(rerunixDir(root), "loops");
 const loopFile = (root: string, jobId: string) => path.join(loopsDir(root), `${jobId.replace(/[^a-z0-9-]/gi, "-")}.json`);
+
+export function migrateScore(raw: unknown): SkillLoopScore {
+  if (raw && typeof raw === "object" && "script" in raw && "rating" in raw) return SkillLoopScore.parse(raw);
+  const g = GeneralScore.parse(raw);
+  return {
+    skillId: g.skillId,
+    promises: g.promises,
+    script: {
+      withSkill: { passed: g.withSkill.scriptPassed, total: g.withSkill.scriptTotal },
+      noSkill: { passed: g.noSkill.scriptPassed, total: g.noSkill.scriptTotal },
+      tests: g.scriptTests,
+      scriptsOnly: g.scriptsOnly,
+      ...(g.noSignal ? { noSignal: g.noSignal } : {}),
+    },
+    rating: {
+      withSkill: { points: g.withSkill.humanPoints, total: g.withSkill.humanTotal },
+      noSkill: { points: g.noSkill.humanPoints, total: g.noSkill.humanTotal },
+      criteria: g.rated,
+      raters: g.raters,
+    },
+    tokens: g.tokens,
+    status: g.verdict === "scripts-only" ? "scripts-only" : "rated",
+  };
+}
 
 export function readLoops(root: string): RatingLoop[] {
   const dir = loopsDir(root);
@@ -22,7 +46,9 @@ export function readLoops(root: string): RatingLoop[] {
     .filter((f) => f.endsWith(".json"))
     .flatMap((f) => {
       try {
-        return [RatingLoop.parse(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))];
+        const data = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { scores?: unknown[] };
+        if (Array.isArray(data.scores)) data.scores = data.scores.map(migrateScore);
+        return [RatingLoop.parse(data)];
       } catch {
         return [];
       }
@@ -91,13 +117,17 @@ export function recordPair(root: string, input: PairInput): RatingPair {
   };
   let md = "";
   try {
-    md = fs.readFileSync(absolute(input.skill.path), "utf8");
+    md = fs.readFileSync(resolveSkillPath(input.skill.path, root), "utf8");
   } catch {
     /* unreadable: rate only "Did this get the job done?" */
   }
   // Lines that ban a text are checked by a script on both outputs, and leave the rating list.
-  // The tests come from the skill's frozen test pack: proven, and one per shared ban.
-  const pack = md ? makeTests(readAnatomy({ skillId: input.skill.id, markdown: md, files: [] })) : null;
+  // The tests come from the skill's frozen test pack on disk, not rebuilt on the fly.
+  const anatomy = md
+    ? readAnatomy({ skillId: input.skill.id, markdown: md, files: skillFolderFiles(path.dirname(resolveSkillPath(input.skill.path, root))) })
+    : null;
+  const loaded = anatomy ? loadTestPack(input.skill.id, anatomy.skillHash, root) : { ok: false as const, reason: "No SKILL.md to read." };
+  const pack = loaded.ok ? loaded.pack : null;
   const lineChecks = pack ? pairChecks(pack, input.withSkill, input.noSkill) : [];
   const criteria = criteriaFor(md).filter((c) => !checkedByScript(c.text, lineChecks));
   const n = loop.pairs.length + 1;
@@ -115,23 +145,25 @@ export function recordPair(root: string, input: PairInput): RatingPair {
     done: false,
     run: { ...input.run, noSkillLoaded: false },
     ...(lineChecks.length && pack ? { lineChecks, testPack: pack.hash } : {}),
+    ...(!loaded.ok && anatomy ? { testPackNotChecked: loaded.reason } : {}),
   };
   const pairs = [...loop.pairs, pair].map((p, i, all) => ({ ...p, index: i + 1, of: all.length }));
-  const scores: GeneralScore[] = loop.scores.some((s) => s.skillId === input.skill.id)
+  const scores: SkillLoopScore[] = loop.scores.some((s) => s.skillId === input.skill.id)
     ? loop.scores
     : [
         ...loop.scores,
         {
           skillId: input.skill.id,
           promises: criteria.length + lineChecks.length,
-          scriptTests: 0,
-          rated: criteria.length,
-          withSkill: { scriptPassed: 0, scriptTotal: 0, humanPoints: 0, humanTotal: criteria.length },
-          noSkill: { scriptPassed: 0, scriptTotal: 0, humanPoints: 0, humanTotal: criteria.length },
-          scriptsOnly: { withSkill: 0, noSkill: 0 },
+          script: { withSkill: { passed: 0, total: 0 }, noSkill: { passed: 0, total: 0 }, tests: 0, scriptsOnly: { withSkill: 0, noSkill: 0 } },
+          rating: {
+            withSkill: { points: 0, total: criteria.length },
+            noSkill: { points: 0, total: criteria.length },
+            criteria: criteria.length,
+            raters: 0,
+          },
           tokens: { withSkill: 0, noSkill: 0 },
-          raters: 0,
-          verdict: "scripts-only",
+          status: "scripts-only",
         },
       ];
   writeLoop(root, { ...loop, pairs, scores, runs: loop.runs + 2, ranAt: new Date().toISOString() });

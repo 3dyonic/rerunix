@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { describe, expect, it } from "vitest";
-import { copyOf, countOf, inside, loadedSkills, readLogText, readSessions, type SessionRead } from "../src/core/sessions";
+import { copyOf, countOf, inside, loadedSkills, measuredLoads, readLogText, readSessions, type SessionRead } from "../src/core/sessions";
 
 const dir = path.join(__dirname, "fixtures/sessions");
 const ROOT = "/fixture/repo";
@@ -189,5 +189,18 @@ describe("sessions that did not run", () => {
     expect(readSessions({ root: "/work/app", dir }).map((s) => s.id)).toEqual(["s-ok"]);
     expect(readSessions({ root: "/work/app", dir, all: true }).map((s) => [s.id, s.replies])).toEqual([["s-fail", 0], ["s-ok", 1]]);
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe("what a skill load costs", () => {
+  it("keeps the smallest rise in prompt tokens per loaded text, and reads only the load text Claude Code adds", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-cost-"));
+    const load = "Base directory for this skill: /x/skills/brief\n\n# Brief\nWrite it.\n";
+    const reply = (tokens: number) => JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 10, cache_read_input_tokens: tokens - 10 } } });
+    const meta = (isMeta: boolean) => JSON.stringify({ type: "user", isMeta, message: { content: [{ type: "text", text: load }] } });
+    const lines = [reply(1000), meta(true), reply(1600), reply(1700), meta(true), reply(2200), meta(false), reply(9000)];
+    fs.writeFileSync(path.join(dir, "a.jsonl"), lines.join("\n"));
+    const m = measuredLoads(dir);
+    expect([...m.entries()]).toEqual([[`/x/skills/brief\n${load.length}`, { chars: load.length, tokens: 500, loads: 2 }]]);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Installs the packed tarball into an empty folder, the way a person would, and checks that
- * every command works: --version, scan, the app on localhost and the MCP server.
+ * every command works: --version, scan, check, the app on localhost and the MCP server.
  */
 import { execFileSync, spawn } from "node:child_process";
 
@@ -31,7 +31,8 @@ const bin = path.join(app, "node_modules", ".bin", "rerunix");
 
 ok(/^\d+\.\d+\.\d+/.test(run(bin, ["--version"], app)), "rerunix --version");
 ok(run(bin, ["scan"], app).includes("5 skills"), "rerunix scan reads 5 skills");
-ok(fs.readdirSync(path.join(app, ".rerunix")).sort().join() === ".gitignore,scan.json", "scan writes only .rerunix/scan.json and the .gitignore that keeps the folder out of git");
+ok(fs.readdirSync(path.join(app, ".rerunix")).sort().join() === ".gitignore,scan.json,tests", "scan writes only .rerunix/scan.json, the .gitignore that keeps the folder out of git, and the frozen tests");
+ok(fs.readdirSync(path.join(app, ".rerunix", "tests")).every((f) => f.endsWith(".json")), "the frozen tests folder holds only one JSON file per skill");
 let unknown = 0;
 try {
   run(bin, ["nope"], app);
@@ -39,6 +40,14 @@ try {
   unknown = e.status;
 }
 ok(unknown === 1, "an unknown command exits 1");
+
+// The check report: every part of the engine reaches the installed command.
+const checked = JSON.parse(run(bin, ["check", "pdes-ux-writing", "--json"], app))[0].report;
+const found = checked.parts.filter((p) => p.found).map((p) => p.name);
+ok(["inputs", "steps", "output", "done check"].every((n) => found.includes(n)), "rerunix check --json shows the skill's parts");
+ok(checked.frontMatter.every((f) => f.status === "acted-on"), "rerunix check --json says which front matter fields Claude Code reads");
+ok(checked.rules.length === 3 && checked.done.length === 10, "rerunix check --json lists the rules and the done check");
+ok(Array.isArray(checked.examples) && Array.isArray(checked.bundle) && Array.isArray(checked.toolFit.missing) && checked.inputs.items.length > 0, "rerunix check --json carries examples, bundled files, inputs and tool fit");
 
 const port = 6190 + Math.floor(Math.random() * 100);
 const ui = spawn(bin, ["--no-open", "--port", String(port)], { cwd: app, stdio: ["ignore", "pipe", "inherit"] });
@@ -53,6 +62,8 @@ try {
   }
   const skills = await (await fetch(`http://localhost:${port}/api/skills`)).json();
   ok(skills.mode === "real" && skills.data.length === 5, "API serves the real scan");
+  const one = (await (await fetch(`http://localhost:${port}/api/skills/pdes-ux-writing`)).json()).data;
+  ok(one.check.report.done.length === 10 && Array.isArray(one.anatomy.examples), "API serves a skill's check report and its examples beside the anatomy");
   const asked = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
   ok(asked.sample === false && asked.mode === "real", "the made-up repo cannot be turned on in the installed app");
   // The local guard: the three requests from the audit must be refused.
@@ -77,13 +88,15 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 9, "MCP lists 9 tools");
+ok(tools.tools.length === 10, "MCP lists 10 tools");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
 ok(prompts.prompts.length === 8, "MCP lists 8 prompts");
 const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
-ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0, "MCP get_anatomy returns the lines of a skill");
+ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0 && Array.isArray(anatomy.examples), "MCP get_anatomy returns the lines of a skill and its examples");
+const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+ok(mcpCheck.report.rules.length === 3 && mcpCheck.report.parts.some((p) => p.name === "done check" && p.found), "MCP get_check returns the skill's check report");
 const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
 ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");
 const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });

@@ -34,8 +34,8 @@ describe("read-only skill scan", () => {
     expect(rn.jobIds).toEqual(["write-release-notes", "summarise-sprint"]);
   });
 
-  it("drops phrases that only name the skill", () => {
-    expect(claimedJobs('Use for "run my-skill", "fix the build"', "", "my-skill").map((j) => j.title)).toEqual(["Fix build"]);
+  it("ignores quoted trigger lists in the description", () => {
+    expect(claimedJobs('Use for "run my-skill", "fix the build"', "", "my-skill").map((j) => j.title)).toEqual([]);
   });
 
   it("writes only .rerunix/scan.json and the .gitignore that keeps the folder out of git", () => {
@@ -45,7 +45,9 @@ describe("read-only skill scan", () => {
     writeScan(scan(tmp), tmp);
     const after = fs.readdirSync(tmp).filter((f) => !before.has(f));
     expect(after).toEqual([".rerunix"]);
-    expect(fs.readdirSync(path.join(tmp, ".rerunix"))).toEqual([".gitignore", "scan.json"]);
+    const stored = fs.readdirSync(path.join(tmp, ".rerunix")).sort();
+    expect(stored).toEqual([".gitignore", "scan.json", "tests"].sort());
+    expect(fs.readdirSync(path.join(tmp, ".rerunix", "tests")).length).toBeGreaterThan(0);
     expect(readScan(tmp)?.skills).toHaveLength(5);
   });
 

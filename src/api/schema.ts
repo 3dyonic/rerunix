@@ -180,6 +180,8 @@ export const RatingPair = z.object({
   lineChecks: z.array(PairLineCheck).optional(),
   /** The hash of the frozen test pack the script checks came from. */
   testPack: z.string().optional(),
+  /** When the frozen pack could not be loaded (missing, hash mismatch, or parse error). */
+  testPackNotChecked: z.string().optional(),
 });
 export type RatingPair = z.infer<typeof RatingPair>;
 
@@ -191,6 +193,37 @@ export const ScorePart = z.object({
 });
 export type ScorePart = z.infer<typeof ScorePart>;
 
+export const ScriptBand = z.object({
+  withSkill: z.object({ passed: z.number(), total: z.number() }),
+  noSkill: z.object({ passed: z.number(), total: z.number() }),
+  tests: z.number().int(),
+  scriptsOnly: z.object({ withSkill: z.number(), noSkill: z.number() }),
+  noSignal: z
+    .array(z.object({ lineId: z.string(), n: z.number().int().positive(), text: z.string(), pairs: z.number().int().positive() }))
+    .optional(),
+});
+export type ScriptBand = z.infer<typeof ScriptBand>;
+
+export const RatingBand = z.object({
+  withSkill: z.object({ points: z.number(), total: z.number() }),
+  noSkill: z.object({ points: z.number(), total: z.number() }),
+  criteria: z.number().int(),
+  raters: z.number().int().nonnegative(),
+});
+export type RatingBand = z.infer<typeof RatingBand>;
+
+/** Script column and rating band stay apart; no blended helps / no-benefit verdict until Stage 3. */
+export const SkillLoopScore = z.object({
+  skillId: z.string(),
+  promises: z.number().int(),
+  script: ScriptBand,
+  rating: RatingBand,
+  tokens: z.object({ withSkill: z.number().int(), noSkill: z.number().int() }),
+  status: z.enum(["scripts-only", "rated"]),
+});
+export type SkillLoopScore = z.infer<typeof SkillLoopScore>;
+
+/** @deprecated Loaded loops may still store this shape; readLoops migrates to SkillLoopScore. */
 export const GeneralScore = z.object({
   skillId: z.string(),
   promises: z.number().int(),
@@ -201,9 +234,10 @@ export const GeneralScore = z.object({
   scriptsOnly: z.object({ withSkill: z.number(), noSkill: z.number() }),
   tokens: z.object({ withSkill: z.number().int(), noSkill: z.number().int() }),
   raters: z.number().int().nonnegative(),
-  verdict: z.enum(["helps", "no-benefit", "scripts-only"]),
-  /** Script checks left out of the score: no side has broken them in any recorded pair, so they tell the sides apart in none. */
-  noSignal: z.array(z.object({ lineId: z.string(), n: z.number().int().positive(), text: z.string(), pairs: z.number().int().positive() })).optional(),
+  verdict: z.enum(["helps", "no-benefit", "scripts-only", "rated"]),
+  noSignal: z
+    .array(z.object({ lineId: z.string(), n: z.number().int().positive(), text: z.string(), pairs: z.number().int().positive() }))
+    .optional(),
 });
 export type GeneralScore = z.infer<typeof GeneralScore>;
 
@@ -223,7 +257,7 @@ export const RatingLoop = z.object({
   ranAt: z.string(),
   runs: z.number().int(),
   pairs: z.array(RatingPair),
-  scores: z.array(GeneralScore),
+  scores: z.array(SkillLoopScore),
   disagreements: z.array(Disagreement),
   title: z.string(),
   summary: z.string(),
@@ -381,6 +415,8 @@ export const Anatomy = z.object({
   headline: z.string(),
   summary: z.string(),
   ladder: z.record(HeldBy, z.number().int()),
+  /** Example lines written among the instructions, kept out of every count: they show, they do not instruct. */
+  examples: z.array(z.object({ n: z.number().int(), section: z.string(), kind: z.enum(["example", "good", "bad"]), text: z.string() })).optional(),
   parts: z.array(
     z.object({ part: z.string(), lines: z.number().int(), tells: z.string(), heldBy: z.string() }),
   ),

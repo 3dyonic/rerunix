@@ -35,7 +35,7 @@ export function doingVerb(word: string): string | null {
   if (w.endsWith("ies")) tries.push(w.slice(0, -3) + "y");
   if (w.endsWith("es")) tries.push(w.slice(0, -2));
   if (w.endsWith("s")) tries.push(w.slice(0, -1));
-  if (w.endsWith("ed")) tries.push(w.slice(0, -2), w.slice(0, -1));
+  // A past form ("generated code", "prioritized steps") describes a thing; it is not a deed.
   return tries.find((t) => DOING.has(t)) ?? null;
 }
 
@@ -92,7 +92,7 @@ export function phraseJob(piece: string, before?: { verb: string }): { title: st
   // A word that is also a thing counts as a deed only where the sentence makes it one.
   const deed = own && (!ALSO_A_THING.has(own) || led || raw.endsWith("ing") || Boolean(before));
   if (own && deed) words = [own, ...words.slice(1)];
-  else if (before && inherits(words)) words = [before.verb, ...words];
+  else if (before && !led && inherits(words)) words = [before.verb, ...words];
   else return null;
   let rest = words.slice(1).filter((w) => !FILLER.has(w.toLowerCase()));
   // Too long: keep what is done and to what, and let go of where it leads ("build tools to wrap an API").
@@ -108,10 +108,16 @@ export function phraseJob(piece: string, before?: { verb: string }): { title: st
   return { title: title.charAt(0).toUpperCase() + title.slice(1), verb: words[0] };
 }
 
-/** A piece with no verb takes the verb before it only when it is plainly a thing: short, no verb form, no file ending. */
+/**
+ * A piece with no verb takes the verb before it only when it is plainly a thing: short, no verb form, no file
+ * ending, not a single describing word, and not led by "when", "if" or "to" (a condition or another deed).
+ */
 function inherits(words: string[]): boolean {
   if (words.length > 3) return false;
-  if (/^(?:other|similar|any|some|not|no|never|dont|do|etc|more|sort|kind|whether|either|both|especially|even)$/i.test(words[0])) return false;
+  // One bare word borrows the verb only as a plural thing ("forms", "PRs"), not as a describing word ("vague").
+  const kept = words.filter((w) => !FILLER.has(w.toLowerCase()));
+  if (kept.length === 1 && !/[a-z]s$|[A-Z]s$/.test(kept[0])) return false;
+  if (/^(?:other|similar|any|some|not|no|never|dont|do|etc|more|sort|kind|whether|either|both|especially|even|as|asks?)$/i.test(words[0])) return false;
   return !words.some((w) => /ing$|^\.|\.$/.test(w) || /^(?:apply|applies|is|are|involved)$/i.test(w));
 }
 

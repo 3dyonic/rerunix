@@ -31,6 +31,12 @@ export function absolute(p: string): string {
   return p;
 }
 
+/** SKILL.md path from a scan result: absolute on disk, including paths stored relative to the repo. */
+export function resolveSkillPath(p: string, root = repoRoot()): string {
+  const abs = absolute(p);
+  return path.isAbsolute(abs) ? abs : path.join(root, abs);
+}
+
 /**
  * Makes .rerunix/ and keeps it out of git: the folder gets its own .gitignore, so nothing Rerunix
  * writes shows up in the person's "git status".

@@ -22,9 +22,9 @@ A PR merges only when CI passes. Run the same checks before you push:
 | --- | --- |
 | `npm run lint` | Lint rules |
 | `npm run typecheck` | Types |
-| `npm test` | Scan, data, API contract and MCP tests |
+| `npm test` | Scan, data, API contract and MCP tests, and the check report through the command line, the app's API and the MCP server |
 | `npm run check:ui` | Screens use only the design system |
-| `npm run build && npm run pack:check` | Installs the packed tarball and runs every command |
+| `npm run build && npm run pack:check` | Installs the packed tarball and runs every command, including `check`, the app's API and every MCP tool |
 | `npm run screens` | Opens every screen in every mode and fails on errors (needs `npx playwright install chromium` once) |
 
 Every PR also runs the security checks: dependency review, OSV-Scanner, `npm audit`, zizmor and gitleaks.

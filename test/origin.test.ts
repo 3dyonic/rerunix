@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { frontMatterSource, originOf, packFolder, readSourcesManifest, repoFromUrl, scan } from "../src/core/scan";
+import { frontMatterSource, originOf, packFolder, pluginMaker, readSourcesManifest, repoFromUrl, scan } from "../src/core/scan";
 import { pageWindow } from "../lib/pages";
 
 function repo(files: Record<string, string>): string {
@@ -13,7 +13,7 @@ function repo(files: Record<string, string>): string {
   }
   return root;
 }
-const skill = (name: string, extra = "") => `---\nname: ${name}\ndescription: Use for "fix my error messages".${extra}\n---\n`;
+const skill = (name: string, extra = "") => `---\nname: ${name}\ndescription: Use when the user asks to fix error messages.${extra}\n---\n`;
 
 describe("where a skill came from", () => {
   it("reads SKILLS-SOURCES.md first", () => {
@@ -55,6 +55,22 @@ describe("where a skill came from", () => {
     expect(by.hue).toEqual({ label: "dominikmartn", how: "author" });
     expect(by.lonely).toEqual({ label: "Other", how: "none" });
     expect(originOf(path.join(root, ".claude/skills/lonely/SKILL.md"), { root, manifest: new Map(), submodules: [] }, undefined, undefined)).toBeUndefined();
+  });
+
+  it("takes a plugin skill's maker from the author its plugin.json names, not from the plugin's name", () => {
+    const root = repo({
+      "plugins/sec/.claude-plugin/plugin.json": JSON.stringify({ name: "claude-security", author: { name: "Anthropic" } }),
+      "plugins/sec/skills/scan/SKILL.md": skill("scan"),
+      "plugins/plain/.claude-plugin/plugin.json": JSON.stringify({ name: "plain-plugin", author: "Jane" }),
+      "plugins/plain/skills/tidy/SKILL.md": skill("tidy"),
+      "plugins/own/.claude-plugin/plugin.json": JSON.stringify({ name: "own-plugin", author: { name: "Org" } }),
+      "plugins/own/skills/mine/SKILL.md": skill("mine", "\nauthor: Sam"),
+      "plugins/none/.claude-plugin/plugin.json": JSON.stringify({ name: "no-author" }),
+      "plugins/none/skills/bare/SKILL.md": skill("bare"),
+    });
+    const by = Object.fromEntries(scan(root).skills.map((s) => [s.name, s.maker]));
+    expect(by).toMatchObject({ scan: "Anthropic", tidy: "Jane", mine: "Sam", bare: "no-author" });
+    expect(pluginMaker(path.join(root, "plugins/none/skills/bare/SKILL.md"), root)).toBeUndefined();
   });
 
   it("works without SKILLS-SOURCES.md: submodule, git clone, front matter, parent, prefix, Other", () => {

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile, readAnatomy } from "../src/core/anatomy";
-import { brokenItems, lengthOf, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests } from "../src/core/line-tests";
+import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests } from "../src/core/line-tests";
 import { bannedTexts } from "../src/core/observe";
 
 const pdesFile = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
@@ -93,11 +93,21 @@ describe("tests from a skill's own words", () => {
     expect(makeTests(now).hash).not.toBe(before.hash);
   });
 
+  it("loadTestPack wraps parseTests throws as not checked", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-load-"));
+    const pack = makeTests(pdes());
+    writeTests(pack, root);
+    const bad = path.join(root, ".rerunix/tests", "pdes-ux-writing.json");
+    fs.writeFileSync(bad, JSON.stringify({ ...pack, hash: "tampered0000" }, null, 2));
+    expect(loadTestPack("pdes-ux-writing", pack.skillHash, root).ok).toBe(false);
+    expect(() => loadTestPack("pdes-ux-writing", pack.skillHash, root)).not.toThrow();
+  });
+
   it("fails the whole pack when a test is of a kind that is not on the list, or the pack was changed", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-tests-"));
     const pack = makeTests(pdes());
     const file = writeTests(pack, root);
-    expect(path.relative(root, file)).toBe(path.join(".rerunix", "tests", `pdes-ux-writing@${pack.skillHash}.json`));
+    expect(path.relative(root, file)).toBe(path.join(".rerunix", "tests", "pdes-ux-writing.json"));
     expect(parseTests(fs.readFileSync(file, "utf8"))).toEqual(pack);
 
     const odd = { ...pack, tests: [...pack.tests, { ...pack.tests[0], kind: "tone-is-warm" }] };

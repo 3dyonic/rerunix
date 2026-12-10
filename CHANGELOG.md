@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `rerunix check` takes each skill further apart. It shows:
+  - which front matter fields Claude Code reads, and which it never reads;
+  - the skill's parts (when, inputs, steps, rules, output, examples, done check) and where each one starts;
+  - its inputs, and what it does when one is missing;
+  - its output templates;
+  - every never, always and must rule;
+  - each done criterion, and whether a fixed rule could check it;
+  - the files it bundles, which lines point to each, and the ones nothing points to;
+  - whether its allowed tools fit the commands it runs.
+- A `get_check` tool in the MCP server, and the same report on a skill's page data, for a scanned repo.
+
+### Changed
+
+- Examples written among a skill's instructions ("Example:", "Good:", "Bad:") are kept apart from them and counted as neither instructions nor rules. A line marked ❌ is read as a rule against it, and one marked ✅ as a rule for it.
+
 ## [0.2.4]
 
 ### Added

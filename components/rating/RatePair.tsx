@@ -4,6 +4,7 @@ import { Fragment, useRef, useState, useTransition } from "react";
 import { Star } from "lucide-react";
 import { Badge } from "@ds/badge";
 import { Logo } from "@/components/shell/Logo";
+import { blindSides } from "@/lib/blind-pair";
 import { changedParts } from "@/lib/diff";
 import type { PairLineCheck, RatingPair, RatingValue } from "@/src/api/schema";
 import { cn } from "@/design-system/src/lib/utils";
@@ -103,6 +104,9 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
   const noSkill = new Map(pair.noSkill.map((r) => [r.key, r.text]));
   const keys = [...pair.withSkill.map((r) => r.key), ...pair.noSkill.map((r) => r.key).filter((k) => !pair.withSkill.some((w) => w.key === k))];
   const withSkill = new Map(pair.withSkill.map((r) => [r.key, r.text]));
+  const blind = blindSides(pair.id);
+  const labelOf = (side: "skill" | "none") => (side === blind.a ? "Side A" : "Side B");
+  const textOf = (side: "skill" | "none", key: string) => (side === "skill" ? withSkill : noSkill).get(key) ?? "(nothing)";
 
   const post = (body: object) =>
     fetch(`/api/jobs/${pair.jobId}/ratings`, {
@@ -144,21 +148,25 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
       )}
       <p className="rx-sheet-tab self-start">
         <Logo size="small" />
-        <span className="text-label">Skill vs no skill</span>
+        <span className="text-label">Side A vs Side B</span>
+        <Badge tone="neutral">Blind</Badge>
         <span className="text-caption rx-muted">
           · Pair {pair.index} of {pair.of} · <span className="font-data">{pair.file}</span>
         </span>
       </p>
-      <section className="rx-sheet" aria-label={`${skillName} vs no skill`}>
+      <section className="rx-sheet" aria-label="Side A vs Side B blind compare">
+        <p className="text-caption rx-muted px-container pt-default">
+          Side A and Side B are swapped at random per pair. You rate without knowing which run followed {skillName}.
+        </p>
         <div className={cn(GRID, "max-md:hidden")}>
           <h3 className="text-heading px-container py-default">What each wrote</h3>
           <p className="text-label rx-link flex items-center gap-tight px-container py-default border-l rx-line">
             <span className="rx-dot" aria-hidden />
-            With {skillName}
+            {labelOf(blind.a)}
           </p>
           <p className="text-label flex items-center gap-tight px-container py-default border-l rx-line">
             <span className="rx-dot rx-dot-open" aria-hidden />
-            No skill
+            {labelOf(blind.b)}
           </p>
         </div>
         {keys.map((k, i) => (
@@ -168,14 +176,14 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
               <span className="text-data font-data rx-muted">{k}</span>
             </p>
             <div className="flex flex-col gap-map-x1 px-container py-tight md:py-default md:border-l rx-line">
-              <span className="text-caption rx-link md:hidden">With {skillName}</span>
+              <span className="text-caption rx-link md:hidden">{labelOf(blind.a)}</span>
               <p className="text-body">
-                <Marked text={withSkill.get(k) ?? "(nothing)"} other={noSkill.get(k)} />
+                <Marked text={textOf(blind.a, k)} other={textOf(blind.b, k)} />
               </p>
             </div>
             <div className="flex flex-col gap-map-x1 px-container pt-tight pb-default md:py-default md:border-l rx-line">
-              <span className="text-caption rx-muted md:hidden">No skill</span>
-              <p className="text-body">{noSkill.get(k) ?? "(nothing)"}</p>
+              <span className="text-caption rx-muted md:hidden">{labelOf(blind.b)}</span>
+              <p className="text-body">{textOf(blind.b, k)}</p>
             </div>
           </div>
         ))}
@@ -188,8 +196,8 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
                   {pair.lineChecks.length === 1 ? "1 line" : `${pair.lineChecks.length} lines`} · you do not rate {pair.lineChecks.length === 1 ? "it" : "these"}
                 </span>
               </div>
-              <span className="text-caption rx-link max-md:hidden">{skillName}</span>
-              <span className="text-caption rx-muted max-md:hidden">No skill</span>
+              <span className="text-caption rx-link max-md:hidden">{labelOf("skill")}</span>
+              <span className="text-caption rx-muted max-md:hidden">{labelOf("none")}</span>
             </div>
             {pair.lineChecks.map((c) => (
               <div key={`${c.lineId}:${c.kind ?? ""}`} className={cn(BAND, "items-start gap-y-map-x1 py-map-x2")}>
@@ -202,8 +210,8 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
                     </span>
                   ) : null}
                 </p>
-                <Broke side={c.withSkill} label={skillName} />
-                <Broke side={c.noSkill} label="No skill" />
+                <Broke side={c.withSkill} label={labelOf("skill")} />
+                <Broke side={c.noSkill} label={labelOf("none")} />
               </div>
             ))}
             <p className="text-caption rx-muted">
@@ -226,25 +234,25 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
                 {rated} of {total} lines rated · every tap is saved
               </span>
             </div>
-            <span className="text-caption rx-link max-md:hidden">{skillName}</span>
-            <span className="text-caption rx-muted max-md:hidden">No skill</span>
+            <span className="text-caption rx-link max-md:hidden">{labelOf(blind.a)}</span>
+            <span className="text-caption rx-muted max-md:hidden">{labelOf(blind.b)}</span>
           </div>
           {pair.criteria.map((c) => (
             <div key={c.id} className={cn(BAND, "gap-y-map-x1 py-map-x2")}>
               <p className="text-body">{c.text}</p>
               <span className="flex items-center gap-tight">
-                <span className="text-caption rx-link md:hidden">{skillName}</span>
-                <Choice label={`${c.text}: ${skillName}`} value={answers[c.id]?.skill} onChange={(v) => rate(c.id, "skill", v)} />
+                <span className="text-caption rx-link md:hidden">{labelOf(blind.a)}</span>
+                <Choice label={`${c.text}: ${labelOf(blind.a)}`} value={answers[c.id]?.[blind.a]} onChange={(v) => rate(c.id, blind.a, v)} />
               </span>
               <span className="flex items-center gap-tight">
-                <span className="text-caption rx-muted md:hidden">No skill</span>
-                <Choice label={`${c.text}: no skill`} value={answers[c.id]?.none} onChange={(v) => rate(c.id, "none", v)} />
+                <span className="text-caption rx-muted md:hidden">{labelOf(blind.b)}</span>
+                <Choice label={`${c.text}: ${labelOf(blind.b)}`} value={answers[c.id]?.[blind.b]} onChange={(v) => rate(c.id, blind.b, v)} />
               </span>
             </div>
           ))}
           <p className="text-caption rx-muted">
             Each line is a promise from the skill that no script can check. 3 stars Met = 1, 2 Partly = 0.5, 1 Not met = 0.
-            {pair.run ? ` With the skill: ${pair.run.withSkill}. No skill: ${pair.run.noSkill}. As Claude reported it.` : ""}
+            {pair.run ? ` Runs are as Claude reported them; sides are blind until you finish.` : ""}
           </p>
           {error && (
             <p role="alert" className="text-body rx-danger">

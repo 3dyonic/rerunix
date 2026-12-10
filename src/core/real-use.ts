@@ -8,7 +8,7 @@ import type { Snapshot } from "./data";
 import { observeSkill } from "./observe";
 import { absolute, repoRoot } from "./paths";
 import { readSessions, type SessionRead } from "./sessions";
-import { KEPT_TOKENS, skillFindingsOfFile } from "./skill-findings";
+import { skillFindingsOfFile } from "./skill-findings";
 
 const KIND: Record<string, string> = { when: "When", input: "Input", step: "Step", rule: "Rule", output: "Output", promise: "Promise" };
 
@@ -53,7 +53,7 @@ export function skillSide(skillId: string, file: string): ObservedUse["skillSide
     rows.push({
       where: `From line ${f.pastKeptPart[0].n}`,
       kind: "Size",
-      text: `The skill is about ${f.tokens.toLocaleString("en-US")} tokens. After a session is compacted only the first ${KEPT_TOKENS.toLocaleString("en-US")} are put back, so ${f.pastKeptPart.length === 1 ? "1 instruction line" : `${f.pastKeptPart.length} instruction lines`} can be lost.`,
+      text: `The body has ${f.bodyChars.toLocaleString("en-US")} characters. After a session is compacted Claude Code keeps only the first ${f.keptChars.toLocaleString("en-US")}, so ${f.pastKeptPart.length === 1 ? "1 instruction line" : `${f.pastKeptPart.length} instruction lines`} can be lost.`,
     });
   return rows;
 }

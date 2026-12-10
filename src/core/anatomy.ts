@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
+import { doingVerb } from "./job-phrases";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 
 export const LineKind = z.enum(["when", "input", "step", "rule", "output", "promise", "unsorted"]);
@@ -58,6 +59,11 @@ export const AnatomyRecord = z.object({
   heldBy: z.record(Hold, z.number().int()),
   /** Headings whose lines tell Claude nothing to do, such as cited sources. Left out of every count. */
   notJudged: z.array(z.object({ section: z.string(), n: z.number().int(), lines: z.number().int() })),
+  /**
+   * Examples kept apart from the instructions: lines labelled "Example:", "e.g.", "Good:", "Bad:", "Before:",
+   * "After:", and the lines a bare "Example:" introduces. "bad" is a counter-example: what not to produce.
+   */
+  examples: z.array(z.object({ n: z.number().int(), section: z.string(), kind: z.enum(["example", "good", "bad"]), text: z.string() })).default([]),
   lines: z.array(AnatomyEntry),
 });
 export type AnatomyRecord = z.infer<typeof AnatomyRecord>;
@@ -78,6 +84,11 @@ const HEADINGS: Record<string, SectionKind> = {
   "what you need": "input",
   prerequisites: "input",
   "before you start": "input",
+  "before starting": "input",
+  "what i need from you": "input",
+  "what i need": "input",
+  "what to provide": "input",
+  "required inputs": "input",
   workflow: "step",
   steps: "step",
   process: "step",
@@ -113,18 +124,23 @@ const HEADINGS: Record<string, SectionKind> = {
 
 /**
  * For a heading that is not on the list: the first of these words it holds gives its kind.
- * Fixed order, whole words. "Form layout rules" is a Rule heading, "Worked examples" is not judged.
+ * Fixed order, whole words. "Form layout rules" is a Rule heading, "Worked examples" is not judged,
+ * "Step 4: Score severity" is a Step heading, "Common mistakes" is a Rule heading.
  */
 const HEADING_WORDS: [RegExp, SectionKind][] = [
-  [/\b(?:examples?|overview|introduction|background|resources|see also|related|troubleshooting|faq|installation|setup)\b/, "not-judged"],
-  [/\bwhen (?:not )?to\b/, "when"],
+  [/\b(?:examples?|overview|introduction|background|resources|references?|see also|related|troubleshooting|faq|installation|setup)\b/, "not-judged"],
+  // A numbered heading ("4. The run", "Step 0 — Route", "Phase 2: Build") is a step of the skill's process.
+  [/^(?:(?:step|phase|stage|part)\s+\d+[a-z]?\b|\d+[a-z]?[.)]?\s)/, "step"],
+  [/\bwhen (?:not )?to\b|\btriggers?\b/, "when"],
   [/\b(?:checklist|criteria|quality)\b/, "promise"],
   [/\b(?:output|deliverables?|template|format)\b/, "output"],
+  // A warning heading is rules even when it names the process ("Red Flags - STOP and Follow Process").
+  [/\b(?:never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|boundaries|warnings)\b/, "rule"],
   [/\b(?:workflow|steps|process|procedure)\b/, "step"],
-  [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts)\b/, "rule"],
+  [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts|never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|edge cases|failure modes)\b/, "rule"],
 ];
 
-function kindOfHeading(title: string): SectionKind {
+export function kindOfHeading(title: string): SectionKind {
   const key = headingKey(title);
   return HEADINGS[key] ?? HEADING_WORDS.find(([words]) => words.test(key))?.[1] ?? "unsorted";
 }
@@ -137,6 +153,11 @@ const RUNNERS = new Set([
   "bash", "sh", "zsh", "git", "gh", "make", "cargo", "go", "docker", "curl", "ruby", "php", "claude",
 ]);
 const SHELL_LANGS = new Set(["", "bash", "sh", "shell", "zsh", "console", "terminal"]);
+/** Claude Code's own tools. Named in code (`AskUserQuestion`), one holds the line even when the skill lists no tools. */
+const CLAUDE_TOOLS = new Set([
+  "Bash", "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "WebFetch", "WebSearch", "Task", "Agent",
+  "AskUserQuestion", "TodoWrite", "Skill", "NotebookEdit", "ExitPlanMode", "EnterPlanMode",
+]);
 const FILE_TOKEN = /(?:\.\/)?[\w@-]+(?:\/[\w@.-]+)+\.\w{1,5}|(?:\.\/)?[\w@-]+\.(?:py|sh|bash|zsh|mjs|cjs|js|ts|rb|pl|php)\b/g;
 
 const sha12 = (s: string) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 12);
@@ -180,7 +201,7 @@ interface Names {
   missingFiles: string[];
 }
 
-function frontMatterBlock(lines: string[]): { end: number; data: Record<string, unknown>; descLine: number } {
+export function frontMatterBlock(lines: string[]): { end: number; data: Record<string, unknown>; descLine: number } {
   if (lines[0]?.trim() !== "---") return { end: 0, data: {}, descLine: 0 };
   const close = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
   if (close === -1) return { end: 0, data: {}, descLine: 0 };
@@ -204,14 +225,62 @@ function toolList(data: Record<string, unknown>): string[] {
     .sort();
 }
 
+/** Verbs that open an instruction, beyond the verbs of doing a job: "Use", "Keep", "Avoid", "Ask". */
+const INSTRUCT = new Set(
+  `use keep avoid prefer consider maintain ensure include exclude ask start stop put give show tell say follow load call pass return flag mark
+  note list state match link label limit place pick lead open close save send stay wait skip drop remove delete hold leave let try treat
+  name cite quote count compare confirm record log reply respond answer offer suggest warn end begin group sort align`.split(/\s+/),
+);
+/** Words that make a line an instruction wherever they sit. */
+const MODAL = /\b(?:must|never|always|should|shall|do not|don't|avoid|only|required?)\b/i;
+
+/** Whether a list item reads as an instruction: it opens with a verb, or holds a word like "must" or "never". */
+export function isInstruction(text: string): boolean {
+  const first = text.replace(/^[^A-Za-z]+/, "").split(/[\s:,]/)[0] ?? "";
+  // "Skills: Scans …" and "Column drop: reduce …" describe a thing: a label and a colon open them.
+  if (/^[^:]{1,40}:\s/.test(text) && !doingVerb(first) && !INSTRUCT.has(first.toLowerCase())) return MODAL.test(text);
+  return Boolean(doingVerb(first)) || INSTRUCT.has(first.toLowerCase()) || MODAL.test(text);
+}
+
+/** A line that carries on the one before it: text that starts no new block. */
+/** A label that opens an example. Marks such as ✅ and ❌ in front of the label are read past. */
+const EXAMPLE_LABEL: [RegExp, "example" | "good" | "bad"][] = [
+  [/^(?:for )?examples?(?:\s+\d+)?\s*[:.)—–]|^e\.g\.|^for instance\b|^sample (?:output|input|reply|request)\s*:/i, "example"],
+  [/^(?:good|right|correct|better|after)(?: (?:example|version|output|copy))?\s*[:—–]/i, "good"],
+  [/^(?:bad|wrong|incorrect|worse|before)(?: (?:example|version|output|copy))?\s*[:—–]/i, "bad"],
+];
+const MARKS = /^(?:✅|❌|✓|✗|✔|✘|👍|👎|🚫|⛔)\s*/u;
+
+/** Whether a line is an example, and which: an example, a good one, or a bad one. */
+export function exampleKind(text: string): "example" | "good" | "bad" | undefined {
+  const t = text.replace(MARKS, "").trim();
+  return EXAMPLE_LABEL.find(([re]) => re.test(t))?.[1];
+}
+
+function isWrapped(line: string | undefined): boolean {
+  if (line === undefined || !line.trim()) return false;
+  const s = line.trim();
+  return !/^(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|\||```|~~~|<!--|>|[-*_]{3,}$)/.test(s);
+}
+
 export function readAnatomy(input: AnatomyInput): AnatomyRecord {
   const src = input.markdown.replace(/\r\n?/g, "\n").split("\n");
   if (src[src.length - 1] === "") src.pop();
   const files = new Set((input.files ?? []).map((f) => f.replace(/^\.\//, "")));
+  // A bare file name points at a file of the skill only when exactly one file has that name.
+  const byName = new Map<string, string>();
+  const seen = new Map<string, number>();
+  for (const f of files) seen.set(path.basename(f), (seen.get(path.basename(f)) ?? 0) + 1);
+  for (const f of files) if (seen.get(path.basename(f)) === 1) byName.set(path.basename(f), f);
   const fm = frontMatterBlock(src);
   const tools = toolList(fm.data);
   const out: AnatomyEntry[] = [];
   const notJudged: AnatomyRecord["notJudged"] = [];
+  const examples: AnatomyRecord["examples"] = [];
+  // After a bare "Example:" line, the lines up to the next blank line or heading show; they do not instruct.
+  let exampleBlock: "example" | "good" | "bad" | null = null;
+  // For a label that is a list item ("- Examples:"), the block holds only the lines indented under it.
+  let exampleIndent = -1;
   const perLine = new Map<number, number>();
 
   const names = (text: string): Names => {
@@ -224,9 +293,16 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       } else if (OWN_FOLDERS.test(f)) found.missingFiles.push(f);
     }
     for (const m of text.matchAll(/`([^`]+)`/g)) {
+      // A file of the skill named in code: by its path after a folder variable ("$SKILL_DIR/scripts/parse.py"),
+      // by its path with no extension ("scripts/task-start"), or by its bare name when one file has that name.
+      for (const word of m[1].trim().split(/\s+/)) {
+        const f = word.replace(/^(?:\$\{?\w+\}?\/)+/, "").replace(/^\.\//, "");
+        const own = files.has(f) ? f : f.includes("/") ? "" : (byName.get(f) ?? "");
+        if (own && (SCRIPT_EXT.test(own) || /^scripts\//.test(own))) found.scripts.push(own);
+      }
       const first = m[1].trim().replace(/^\$\s+/, "").split(/\s+/)[0];
       if (RUNNERS.has(first) && m[1].trim().includes(" ")) found.commands.push(m[1].trim().replace(/^\$\s+/, ""));
-      else if (/^mcp__\w+$/.test(m[1].trim())) found.tools.push(m[1].trim());
+      else if (/^mcp__\w+$/.test(m[1].trim()) || CLAUDE_TOOLS.has(m[1].trim())) found.tools.push(m[1].trim());
     }
     for (const t of tools) {
       if (new RegExp(`(?<![\\w-])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(text)) found.tools.push(t);
@@ -284,6 +360,7 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     const h = raw.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
     if (h) {
       inItem = false;
+      exampleBlock = null;
       if (/^#\s/.test(raw)) {
         section = "";
         kind = "unsorted";
@@ -300,7 +377,10 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       continue;
     }
 
-    if (!raw.trim()) continue;
+    if (!raw.trim()) {
+      exampleBlock = null;
+      continue;
+    }
     // A line that is only a comment or a divider carries no instruction.
     // A comment may close with --> or --!>, as browsers accept both.
     const bare = raw.trim();
@@ -315,9 +395,39 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       continue;
     }
 
-    const numbered = raw.match(/^\s{0,3}\d+[.)]\s+(.*)$/);
-    const bullet = raw.match(/^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/);
+    // A paragraph or list item wrapped over several lines of the file is one instruction: its next lines
+    // (not blank, not a heading, list item, table row, code fence or comment) join it.
+    let whole = raw;
+    if (!/^\s*\|/.test(raw)) {
+      let j = i + 1;
+      // A list item takes only the lines indented under it; a plain paragraph takes every wrapped line.
+      const item = /^\s*(?:[-*+]|\d+[.)])\s/.test(raw);
+      while (j < src.length && isWrapped(src[j]) && (!item || /^\s+\S/.test(src[j]))) whole += " " + src[j++].trim();
+      i = j - 1;
+    }
+    const numbered = whole.match(/^\s{0,3}\d+[.)]\s+(.*)$/);
+    const bullet = whole.match(/^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/);
     const clean = (s: string) => s.replace(/\*\*|__/g, "").trim();
+
+    const shown = clean(bullet ? bullet[1] : numbered ? numbered[1] : whole);
+    const ex = exampleKind(shown);
+    const indent = raw.match(/^\s*/)![0].length;
+    if (exampleBlock && exampleIndent >= 0 && indent <= exampleIndent) exampleBlock = null;
+    if (ex || exampleBlock) {
+      examples.push({ n, section, kind: ex ?? exampleBlock!, text: shown });
+      // A label with nothing after it ("Example:", "Bad:") opens a block that runs to the next blank line.
+      if (ex && /[:—–]\s*$/.test(shown.replace(MARKS, ""))) {
+        exampleBlock = ex;
+        exampleIndent = bullet || numbered ? indent : -1;
+      }
+      continue;
+    }
+
+    // A table under a step or a "when" heading is reference data the step reads, not an instruction.
+    if (/^\s*\|/.test(raw) && (kind === "step" || kind === "when")) {
+      push(n, section, "unsorted", whole);
+      continue;
+    }
 
     if (kind === "step") {
       if (numbered) {
@@ -327,16 +437,17 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
         for (const part of splitParts(rest)) push(n, section, "rule", part);
       } else {
         // Sub-bullets and the lines around the numbered items are do's and don'ts.
-        const text = clean(bullet ? bullet[1] : raw);
+        const text = clean(bullet ? bullet[1] : whole);
         for (const part of inItem || bullet ? splitParts(text) : [text]) push(n, section, "rule", part);
       }
       continue;
     }
 
-    // Under a heading Rerunix does not know, a list item is still an instruction: it is read as a rule.
-    // A plain paragraph there stays unsorted.
-    const read: LineKind = kind === "unsorted" && (bullet || numbered) ? "rule" : kind;
-    push(n, section, read, clean(bullet ? bullet[1] : numbered ? numbered[1] : raw));
+    // Under a heading Rerunix does not know, a list item is a rule only when it reads as an instruction.
+    // A description ("Column drop: reduce columns") and a plain paragraph there stay unsorted.
+    const itemText = clean(bullet ? bullet[1] : numbered ? numbered[1] : whole);
+    const read: LineKind = kind === "unsorted" && (bullet || numbered) && isInstruction(itemText) ? "rule" : kind;
+    push(n, section, read, itemText);
   }
 
   const kinds = Object.fromEntries(LineKind.options.map((k) => [k, out.filter((l) => l.kind === k).length])) as Record<LineKind, number>;
@@ -350,6 +461,7 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     kinds,
     heldBy,
     notJudged,
+    examples,
     lines: out,
   });
 }

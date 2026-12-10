@@ -11,7 +11,7 @@ import type {
   Anatomy,
   DataMode,
   Draft,
-  GeneralScore,
+  SkillLoopScore,
   Impact,
   Job,
   Overview,
@@ -180,7 +180,7 @@ export const POINTS: Record<RatingValue, number> = { met: 1, partly: 0.5, "not-m
  * General score = (script passed + human points) ÷ (script tests + human criteria).
  */
 export function scoreLoop(loop: RatingLoop): RatingLoop {
-  const scores = loop.scores.map((sc): GeneralScore => {
+  const scores = loop.scores.map((sc): SkillLoopScore => {
     const done = loop.pairs.filter((p) => p.skillId === sc.skillId && p.done);
     const avg = (side: "skill" | "none") =>
       done.length === 0
@@ -189,9 +189,7 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
             (sum, p) => sum + Object.values(p.answers).reduce((n, a) => n + (a[side] ? POINTS[a[side]!] : 0), 0),
             0,
           ) / done.length;
-    // Script part: the lines a script checked on each recorded pair. A line passes on a side when no item breaks it.
     const checked = loop.pairs.filter((p) => p.skillId === sc.skillId && p.lineChecks?.length);
-    // A check that no side has broken in any pair tells the sides apart in none. It is left out of the score and listed.
     const checkKey = (c: { lineId: string; kind?: string }) => `${c.lineId}:${c.kind ?? ""}`;
     const fails = (x: { broken: string[]; pass?: boolean }) => (x.pass === undefined ? x.broken.length > 0 : !x.pass);
     const seen = new Map<string, { lineId: string; n: number; text: string; pairs: number; broken: boolean }>();
@@ -204,23 +202,36 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
     const noSignal = [...seen.entries()].filter(([, r]) => !r.broken).map(([, r]) => r).map(({ lineId, n, text, pairs }) => ({ lineId, n, text, pairs }));
     const quiet = new Set([...seen.entries()].filter(([, r]) => !r.broken).map(([k]) => k));
     const counted = (p: RatingPair) => p.lineChecks!.filter((c) => !quiet.has(checkKey(c)));
-    const scriptTotal = checked.length ? Math.max(...checked.map((p) => counted(p).length)) : sc.withSkill.scriptTotal;
+    const scriptTotal = checked.length ? Math.max(...checked.map((p) => counted(p).length)) : sc.script.withSkill.total;
     const passed = (side: "withSkill" | "noSkill") =>
-      checked.length ? checked.reduce((n, p) => n + counted(p).filter((c) => !fails(c[side])).length, 0) / checked.length : sc[side].scriptPassed;
-    const withSkill = { ...sc.withSkill, scriptTotal, scriptPassed: passed("withSkill"), humanPoints: avg("skill") };
-    const noSkill = { ...sc.noSkill, scriptTotal, scriptPassed: passed("noSkill"), humanPoints: avg("none") };
-    const raters = done.length > 0 ? 1 : 0;
-    const general = (p: typeof withSkill) => (p.scriptPassed + p.humanPoints) / (p.scriptTotal + p.humanTotal);
-    const verdict: GeneralScore["verdict"] =
-      raters === 0 ? "scripts-only" : general(withSkill) > general(noSkill) ? "helps" : "no-benefit";
-    const scriptsOnly = checked.length && scriptTotal ? { withSkill: withSkill.scriptPassed / scriptTotal, noSkill: noSkill.scriptPassed / scriptTotal } : sc.scriptsOnly;
-    return { ...sc, scriptTests: checked.length ? scriptTotal : sc.scriptTests, withSkill, noSkill, scriptsOnly, raters, verdict, ...(noSignal.length ? { noSignal } : {}) };
+      checked.length ? checked.reduce((n, p) => n + counted(p).filter((c) => !fails(c[side])).length, 0) / checked.length : sc.script[side].passed;
+    const script = {
+      withSkill: { passed: passed("withSkill"), total: scriptTotal },
+      noSkill: { passed: passed("noSkill"), total: scriptTotal },
+      tests: checked.length ? scriptTotal : sc.script.tests,
+      scriptsOnly:
+        checked.length && scriptTotal
+          ? { withSkill: passed("withSkill") / scriptTotal, noSkill: passed("noSkill") / scriptTotal }
+          : sc.script.scriptsOnly,
+      ...(noSignal.length ? { noSignal } : {}),
+    };
+    const rating = {
+      withSkill: { points: avg("skill"), total: sc.rating.withSkill.total },
+      noSkill: { points: avg("none"), total: sc.rating.noSkill.total },
+      criteria: sc.rating.criteria,
+      raters: done.length > 0 ? 1 : 0,
+    };
+    return { ...sc, script, rating, status: rating.raters > 0 ? "rated" : "scripts-only" };
   });
   return { ...loop, scores };
 }
 
-export function generalScore(part: GeneralScore["withSkill"]): number {
-  return (part.scriptPassed + part.humanPoints) / (part.scriptTotal + part.humanTotal);
+export function scriptRate(side: { passed: number; total: number }): number {
+  return side.total ? side.passed / side.total : 0;
+}
+
+export function ratingRate(side: { points: number; total: number }): number {
+  return side.total ? side.points / side.total : 0;
 }
 
 export type ActionResult = { ok: true } | { ok: false; status: number; message: string };

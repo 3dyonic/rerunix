@@ -1,6 +1,6 @@
 ---
 name: pdes-ux-writing
-description: Write every string for one flow in a single copy deck, with labels, buttons, helper text, errors that say what happened and what to do next, empty states, length limits, a glossary check and the approvals still needed. Use for "run pdes-ux-writing", "UX writing", "write the microcopy", "copy deck for this flow", "fix my error messages", "replace the lorem ipsum", "better button labels", "empty state copy", part of the Claude for Product Designers Pack by 90n.
+description: Write every string for one flow in a single copy deck, with labels, buttons, helper text, errors that say what happened and what to do next, empty states, length limits, a glossary check and the approvals still needed. Use when the user asks to write the microcopy, fix error messages, or build a copy deck. Triggers (not jobs) include "run pdes-ux-writing" and "UX writing", part of the Claude for Product Designers Pack by 90n.
 ---
 
 # UX Writing Copy Deck
