@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - A sentence with "without" no longer gives a never-written test: "without `await`" names what is missing, not a text to ban. A sentence no longer ends after "e.g.". Saved test packs are made again on the next scan.
+- A Skill call that failed no longer counts as a load. `observe` says when Claude asked for a skill and the load failed, and when it read the skill's SKILL.md as a plain file instead; neither is judged, since the skill's allowed tools did not apply.
+- A step whose command has a blank in it (`check.py briefs/[name].md`) matches the command Claude ran with a real name in its place, and only a word of that shape. "Done:" at the start of a reply counts as saying done.
 - A step that names a tool by its short name (`get_component`) is followed when Claude calls its full name (`mcp__server__get_component`). A step that names another way to do it that Rerunix can't read ("`check_layout` or `kit check`") has its test dropped, with the reason, instead of being marked skipped.
 
 ## [0.3.0]

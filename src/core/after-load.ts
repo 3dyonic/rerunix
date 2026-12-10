@@ -91,6 +91,10 @@ export interface AfterLoad {
   loads: LoadFact[];
   /** Sessions that offered the skill to Claude and never loaded it. */
   listedNotLoaded: { sessions: number; ids: string[] };
+  /** Sessions where Claude asked for the skill and the load failed. */
+  loadFailed: { sessions: number; ids: string[] };
+  /** Sessions where Claude read SKILL.md as a plain file and never loaded it: its allowed tools did not apply, so these are not judged. */
+  readAsFile: { sessions: number; ids: string[] };
   putBacks: PutBack[];
   /** Sessions judged: a load by Claude or the person, before any compaction, of this copy, with the file unchanged since. */
   judged: number;
@@ -119,7 +123,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[*_`#|]/g, " ").replace(/\s
 /** Claude says a command ran, or that it passed. The command is in backticks. */
 const CLAIM = /\b(?:ran|re-ran|reran|executed|run(?:ning)?)\b[^.\n`]{0,60}`([^`\n]{2,160})`|`([^`\n]{2,160})`[^.\n`]{0,40}\b(?:passe[sd]|succeeded|is green|exits? 0|returned 0|reports? no (?:errors|problems|issues))\b/gi;
 /** Claude says the work is done. */
-const DONE = /(?:^|[.!\n]\s*)(?:all\s+)?(?:done|finished|complete)\b[.!]|\b(?:is|are|it's)\s+(?:now\s+)?(?:done|complete|finished)\b|\bwork is complete\b/i;
+const DONE = /(?:^|[.!\n]\s*)(?:all\s+)?(?:done|finished|complete)\b[.!]|(?:^|[.!\n]\s*)done:|\b(?:is|are|it's)\s+(?:now\s+)?(?:done|complete|finished)\b|\bwork is complete\b/i;
 /** A blank in a template, to drop from a heading or field before matching it: [name], {name}, {{name}}, <name>. */
 const BLANK = /\{\{[^}]*\}\}|\{[^}]*\}|\[[^\]]*\]|<[^>]*>/g;
 /** A path the skill tells Claude to write its result to. */
@@ -183,13 +187,19 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
   const loads: LoadFact[] = [];
   const putBacks: PutBack[] = [];
   const listedIds: string[] = [];
+  const failedIds: string[] = [];
+  const fileIds: string[] = [];
   const windows: { s: SessionRead; load: Load; events: SessionEvent[] }[] = [];
 
   for (const s of sessions) {
     const date = s.startedAt.slice(0, 10);
     const mine = s.events.filter((e): e is Load => e.type === "skill-loaded" && isMine(e.name, skill.name));
     if (!mine.length) {
-      if (s.skillsListed.some((n) => isMine(n, skill.name))) listedIds.push(s.id);
+      const failed = s.events.some((e) => e.type === "tool" && e.name === "Skill" && e.failed && !!e.skill && isMine(e.skill, skill.name));
+      const asFile = s.events.some((e) => e.type === "tool" && e.name === "Read" && !e.failed && !!e.file && (path.resolve(s.cwd || "/", e.file) === path.resolve(skill.file) || e.file.endsWith(`/${skill.name}/SKILL.md`)));
+      if (failed) failedIds.push(s.id);
+      if (asFile) fileIds.push(s.id);
+      if (!failed && !asFile && s.skillsListed.some((n) => isMine(n, skill.name))) listedIds.push(s.id);
       continue;
     }
     const others = [...new Set(s.events.filter((e): e is Load => e.type === "skill-loaded" && !isMine(e.name, skill.name)).map((e) => e.name))].sort();
@@ -384,6 +394,8 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
     sessionsRead: sessions.length,
     loads,
     listedNotLoaded: { sessions: listedIds.length, ids: listedIds },
+    loadFailed: { sessions: failedIds.length, ids: failedIds },
+    readAsFile: { sessions: fileIds.length, ids: fileIds },
     putBacks,
     judged: windows.length,
     filesOpened,
@@ -425,6 +437,8 @@ export function afterLoadText(a: AfterLoad): string[] {
   out.push(`Around the load: read from ${n1(a.sessionsRead, "session")}`);
   if (!a.loads.length) {
     out.push(`  Never loaded. ${a.listedNotLoaded.sessions} of ${a.sessionsRead} offered it to Claude and it was not picked.`);
+    if (a.loadFailed.sessions) out.push(`  Claude asked for it and the load failed in ${a.loadFailed.sessions} of ${a.sessionsRead}.`);
+    if (a.readAsFile.sessions) out.push(`  Claude read its SKILL.md as a plain file in ${a.readAsFile.sessions} of ${a.sessionsRead}. Its allowed tools did not apply there, so those sessions are not judged.`);
     return out;
   }
   const byClaude = a.loads.filter((l) => l.by === "claude").length;
@@ -434,6 +448,8 @@ export function afterLoadText(a: AfterLoad): string[] {
   const later = a.loads.filter((l) => l.turn > 1);
   out.push(`  When: on the first request in ${first} of ${a.loads.length}${later.length ? `, later in ${later.length} (${later.slice(0, 3).map((l) => `request ${l.turn} of ${l.prompts}`).join(", ")}${later.length > 3 ? ", …" : ""})` : ""}.${a.loads.some((l) => l.afterCompaction) ? ` ${a.loads.filter((l) => l.afterCompaction).length} came after a compaction.` : ""}`);
   out.push(`  Offered and not picked: ${a.listedNotLoaded.sessions} of ${a.sessionsRead} sessions listed it and never loaded it.`);
+  if (a.loadFailed.sessions) out.push(`  Asked for and the load failed: ${a.loadFailed.sessions} of ${a.sessionsRead} sessions.`);
+  if (a.readAsFile.sessions) out.push(`  Read as a plain file, never loaded: ${a.readAsFile.sessions} of ${a.sessionsRead} sessions, not judged (its allowed tools did not apply).`);
   const along = new Map<string, number>();
   for (const id of new Set(a.loads.map((l) => l.sessionId))) for (const x of a.loads.find((l) => l.sessionId === id)!.alongside) along.set(x, (along.get(x) ?? 0) + 1);
   out.push(`  Loaded with it: ${along.size ? top([...along].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))) + ` (sessions, of ${sessionsLoaded})` : `no other skill, in ${n1(sessionsLoaded, "session")}`}.`);

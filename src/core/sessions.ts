@@ -35,7 +35,8 @@ export type SessionEvent =
   /** tool: Edit, Write or MultiEdit. A Write without `replaced` holds the whole new file. */
   | (EventBase & { type: "write"; file: string; added: string; replaced?: string; failed: boolean; tool?: string })
   /** file: the file a Read opened. */
-  | (EventBase & { type: "tool"; name: string; failed: boolean; file?: string })
+  /** skill: for a Skill call that errored, the skill it asked for. Such a call loads nothing. */
+  | (EventBase & { type: "tool"; name: string; failed: boolean; file?: string; skill?: string })
   /** Text Claude wrote back to the person. For a writing skill this is the output. What the person typed is never kept. */
   | (EventBase & { type: "reply"; text: string })
   | (EventBase & { type: "compaction" });
@@ -279,6 +280,8 @@ export function readLogText(text: string, agent?: string): FileRead {
         if (!isObj(b) || b.type !== "tool_result" || b.is_error !== true) continue;
         const ev = pending.get(str(b.tool_use_id));
         if (ev && "failed" in ev) ev.failed = true;
+        // A Skill call that errored loaded nothing: Claude never got the skill, and its allowed tools never applied.
+        if (ev && ev.type === "skill-loaded") r.events = r.events.map((e) => (e === ev ? { line: ev.line, turn: ev.turn, afterCompaction: ev.afterCompaction, type: "tool", name: "Skill", failed: true, skill: ev.name } : e));
       }
     }
   });

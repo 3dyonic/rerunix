@@ -232,3 +232,43 @@ describe("fixes found on real sessions", () => {
     expect(unreadAlternative("Run `npm test` or `npm run lint`.", ["npm test", "npm run lint"])).toBeNull();
   });
 });
+
+describe("fixes found on the staged run's dry check", () => {
+  it("a word with a blank in a named command matches any word of that shape, and only that shape", async () => {
+    const { commandMatches } = await import("../src/core/observe");
+    expect(commandMatches("python3 tools/check.py briefs/[name].md", "python3 tools/check.py briefs/standup-time.md")).toBe(true);
+    expect(commandMatches("kit component <scheme> <id>", "kit component light button")).toBe(true);
+    // Near misses: another folder, another extension, a blank that would have to span a folder.
+    expect(commandMatches("python3 tools/check.py briefs/[name].md", "python3 tools/check.py notes/standup.md")).toBe(false);
+    expect(commandMatches("python3 tools/check.py briefs/[name].md", "python3 tools/check.py briefs/standup.txt")).toBe(false);
+    expect(commandMatches("python3 tools/check.py briefs/[name].md", "python3 tools/check.py briefs/a/b.md")).toBe(false);
+  });
+});
+
+describe("a load that failed, and a skill read as a plain file", () => {
+  const use = (id: string, name: string, input: object) => ({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } });
+  const result = (id: string, error: boolean) => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: error, content: error ? "Execute skill: brief-writer" : "ok" }] } });
+  const log = (rows: object[]) => readLogText(rows.map((x) => JSON.stringify(x)).join("\n"));
+
+  it("a Skill call that errored is not a load; one that worked is (near miss)", () => {
+    const failed = log([use("a", "Skill", { skill: "brief-writer" }), result("a", true)]);
+    expect(failed.events.filter((e) => e.type === "skill-loaded")).toEqual([]);
+    expect(failed.events).toContainEqual(expect.objectContaining({ type: "tool", name: "Skill", failed: true, skill: "brief-writer" }));
+    const worked = log([use("b", "Skill", { skill: "brief-writer" }), result("b", false)]);
+    expect(worked.events.filter((e) => e.type === "skill-loaded").length).toBe(1);
+  });
+
+  it("says when the load failed and when SKILL.md was read as a file, and judges neither", () => {
+    const { file } = skillDir();
+    const a = anatomyOfFile("brief-writer", file);
+    const fail = session("f", [ev("tool", { name: "Skill", failed: true, skill: "brief-writer" }), ev("tool", { name: "Read", failed: false, file })]);
+    const other = session("o", [ev("tool", { name: "Read", failed: false, file: "/elsewhere/other-skill/SKILL.md" })], { skillsListed: ["brief-writer"] });
+    const r = afterLoad({ skill: { name: "brief-writer", file }, anatomy: a, report: checkSkill("brief-writer", file).report, tests: [], sessions: [fail, other], changedAt: 0 } as never);
+    expect(r.loads).toEqual([]);
+    expect(r.judged).toBe(0);
+    expect(r.loadFailed.ids).toEqual(["f"]);
+    expect(r.readAsFile.ids).toEqual(["f"]);
+    // Near miss: reading another skill's SKILL.md is not this skill read as a file; that session only offered it.
+    expect(r.listedNotLoaded.ids).toEqual(["o"]);
+  });
+});

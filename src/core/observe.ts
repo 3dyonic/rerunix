@@ -99,10 +99,12 @@ function simpleCommands(command: string): string[][] {
 export function commandMatches(named: string, command: string): boolean {
   const want = named.trim().replace(/^\$\s+/, "").split(/\s+/).filter(Boolean);
   if (!want.length) return false;
+  // A word with a blank in it ("briefs/[name].md", "<id>") matches any word of that shape.
+  const fits = want.map((w) => (/\[[^\]]+\]|<[^>]+>|\{[^}]+\}/.test(w) ? new RegExp(`^${w.split(/(\[[^\]]+\]|<[^>]+>|\{[^}]+\})/).map((p, k) => (k % 2 ? "[^\\s/]+" : escapeRe(p))).join("")}$`) : null));
   return simpleCommands(command).some((words) => {
     let i = 0;
     for (const w of words) {
-      if (w === want[i] || w.startsWith(want[i] + "@")) i += 1;
+      if (w === want[i] || w.startsWith(want[i] + "@") || fits[i]?.test(w)) i += 1;
       if (i === want.length) return true;
     }
     return false;
