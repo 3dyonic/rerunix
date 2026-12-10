@@ -114,4 +114,11 @@ describe("what a skill's scripts can do, read and never run", () => {
     expect(skillScriptPowers(dir, ["go.sh", "go.py"], "")).toEqual(once);
     expect(fs.existsSync(marker)).toBe(false);
   });
+
+  it("reads a long line of pipes in linear time", () => {
+    // A case label such as "-h|--help)" is read past; a line of many "!|" must not make that slow.
+    const start = Date.now();
+    readScriptPowers("scripts/x.sh", `${"!|".repeat(50_000)}x\n`, "shell", "");
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
 });

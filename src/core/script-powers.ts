@@ -267,7 +267,7 @@ export function readScriptPowers(file: string, source: string, language: ScriptL
       // A case pattern ("-h|--help)") is not a command; neither is text in single quotes or $(( arithmetic )).
       // So is text in double quotes that runs nothing, a pattern after =~, and (( arithmetic )).
       const text = raw
-        .replace(/^\s*[^\s()]+(?:\|[^\s()]+)*\)\s*/, "")
+        .replace(/^\s*[^\s()|]+(?:\|[^\s()|]+)*\)\s*/, "")
         .replace(/'[^']*'/g, "''")
         .replace(/"(?:[^"\\$`]|\\.|\$(?!\())*"/g, '""')
         .replace(/=~\s*\S+/g, "")
