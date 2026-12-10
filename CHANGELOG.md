@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The README says what Rerunix does today, and what it reads and writes. The lines about sample data and about a later phase are gone.
+
 ## [0.2.3]
 
 ### Fixed
