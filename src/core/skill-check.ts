@@ -13,6 +13,7 @@ import { readAnatomy, skillFolderFiles, type AnatomyRecord } from "./anatomy";
 import { skillRules, type Rule } from "./rules";
 import { skillTemplates, type TemplateShape } from "./template";
 import { doneCheck, type DoneCriterion } from "./done-check";
+import { skillBundle, type BundledFile } from "./bundle";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -54,6 +55,8 @@ export interface ShapeReport {
   listing?: { chars: number; cut: number };
   /** The shape the result must have: each output template, in SKILL.md or a template file. */
   templates?: TemplateShape[];
+  /** The files the skill bundles, the SKILL.md lines that name each, and which ones nothing points to. */
+  bundle?: BundledFile[];
   /** What must be true before the skill says it is done, each with what a fixed rule could check. */
   done?: DoneCriterion[];
   /** Examples written among the instructions, kept apart from them. */
@@ -434,6 +437,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.rules = skillRules(anatomy, raw);
   report.examples = anatomy.examples;
   report.done = doneCheck(anatomy, raw, report.templates);
+  report.bundle = skillBundle(raw, dir, [...files]);
   report.innerChecks = innerShipped(dir);
   return { skillId, path: skillMdPath, fails, report };
 }

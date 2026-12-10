@@ -25,6 +25,7 @@ import type { SkillInputs } from "../src/core/inputs";
 import type { Rule } from "../src/core/rules";
 import type { TemplateShape } from "../src/core/template";
 import type { DoneCriterion } from "../src/core/done-check";
+import type { BundledFile } from "../src/core/bundle";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -227,6 +228,7 @@ function checkCmd(flags: Args["flags"]) {
     if (r.report.inputs) head.push(...inputLines(r.report.inputs));
     head.push(...templateLines(r.report.templates ?? []));
     head.push(...doneLines(r.report.done ?? []));
+    head.push(...bundleLines(r.report.bundle ?? []));
     head.push(...ruleLines(r.report.rules ?? []));
     const ex = r.report.examples ?? [];
     const exPart = (r.report.parts ?? []).find((p) => p.name === "examples" && p.found);
@@ -301,6 +303,23 @@ function templateLines(ts: TemplateShape[]): string[] {
     out.push(`    ${where} (${t.format}): ${shape.length ? shape.join("; ") : "no headings, tables, fields or blanks read"}`);
   }
   if (ts.length > 4) out.push(`    and ${ts.length - 4} more (all of them with --json)`);
+  return out;
+}
+
+/** The bundled files as lines for the check output: counts by kind, how each is reached, and the ones nothing points to. */
+function bundleLines(b: BundledFile[]): string[] {
+  if (!b.length) return [];
+  const kinds = (["script", "reference", "template", "asset", "other"] as const)
+    .map((k) => [k, b.filter((x) => x.kind === k).length] as const)
+    .filter(([, n]) => n)
+    .map(([k, n]) => `${n} ${k === "other" ? "other" : k}${n === 1 ? "" : "s"}`);
+  const named = b.filter((x) => x.lines.length).length;
+  const folder = b.filter((x) => !x.lines.length && x.byFolder).length;
+  const via = b.filter((x) => !x.lines.length && !x.byFolder && x.via).length;
+  const none = b.filter((x) => !x.reached);
+  const out = [`  Bundled files: ${b.length} (${kinds.join(", ")}). SKILL.md names ${named}, names the folder of ${folder}, and ${via} are named by another bundled file`];
+  for (const x of b.filter((x) => x.lines.length).slice(0, 4)) out.push(`    ${x.path}: line${x.lines.length === 1 ? "" : "s"} ${x.lines.slice(0, 5).join(", ")}${x.lines.length > 5 ? ", …" : ""}`);
+  if (none.length) out.push(`  Nothing points to ${none.length} bundled ${none.length === 1 ? "file" : "files"}, so Claude has no reason to open ${none.length === 1 ? "it" : "them"}: ${none.slice(0, 4).map((x) => x.path).join(", ")}${none.length > 4 ? `, and ${none.length - 4} more` : ""}`);
   return out;
 }
 
