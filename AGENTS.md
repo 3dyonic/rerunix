@@ -16,7 +16,7 @@ Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.
 | `src/api/schema.ts` | The contract shared by the CLI, the app and the MCP server | `npm test` |
 | `app/`, `components/`, `lib/` | The local app and its API (`app/api`) | `npm run check:ui`, `npm run screens` |
 | `design-system/` | The design system project the screens read their tokens from | `npm run tokens`, `npm run check:ui` |
-| `mock/` | Labelled sample data for the "Sample data" mode | `npm test` |
+| `mock/` | A made-up repo for this project's own screen checks. A user cannot turn it on | `npm test` |
 | `test/` | Tests and made-up fixtures | `npm test` |
 | `scripts/` | Pack check, screen check, UI check, made-up test sessions | CI |
 | `bin/` | The package entry point | `npm run pack:check` |

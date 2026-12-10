@@ -15,8 +15,8 @@ export default async function Promises({ params }: { params: Promise<{ id: strin
   if (!p) {
     return (
       <NotYet title="Promises not read yet">
-        In Phase 2 Rerunix reads the Done When and Quality Bar lines of this SKILL.md. Each line that fits a fixed test kind becomes a
-        script test; the rest become your rating list. Nobody writes a rubric, and no model writes a test.
+        This page is not filled yet. Rerunix already makes tests from this skill&apos;s own words: each line that fits a fixed kind of test
+        becomes a script test, and the rest become your rating list. See them with <code>npx rerunix anatomy {id} --tests</code>.
         {snap.sample ? " In the sample, open pdes-ux-writing to see it." : ""}
       </NotYet>
     );

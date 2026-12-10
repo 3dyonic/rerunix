@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DataMode } from "@/src/api/schema";
-import { defaultMode, PHASE_2, snapshot } from "@/src/core/data";
+import { defaultMode, devSample, PHASE_2, snapshot } from "@/src/core/data";
 
 export function modeOf(req: NextRequest): DataMode {
   const parsed = DataMode.safeParse(req.cookies.get("rerunix-mode")?.value);
-  return parsed.success ? parsed.data : defaultMode();
+  // The made-up repo is for this project's own checks only.
+  return parsed.success && (parsed.data !== "sample" || devSample()) ? parsed.data : defaultMode();
 }
 
 export const snap = (req: NextRequest) => snapshot(modeOf(req));

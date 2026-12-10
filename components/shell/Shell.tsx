@@ -9,7 +9,6 @@ import { overview, type Snapshot } from "@/src/core/data";
 import { plural, tokensK } from "@/lib/format";
 import { Logo } from "./Logo";
 import { NavLink } from "./Nav";
-import { ModeSwitch } from "./ModeSwitch";
 import { MCP_TOOLS } from "@/src/mcp/tools";
 
 /**
@@ -56,7 +55,6 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
               </Link>
             </Button>
           )}
-          <ModeSwitch sample={snap.sample} />
         </div>
       </header>
       {snap.sample && (

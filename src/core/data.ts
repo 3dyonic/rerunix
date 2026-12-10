@@ -38,7 +38,7 @@ export function originLabel(sk: Skill): string {
   return sk.origin?.label ?? (sk.maker && sk.maker !== "Unknown" ? sk.maker : NOT_GROUPED);
 }
 
-export const PHASE_2 = "Runs, scores and results arrive in Phase 2. This screen shows sample data until then.";
+export const PHASE_2 = "Rerunix does not run jobs on its own yet. Ask Claude to run a job with and without a skill, with the rate_job prompt, then rate the two results on the job's page.";
 
 export interface Snapshot {
   mode: DataMode;
@@ -92,10 +92,17 @@ export function resetSample(): void {
   g.__rerunixSample = freshSample();
 }
 
+/**
+ * The made-up repo is for this project's own checks, which walk every screen with it. A person using
+ * the app cannot turn it on: it shows only when the checks set RERUNIX_DEV_SAMPLE.
+ */
+export const devSample = () => process.env.RERUNIX_DEV_SAMPLE === "1";
+
 /** The mode when nobody chose one: empty until the first scan, then real. */
 export function defaultMode(root = repoRoot()): DataMode {
   const env = process.env.RERUNIX_DATA;
-  if (env === "empty" || env === "sample" || env === "real") return env;
+  if (env === "empty" || env === "real") return env;
+  if (devSample() && env === "sample") return env;
   return fs.existsSync(scanFile(root)) ? "real" : "empty";
 }
 
