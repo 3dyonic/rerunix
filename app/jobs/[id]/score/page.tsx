@@ -161,6 +161,13 @@ export default async function ScorePage({
                     {plural(sc.promises, "promise")} · {sc.scriptTests} tested
                     by scripts · {sc.rated} rated by you
                   </span>
+                  {sc.noSignal?.length ? (
+                    <span className="text-caption rx-muted">
+                      {plural(sc.noSignal.length, "script check")} left out of the score: no side has broken{" "}
+                      {sc.noSignal.length === 1 ? "it" : "them"} in any pair yet, so {sc.noSignal.length === 1 ? "it tells" : "they tell"} the
+                      sides apart in none. Line {sc.noSignal.map((c) => c.n).join(", ")}.
+                    </span>
+                  ) : null}
                   <Badge tone={v.tone}>
                     {v.tone === "success" ? (
                       <Check aria-hidden />
