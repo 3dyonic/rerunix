@@ -31,7 +31,8 @@ const bin = path.join(app, "node_modules", ".bin", "rerunix");
 
 ok(/^\d+\.\d+\.\d+/.test(run(bin, ["--version"], app)), "rerunix --version");
 ok(run(bin, ["scan"], app).includes("5 skills"), "rerunix scan reads 5 skills");
-ok(fs.readdirSync(path.join(app, ".rerunix")).sort().join() === ".gitignore,scan.json", "scan writes only .rerunix/scan.json and the .gitignore that keeps the folder out of git");
+ok(fs.readdirSync(path.join(app, ".rerunix")).sort().join() === ".gitignore,scan.json,tests", "scan writes only .rerunix/scan.json, the .gitignore that keeps the folder out of git, and the frozen tests");
+ok(fs.readdirSync(path.join(app, ".rerunix", "tests")).every((f) => f.endsWith(".json")), "the frozen tests folder holds only one JSON file per skill");
 let unknown = 0;
 try {
   run(bin, ["nope"], app);

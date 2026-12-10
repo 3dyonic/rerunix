@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkSkill, findUseWhen } from "../src/core/skill-check";
+import { checkSkill, findUseWhen, judgeTools, longSteps, splitToolList, toolOf } from "../src/core/skill-check";
 
 const pdes = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
 
@@ -39,6 +39,42 @@ describe("rerunix check shape gate", () => {
     expect(topic.saysWhy).toBe(false);
     expect(topic.saysWhen).toBe("no");
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("splits tool lists without breaking bracketed rules", () => {
+    expect(splitToolList("Bash(git add:*), Read, Grep")).toEqual(["Bash(git add:*)", "Read", "Grep"]);
+    expect(splitToolList("Bash(npm run test) Read")).toEqual(["Bash(npm run test)", "Read"]);
+    expect(splitToolList(["Read", "Write, Edit"])).toEqual(["Read", "Write", "Edit"]);
+    expect(toolOf("Bash(${CLAUDE_SKILL_DIR}/scripts/x.py)")).toBe("Bash");
+  });
+
+  it("marks each named tool as built in, seen, written without its server, or unknown", () => {
+    const seen = new Set(["mcp__mem__write_lesson", "mcp__browser__click"]);
+    const r = judgeTools(
+      [
+        { name: "Read", where: "front matter" },
+        { name: "mcp__browser__click", where: "body" },
+        { name: "mcp__browser__*", where: "front matter" },
+        { name: "write_lesson", where: "front matter" },
+        { name: "web_fetch", where: "front matter" },
+      ],
+      seen,
+    );
+    expect(r.map((x) => x.status)).toEqual(["built-in", "seen", "seen", "short-name", "unknown"]);
+    expect(r[3].fullName).toBe("mcp__mem__write_lesson");
+  });
+
+  it("names no full tool when several servers have a tool of that name", () => {
+    const [f] = judgeTools([{ name: "search", where: "front matter" }], new Set(["mcp__a__search", "mcp__b__search"]));
+    expect(f.status).toBe("short-name");
+    expect(f.fullName).toBeUndefined();
+    expect(f.sameEnd).toBe(2);
+  });
+
+  it("counts numbered steps over 20 words, outside code blocks", () => {
+    const long = "1. " + "word ".repeat(21);
+    const body = ["1. Short step.", long, "```", long, "```", "- " + "word ".repeat(30)].join("\n");
+    expect(longSteps(body)).toEqual([{ line: 2, words: 21 }]);
   });
 
   it("reports the description's word count", () => {

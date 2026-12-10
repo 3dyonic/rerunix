@@ -13,7 +13,7 @@ import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
 import { forgetEvidence } from "../src/core/evidence";
 import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
 import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
-import { countOf, loadedSkills, readSessions, sessionsDir } from "../src/core/sessions";
+import { countOf, loadedSkills, readSessions, sessionsDir, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
@@ -171,8 +171,9 @@ function checkCmd(flags: Args["flags"]) {
     : result.skills.filter((s) => s.state !== "cant-read");
   if (want && !skills.length) fail(`no skill named "${want}" here.`);
   let failed = 0;
+  const seenTools = toolNamesSeen();
   for (const skill of skills) {
-    const r = checkSkill(skill.id, absolute(skill.path));
+    const r = checkSkill(skill.id, absolute(skill.path), { seenTools });
     const head = [`${skill.id} (${pretty(skill.path)})`];
     if (r.fails.length) {
       failed += 1;
@@ -183,14 +184,19 @@ function checkCmd(flags: Args["flags"]) {
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
     if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);
-    if (r.report.tools.length) head.push(`  Tools: ${r.report.tools.join(", ")}`);
+    for (const f of r.report.toolFindings ?? []) {
+      const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
+      head.push(`  Tool ${f.name} (${f.where}): ${what}`);
+    }
+    const long = r.report.longSteps ?? [];
+    if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))})`);
     if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
     if (!r.fails.length && flags.json) {
       /* json mode below */
     }
     if (!flags.json) process.stdout.write(head.join("\n") + "\n\n");
   }
-  if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path))), null, 2) + "\n");
+  if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools })), null, 2) + "\n");
   if (failed) process.exit(1);
 }
 

@@ -23,6 +23,10 @@ export interface ShapeReport {
   saysWhy?: boolean;
   /** Where the skill says when it fires: its description, a heading, or nowhere. */
   saysWhen?: "description" | "section" | "no";
+  /** Each tool the skill names, and whether it is a Claude Code tool, one seen in the user's sessions, or unknown. */
+  toolFindings?: ToolFinding[];
+  /** Numbered steps longer than LONG_STEP_WORDS words. */
+  longSteps?: { line: number; words: number }[];
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -45,12 +49,101 @@ export function findUseWhen(description: string): string | undefined {
   return m ? m[0].trim() : undefined;
 }
 
-const toolList =(data: Record<string, unknown>): string[] => {
-  const raw = data.tools ?? data["allowed-tools"] ?? data.allowed_tools;
-  if (Array.isArray(raw)) return raw.map((t) => String(t).trim()).filter(Boolean);
-  if (typeof raw === "string") return raw.split(/[,;\s]+/).map((t) => t.trim()).filter(Boolean);
-  return [];
-};
+/** Claude Code's own tools, by name. A name outside this list is checked against the user's own sessions. */
+export const BUILT_IN_TOOLS = new Set([
+  "Agent", "AskUserQuestion", "Bash", "BashOutput", "Edit", "EnterPlanMode", "EnterWorktree", "ExitPlanMode",
+  "ExitWorktree", "Glob", "Grep", "KillShell", "LS", "ListMcpResourcesTool", "Monitor", "MultiEdit",
+  "NotebookEdit", "NotebookRead", "Read", "ReadMcpResourceTool", "ScheduleWakeup", "SendMessage", "Skill",
+  "SlashCommand", "Task", "TaskCreate", "TaskGet", "TaskList", "TaskStop", "TaskUpdate", "TodoWrite",
+  "ToolSearch", "WebFetch", "WebSearch", "Write",
+]);
+
+/** Split a tools list at commas, or at spaces when it has no commas, never inside brackets: "Bash(git add:*), Read". */
+export function splitToolList(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.flatMap((t) => splitToolList(String(t)));
+  if (typeof raw !== "string") return [];
+  const commas = /,/.test(raw.replace(/\([^)]*\)/g, ""));
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of raw) {
+    if (ch === "(") depth += 1;
+    if (ch === ")") depth = Math.max(0, depth - 1);
+    const cut = depth === 0 && (commas ? ch === "," : /\s/.test(ch));
+    if (cut) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.map((t) => t.replace(/^["']|["']$/g, "")).filter(Boolean);
+}
+
+/** The tool an entry names: "Bash(git add:*)" names Bash. */
+export const toolOf = (entry: string) => entry.replace(/\(.*$/s, "").trim();
+
+const toolList = (data: Record<string, unknown>): string[] => splitToolList(data.tools ?? data["allowed-tools"] ?? data.allowed_tools);
+
+export interface ToolFinding {
+  name: string;
+  where: "front matter" | "body";
+  /**
+   * built-in: a Claude Code tool. seen: used in this machine's sessions. short-name: an MCP tool written without
+   * its server, which Claude Code names in full (fullName). unknown: none of these, which does not mean it is not real.
+   */
+  status: "built-in" | "seen" | "short-name" | "unknown";
+  fullName?: string;
+  /** For a short name that several tools in the user's sessions end with: how many. None is named, since any one would be a guess. */
+  sameEnd?: number;
+}
+
+const globToRe = (g: string) => new RegExp(`^${g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
+
+export function judgeTools(names: { name: string; where: ToolFinding["where"] }[], seen: Set<string>): ToolFinding[] {
+  const out = new Map<string, ToolFinding>();
+  for (const { name, where } of names) {
+    if (out.has(name)) continue;
+    let status: ToolFinding["status"] = "unknown";
+    if (BUILT_IN_TOOLS.has(name)) status = "built-in";
+    else if (seen.has(name) || (name.includes("*") && [...seen].some((s) => globToRe(name).test(s)))) status = "seen";
+    const finding: ToolFinding = { name, where, status };
+    if (status === "unknown" && !name.startsWith("mcp__")) {
+      const full = [...seen].filter((s) => s.startsWith("mcp__") && s.endsWith(`__${name}`)).sort();
+      if (full.length) finding.status = "short-name";
+      if (full.length === 1) finding.fullName = full[0];
+      if (full.length > 1) finding.sameEnd = full.length;
+    }
+    out.set(name, finding);
+  }
+  return [...out.values()];
+}
+
+/** MCP tool names written in the body, such as mcp__server__tool, outside code blocks. */
+export function bodyToolNames(body: string): string[] {
+  const text = body.replace(/```[\s\S]*?```/g, "");
+  return [...new Set([...text.matchAll(/\bmcp__[A-Za-z0-9_-]+__[A-Za-z0-9_*-]+/g)].map((m) => m[0]))];
+}
+
+/** Steps longer than this many words are reported. The number is Orchestra's. */
+export const LONG_STEP_WORDS = 20;
+
+/** Numbered steps outside code blocks with more than LONG_STEP_WORDS words. Line numbers count from the top of the body. */
+export function longSteps(body: string): { line: number; words: number }[] {
+  const out: { line: number; words: number }[] = [];
+  let fence = false;
+  body.split("\n").forEach((l, i) => {
+    if (/^\s*(```|~~~)/.test(l)) {
+      fence = !fence;
+      return;
+    }
+    if (fence) return;
+    const m = l.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (!m) return;
+    const words = m[1].replace(/[*_`]/g, "").split(/\s+/).filter(Boolean).length;
+    if (words > LONG_STEP_WORDS) out.push({ line: i + 1, words });
+  });
+  return out;
+}
 
 /**
  * Headings that say why the skill exists or when it fires, as a fixed list. A topic heading
@@ -111,7 +204,7 @@ const innerShipped = (dir: string): { kind: string; path: string }[] => {
   return out;
 };
 
-export function checkSkill(skillId: string, skillMdPath: string): ShapeResult {
+export function checkSkill(skillId: string, skillMdPath: string, opts: { seenTools?: Set<string> } = {}): ShapeResult {
   const fails: ShapeFail[] = [];
   const report: ShapeReport = { missingSections: [], tools: [], innerChecks: [] };
   let raw = "";
@@ -140,6 +233,11 @@ export function checkSkill(skillId: string, skillMdPath: string): ShapeResult {
   report.descriptionWords = description ? description.split(/\s+/).length : 0;
 
   report.tools = toolList(data);
+  report.toolFindings = judgeTools(
+    [...report.tools.map((t) => ({ name: toolOf(t), where: "front matter" as const })), ...bodyToolNames(parsed.content).map((name) => ({ name, where: "body" as const }))],
+    opts.seenTools ?? new Set(),
+  );
+  report.longSteps = longSteps(parsed.content);
   const have = sectionIds(parsed.content);
   for (const s of HOUSE_SECTIONS) if (!have.has(s)) report.missingSections.push(s);
   report.saysWhy = have.has("why");

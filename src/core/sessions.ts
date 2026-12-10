@@ -403,4 +403,19 @@ export function loadedSkills(session: SessionRead, scanned: (string | Copy)[]): 
   return [...counts.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.by < b.by ? -1 : 1));
 }
 
+/** Names of every tool Claude used in this machine's sessions, from all repos. Only names are read. */
+export function toolNamesSeen(dir: string = sessionsDir()): Set<string> {
+  const out = new Set<string>();
+  for (const file of walk(dir)) {
+    let text: string;
+    try {
+      text = fs.readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    for (const m of text.matchAll(/"type":"tool_use","id":"[^"]*","name":"([^"]+)"/g)) out.add(m[1]);
+  }
+  return out;
+}
+
 export const countOf = (s: SessionRead, type: SessionEvent["type"]) => s.events.filter((e) => e.type === type).length;
