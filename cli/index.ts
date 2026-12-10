@@ -226,6 +226,17 @@ function checkCmd(flags: Args["flags"]) {
     if (r.report.inputs) head.push(...inputLines(r.report.inputs));
     head.push(...templateLines(r.report.templates ?? []));
     head.push(...ruleLines(r.report.rules ?? []));
+    const ex = r.report.examples ?? [];
+    const exPart = (r.report.parts ?? []).find((p) => p.name === "examples" && p.found);
+    if (ex.length || exPart) {
+      const bad = ex.filter((e) => e.kind === "bad").length;
+      const at = [...new Set(ex.map((e) => e.n))];
+      const parts = [
+        exPart ? `a section of examples (${exPart.spans.map((s) => `lines ${s.start}-${s.end}`).join("; ")})` : "",
+        ex.length ? `${ex.length} example ${ex.length === 1 ? "line" : "lines"} among the instructions${bad ? `, ${bad} of them what not to write` : ""} (line${at.length === 1 ? "" : "s"} ${at.slice(0, 6).join(", ")}${at.length > 6 ? ", …" : ""})` : "",
+      ].filter(Boolean);
+      head.push(`  Examples: ${parts.join("; ")}. Kept apart: they show, they do not instruct`);
+    }
     for (const f of r.report.toolFindings ?? []) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
       head.push(`  Tool ${f.name} (${f.where}): ${what}`);

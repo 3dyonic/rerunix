@@ -31,6 +31,9 @@ const WORDS: [RegExp, Strength][] = [
 
 /** The rule word of a line, if it has one. Text in code spans and quotes is not read, so a quoted "never" is not a rule. */
 export function ruleWord(text: string): { word: string; strength: Strength } | undefined {
+  // A ❌ item is something not to do, a ✅ item something to do: "❌ Use HTTP instead of HTTPS".
+  const mark = text.trim().match(/^(❌|✗|✘|🚫|⛔|👎|✅|✓|✔|👍)/u);
+  if (mark) return { word: mark[1], strength: /^(?:❌|✗|✘|🚫|⛔|👎)/u.test(mark[1]) ? "forbids" : "requires" };
   const plain = text.replace(/`[^`]*`/g, " ").replace(/"[^"]*"|“[^”]*”/g, " ");
   for (const [re, strength] of WORDS) {
     const m = plain.match(re);

@@ -59,6 +59,11 @@ export const AnatomyRecord = z.object({
   heldBy: z.record(Hold, z.number().int()),
   /** Headings whose lines tell Claude nothing to do, such as cited sources. Left out of every count. */
   notJudged: z.array(z.object({ section: z.string(), n: z.number().int(), lines: z.number().int() })),
+  /**
+   * Examples kept apart from the instructions: lines labelled "Example:", "e.g.", "Good:", "Bad:", "Before:",
+   * "After:", and the lines a bare "Example:" introduces. "bad" is a counter-example: what not to produce.
+   */
+  examples: z.array(z.object({ n: z.number().int(), section: z.string(), kind: z.enum(["example", "good", "bad"]), text: z.string() })).default([]),
   lines: z.array(AnatomyEntry),
 });
 export type AnatomyRecord = z.infer<typeof AnatomyRecord>;
@@ -238,6 +243,20 @@ export function isInstruction(text: string): boolean {
 }
 
 /** A line that carries on the one before it: text that starts no new block. */
+/** A label that opens an example. Marks such as ✅ and ❌ in front of the label are read past. */
+const EXAMPLE_LABEL: [RegExp, "example" | "good" | "bad"][] = [
+  [/^(?:for )?examples?(?:\s+\d+)?\s*[:.)—–]|^e\.g\.|^for instance\b|^sample (?:output|input|reply|request)\s*:/i, "example"],
+  [/^(?:good|right|correct|better|after)(?: (?:example|version|output|copy))?\s*[:—–]/i, "good"],
+  [/^(?:bad|wrong|incorrect|worse|before)(?: (?:example|version|output|copy))?\s*[:—–]/i, "bad"],
+];
+const MARKS = /^(?:✅|❌|✓|✗|✔|✘|👍|👎|🚫|⛔)\s*/u;
+
+/** Whether a line is an example, and which: an example, a good one, or a bad one. */
+export function exampleKind(text: string): "example" | "good" | "bad" | undefined {
+  const t = text.replace(MARKS, "").trim();
+  return EXAMPLE_LABEL.find(([re]) => re.test(t))?.[1];
+}
+
 function isWrapped(line: string | undefined): boolean {
   if (line === undefined || !line.trim()) return false;
   const s = line.trim();
@@ -257,6 +276,11 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
   const tools = toolList(fm.data);
   const out: AnatomyEntry[] = [];
   const notJudged: AnatomyRecord["notJudged"] = [];
+  const examples: AnatomyRecord["examples"] = [];
+  // After a bare "Example:" line, the lines up to the next blank line or heading show; they do not instruct.
+  let exampleBlock: "example" | "good" | "bad" | null = null;
+  // For a label that is a list item ("- Examples:"), the block holds only the lines indented under it.
+  let exampleIndent = -1;
   const perLine = new Map<number, number>();
 
   const names = (text: string): Names => {
@@ -336,6 +360,7 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     const h = raw.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
     if (h) {
       inItem = false;
+      exampleBlock = null;
       if (/^#\s/.test(raw)) {
         section = "";
         kind = "unsorted";
@@ -352,7 +377,10 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       continue;
     }
 
-    if (!raw.trim()) continue;
+    if (!raw.trim()) {
+      exampleBlock = null;
+      continue;
+    }
     // A line that is only a comment or a divider carries no instruction.
     // A comment may close with --> or --!>, as browsers accept both.
     const bare = raw.trim();
@@ -380,6 +408,20 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     const numbered = whole.match(/^\s{0,3}\d+[.)]\s+(.*)$/);
     const bullet = whole.match(/^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/);
     const clean = (s: string) => s.replace(/\*\*|__/g, "").trim();
+
+    const shown = clean(bullet ? bullet[1] : numbered ? numbered[1] : whole);
+    const ex = exampleKind(shown);
+    const indent = raw.match(/^\s*/)![0].length;
+    if (exampleBlock && exampleIndent >= 0 && indent <= exampleIndent) exampleBlock = null;
+    if (ex || exampleBlock) {
+      examples.push({ n, section, kind: ex ?? exampleBlock!, text: shown });
+      // A label with nothing after it ("Example:", "Bad:") opens a block that runs to the next blank line.
+      if (ex && /[:—–]\s*$/.test(shown.replace(MARKS, ""))) {
+        exampleBlock = ex;
+        exampleIndent = bullet || numbered ? indent : -1;
+      }
+      continue;
+    }
 
     // A table under a step or a "when" heading is reference data the step reads, not an instruction.
     if (/^\s*\|/.test(raw) && (kind === "step" || kind === "when")) {
@@ -419,6 +461,7 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     kinds,
     heldBy,
     notJudged,
+    examples,
     lines: out,
   });
 }

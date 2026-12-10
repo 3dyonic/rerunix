@@ -9,7 +9,7 @@ import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
-import { readAnatomy, skillFolderFiles } from "./anatomy";
+import { readAnatomy, skillFolderFiles, type AnatomyRecord } from "./anatomy";
 import { skillRules, type Rule } from "./rules";
 import { skillTemplates, type TemplateShape } from "./template";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
@@ -53,6 +53,8 @@ export interface ShapeReport {
   listing?: { chars: number; cut: number };
   /** The shape the result must have: each output template, in SKILL.md or a template file. */
   templates?: TemplateShape[];
+  /** Examples written among the instructions, kept apart from them. */
+  examples?: AnatomyRecord["examples"];
   /** Every "never", "always" and "must" line, with its line number and what holds it. */
   rules?: Rule[];
   /** What the skill needs before it can start. */
@@ -425,7 +427,9 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
 
   report.scripts = skillScriptPowers(dir, [...files], raw);
   report.templates = skillTemplates(raw, dir, [...files]);
-  report.rules = skillRules(readAnatomy({ skillId, markdown: raw, files: [...files] }), raw);
+  const anatomy = readAnatomy({ skillId, markdown: raw, files: [...files] });
+  report.rules = skillRules(anatomy, raw);
+  report.examples = anatomy.examples;
   report.innerChecks = innerShipped(dir);
   return { skillId, path: skillMdPath, fails, report };
 }
