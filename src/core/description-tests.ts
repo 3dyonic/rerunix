@@ -93,7 +93,7 @@ export function unfit(prompt: string, name: string): string | null {
   const p = prompt.trim();
   if (p.startsWith("/")) return "A slash command: the person loads the skill by name, so it does not test whether Claude picks it.";
   if (p.toLowerCase() === name.toLowerCase()) return "The skill's own name: it does not test whether Claude picks it from a request.";
-  // "run uxr-audit": a request that names the skill is a person loading it by name.
+  // "run copy-audit": a request that names the skill is a person loading it by name.
   if (name.includes("-") && new RegExp(`(?<![\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, "i").test(p)) return "It names the skill itself, so it does not test whether Claude picks it from a request.";
   if (cutShort(p)) return "An unfinished phrase: it stops on a word that needs more after it.";
   if (p.split(/\s+/).length < 2) return "One word is a keyword, not a request a person would send alone.";
