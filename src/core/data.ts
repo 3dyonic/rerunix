@@ -185,17 +185,18 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
     // Script part: the lines a script checked on each recorded pair. A line passes on a side when no item breaks it.
     const checked = loop.pairs.filter((p) => p.skillId === sc.skillId && p.lineChecks?.length);
     // A check that no side has broken in any pair tells the sides apart in none. It is left out of the score and listed.
+    const checkKey = (c: { lineId: string; kind?: string }) => `${c.lineId}:${c.kind ?? ""}`;
     const fails = (x: { broken: string[]; pass?: boolean }) => (x.pass === undefined ? x.broken.length > 0 : !x.pass);
     const seen = new Map<string, { lineId: string; n: number; text: string; pairs: number; broken: boolean }>();
     for (const p of checked) {
       for (const c of p.lineChecks!) {
-        const row = seen.get(c.lineId) ?? { lineId: c.lineId, n: c.n, text: c.text, pairs: 0, broken: false };
-        seen.set(c.lineId, { ...row, pairs: row.pairs + 1, broken: row.broken || fails(c.withSkill) || fails(c.noSkill) });
+        const row = seen.get(checkKey(c)) ?? { lineId: c.lineId, n: c.n, text: c.text, pairs: 0, broken: false };
+        seen.set(checkKey(c), { ...row, pairs: row.pairs + 1, broken: row.broken || fails(c.withSkill) || fails(c.noSkill) });
       }
     }
-    const noSignal = [...seen.values()].filter((r) => !r.broken).map(({ lineId, n, text, pairs }) => ({ lineId, n, text, pairs }));
-    const quiet = new Set(noSignal.map((r) => r.lineId));
-    const counted = (p: RatingPair) => p.lineChecks!.filter((c) => !quiet.has(c.lineId));
+    const noSignal = [...seen.entries()].filter(([, r]) => !r.broken).map(([, r]) => r).map(({ lineId, n, text, pairs }) => ({ lineId, n, text, pairs }));
+    const quiet = new Set([...seen.entries()].filter(([, r]) => !r.broken).map(([k]) => k));
+    const counted = (p: RatingPair) => p.lineChecks!.filter((c) => !quiet.has(checkKey(c)));
     const scriptTotal = checked.length ? Math.max(...checked.map((p) => counted(p).length)) : sc.withSkill.scriptTotal;
     const passed = (side: "withSkill" | "noSkill") =>
       checked.length ? checked.reduce((n, p) => n + counted(p).filter((c) => !fails(c[side])).length, 0) / checked.length : sc[side].scriptPassed;

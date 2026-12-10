@@ -18,19 +18,24 @@ import { bannedTexts, sameClause, targetHit, targetsOf, type Banned, type Probe,
 import { itemBreaks } from "./pair-checks";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 import type { PairLineCheck } from "../api/schema";
+import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 2;
+export const KINDS_VERSION = 3;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
-export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit"]);
+export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value"]);
 export type TestKind = z.infer<typeof TestKind>;
 
 export const TestTarget = z.object({
   /** The text, command, script or tool, exactly as the line names it. */
   name: z.string().min(1),
   /** How the line names it: quoted copy, code, a script file, a command or a tool. */
-  as: z.enum(["copy", "code", "script", "command", "tool", "example", "limit"]),
+  as: z.enum(["copy", "code", "script", "command", "tool", "example", "limit", "table", "column"]),
+  /** "table" and "column": the columns that name the table in the skill's own output template. */
+  columns: z.array(z.string()).optional(),
+  /** "column" in a cell-value test: the values the template lists for the cell. */
+  values: z.array(z.string()).optional(),
   /** "example": the shape of the text, as a pattern. Letters, digits and separators in the same order. */
   shape: z.string().optional(),
   /** "limit": the most an item may hold, and of what. */
@@ -80,7 +85,8 @@ const banned = (t: TestTarget): Banned => ({ text: t.name, as: t.as === "code" ?
 const step = (t: TestTarget): Target => ({ kind: t.as as Target["kind"], name: t.name });
 
 /** Kinds that read what Claude wrote. "Step happened" reads what Claude did. */
-export const OUTPUT_KINDS: TestKind[] = ["never-written", "always-written", "text-pattern", "length-limit"];
+const TABLE_KINDS: TestKind[] = ["table-shape", "column-filled", "cell-value"];
+export const OUTPUT_KINDS: TestKind[] = ["never-written", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value"];
 
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -135,6 +141,27 @@ export function runOnOutput(test: Pick<LineTest, "kind" | "targets">, items: Ite
       return !items.some((i) => (t.as === "code" ? i.text : i.text.toLowerCase()).includes(want));
     });
     return missing.length ? { pass: false, broken: [], why: `Not found: ${missing.map((t) => (t.as === "code" ? t.name : `"${t.name}"`)).join(", ")}` } : { pass: true, broken: [] };
+  }
+  if (test.kind === "table-shape" || test.kind === "column-filled" || test.kind === "cell-value") {
+    const tables = items.flatMap((i) => readTables(i.text));
+    const fails: string[] = [];
+    for (const t of test.targets) {
+      const named = t.columns ?? [t.name];
+      const table = tableWith(tables, named);
+      if (!table) {
+        fails.push(test.kind === "table-shape" ? `No table with the columns ${named.join(", ")}` : `No table with a "${t.name}" column`);
+        continue;
+      }
+      if (test.kind === "table-shape") continue;
+      const at = columnIndex(table, t.name);
+      const bad = table.rows.filter((row) => {
+        const cell = (row[at] ?? "").trim();
+        if (test.kind === "column-filled") return cell === "";
+        return !cell || cell.split(",").some((part) => !(t.values ?? []).includes(part.trim().toLowerCase()));
+      });
+      if (bad.length) fails.push(test.kind === "column-filled" ? `"${t.name}" is empty in ${bad.length} of ${table.rows.length} rows` : `"${t.name}" holds a value that is not listed in ${bad.length} of ${table.rows.length} rows`);
+    }
+    return fails.length ? { pass: false, broken: [], why: fails.join(". ") } : { pass: true, broken: [] };
   }
   throw new Error(`A "${test.kind}" test does not read output items.`);
 }
@@ -199,6 +226,21 @@ function outputSample(kind: TestKind, t: TestTarget): Sample {
     const piece = t.unit === "words" ? "word " : "x";
     return { good: [{ key: "a", text: piece.repeat(1).trim() }], damaged: [{ key: "x", text: piece.repeat(max + 1).trim() }], nearMiss: [{ key: "n", text: piece.repeat(max).trim() }] };
   }
+  if (kind === "table-shape" || kind === "column-filled" || kind === "cell-value") {
+    const columns = t.columns ?? [t.name];
+    const fill = (c: string) => (kind === "cell-value" && c === t.name ? (t.values ?? ["x"])[0] : "filled");
+    const table = (cols: string[], cell: (c: string) => string) => [`| ${cols.join(" | ")} |`, `|${cols.map(() => "---").join("|")}|`, `| ${cols.map(cell).join(" | ")} |`].join("\n");
+    const deck = (md: string): Item[] => [{ key: "deck", text: `# Made-up output\n\n${md}\n` }];
+    const good = deck(table(columns, fill));
+    if (kind === "table-shape") {
+      // Damaged: the last column is gone. Near miss: same columns, other order and letter case.
+      const fewer = columns.length > 1 ? table(columns.slice(0, -1), fill) : "No table here.";
+      return { good, damaged: deck(fewer), nearMiss: deck(table([...columns].reverse().map((c) => c.toUpperCase()), fill)) };
+    }
+    if (kind === "column-filled") return { good, damaged: deck(table(columns, (c) => (c === t.name ? "" : "filled"))), nearMiss: deck(table(columns, (c) => (c === t.name ? "0" : "filled"))) };
+    const values = t.values ?? ["x"];
+    return { good, damaged: deck(table(columns, (c) => (c === t.name ? "zz not listed" : "filled"))), nearMiss: deck(table(columns, (c) => (c === t.name ? values.slice(0, 2).join(", ").toUpperCase() : "filled"))) };
+  }
   // always-written: the text is there, the text is gone, the text is there in other letter case.
   return { good: [...PLAIN, { key: "g", text: `Ends with ${t.name}` }], damaged: PLAIN, nearMiss: [...PLAIN, { key: "n", text: t.as === "code" ? `Ends with ${t.name}` : `ends with ${t.name.toUpperCase()}` }] };
 }
@@ -220,7 +262,7 @@ export function prove(kind: TestKind, targets: TestTarget[]): LineTest["proof"] 
     const first = proofRun(kind, t);
     const second = proofRun(kind, t);
     if (JSON.stringify(first) !== JSON.stringify(second)) return { state: "dropped", reason: `Two runs on the same sample disagreed for "${t.name}".` };
-    const said = t.as === "limit" ? `${t.max} ${t.unit}` : `"${t.name}"`;
+    const said = t.as === "limit" ? `${t.max} ${t.unit}` : t.as === "table" ? `the table with ${(t.columns ?? []).join(", ")}` : `"${t.name}"`;
     if (kind === "step-happened") {
       if (!first.good) return { state: "dropped", reason: `A sample where ${said} ran was not seen.` };
       if (!first.damaged) return { state: "dropped", reason: `${said} was seen in a sample where it did not run.` };
@@ -307,7 +349,7 @@ function lengthLimit(text: string): TestTarget | null {
  * a named script, command or tool; a ban on texts "like" an example; a ban on exact texts;
  * a text the output always holds; a length limit.
  */
-function fit(line: AnatomyEntry): Fit | null {
+function fit(line: AnatomyEntry, template: ReadTable[]): Fit | null {
   const steps = targetsOf(line);
   if (steps.length) {
     const t: TestTarget = { name: steps[0].name, as: steps[0].kind };
@@ -321,11 +363,59 @@ function fit(line: AnatomyEntry): Fit | null {
   if (required.length) return { kind: "always-written", targets: required, checks: `The output holds ${list(required)}.`, strength: "proxy" };
   const limit = lengthLimit(line.text);
   if (limit) return { kind: "length-limit", targets: [limit], checks: `No item is longer than ${limit.name}.`, strength: "proxy" };
+  const filled = filledColumns(line.text, template);
+  if (filled.length) return { kind: "column-filled", targets: filled, checks: `Every row has text under ${filled.map((t) => `"${t.name}"`).join(", ")}. It does not read whether the text is right.`, strength: "proxy" };
   return null;
 }
 
+/** The tables the skill's own output template draws. */
+function templateTables(anatomy: AnatomyRecord): ReadTable[] {
+  return anatomy.lines.filter((l) => l.heldBy === "template").flatMap((l) => readTables(unfence(l.text)));
+}
+
+const EVERY_ROW = /\b(?:every|each|all)\b[^.]*?\b(?:has|have|gets?|carr(?:y|ies)|includes?|names?|lists?|shows?)\b/i;
+
+/** Columns of the template a line says every row fills: the whole column name must be in the line, as whole words. */
+function filledColumns(text: string, template: ReadTable[]): TestTarget[] {
+  const masked = mask(text);
+  const verb = masked.match(EVERY_ROW);
+  if (!verb || verb.index === undefined || NEVER_WORD.test(masked)) return [];
+  const rest = masked.slice(verb.index + verb[0].length).toLowerCase();
+  const out: TestTarget[] = [];
+  for (const table of template) {
+    for (const column of table.columns) {
+      const name = column.trim();
+      // A one-word column of two letters, such as "Id", is too easy to find by chance.
+      if (name.length < 3 || out.some((t) => t.name === name)) continue;
+      if (new RegExp(`(?<![\\w-])${escapeRe(name.toLowerCase())}(?![\\w-])`).test(rest)) out.push({ name, as: "column", columns: table.columns });
+    }
+  }
+  return out;
+}
+
+/** The template line gives two tests: the output has its tables, and cells that list their values hold only those. */
+function templateFits(line: AnatomyEntry): Fit[] {
+  const tables = readTables(unfence(line.text)).filter((t) => t.columns.length > 1);
+  if (!tables.length) return [];
+  const out: Fit[] = [{
+    kind: "table-shape",
+    targets: tables.map((t) => ({ name: t.heading || t.columns[0], as: "table" as const, columns: t.columns })),
+    checks: `The output has ${tables.length === 1 ? "the table" : `the ${tables.length} tables`} of the skill's own template, with every column.`,
+    strength: "firm",
+  }];
+  const listed: TestTarget[] = [];
+  for (const t of tables) {
+    t.columns.forEach((column, i) => {
+      const values = listedValues(t.rows[0]?.[i] ?? "");
+      if (values) listed.push({ name: column, as: "column", columns: t.columns, values });
+    });
+  }
+  if (listed.length) out.push({ kind: "cell-value", targets: listed, checks: `Cells under ${listed.map((t) => `"${t.name}"`).join(", ")} hold only the values the template lists.`, strength: "firm" });
+  return out;
+}
+
 export function packHash(skillHash: string, tests: LineTest[]): string {
-  const body = JSON.stringify([KINDS_VERSION, skillHash, tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state])]);
+  const body = JSON.stringify([KINDS_VERSION, TABLE_READER, skillHash, tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state])]);
   return crypto.createHash("sha256").update(body).digest("hex").slice(0, 12);
 }
 
@@ -333,16 +423,19 @@ export function packHash(skillHash: string, tests: LineTest[]): string {
 export function makeTests(anatomy: AnatomyRecord): TestPack {
   const tests: LineTest[] = [];
   const noTest: TestPack["noTest"] = [];
+  const template = templateTables(anatomy);
   for (const line of anatomy.lines) {
     if (line.kind === "unsorted") continue;
     const text = line.text.split("\n")[0];
     // A "when" line says when to load the skill, not what to write or do: no kind reads that.
-    const found = line.kind === "when" ? null : fit(line);
-    if (!found) {
+    const one = line.kind === "when" ? null : fit(line, template);
+    // The template line is the one line that can give more than one test.
+    const found = one ? [one] : line.heldBy === "template" ? templateFits(line) : [];
+    if (!found.length) {
       noTest.push({ lineId: line.id, n: line.n, text, lineKind: line.kind, heldBy: line.heldBy });
       continue;
     }
-    tests.push({ lineId: line.id, n: line.n, text, lineHash: line.hash, lineKind: line.kind, heldBy: line.heldBy, ...found, proof: prove(found.kind, found.targets) });
+    for (const f of found) tests.push({ lineId: line.id, n: line.n, text, lineHash: line.hash, lineKind: line.kind, heldBy: line.heldBy, ...f, proof: prove(f.kind, f.targets) });
   }
   // Two lines that ban the same texts share one test: the one that names the most texts carries it.
   const names = (t: LineTest) => t.targets.map((x) => x.name);
@@ -368,8 +461,11 @@ export function pairChecks(pack: TestPack, withSkill: Item[], noSkill: Item[]): 
     const r = runOnOutput(t, items);
     return { items: items.length, broken: r.broken, pass: r.pass, ...(r.why ? { why: r.why } : {}) };
   };
+  // A table test reads a whole document. When neither output holds a table, it has nothing to read and is not run.
+  const anyTable = [...withSkill, ...noSkill].some((i) => readTables(i.text).length > 0);
   return OUTPUT_KINDS.flatMap((k) => runnable(pack, k))
-    .sort((a, b) => a.n - b.n)
+    .filter((t) => anyTable || !TABLE_KINDS.includes(t.kind))
+    .sort((a, b) => a.n - b.n || OUTPUT_KINDS.indexOf(a.kind) - OUTPUT_KINDS.indexOf(b.kind))
     .map((t) => ({
       lineId: t.lineId, n: t.n, text: t.text, lineHash: t.lineHash, kind: t.kind, checks: t.checks, strength: t.strength,
       banned: t.targets.map((x) => x.name), withSkill: side(t, withSkill), noSkill: side(t, noSkill),
@@ -411,27 +507,30 @@ export function parseTests(raw: string): TestPack {
   return pack;
 }
 
-export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit" };
+export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit", "table-shape": "table shape", "column-filled": "column filled", "cell-value": "cell value" };
 
 /** What `rerunix anatomy <skill> --tests` prints. */
 export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
   const words = (l: { heldBy: Hold }) => l.heldBy === "words";
   const proven = (t: LineTest) => t.proof.state === "proven";
-  const wordTests = pack.tests.filter(words);
-  const heldTests = pack.tests.filter((t) => !words(t));
-  const wordLines = wordTests.length + pack.noTest.filter(words).length;
-  const heldLines = heldTests.length + pack.noTest.filter((l) => !words(l)).length;
-  const count = (n: number) => `${n} ${n === 1 ? "line" : "lines"}`;
+  const lines = (held: boolean) => {
+    const mine = pack.tests.filter((t) => words(t) !== held);
+    const ids = [...new Set(mine.map((t) => t.lineId))];
+    const kept = ids.filter((id) => mine.some((t) => t.lineId === id && proven(t))).length;
+    const none = pack.noTest.filter((l) => words(l) !== held).length;
+    const n = ids.length + none;
+    return `${n} ${n === 1 ? "line" : "lines"}: ${kept} with a proven test · ${ids.length - kept} dropped · ${none} with no test`;
+  };
   const out = [
     `${anatomy.skillId}   tests from the skill's own words`,
-    `Words only              ${count(wordLines)}: ${wordTests.filter(proven).length} with a proven test · ${wordTests.filter((t) => !proven(t)).length} dropped · ${pack.noTest.filter(words).length} with no test`,
-    `Script, tool, template  ${count(heldLines)}: ${heldTests.filter(proven).length} with a proven test · ${heldTests.filter((t) => !proven(t)).length} dropped · ${pack.noTest.filter((l) => !words(l)).length} with no test`,
+    `Words only              ${lines(false)}`,
+    `Script, tool, template  ${lines(true)}`,
     `Test pack ${pack.hash}, made from SKILL.md ${pack.skillHash}`,
     "",
   ];
   const short = (s: string, max: number) => (s.length > max ? s.slice(0, max - 1) + "…" : s);
   for (const t of [...pack.tests].sort((a, b) => a.n - b.n)) {
-    const what = t.targets.map((x) => (x.as === "copy" ? `"${x.name}"` : x.as === "example" ? `like ${x.name}` : x.as === "limit" ? `at most ${x.name}` : x.name)).join(", ");
+    const what = t.targets.map((x) => (x.as === "copy" ? `"${x.name}"` : x.as === "example" ? `like ${x.name}` : x.as === "limit" ? `at most ${x.name}` : x.as === "table" ? `${x.name} (${(x.columns ?? []).length} columns)` : x.name)).join(", ");
     const kept = t.strength === "proxy" ? "proven, a proxy" : "proven";
     const state = t.proof.state === "dropped" ? `dropped: ${t.proof.reason}` : t.sharesWith ? `shares the test of line ${pack.tests.find((o) => o.lineId === t.sharesWith)?.n ?? "?"}` : kept;
     out.push(`  ${String(t.n).padStart(4)}  ${KIND_LABEL[t.kind].padEnd(13)}  ${short(what, 44).padEnd(44)}  ${state}`);

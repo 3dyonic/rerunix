@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Three kinds of test that read tables: "table shape" (the output has the tables and columns of the skill's own template), "cell value" (a cell holds only the values the template lists for its column, such as yes or no) and "column filled" (a line that asks every row for a column the template names). They run on a recorded pair when one of the two outputs holds a table. Tables are read by a Markdown parser, and its exact version is part of the test pack hash.
+
 ### Fixed
 
 - A session in which Claude gave no reply, such as one that stopped at a failed sign-in, is no longer listed, counted as a load or judged. `rerunix sessions` says how many were left out.
