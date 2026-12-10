@@ -23,7 +23,7 @@ import { asksCommandFirst, clearlyNotCommand, SENTENCE_READER } from "./sentence
 import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 6;
+export const KINDS_VERSION = 7;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
 export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"]);
@@ -328,6 +328,11 @@ function bannedExamples(text: string): TestTarget[] {
   return out.filter((t, i) => out.findIndex((x) => x.shape === t.shape) === i);
 }
 
+/** A word before a quoted text that makes it one choice or one case, not something always written. */
+const FALLBACK = /\b(?:or|either|otherwise|unless|if|when|instead)\b/i;
+/** A blank in a template: [name], <name>, {name}. */
+const BLANK = /[[\]<>{}]/;
+
 /** Texts the line says the output always holds. */
 function requiredTexts(text: string): TestTarget[] {
   const out: TestTarget[] = [];
@@ -336,9 +341,14 @@ function requiredTexts(text: string): TestTarget[] {
     if (NEVER_WORD.test(masked)) continue;
     const verb = masked.match(ALWAYS);
     if (!verb || verb.index === undefined) continue;
-    for (const m of sentence.slice(verb.index + verb[0].length).matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
+    const after = sentence.slice(verb.index + verb[0].length);
+    for (const m of after.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
       const name = (m[1] ?? m[2] ?? m[3]).trim();
-      if (name) out.push({ name, as: m[3] !== undefined ? "code" : "copy" });
+      // "a decision or `[awaiting decision]`": a fallback, written only in one case. "[n] of [N]": a blank to fill, not the text.
+      // The words just after it, up to the end of the clause: "`source: observed` or `inferred`", "`—` when there is none".
+      const next = mask(after.slice((m.index ?? 0) + m[0].length)).split(/[,;.:]/)[0];
+      if (!name || FALLBACK.test(mask(after.slice(0, m.index))) || FALLBACK.test(next) || BLANK.test(name)) continue;
+      out.push({ name, as: m[3] !== undefined ? "code" : "copy" });
     }
   }
   return out.filter((t, i) => out.findIndex((x) => x.name === t.name) === i);
@@ -348,7 +358,12 @@ function requiredTexts(text: string): TestTarget[] {
 function lengthLimit(text: string): TestTarget | null {
   const masked = mask(text);
   const m = masked.match(LIMIT_BEFORE) ?? masked.match(LIMIT_AFTER);
-  if (!m) return null;
+  if (!m || m.index === undefined) return null;
+  // The limit holds for one part, not for every item: it sits in brackets ("labels (≤3 words)"), or after the
+  // name of a part ("Evidence: … at most 240 characters"). A floor ("below 45 characters: too short") is no limit.
+  const sentence = masked.slice(Math.max(0, masked.lastIndexOf(".", m.index) + 1), m.index);
+  const open = (masked.slice(0, m.index).match(/\(/g) ?? []).length - (masked.slice(0, m.index).match(/\)/g) ?? []).length;
+  if (open > 0 || sentence.includes(":") || /\b(?:too short|at least|minimum|min\.?)\b/i.test(masked)) return null;
   const strict = /\b(?:under|below|fewer than|less than)\b|<(?!=)/i.test(m[0]);
   const max = Number(m[1]) - (strict ? 1 : 0);
   if (!(max > 0)) return null;
@@ -448,7 +463,8 @@ export function makeTests(anatomy: AnatomyRecord, name = anatomy.skillId): TestP
     if (line.kind === "unsorted") continue;
     const text = line.text.split("\n")[0];
     // A "when" line says when to load the skill, not what to write or do: no kind reads that.
-    const one = line.kind === "when" ? null : fit(line, template);
+    // A template line is the shape itself: its own words ("every row") are not an instruction about it.
+    const one = line.kind === "when" || line.heldBy === "template" ? null : fit(line, template);
     // The template line is the one line that can give more than one test.
     const found = one ? [one] : line.heldBy === "template" ? templateFits(line) : [];
     if (!found.length) {

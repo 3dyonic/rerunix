@@ -38,12 +38,20 @@ export function unfence(text: string): string {
   return text.replace(/^\s*(```|~~~)[^\n]*\n/, "").replace(/\n\s*(```|~~~)\s*$/, "");
 }
 
+/**
+ * Words that name something to write rather than a value to pick: a cell listing one of them asks for its
+ * parts. Fixed list, the same for every skill.
+ */
+const SLOT = /^(?:(?:a |the )?(?:date|dates|time|source|sources|reason|role|roles|owner|name|id|ids|n|who|link|project|period|figure|minutes|cadence|screen|step|method|sample|count|quote|theme|insight|finding|evidence|need|ask|choice|level|order|data|duration|trigger|easing|options|gap|flag|note)|.*\b(?:if any|by whom|with ids|by role|per control|to verify|to confirm|set by you|until agreed)\b.*|.*[[\]/].*)$/i;
+
 /** The values a template cell lists, such as [yes, no]. Null when the cell is a free placeholder. */
 export function listedValues(cell: string): string[] | null {
   const m = cell.match(/^\[(.+)\]$/);
   if (!m) return null;
   const options = m[1].split(",").map((o) => o.trim().toLowerCase());
   if (options.length < 2 || options.some((o) => !o || /^or\b/.test(o) || o.split(/\s+/).length > 3)) return null;
+  // "[finding, source, date]" and "[n, who]" say what to write in the cell, not which values it may hold.
+  if (options.some((o) => SLOT.test(o))) return null;
   return options;
 }
 

@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Examples written among a skill's instructions ("Example:", "Good:", "Bad:") are kept apart from them and counted as neither instructions nor rules. A line marked ❌ is read as a rule against it, and one marked ✅ as a rule for it.
+- Fewer wrong tests from a skill's lines. An "always written" test no longer asks for a fallback ("a decision or [awaiting decision]"), one of two choices, or a blank to fill ("[n] of [N]"). A length limit that holds for one part ("labels (at most 3 words)", "Evidence: … at most 240 characters") or that is a floor gives no test. A template cell that says what to write ("[finding, source, date]") is no longer read as a list of values to pick. The template itself gets only its own table tests. Saved test packs are made again on the next scan.
 
 ## [0.2.4]
 

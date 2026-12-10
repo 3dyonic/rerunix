@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { anatomyOfFile, readAnatomy } from "../src/core/anatomy";
 import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests } from "../src/core/line-tests";
 import { bannedTexts } from "../src/core/observe";
+import { listedValues } from "../src/core/tables";
 
 const pdesFile = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
 const pdes = () => anatomyOfFile("pdes-ux-writing", pdesFile);
@@ -275,5 +276,30 @@ describe("more kinds, each filled from the line's own words", () => {
     expect(makeTests(skill("- Each title never starts with a verb.")).tests).toEqual([]);
     expect(one("- Start each bullet with an action verb.").kind).toBe("sentence-form");
     expect(one("- All headings are written in the imperative.").kind).toBe("sentence-form");
+  });
+
+  it("always written: a fallback, one choice of two, or a blank to fill is not a text the output always holds", () => {
+    const named = (line: string) => makeTests(skill(line)).tests.filter((x) => x.kind === "always-written").flatMap((x) => x.targets.map((y) => y.name));
+    expect(named('- Every deviation has a `Ruling:` line.')).toEqual(["Ruling:"]);
+    expect(named('- Every recommendation has an owner, a decision or "[awaiting decision]".')).toEqual([]);
+    expect(named('- Each component has `source: observed` or `source: inferred`.')).toEqual([]);
+    expect(named('- Every row has all columns (use "—" when there is none).')).toEqual([]);
+    expect(named('- Every theme has a count as "[n] of [N] participants".')).toEqual([]);
+  });
+
+  it("length limit: no test for a limit on one part, or for a floor", () => {
+    const kinds = (line: string) => makeTests(skill(line)).tests.map((x) => x.kind);
+    expect(kinds("- Every reply is under 60 words.")).toEqual(["length-limit"]);
+    expect(kinds("- Use all caps only for short labels (at most 3 words).")).toEqual([]);
+    expect(kinds("- Evidence: file paths and line numbers, at most 240 characters.")).toEqual([]);
+    expect(kinds("- Below 45 characters: too short, the eye jumps lines.")).toEqual([]);
+  });
+
+  it("cell value: a cell that lists what to write is not a list of values to pick", () => {
+    expect(listedValues("[yes, no]")).toEqual(["yes", "no"]);
+    expect(listedValues("[label, button, helper]")).toEqual(["label", "button", "helper"]);
+    expect(listedValues("[finding, source, date]")).toBeNull();
+    expect(listedValues("[n, who]")).toBeNull();
+    expect(listedValues("[flag, if any]")).toBeNull();
   });
 });
