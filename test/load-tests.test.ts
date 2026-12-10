@@ -29,7 +29,7 @@ describe("load tests: printed for the person, graded from the logs", () => {
     expect(readLoadRuns(root)).toHaveLength(3);
     // A run saved before the cap was recorded reads as one turn, and a new plan gives it a fresh run.
     const file = path.join(root, ".rerunix", "load-runs.json");
-    fs.writeFileSync(file, JSON.stringify(readLoadRuns(root).map(({ turns: _t, ...r }) => r)));
+    fs.writeFileSync(file, JSON.stringify(readLoadRuns(root).map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== "turns")))));
     expect(readLoadRuns(root).every((r) => r.turns === 1)).toBe(true);
     const again = planLoadRuns(root, [skill]);
     expect(again.every((r) => r.turns === LOAD_TURNS && !runs.some((o) => o.sessionId === r.sessionId))).toBe(true);
