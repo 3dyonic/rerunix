@@ -304,6 +304,61 @@ export interface ReadOptions {
   all?: boolean;
 }
 
+/** One session from its main log, read already, and the subagent files among subs that belong to it. */
+function sessionOf(file: string, main: FileRead, subs: string[]): SessionRead {
+  const id = main.sessionId || path.basename(file, ".jsonl");
+  // Claude Code keeps a session's subagent logs in <session file name>/subagents/.
+  const own = path.join(path.dirname(file), path.basename(file, ".jsonl")) + path.sep;
+  const mine = subs.filter((s) => s.startsWith(own));
+  const events = [...main.events];
+  let { lines, notRead } = main;
+  const notReadTypes = new Set(main.notReadTypes);
+  for (const s of mine) {
+    let subText: string;
+    try {
+      subText = fs.readFileSync(s, "utf8");
+    } catch {
+      continue;
+    }
+    const sub = readLogText(subText, path.basename(s, ".jsonl").replace(/^agent-/, ""));
+    events.push(...sub.events);
+    lines += sub.lines;
+    notRead += sub.notRead;
+    for (const t of sub.notReadTypes) notReadTypes.add(t);
+    for (const m of sub.models) main.models.add(m);
+  }
+  return {
+    id,
+    file,
+    subagentFiles: mine,
+    startedAt: main.first,
+    endedAt: main.last,
+    cwd: main.cwd,
+    models: [...main.models].sort(),
+    versions: [...main.versions].sort(),
+    skillsListed: [...main.listed].sort(),
+    events,
+    lines,
+    notRead,
+    notReadTypes: [...notReadTypes].sort(),
+    prompts: main.prompts,
+    replies: main.replies,
+    compactions: main.compactions,
+  };
+}
+
+/** One session from one log file, with its subagent logs. Null when the file can't be read. */
+export function readSessionFile(file: string): SessionRead | null {
+  let text: string;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+  const subDir = path.join(path.dirname(file), path.basename(file, ".jsonl"));
+  return sessionOf(file, readLogText(text), walk(subDir).filter(isSubagentFile));
+}
+
 /** Every session of this repo, oldest first. Subagent files are folded into their session. */
 export function readSessions(opts: ReadOptions): SessionRead[] {
   const dir = opts.dir ?? sessionsDir();
@@ -322,45 +377,7 @@ export function readSessions(opts: ReadOptions): SessionRead[] {
     const main = readLogText(text);
     if (!inside(main.cwd, opts.root)) continue;
     if (!opts.all && main.replies === 0) continue;
-    const id = main.sessionId || path.basename(file, ".jsonl");
-    // Claude Code keeps a session's subagent logs in <session file name>/subagents/.
-    const own = path.join(path.dirname(file), path.basename(file, ".jsonl")) + path.sep;
-    const mine = subs.filter((s) => s.startsWith(own));
-    const events = [...main.events];
-    let { lines, notRead } = main;
-    const notReadTypes = new Set(main.notReadTypes);
-    for (const s of mine) {
-      let subText: string;
-      try {
-        subText = fs.readFileSync(s, "utf8");
-      } catch {
-        continue;
-      }
-      const sub = readLogText(subText, path.basename(s, ".jsonl").replace(/^agent-/, ""));
-      events.push(...sub.events);
-      lines += sub.lines;
-      notRead += sub.notRead;
-      for (const t of sub.notReadTypes) notReadTypes.add(t);
-      for (const m of sub.models) main.models.add(m);
-    }
-    out.push({
-      id,
-      file,
-      subagentFiles: mine,
-      startedAt: main.first,
-      endedAt: main.last,
-      cwd: main.cwd,
-      models: [...main.models].sort(),
-      versions: [...main.versions].sort(),
-      skillsListed: [...main.listed].sort(),
-      events,
-      lines,
-      notRead,
-      notReadTypes: [...notReadTypes].sort(),
-      prompts: main.prompts,
-      replies: main.replies,
-      compactions: main.compactions,
-    });
+    out.push(sessionOf(file, main, subs));
   }
   return out.sort((a, b) => (a.startedAt < b.startedAt ? -1 : a.startedAt > b.startedAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }

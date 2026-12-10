@@ -10,6 +10,7 @@ import { anatomyFor, checkFor } from "../core/anatomy-view";
 import { observedUse } from "../core/real-use";
 import { sessionLogsAllowed } from "../core/config";
 import { doctorFor } from "../core/skill-doctor";
+import { allJudged } from "../core/runs";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
@@ -18,7 +19,7 @@ export const MCP_TOOLS = [
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared.", input: {} },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
-  { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output) and impact grades. Empty until runs exist.", input: {} },
+  { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
@@ -124,6 +125,6 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       return wrap({ saved: true, pair: pair.id, lines: pair.criteria.length, open: `Open the job in the Rerunix app to rate it: /jobs/${job.id}` });
     }
     case "get_results":
-      return wrap({ overview: overview(s), testRuns: s.testRuns, impact: s.impact });
+      return wrap({ overview: overview(s), testRuns: s.testRuns, impact: s.impact, judged: allJudged(root ?? repoRoot()) });
   }
 }

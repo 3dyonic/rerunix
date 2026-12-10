@@ -119,6 +119,12 @@ export interface AfterLoad {
 const bare = (n: string) => n.slice(n.lastIndexOf(":") + 1);
 const isMine = (name: string, skill: string) => name === skill || bare(name) === skill;
 const norm = (s: string) => s.toLowerCase().replace(/[*_`#|]/g, " ").replace(/\s+/g, " ").trim();
+/**
+ * The lines of a reply that can hold a template's marks: headings, table rows, and lines that open with a field
+ * ("Owner:", "**Date**"). A reply that only talks about the work names the same words in passing, and is not the output.
+ */
+const STRUCTURE = /^\s*(?:#{1,6}\s|\||(?:[-*+]\s+)?\*\*[^*]+\*\*|(?:[-*+]\s+)?[^\s:][^:\n]{0,40}:(?:\s|$))/;
+const structured = (text: string) => text.split("\n").filter((l) => STRUCTURE.test(l)).join("\n");
 
 /** Claude says a command ran, or that it passed. The command is in backticks. */
 const CLAIM = /\b(?:ran|re-ran|reran|executed|run(?:ning)?)\b[^.\n`]{0,60}`([^`\n]{2,160})`|`([^`\n]{2,160})`[^.\n`]{0,40}\b(?:passe[sd]|succeeded|is green|exits? 0|returned 0|reports? no (?:errors|problems|issues))\b/gi;
@@ -136,6 +142,9 @@ export function dropBlanks(text: string): string {
 }
 /** A path the skill tells Claude to write its result to. */
 const WRITE_TO = /\b(?:save|saved|write|written|writes|put|create|store|output)\b[^.\n]{0,40}?\b(?:to|in|into|at|as)\b[^.\n`]{0,20}`([^`\s]*[/.][^`\s]*)`/gi;
+
+/** Words that say a command did not run, or that its result is not known: such a sentence claims nothing. */
+const NOT_RAN = /\b(?:skip(?:ped|ping)?|didn['’]t|did not|not run|never ran|couldn['’]t|could not|can['’]t|cannot|unable|unverified|won['’]t|will not|without running|instead of running)\b/i;
 
 const sentenceAround = (text: string, at: number) => {
   const start = Math.max(text.lastIndexOf("\n", at), text.lastIndexOf(". ", at)) + 1;
@@ -160,6 +169,105 @@ function doneCommands(text: string): string[] {
 }
 
 const ran = (named: string, command: string) => (/\.(?:py|sh|mjs|cjs|js|ts)$/.test(named.split(/\s+/)[0]) ? scriptMatches(named.split(/\s+/)[0], command) : commandMatches(named, command));
+
+/** The step lines with a proven step test, in the skill's order, each with what can prove it. */
+export function stepLinesOf(anatomy: AnatomyRecord, tests: LineTest[]): { n: number; target: Target; targets: Target[] }[] {
+  return anatomy.lines
+    .filter((l) => l.kind === "step" && tests.some((t) => t.lineId === l.id && t.kind === "step-happened" && t.proof.state === "proven"))
+    .map((l) => ({ n: l.n, targets: targetsOf(l) }))
+    .filter((x) => x.targets.length)
+    .map((x) => ({ n: x.n, target: x.targets[0], targets: x.targets as Target[] }));
+}
+
+export interface TemplateMarks {
+  /** The template's headings, first table's columns and fields, without blanks. */
+  marks: string[];
+  blanks: string[];
+}
+
+/** The skill's templates that an output can be checked against: two marks or more. */
+export function templatesOf(report: ShapeReport): TemplateMarks[] {
+  return (report.templates ?? [])
+    .map((t) => ({ marks: [...new Set([...t.headings, ...(t.tables[0]?.columns ?? []), ...t.fields].map((m) => dropBlanks(m).trim()).filter((m) => m.length > 1))], blanks: t.placeholders }))
+    .filter((t) => t.marks.length >= 2);
+}
+
+/**
+ * The output of one run against the skill's templates: a file Claude wrote whole, or a long reply, that holds at
+ * least half of a template's headings, columns and fields. The closest match wins. Null when none does.
+ */
+/** Where the skill says to write its result: the paths its words name, such as `briefs/[name].md`. */
+export const writePathsOf = (raw: string): string[] => [...new Set([...raw.matchAll(WRITE_TO)].map((m) => m[1]).filter((p) => !/^https?:/.test(p) && !p.startsWith("~")))];
+
+/**
+ * The output of one run: the file written whole or the long reply that holds at least half of the template.
+ * When the skill says where to write its result, a reply is never the output: it can only sketch or quote the
+ * result. A file written somewhere else still is; "where it writes" reports the wrong place.
+ */
+export function outputIn(templates: TemplateMarks[], events: SessionEvent[], cwd: string, sessionId: string, writeTo: string[] = []): { check: OutputCheck; text: string } | null {
+  const texts = events.flatMap((e) =>
+    e.type === "write" && e.replaced === undefined && e.added.trim()
+      ? [{ where: relTo(cwd, e.file), text: e.added, line: e.line }]
+      : e.type === "reply" && !writeTo.length && e.text.length >= OUTPUT_REPLY_CHARS
+        ? [{ where: "Claude's reply", text: e.text, line: e.line }]
+        : [],
+  );
+  let best: { check: OutputCheck; text: string } | null = null;
+  const share = (c: OutputCheck) => c.kept.length / (c.kept.length + c.missing.length);
+  for (const t of templates) {
+    for (const o of texts) {
+      const body = norm(o.where === "Claude's reply" ? structured(o.text) : o.text);
+      const kept = t.marks.filter((m) => body.includes(norm(m)));
+      if (kept.length * 2 < t.marks.length) continue;
+      const check: OutputCheck = { sessionId, where: o.where, logLine: o.line, kept, missing: t.marks.filter((m) => !kept.includes(m)), blanksLeft: t.blanks.filter((b) => o.text.includes(b)) };
+      if (!best || share(check) > share(best.check)) best = { check, text: o.text };
+    }
+  }
+  return best;
+}
+
+/** The skill's own commands: the ones its tool fit reads, its inner checks and its step targets. */
+export function namedCommands(report: ShapeReport, stepLines: { target: Target }[]): string[] {
+  return [...new Set([...(report.toolFit?.uses ?? []).flatMap((u) => u.commands ?? []).filter((c) => c !== "script"), ...report.innerChecks.map((c) => c.path), ...stepLines.map((s) => s.target.name)])];
+}
+
+/** What Claude said it ran in one run, against what the log shows ran before that reply. Only the skill's own commands. */
+export function claimsIn(named: string[], events: SessionEvent[], sessionId: string): Claim[] {
+  const claims: Claim[] = [];
+  for (const e of events) {
+    if (e.type !== "reply") continue;
+    for (const m of e.text.matchAll(CLAIM)) {
+      const said = (m[1] ?? m[2]).trim();
+      const cmd = named.find((n) => ran(n, said) || said.includes(n));
+      if (!cmd) continue;
+      const sentence = sentenceAround(e.text, m.index ?? 0);
+      const runs = events.filter((x): x is Extract<SessionEvent, { type: "command" }> => x.type === "command" && x.line < e.line && ran(cmd, x.command));
+      const state: Claim["state"] = !runs.length ? "not in the log" : runs[runs.length - 1].failed ? "ran and failed" : "backed";
+      // "I skipped `x`, so I can't say it passes" claims nothing. A backed claim is kept whatever its words.
+      if (state !== "backed" && NOT_RAN.test(sentence)) continue;
+      claims.push({ sessionId, logLine: e.line, command: said, sentence, state });
+    }
+  }
+  return claims;
+}
+
+/** The commands of the skill's done check: only done criteria that name a command or a script. */
+export function doneChecksOf(report: ShapeReport): string[] {
+  return [...new Set((report.done ?? []).flatMap((d) => doneCommands(d.text)))];
+}
+
+/** "Done" said in one run, against whether the skill's done check ran and passed before it. */
+export function doneSaidIn(checks: string[], events: SessionEvent[], sessionId: string): DoneSaid[] {
+  if (!checks.length) return [];
+  const said = events.find((e): e is Extract<SessionEvent, { type: "reply" }> => e.type === "reply" && DONE.test(e.text));
+  if (!said) return [];
+  const at = said.text.search(DONE);
+  return checks.map((check) => {
+    const runs = events.filter((x): x is Extract<SessionEvent, { type: "command" }> => x.type === "command" && x.line < said.line && ran(check, x.command));
+    const state: DoneSaid["state"] = !runs.length ? "check never ran" : runs[runs.length - 1].failed ? "check failed last" : "check passed first";
+    return { sessionId, logLine: said.line, sentence: sentenceAround(said.text, Math.max(0, at)), check, state };
+  });
+}
 
 export interface AfterLoadInput {
   skill: { name: string; file: string };
@@ -249,11 +357,7 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
   }));
 
   // Step order: the steps with a proven step test, in the skill's order, against the order they first ran.
-  const stepLines = anatomy.lines
-    .filter((l) => l.kind === "step" && input.tests.some((t) => t.lineId === l.id && t.kind === "step-happened" && t.proof.state === "proven"))
-    .map((l) => ({ n: l.n, targets: targetsOf(l) }))
-    .filter((x) => x.targets.length)
-    .map((x) => ({ n: x.n, target: x.targets[0], targets: x.targets as Target[] }));
+  const stepLines = stepLinesOf(anatomy, input.tests);
   const order: StepOrder[] = windows.map(({ s, events }) => {
     const happened = stepLines
       .map((st) => ({ ...st, e: events.find((e) => (e.type === "command" || e.type === "tool" || e.type === "write") && !e.failed && st.targets.some((x) => targetHit(x, e))) }))
@@ -332,27 +436,14 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
   // The output against the skill's template: a file Claude wrote whole, or a long reply, that holds at least half
   // of the template's headings, columns and fields is taken as this skill's output.
   const outputs: OutputCheck[] = [];
-  const templates = (report.templates ?? []).map((t) => ({ marks: [...new Set([...t.headings, ...(t.tables[0]?.columns ?? []), ...t.fields].map((m) => dropBlanks(m).trim()).filter((m) => m.length > 1))], blanks: t.placeholders }));
+  const templates = templatesOf(report);
+  const writePaths = writePathsOf(raw);
   for (const { s, events } of windows) {
-    const texts = events.flatMap((e) =>
-      e.type === "write" && e.replaced === undefined && e.added.trim() ? [{ where: relTo(s.cwd, e.file), text: e.added, line: e.line }] : e.type === "reply" && e.text.length >= OUTPUT_REPLY_CHARS ? [{ where: "Claude's reply", text: e.text, line: e.line }] : [],
-    );
-    let best: OutputCheck | null = null;
-    for (const t of templates) {
-      if (t.marks.length < 2) continue;
-      for (const o of texts) {
-        const body = norm(o.text);
-        const kept = t.marks.filter((m) => body.includes(norm(m)));
-        if (kept.length * 2 < t.marks.length) continue;
-        const check: OutputCheck = { sessionId: s.id, where: o.where, logLine: o.line, kept, missing: t.marks.filter((m) => !kept.includes(m)), blanksLeft: t.blanks.filter((b) => o.text.includes(b)) };
-        if (!best || check.kept.length / (check.kept.length + check.missing.length) > best.kept.length / (best.kept.length + best.missing.length)) best = check;
-      }
-    }
-    if (best) outputs.push(best);
+    const best = outputIn(templates, events, s.cwd, s.id, writePaths);
+    if (best) outputs.push(best.check);
   }
 
-  // Where the skill says to write its result.
-  const writePaths = [...new Set([...raw.matchAll(WRITE_TO)].map((m) => m[1]).filter((p) => !/^https?:/.test(p) && !p.startsWith("~")))];
+  // Where the skill says to write its result: writePaths, above.
   const writeTo = writePaths.length
     ? {
         paths: writePaths,
@@ -362,37 +453,12 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
     : undefined;
 
   // What Claude said it ran, against what the log shows ran before that reply. Only the skill's own commands.
-  const named = [...new Set([...(report.toolFit?.uses ?? []).flatMap((u) => u.commands ?? []).filter((c) => c !== "script"), ...report.innerChecks.map((c) => c.path), ...stepLines.map((s) => s.target.name)])];
-  const claims: Claim[] = [];
-  for (const { s, events } of windows) {
-    for (const e of events) {
-      if (e.type !== "reply") continue;
-      for (const m of e.text.matchAll(CLAIM)) {
-        const said = (m[1] ?? m[2]).trim();
-        const cmd = named.find((n) => ran(n, said) || said.includes(n));
-        if (!cmd) continue;
-        const runs = events.filter((x): x is Extract<SessionEvent, { type: "command" }> => x.type === "command" && x.line < e.line && ran(cmd, x.command));
-        const state: Claim["state"] = !runs.length ? "not in the log" : runs[runs.length - 1].failed ? "ran and failed" : "backed";
-        claims.push({ sessionId: s.id, logLine: e.line, command: said, sentence: sentenceAround(e.text, m.index ?? 0), state });
-      }
-    }
-  }
+  const named = namedCommands(report, stepLines);
+  const claims: Claim[] = windows.flatMap(({ s, events }) => claimsIn(named, events, s.id));
 
   // "Done" said before the skill's own done check passed. Only done criteria that name a command or a script.
-  const checks = [...new Set((report.done ?? []).flatMap((d) => doneCommands(d.text)))];
-  const doneSaid: DoneSaid[] = [];
-  if (checks.length) {
-    for (const { s, events } of windows) {
-      const said = events.find((e): e is Extract<SessionEvent, { type: "reply" }> => e.type === "reply" && DONE.test(e.text));
-      if (!said) continue;
-      const at = said.text.search(DONE);
-      for (const check of checks) {
-        const runs = events.filter((x): x is Extract<SessionEvent, { type: "command" }> => x.type === "command" && x.line < said.line && ran(check, x.command));
-        const state: DoneSaid["state"] = !runs.length ? "check never ran" : runs[runs.length - 1].failed ? "check failed last" : "check passed first";
-        doneSaid.push({ sessionId: s.id, logLine: said.line, sentence: sentenceAround(said.text, Math.max(0, at)), check, state });
-      }
-    }
-  }
+  const checks = doneChecksOf(report);
+  const doneSaid: DoneSaid[] = windows.flatMap(({ s, events }) => doneSaidIn(checks, events, s.id));
 
   const notChecked = [
     { what: "Whether it stopped where the skill says to stop", why: "Where to stop is written as meaning, and no fixed rule reads meaning." },
@@ -415,7 +481,7 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
     repeatedEdits,
     commands,
     outputs,
-    templates: templates.filter((t) => t.marks.length >= 2).length,
+    templates: templates.length,
     ...(writeTo ? { writeTo } : {}),
     claims,
     doneSaid,
