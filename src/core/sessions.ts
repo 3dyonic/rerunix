@@ -24,7 +24,7 @@ interface EventBase {
 }
 
 export type SessionEvent =
-  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string })
+  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string; dir?: string })
   | (EventBase & { type: "skill-put-back"; names: string[] })
   | (EventBase & { type: "command"; command: string; failed: boolean })
   | (EventBase & { type: "write"; file: string; added: string; replaced?: string; failed: boolean })
@@ -240,6 +240,12 @@ export function readLogText(text: string, agent?: string): FileRead {
       const text = typeof content === "string" ? content : (content as unknown[]).map((b) => (isObj(b) && b.type === "text" ? str(b.text) : "")).join("\n");
       const real = row.isMeta !== true && row.isCompactSummary !== true && !/^\s*<(?:system-reminder|local-command-stdout)>/.test(text);
       if (real) r.prompts += 1;
+      // Claude Code writes the folder a skill was loaded from at the top of the skill text it hands to Claude.
+      const from = text.match(/^Base directory for this skill:[ \t]*(\S[^\n]*)$/m)?.[1].trim();
+      if (from) {
+        const last = [...r.events].reverse().find((e) => e.type === "skill-loaded");
+        if (last && last.type === "skill-loaded" && !last.dir) last.dir = from;
+      }
       const typed = typedCommand(text);
       if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}) });
     }
@@ -251,6 +257,12 @@ export function readLogText(text: string, agent?: string): FileRead {
       }
     }
   });
+  // A typed command is a skill only when the session listed a skill of that name. /model and /compact are not skills.
+  if (r.listed.size) {
+    const bare = (n: string) => n.slice(n.lastIndexOf(":") + 1);
+    const listed = new Set([...r.listed].flatMap((n) => [n, bare(n)]));
+    r.events = r.events.filter((e) => e.type !== "skill-loaded" || e.by !== "person" || listed.has(e.name) || listed.has(bare(e.name)));
+  }
   return r;
 }
 
@@ -328,15 +340,49 @@ export interface LoadedSkill {
   match: "known" | "not-scanned" | "which-copy-unknown";
 }
 
-/** The skills loaded in a session, matched by name against the scanned skills. */
-export function loadedSkills(session: SessionRead, scannedNames: string[]): LoadedSkill[] {
+/** A scanned skill: its name and where its SKILL.md is. A bare name stands for a skill whose file is not known. */
+export interface Copy {
+  name: string;
+  file: string;
+}
+
+const sameText = (files: string[]) => {
+  try {
+    const texts = files.map((f) => fs.readFileSync(f, "utf8"));
+    return texts.every((t) => t === texts[0]);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Which scanned skill a load used. One skill of that name: that one. Several: the one in the folder
+ * the log names, or any of them when their SKILL.md files are the same text. Otherwise unknown.
+ */
+export function copyOf(load: { name: string; dir?: string }, scanned: (string | Copy)[]): Copy | "not-scanned" | "which-copy-unknown" {
+  const bare = load.name.slice(load.name.lastIndexOf(":") + 1);
+  const hits = scanned.map((c) => (typeof c === "string" ? { name: c, file: "" } : c)).filter((c) => c.name === load.name || c.name === bare);
+  if (!hits.length) return "not-scanned";
+  if (hits.length === 1) return hits[0];
+  if (hits.some((c) => !c.file)) return "which-copy-unknown";
+  const here = load.dir ? hits.filter((c) => inside(path.dirname(c.file), load.dir!) && inside(load.dir!, path.dirname(c.file))) : [];
+  if (here.length === 1) return here[0];
+  return sameText(hits.map((c) => c.file)) ? hits[0] : "which-copy-unknown";
+}
+
+const matchOf = (load: { name: string; dir?: string }, scanned: (string | Copy)[]): LoadedSkill["match"] => {
+  const c = copyOf(load, scanned);
+  return typeof c === "string" ? c : "known";
+};
+
+/** The skills loaded in a session, matched against the scanned skills. A load whose copy is unknown is counted apart. */
+export function loadedSkills(session: SessionRead, scanned: (string | Copy)[]): LoadedSkill[] {
   const counts = new Map<string, LoadedSkill>();
   for (const e of session.events) {
     if (e.type !== "skill-loaded") continue;
-    const key = `${e.name}\n${e.by}`;
-    const bare = e.name.includes(":") ? e.name.slice(e.name.lastIndexOf(":") + 1) : e.name;
-    const hits = scannedNames.filter((n) => n === e.name || n === bare).length;
-    const cur = counts.get(key) ?? { name: e.name, by: e.by, loads: 0, match: hits === 1 ? "known" : hits === 0 ? "not-scanned" : "which-copy-unknown" };
+    const match = matchOf(e, scanned);
+    const key = `${e.name}\n${e.by}\n${match}`;
+    const cur = counts.get(key) ?? { name: e.name, by: e.by, loads: 0, match };
     cur.loads += 1;
     counts.set(key, cur);
   }

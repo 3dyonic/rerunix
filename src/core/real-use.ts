@@ -67,7 +67,7 @@ export function observedUse(snap: Snapshot, skillId: string, root = repoRoot()):
   const side = skillSide(skill.id, file);
   if (sessionLogsAllowed(root) !== true) return { ...nothing(skill.id, "not-allowed"), skillSide: side };
   const sessions = sessionsOf(root);
-  const copies = snap.skills.filter((s) => s.name === skill.name).length;
+  const copies = snap.skills.filter((s) => s.name === skill.name).map((s) => ({ name: s.name, file: absolute(s.path) }));
   const r = observeSkill({ id: skill.id, name: skill.name, file }, { root, sessions, copies, save: false });
   const why = new Map<ObservedUse["notJudged"][number]["reason"], number>();
   for (const n of r.notJudged) why.set(n.reason, (why.get(n.reason) ?? 0) + 1);

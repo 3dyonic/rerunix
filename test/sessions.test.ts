@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { describe, expect, it } from "vitest";
-import { countOf, inside, loadedSkills, readLogText, readSessions, type SessionRead } from "../src/core/sessions";
+import { copyOf, countOf, inside, loadedSkills, readLogText, readSessions, type SessionRead } from "../src/core/sessions";
 
 const dir = path.join(__dirname, "fixtures/sessions");
 const ROOT = "/fixture/repo";
@@ -121,6 +121,47 @@ describe("which sessions belong to a repo", () => {
     fs.mkdirSync(path.join(base, "real"));
     fs.symlinkSync(path.join(base, "real"), path.join(base, "link"));
     expect(inside(path.join(base, "real"), path.join(base, "link"), "linux")).toBe(true);
+    fs.rmSync(base, { recursive: true, force: true });
+  });
+});
+
+describe("which skill a load used", () => {
+  const row = (o: object) => JSON.stringify({ sessionId: "s1", cwd: "/work/app", timestamp: "2026-12-01T10:00:00Z", ...o });
+  const listing = (...names: string[]) => row({ type: "attachment", attachment: { type: "skill_listing", names } });
+  const typed = (name: string) => row({ type: "user", message: { role: "user", content: `<command-name>/${name}</command-name>` } });
+  const load = (name: string) => row({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "Skill", input: { skill: name } }] } });
+  const handed = (dir: string) => row({ type: "user", isMeta: true, message: { role: "user", content: [{ type: "text", text: `Base directory for this skill: ${dir}\n\n# Brief` }] } });
+  const loads = (text: string) => readLogText(text).events.filter((e) => e.type === "skill-loaded");
+
+  it("a typed command is a skill only when the session listed a skill of that name", () => {
+    const events = loads([listing("build-brief", "pack:deck"), typed("model"), typed("compact"), typed("build-brief"), typed("deck")].join("\n"));
+    expect(events.map((e) => (e.type === "skill-loaded" ? e.name : ""))).toEqual(["build-brief", "deck"]);
+  });
+
+  it("with no skill list in the log, a typed command is kept", () => {
+    expect(loads(typed("build-brief"))).toHaveLength(1);
+  });
+
+  it("keeps the folder the log says a skill was loaded from", () => {
+    expect(loads([load("build-brief"), handed("/work/app/.claude/skills/build-brief")].join("\n"))[0]).toMatchObject({ name: "build-brief", by: "claude", dir: "/work/app/.claude/skills/build-brief" });
+  });
+
+  it("two skills of one name: the folder picks the copy, the same text counts as one, else unknown", () => {
+    const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "rx-copy-"));
+    const copy = (folder: string, text: string) => {
+      fs.mkdirSync(path.join(base, folder), { recursive: true });
+      fs.writeFileSync(path.join(base, folder, "SKILL.md"), text);
+      return { name: "build-brief", file: path.join(base, folder, "SKILL.md") };
+    };
+    const a = copy("a/build-brief", "one");
+    const b = copy("b/build-brief", "two");
+    const same = copy("c/build-brief", "one");
+    expect(copyOf({ name: "build-brief", dir: path.join(base, "b/build-brief") }, [a, b])).toEqual(b);
+    expect(copyOf({ name: "build-brief" }, [a, b])).toBe("which-copy-unknown");
+    expect(copyOf({ name: "build-brief", dir: "/somewhere/else" }, [a, b])).toBe("which-copy-unknown");
+    expect(copyOf({ name: "build-brief" }, [a, same])).toEqual(a);
+    expect(copyOf({ name: "pack:build-brief" }, [a])).toEqual(a);
+    expect(copyOf({ name: "other" }, [a, b])).toBe("not-scanned");
     fs.rmSync(base, { recursive: true, force: true });
   });
 });

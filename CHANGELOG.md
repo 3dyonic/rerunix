@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `rerunix sessions` and `rerunix observe` no longer count a built-in command you typed, such as `/model` or `/compact`, as a loaded skill. A typed command counts when the session listed a skill of that name.
+- When two scanned skills share a name, Observe now reads which copy was loaded from the folder the session log names, and treats two copies with the same text as one. Before, it counted nothing for either copy.
 - `rerunix sessions` and `rerunix observe` now find a repo's Claude Code sessions when the folder path is spelled with different capital letters or reached through a link. On a Mac these are the same folder, and before they were read as two.
 
 ## [0.2.0]

@@ -92,6 +92,23 @@ describe("observe: step happened", () => {
     expect(result.lines.every((l) => l.sessions.length === 0)).toBe(true);
   });
 
+  it("with two copies of one name, a session counts only for the copy the log names", () => {
+    const other = { name: "lint-copy", file: path.join(tmp(), "SKILL.md") };
+    fs.writeFileSync(other.file, "---\nname: lint-copy\ndescription: Use for another job.\n---\n## Run\n1. Do something else\n");
+    const me = { name: skill.name, file: skill.file };
+    const unknown = run({ copies: [me, other] }).result;
+    expect(unknown.judged).toBe(0);
+    expect(unknown.copyUnknown).toBe(3);
+    const sessions = readSessions({ root: "/fixture/repo", dir: sessionsDir });
+    const named = (dir: string) =>
+      sessions.map((s) => ({ ...s, events: s.events.map((e) => (e.type === "skill-loaded" ? { ...e, dir } : e)) }));
+    const mine = observeSkill(skill, { root: tmp(), sessions: named(path.dirname(skill.file)), changedAt: OLD, copies: [me, other] });
+    expect(mine.judged).toBe(3);
+    expect(mine.copyUnknown).toBeUndefined();
+    const theirs = observeSkill(skill, { root: tmp(), sessions: named(path.dirname(other.file)), changedAt: OLD, copies: [me, other] });
+    expect(theirs.loadedIn).toBe(0);
+  });
+
   it("lines no check fits only say it", () => {
     const { result } = run();
     expect(result.onlySaysIt.map((l) => l.text)).toEqual(["Check the tables", "Finish", "Plain words a user would say"]);
