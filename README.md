@@ -70,6 +70,7 @@ Each release also lists its packages in a CycloneDX SBOM, `rerunix-<version>.cdx
 | `rerunix scan` | Reads every SKILL.md in the repo, in your home folder (`~/.claude/skills`) and in installed plugins, and writes `.rerunix/scan.json`. `--json` prints it. |
 | `rerunix anatomy <skill>` | Takes one SKILL.md apart: every instruction line, its kind and what holds it. Writes `.rerunix/anatomy/`. `--lines` lists them, `--json` prints it. `--tests` lists the tests made from the skill's own words: a line that bans a text, demands one, sets a length, names a command or asks for a table gets one, each is proven on made-up samples before it is kept, and the rest are listed with no test. |
 | `rerunix observe [skill]` | Shows, line by line, what Claude did after it loaded a skill in this repo: followed, skipped or did not come up, with the command that proves it. With no skill, lists every skill loaded here. `--forget` deletes the kept proof lines. |
+| `rerunix doctor` | Puts Claude Code's `/skill-doctor` report next to what Rerunix reads in your sessions: uses and last use per skill, and the cause of each difference. Reads this repo's sessions unless you add `--all-folders`. |
 | `rerunix sessions` | Lists this repo's Claude Code sessions: skills loaded and by whom, commands, edits. Asks once before it reads the logs. `--json` prints it. |
 | `rerunix mcp` | Starts the local MCP server over stdio. `--print-config` prints the line for Claude Code. |
 | `rerunix --help` | Lists commands and options. |
@@ -81,7 +82,7 @@ npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
-Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `list_jobs`, `get_job`, `get_results` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
+Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `list_jobs`, `get_job`, `get_results` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
 
 ## What it reads and writes
 

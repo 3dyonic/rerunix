@@ -12,6 +12,9 @@ import path from "node:path";
 
 export type LoadedBy = "claude" | "person";
 
+/** The words Claude Code adds where it cuts a skill it puts back after a compaction. */
+export const PUT_BACK_CUT = "skill content truncated for compaction";
+
 interface EventBase {
   /** Line number in the log file, from 1. */
   line: number;
@@ -24,11 +27,17 @@ interface EventBase {
 }
 
 export type SessionEvent =
-  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string; dir?: string })
-  | (EventBase & { type: "skill-put-back"; names: string[] })
+  /** chars: the length of the skill text Claude Code handed to Claude, its folder line included. */
+  /** at: when the load happened, as Claude Code wrote it. */
+  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string; dir?: string; chars?: number; at?: string })
+  /** cut: the skills Claude Code put back only in part, with its cut marker. */
+  | (EventBase & { type: "skill-put-back"; names: string[]; cut?: string[] })
   | (EventBase & { type: "command"; command: string; failed: boolean })
-  | (EventBase & { type: "write"; file: string; added: string; replaced?: string; failed: boolean })
-  | (EventBase & { type: "tool"; name: string; failed: boolean })
+  /** tool: Edit, Write or MultiEdit. A Write without `replaced` holds the whole new file. */
+  | (EventBase & { type: "write"; file: string; added: string; replaced?: string; failed: boolean; tool?: string })
+  /** file: the file a Read opened. */
+  /** skill: for a Skill call that errored, the skill it asked for. Such a call loads nothing. */
+  | (EventBase & { type: "tool"; name: string; failed: boolean; file?: string; skill?: string })
   /** Text Claude wrote back to the person. For a writing skill this is the output. What the person typed is never kept. */
   | (EventBase & { type: "reply"; text: string })
   | (EventBase & { type: "compaction" });
@@ -200,7 +209,8 @@ export function readLogText(text: string, agent?: string): FileRead {
       if (a.type === "skill_listing" && Array.isArray(a.names)) for (const n of a.names) if (typeof n === "string") r.listed.add(n);
       if (a.type === "invoked_skills" && Array.isArray(a.skills)) {
         const names = a.skills.map((s) => (isObj(s) ? str(s.name) : "")).filter(Boolean).sort();
-        if (names.length) r.events.push({ ...base(), type: "skill-put-back", names });
+        const cut = a.skills.filter((s) => isObj(s) && str(s.content).includes(PUT_BACK_CUT)).map((s) => str((s as Json).name)).filter(Boolean).sort();
+        if (names.length) r.events.push({ ...base(), type: "skill-put-back", names, ...(cut.length ? { cut } : {}) });
       }
       return;
     }
@@ -222,20 +232,22 @@ export function readLogText(text: string, agent?: string): FileRead {
         const input = isObj(b.input) ? b.input : {};
         let ev: SessionEvent;
         if (name === "Skill" && str(input.skill)) {
-          ev = { ...base(), type: "skill-loaded", name: str(input.skill), by: "claude", ...(str(input.args) ? { args: str(input.args) } : {}) };
+          ev = { ...base(), type: "skill-loaded", name: str(input.skill), by: "claude", ...(str(input.args) ? { args: str(input.args) } : {}), ...(str(row.timestamp) ? { at: str(row.timestamp) } : {}) };
         } else if ((name === "Bash" || name === "bash") && str(input.command)) {
           ev = { ...base(), type: "command", command: str(input.command), failed: false };
         } else if (name === "Edit" && str(input.file_path)) {
-          ev = { ...base(), type: "write", file: str(input.file_path), added: str(input.new_string), replaced: str(input.old_string), failed: false };
+          ev = { ...base(), type: "write", file: str(input.file_path), added: str(input.new_string), replaced: str(input.old_string), failed: false, tool: name };
         } else if (name === "Write" && str(input.file_path)) {
-          ev = { ...base(), type: "write", file: str(input.file_path), added: str(input.content), failed: false };
+          ev = { ...base(), type: "write", file: str(input.file_path), added: str(input.content), failed: false, tool: name };
         } else if (name === "MultiEdit" && str(input.file_path) && Array.isArray(input.edits)) {
           for (const e of input.edits) {
             if (!isObj(e)) continue;
-            const part: SessionEvent = { ...base(), type: "write", file: str(input.file_path), added: str(e.new_string), replaced: str(e.old_string), failed: false };
+            const part: SessionEvent = { ...base(), type: "write", file: str(input.file_path), added: str(e.new_string), replaced: str(e.old_string), failed: false, tool: name };
             r.events.push(part);
           }
           ev = { ...base(), type: "tool", name, failed: false };
+        } else if (name === "Read" && str(input.file_path)) {
+          ev = { ...base(), type: "tool", name, failed: false, file: str(input.file_path) };
         } else {
           ev = { ...base(), type: "tool", name: name || "unknown", failed: false };
         }
@@ -254,16 +266,23 @@ export function readLogText(text: string, agent?: string): FileRead {
       const from = text.match(/^Base directory for this skill:[ \t]*(\S[^\n]*)$/m)?.[1].trim();
       if (from) {
         const last = [...r.events].reverse().find((e) => e.type === "skill-loaded");
-        if (last && last.type === "skill-loaded" && !last.dir) last.dir = from;
+        if (last && last.type === "skill-loaded" && !last.dir) {
+          last.dir = from;
+          // Only the block Claude Code wrote, from its folder line on: its length says whether the whole skill came.
+          const block = (Array.isArray(content) ? (content as unknown[]).map((b) => (isObj(b) && b.type === "text" ? str(b.text) : "")) : [text]).find((x) => x.includes("Base directory for this skill:"));
+          if (block) last.chars = block.slice(block.indexOf("Base directory for this skill:")).length;
+        }
       }
       const typed = typedCommand(text);
-      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}) });
+      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}), ...(str(row.timestamp) ? { at: str(row.timestamp) } : {}) });
     }
     if (Array.isArray(content)) {
       for (const b of content) {
         if (!isObj(b) || b.type !== "tool_result" || b.is_error !== true) continue;
         const ev = pending.get(str(b.tool_use_id));
         if (ev && "failed" in ev) ev.failed = true;
+        // A Skill call that errored loaded nothing: Claude never got the skill, and its allowed tools never applied.
+        if (ev && ev.type === "skill-loaded") r.events = r.events.map((e) => (e === ev ? { line: ev.line, turn: ev.turn, afterCompaction: ev.afterCompaction, type: "tool", name: "Skill", failed: true, skill: ev.name } : e));
       }
     }
   });

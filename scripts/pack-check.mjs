@@ -90,7 +90,7 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 10, "MCP lists 10 tools");
+ok(tools.tools.length === 11 && tools.tools.some((t) => t.name === "get_skill_doctor"), "MCP lists 11 tools, get_skill_doctor among them");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
@@ -102,6 +102,8 @@ ok(mcpCheck.report.descriptionTests.length === 5, "MCP get_check carries the tes
 ok(mcpCheck.report.rules.length === 3 && mcpCheck.report.parts.some((p) => p.name === "done check" && p.found), "MCP get_check returns the skill's check report");
 const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
 ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");
+const doc = JSON.parse((await client.callTool({ name: "get_skill_doctor", arguments: {} })).content[0].text).data;
+ok(doc.state === "not-allowed", "MCP get_skill_doctor reads no session before the person allows it");
 const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });
 ok(/get_job/.test(got.messages[0].content.text) && /fix-error-messages/.test(got.messages[0].content.text), "MCP skills_for_job prompt names the job and the tools");
 const plain = await client.getPrompt({ name: "skill_sources" });

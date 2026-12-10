@@ -3,6 +3,7 @@
  * schemas, so Phase 2 can swap sample data for real runs without touching a screen.
  */
 import { z } from "zod";
+import type { AfterLoad } from "../core/after-load";
 
 export const DataMode = z.enum(["empty", "sample", "real"]);
 export type DataMode = z.infer<typeof DataMode>;
@@ -330,6 +331,8 @@ export const ObservedUse = z.object({
   onlySaysIt: z.array(z.object({ lineId: z.string(), n: z.number().int(), text: z.string() })),
   /** Where the skill itself promises more than it holds. */
   skillSide: z.array(z.object({ where: z.string(), kind: z.string(), text: z.string() })),
+  /** What happened around the load: who, when, read in full, files opened, step order, tools, edits, failed commands, the output, claims. */
+  afterLoad: z.custom<AfterLoad>((v) => typeof v === "object" && v !== null && "loads" in v && "notChecked" in v).optional(),
 });
 export type ObservedUse = z.infer<typeof ObservedUse>;
 

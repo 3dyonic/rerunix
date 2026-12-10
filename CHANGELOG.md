@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `rerunix doctor` puts Claude Code's `/skill-doctor` report next to what Rerunix reads in your session logs, skill by skill. Uses and last use are compared; where they differ, the cause is named (the use is older than your oldest session log, or Rerunix read only this repo) or the row says it is not explained. Skill doctor's listing cost, paid every turn, is shown next to Rerunix's estimate of a full load, paid when the skill runs, and never compared with it. It reads only the report Claude Code wrote to the log, and this repo's sessions unless you add `--all-folders`. The same comparison is in the MCP server (`get_skill_doctor`) and the app's API (`/api/doctor`), and `get_real_use` now carries what happened around each load.
+- `rerunix observe <skill>` now says what happened around the skill in your sessions, with every count out of its total:
+  - how often it was loaded, in which sessions, by Claude or by you, by the main conversation or a helper agent, and on which request;
+  - how many sessions offered it to Claude and never loaded it, and which other skills were loaded with it;
+  - whether the whole skill came, and whether it was cut short when Claude Code put it back after a compaction;
+  - which of its files Claude opened, whether its steps ran in its order, and the tools used outside its allowed list (a count, never a break);
+  - files written three times or more, and commands that failed and whether they were run again;
+  - whether the output kept its template and filled its blanks, and whether Claude wrote it where the skill says;
+  - when Claude said it ran one of the skill's checks, or said it was done, whether the log shows the check ran and passed first.
+
+  What no fixed rule can see is listed as not checked, with the reason: where the skill says to stop, the tokens and time a skill costs inside a session, and its "always" rules. The same answers come from the app's API and the `get_real_use` tool.
+
+### Changed
+
+- A sentence with "without" no longer gives a never-written test: "without `await`" names what is missing, not a text to ban. A sentence no longer ends after "e.g.". Saved test packs are made again on the next scan.
+- A failed command counts as run again only when a later command starts with the same program and the same first word that is not a flag. Before, two different `ls` commands in a chain counted as one command run twice.
+- A Skill call that failed no longer counts as a load. `observe` says when Claude asked for a skill and the load failed, and when it read the skill's SKILL.md as a plain file instead; neither is judged, since the skill's allowed tools did not apply.
+- A step whose command has a blank in it (`check.py briefs/[name].md`) matches the command Claude ran with a real name in its place, and only a word of that shape. "Done:" at the start of a reply counts as saying done.
+- A step that names a tool by its short name (`get_component`) is followed when Claude calls its full name (`mcp__server__get_component`). A step that names another way to do it that Rerunix can't read ("`check_layout` or `kit check`") has its test dropped, with the reason, instead of being marked skipped.
+
 ## [0.3.0]
 
 ### Added
