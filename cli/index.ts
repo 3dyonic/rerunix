@@ -16,6 +16,7 @@ import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findin
 import { countOf, loadedSkills, readSessions, sessionsDir } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
+import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -43,6 +44,7 @@ Options for scan
 
 Options for anatomy
   --lines                     List every line with its tags
+  --tests                     List the tests made from the skill's own words, each with its proof
   --json                      Print the result as JSON
 
 Options for observe
@@ -204,6 +206,24 @@ function anatomyCmd(flags: Args["flags"]) {
     fail(`can't read ${skill.path}.`);
   }
   const file = writeAnatomy(record);
+  if (flags.tests) {
+    const pack = makeTests(record);
+    const saved = writeTests(pack);
+    if (flags.json) {
+      process.stdout.write(JSON.stringify(pack, null, 2) + "\n");
+      return;
+    }
+    process.stdout.write(
+      [
+        testsSummary(record, pack),
+        "",
+        "A test is filled from the line's own words and proven on made-up samples before it is kept.",
+        "\"Never written\" runs on what Claude wrote. \"Step happened\" runs on what Claude did after it loaded the skill.",
+        `Saved ${pretty(saved)}.`,
+      ].join("\n") + "\n",
+    );
+    return;
+  }
   if (flags.json) {
     process.stdout.write(JSON.stringify(record, null, 2) + "\n");
     return;

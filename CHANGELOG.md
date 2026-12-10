@@ -9,7 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `CHANGELOG.md` ships in the package.
+- `rerunix anatomy <skill> --tests` lists the tests Rerunix makes from the skill's own words. A line that bans a text gets a "never written" test, and a line that names a script, command or tool gets a "step happened" test. Each test is proven on made-up samples before it is kept; one that fails its proof is dropped and listed with the reason. Lines that fit no kind are listed with no test. The tests are saved as a pack with a hash in `.rerunix/tests/`.
+- A recorded pair keeps the hash of the test pack its script checks came from, and the rating view shows it.
 - Each GitHub release carries a build provenance attestation for its tarballs (`gh attestation verify rerunix.tgz --repo 3dyonic/rerunix`) and a CycloneDX SBOM.
+
+### Changed
+
+- Two lines of a skill that ban the same texts now share one script check on a recorded pair, so the same ban is not counted twice.
+- A "never" word inside a quoted text no longer makes the line a ban.
 
 ## [0.2.0]
 
