@@ -119,7 +119,7 @@
             "$description": "Height of compact controls."
           },
           "large": {
-            "$description": "Height of large controls. Not used in this system, so it equals the default."
+            "$description": "Height of large controls, two steps above the default. Used only by Run compare."
           }
         },
         "hit-area": {

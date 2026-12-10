@@ -6,13 +6,13 @@
         "step": 4,
         "steps": {
           "compact": -1,
-          "large": 0
+          "large": 2
         },
         "follows": [
           "accessibility.values",
           "spacing.roles"
         ],
-        "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text."
+        "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text. Large is two steps above, 52px, for Run compare only."
       }
     },
     "control": {
@@ -46,11 +46,11 @@
       },
       "large": {
         "$type": "dimension",
-        "$value": "{size.44}",
-        "$description": "Height of large controls. Not used in this system, so it equals the default.",
+        "$value": "{size.52}",
+        "$description": "Height of large controls, two steps above the default. Used only by Run compare.",
         "$extensions": {
           "open-ds": {
-            "why": "A large control is 44px = the default, step 0 on the control scale, so its hit area follows the default (accessibility.values, spacing.roles).",
+            "why": "A large control is 52px = 44px + 2 × the 4px step on the control scale, so its hit area follows the default (accessibility.values, spacing.roles).",
             "because": [
               "accessibility.values",
               "spacing.roles"

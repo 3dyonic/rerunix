@@ -149,8 +149,8 @@
               ]
             },
             "large": {
-              "not_used": true,
-              "why": "Attention belongs to the text: one clear action per section, at the normal size.",
+              "use": "Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there.",
+              "why": "The owner asked for a bigger Run compare. Every other action stays at the normal size, so attention still belongs to the text.",
               "because": [
                 "human.q1",
                 "tasks.q2"
@@ -3429,6 +3429,10 @@
           "$type": "dimension",
           "$value": "3rem"
         },
+        "52": {
+          "$type": "dimension",
+          "$value": "3.25rem"
+        },
         "$description": "Size options for controls, rows and icons."
       },
       "radius": {
@@ -6057,13 +6061,13 @@
             "step": 4,
             "steps": {
               "compact": -1,
-              "large": 0
+              "large": 2
             },
             "follows": [
               "accessibility.values",
               "spacing.roles"
             ],
-            "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text."
+            "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text. Large is two steps above, 52px, for Run compare only."
           }
         },
         "control": {
@@ -6097,11 +6101,11 @@
           },
           "large": {
             "$type": "dimension",
-            "$value": "{size.44}",
-            "$description": "Height of large controls. Not used in this system, so it equals the default.",
+            "$value": "{size.52}",
+            "$description": "Height of large controls, two steps above the default. Used only by Run compare.",
             "$extensions": {
               "open-ds": {
-                "why": "A large control is 44px = the default, step 0 on the control scale, so its hit area follows the default (accessibility.values, spacing.roles).",
+                "why": "A large control is 52px = 44px + 2 × the 4px step on the control scale, so its hit area follows the default (accessibility.values, spacing.roles).",
                 "because": [
                   "accessibility.values",
                   "spacing.roles"

@@ -6,9 +6,12 @@ import { Panel, Section, SkillMark, Stat } from "@/components/parts";
 import { NotYet } from "@/components/common/NotYet";
 import { k, VerdictBadge } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
-import { findSkill, jobsForSkill, PHASE_2 } from "@/src/core/data";
+import { findSkill, jobsForSkill } from "@/src/core/data";
 import { JudgedRuns } from "@/components/judged/JudgedRuns";
-import { readRuns, sideBySide, summarize } from "@/src/core/runs";
+import { RunPair } from "@/components/judged/RunPair";
+import { firstPrompt, runningStage } from "@/src/core/stage";
+import { absolute } from "@/src/core/paths";
+import { HOW_TO_JUDGE, readRuns, sideBySide, summarize } from "@/src/core/runs";
 
 export default async function Benchmark({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,12 +31,32 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
   const kept = snap.sample ? [] : readRuns(id);
   const judged = summarize(kept);
   const sides = kept.some((v) => v.source === "staged") ? sideBySide(kept) : undefined;
-  if (rows.length === 0 && judged.length) return <JudgedRuns sources={judged} skill={skill.name} sides={sides} />;
+  // Runs start only in your own repo, and only after you confirm the estimate.
+  const run = snap.sample ? null : (
+    <Panel className="rx-sunken">
+      <RunPair skillId={skill.id} prompt={firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) })} running={runningStage(skill.id)} again={kept.some((v) => v.source === "staged")}>
+        <h2 className="text-heading">With the skill and without it</h2>
+        <p className="text-body rx-muted rx-measure">
+          {kept.some((v) => v.source === "staged") ? "Run the same task again with the skill and without it, to add to the runs above." : "Not run yet. Rerunix can run a task here with the skill and without it, on your own Claude Code, and judge both runs from their logs. You see the cost before anything starts."}
+        </p>
+      </RunPair>
+    </Panel>
+  );
+  if (rows.length === 0 && judged.length)
+    return (
+      <>
+        <JudgedRuns sources={judged} skill={skill.name} sides={sides} />
+        {run}
+      </>
+    );
   if (rows.length === 0) {
     return (
-      <NotYet title="No benchmark yet">
-        {snap.sample ? "None of this skill's jobs has been run yet. Open a job and run it with and without the skill." : PHASE_2}
-      </NotYet>
+      <>
+        <NotYet title="No benchmark yet">
+          {snap.sample ? "None of this skill's jobs has been run yet. Open a job and run it with and without the skill." : `No run of this skill has been judged yet. ${HOW_TO_JUDGE(skill.name)}`}
+        </NotYet>
+        {run}
+      </>
     );
   }
   const helps = rows.filter((r) => r.helps).length;

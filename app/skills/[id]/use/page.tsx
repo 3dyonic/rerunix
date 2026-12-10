@@ -4,12 +4,16 @@ import { Panel, Section } from "@/components/parts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { NotYet } from "@/components/common/NotYet";
 import { AllowSessions } from "@/components/observe/AllowSessions";
-import { LineRow, StateChip, Tiles, chipsOf, proofOf, sampleLine } from "@/components/observe/parts";
+import { LineRow, Tiles, chipsOf, proofOf, sampleLine } from "@/components/observe/parts";
 import { getSnapshot } from "@/lib/server";
 import { plural } from "@/lib/format";
 import { findSkill } from "@/src/core/data";
 import { observedUse } from "@/src/core/real-use";
 import type { ObservedUse } from "@/src/api/schema";
+import { readRuns, sideBySide } from "@/src/core/runs";
+import { RunPair } from "@/components/judged/RunPair";
+import { firstPrompt, runningStage } from "@/src/core/stage";
+import { absolute } from "@/src/core/paths";
 
 const SHOWN = 8;
 
@@ -28,6 +32,28 @@ export default async function RealUsePage({ params }: { params: Promise<{ id: st
     );
   }
   const base = `/skills/${skill.id}/anatomy/lines`;
+  // Judged runs are real verdicts kept in this repo: never shown with sample data.
+  const kept = snap.sample ? [] : readRuns(skill.id);
+  const b = kept.some((v) => v.source === "staged") ? sideBySide(kept).benefit : null;
+  const judgedLine = b
+    ? `In the judged runs, checks passed ${b.with.passed} of ${b.with.of} times with the skill and ${b.without.passed} of ${b.without.of} without it, in the same cases.`
+    : kept.length
+      ? "No job has fair judged runs both with the skill and without it yet, so there is nothing to compare."
+      : null;
+  const slot = (
+    <>
+      <h2 className="text-heading">With the skill and without it</h2>
+      <p className="text-body rx-muted rx-measure">
+        Real use shows what happened, not whether the skill was the reason. Runs of the same task with the skill and without it show that.{" "}
+        {judgedLine ?? "Not run yet. Rerunix can run a task here with the skill and without it, on your own Claude Code, and judge both runs from their logs. You see the cost before anything starts."}
+      </p>
+      {kept.length > 0 && (
+        <Link href={`/skills/${skill.id}/benchmark`} className="rx-link text-body">
+          See the judged runs on the Benchmark tab
+        </Link>
+      )}
+    </>
+  );
   return (
     <>
       {o.state === "not-allowed" && (
@@ -71,12 +97,13 @@ export default async function RealUsePage({ params }: { params: Promise<{ id: st
       )}
       {o.state === "seen" && (
         <Panel className="rx-sunken">
-          <h2 className="text-heading">With the skill and without it</h2>
-          <p className="text-body rx-muted rx-measure">
-            Not run yet. Real use shows what happened, not whether the skill was the reason. A run uses your own Claude and your own
-            plan, only when you press Run.
-          </p>
-          <StateChip tone="says">Comes with the runner</StateChip>
+          {snap.sample ? (
+            <div className="flex flex-col gap-tight">{slot}</div>
+          ) : (
+            <RunPair skillId={skill.id} prompt={firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) })} running={runningStage(skill.id)} again={kept.some((v) => v.source === "staged")}>
+              {slot}
+            </RunPair>
+          )}
         </Panel>
       )}
     </>
