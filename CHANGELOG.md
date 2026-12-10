@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1]
+
 ### Added
 
 - `CHANGELOG.md` ships in the package.
@@ -47,5 +49,6 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/3dyonic/rerunix/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/3dyonic/rerunix/releases/tag/v0.2.0
