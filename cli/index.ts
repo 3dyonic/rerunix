@@ -296,13 +296,13 @@ async function observeCmd(flags: Args["flags"]) {
   const want = typeof flags._arg === "string" ? flags._arg : "";
 
   if (!want) {
-    const rows = loadedOverview(sessions, scanned.map((s) => s.name));
+    const rows = loadedOverview(sessions, scanned.map((s) => ({ name: s.name, file: absolute(s.path) })));
     if (flags.json) return void process.stdout.write(JSON.stringify({ sessions: sessions.length, skills: rows }, null, 2) + "\n");
     if (!sessions.length) return void process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.\n`);
     const out = [`${times(sessions.length)} of ${pretty(process.cwd())} · ${rows.length} skills loaded`, ""];
     const missing = rows.filter((r) => r.match === "not-scanned");
     if (missing.length) {
-      out.push("Loaded, not scanned. Add the folder they live in as a source to observe them:");
+      out.push("Loaded, but not among the skills scanned here. Some ship with Claude Code or a plugin. To observe one, add the folder it lives in as a source:");
       for (const r of missing) out.push(`  ${r.name}  loaded in ${times(r.sessions)}`);
       out.push("");
     }
@@ -317,14 +317,14 @@ async function observeCmd(flags: Args["flags"]) {
 
   const skill = scanned.find((s) => s.id === want) ?? scanned.find((s) => s.name === want);
   if (!skill) fail(`no scanned skill named "${want}" here. List what was loaded with: npx rerunix observe`);
-  const copies = scanned.filter((s) => s.name === skill.name).length;
+  const copies = scanned.filter((s) => s.name === skill.name).map((s) => ({ name: s.name, file: absolute(s.path) }));
   const r = observeSkill({ id: skill.id, name: skill.name, file: absolute(skill.path) }, { sessions, copies });
   if (flags.json) return void process.stdout.write(JSON.stringify(r, null, 2) + "\n");
   const out = [`${r.skillId} · loaded in ${times(r.loadedIn)} of this repo · ${r.judged} judged`];
   const why = new Map<string, number>();
   for (const n of r.notJudged) why.set(n.reason, (why.get(n.reason) ?? 0) + 1);
   for (const [reason, n] of why) out.push(`  Not judged: ${times(n)}, ${reason === "skill changed since" ? "the SKILL.md changed after they ran" : "the skill was loaded after a compaction"}`);
-  if (copies > 1) out.push("  Two scanned skills share this name. Which copy Claude loaded is unknown, so nothing is counted.");
+  if (r.copyUnknown) out.push(`  Not judged: ${times(r.copyUnknown)}, ${copies.length} scanned skills share this name and the log does not say which copy was loaded`);
   out.push("");
   if (!r.lines.length) out.push("No check fits any line of this skill yet.");
   for (const l of r.lines) {
@@ -361,7 +361,7 @@ async function sessionsCmd(flags: Args["flags"]) {
     if (sessionLogsAllowed() === false) process.stdout.write("Not read: you said no. Change it with: npx rerunix sessions --yes\n");
     return;
   }
-  const names = scan().skills.map((s) => s.name);
+  const names = scan().skills.map((s) => ({ name: s.name, file: absolute(s.path) }));
   const sessions = readSessions({ root: process.cwd() });
   const rows = sessions.map((s) => ({
     date: s.startedAt.slice(0, 10),
@@ -402,7 +402,7 @@ async function sessionsCmd(flags: Args["flags"]) {
       `  Commands ${r.commands} · edits ${r.edits}${r.compactions ? ` · compactions ${r.compactions}` : ""}${r.subagentFiles ? ` · subagent files ${r.subagentFiles}` : ""}${r.notRead ? ` · lines not read ${r.notRead} of ${r.lines}` : ""}`,
     );
   }
-  if (unknown.size) out.push("", `Loaded, not scanned: ${[...unknown].sort().join(", ")}. Add the folder they live in as a source to see them.`);
+  if (unknown.size) out.push("", `Loaded, not scanned: ${[...unknown].sort().join(", ")}. Some ship with Claude Code or a plugin. To see one here, add the folder it lives in as a source.`);
   process.stdout.write(out.join("\n") + "\n");
 }
 

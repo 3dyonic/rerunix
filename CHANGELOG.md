@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1]
+
 ### Added
 
 - `CHANGELOG.md` ships in the package.
@@ -21,6 +23,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Two lines of a skill that ban the same texts now share one script check on a recorded pair, so the same ban is not counted twice.
 - A "never" word inside a quoted text no longer makes the line a ban.
 - A "never" word bans a text only when the text sits in the same clause, and a quoted word used as the sentence's own verb is not a ban.
+
+### Fixed
+
+- `rerunix sessions` and `rerunix observe` no longer count a built-in command you typed, such as `/model` or `/compact`, as a loaded skill. A typed command counts when the session listed a skill of that name.
+- When two scanned skills share a name, Observe now reads which copy was loaded from the folder the session log names, and treats two copies with the same text as one. Before, it counted nothing for either copy.
+- `rerunix sessions` and `rerunix observe` now find a repo's Claude Code sessions when the folder path is spelled with different capital letters or reached through a link. On a Mac these are the same folder, and before they were read as two.
 
 ## [0.2.0]
 
@@ -41,5 +49,6 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/3dyonic/rerunix/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/3dyonic/rerunix/releases/tag/v0.2.0
