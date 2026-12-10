@@ -4,7 +4,8 @@
  *
  * The rules are fixed and written here once:
  * - The file is read by source line, not as rendered Markdown.
- * - Headings map to kinds from one fixed list. A heading that is not on the list makes its lines "unsorted".
+ * - Headings map to kinds from one fixed list, then from a fixed list of words a heading may hold.
+ *   Under any other heading a list item is read as a rule, and a plain paragraph is "unsorted".
  * - Inside a numbered item, the text up to the first full stop or colon is the Step; each sentence or
  *   semicolon part after it is a Rule.
  * - Every line keeps its line number, its exact text and a hash of that text.
@@ -109,6 +110,24 @@ const HEADINGS: Record<string, SectionKind> = {
   license: "not-judged",
   changelog: "not-judged",
 };
+
+/**
+ * For a heading that is not on the list: the first of these words it holds gives its kind.
+ * Fixed order, whole words. "Form layout rules" is a Rule heading, "Worked examples" is not judged.
+ */
+const HEADING_WORDS: [RegExp, SectionKind][] = [
+  [/\b(?:examples?|overview|introduction|background|resources|see also|related|troubleshooting|faq|installation|setup)\b/, "not-judged"],
+  [/\bwhen (?:not )?to\b/, "when"],
+  [/\b(?:checklist|criteria|quality)\b/, "promise"],
+  [/\b(?:output|deliverables?|template|format)\b/, "output"],
+  [/\b(?:workflow|steps|process|procedure)\b/, "step"],
+  [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts)\b/, "rule"],
+];
+
+function kindOfHeading(title: string): SectionKind {
+  const key = headingKey(title);
+  return HEADINGS[key] ?? HEADING_WORDS.find(([words]) => words.test(key))?.[1] ?? "unsorted";
+}
 
 const SCRIPT_EXT = /\.(?:py|sh|bash|zsh|mjs|cjs|js|ts|rb|pl|php)$/;
 /** Folders a skill keeps its own files in. A named path under one of these must exist in the skill folder. */
@@ -272,7 +291,7 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
         continue;
       }
       section = h[1].trim();
-      kind = HEADINGS[headingKey(section)] ?? "unsorted";
+      kind = kindOfHeading(section);
       skipped = null;
       if (kind === "not-judged") {
         skipped = { section, n, lines: 0 };
@@ -314,7 +333,10 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       continue;
     }
 
-    push(n, section, kind, clean(bullet ? bullet[1] : numbered ? numbered[1] : raw));
+    // Under a heading Rerunix does not know, a list item is still an instruction: it is read as a rule.
+    // A plain paragraph there stays unsorted.
+    const read: LineKind = kind === "unsorted" && (bullet || numbered) ? "rule" : kind;
+    push(n, section, read, clean(bullet ? bullet[1] : numbered ? numbered[1] : raw));
   }
 
   const kinds = Object.fromEntries(LineKind.options.map((k) => [k, out.filter((l) => l.kind === k).length])) as Record<LineKind, number>;

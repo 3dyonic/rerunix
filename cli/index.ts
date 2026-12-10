@@ -308,7 +308,7 @@ async function observeCmd(flags: Args["flags"]) {
     }
     for (const r of rows.filter((x) => x.match !== "not-scanned")) {
       const who = [r.byClaude ? `${r.byClaude} by Claude` : "", r.byPerson ? `${r.byPerson} by you` : ""].filter(Boolean).join(", ");
-      out.push(`  ${r.name}  loaded in ${times(r.sessions)} (${who})${r.match === "which-copy-unknown" ? " · two skills share this name, which copy is unknown" : ""}`);
+      out.push(`  ${r.name}  loaded in ${times(r.sessions)} (${who})${r.match === "which-copy-unknown" ? ` · ${scanned.filter((s) => s.name === r.name || s.name === r.name.slice(r.name.lastIndexOf(":") + 1)).length} scanned skills share this name, which copy is unknown` : ""}`);
     }
     if (!rows.length) out.push("No skill was loaded in these sessions.");
     else out.push("", "See one skill line by line: npx rerunix observe <skill>");
@@ -362,7 +362,9 @@ async function sessionsCmd(flags: Args["flags"]) {
     return;
   }
   const names = scan().skills.map((s) => ({ name: s.name, file: absolute(s.path) }));
-  const sessions = readSessions({ root: process.cwd() });
+  const everySession = readSessions({ root: process.cwd(), all: true });
+  const sessions = everySession.filter((s) => s.replies > 0);
+  const didNotRun = everySession.length - sessions.length;
   const rows = sessions.map((s) => ({
     date: s.startedAt.slice(0, 10),
     skillsListed: s.skillsListed.length,
@@ -380,8 +382,9 @@ async function sessionsCmd(flags: Args["flags"]) {
     process.stdout.write(JSON.stringify(rows, null, 2) + "\n");
     return;
   }
+  const leftOut = didNotRun ? `${didNotRun === 1 ? "1 more session" : `${didNotRun} more sessions`} did not run: Claude gave no reply, for example after a failed sign-in. Left out.` : "";
   if (!rows.length) {
-    process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.\n`);
+    process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.${leftOut ? ` ${leftOut}` : ""}\n`);
     return;
   }
   const out = [`${rows.length} sessions of ${pretty(process.cwd())}`, ""];
@@ -402,6 +405,7 @@ async function sessionsCmd(flags: Args["flags"]) {
       `  Commands ${r.commands} · edits ${r.edits}${r.compactions ? ` · compactions ${r.compactions}` : ""}${r.subagentFiles ? ` · subagent files ${r.subagentFiles}` : ""}${r.notRead ? ` · lines not read ${r.notRead} of ${r.lines}` : ""}`,
     );
   }
+  if (leftOut) out.push("", leftOut);
   if (unknown.size) out.push("", `Loaded, not scanned: ${[...unknown].sort().join(", ")}. Some ship with Claude Code or a plugin. To see one here, add the folder it lives in as a source.`);
   process.stdout.write(out.join("\n") + "\n");
 }
