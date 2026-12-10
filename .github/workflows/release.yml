@@ -9,6 +9,8 @@ name: Release
 # Keep the file name: the Trusted Publisher on npmjs.com is tied to release.yml.
 # "Run workflow" by hand is a rehearsal unless "dry run" is switched off.
 # Each release also gets a build provenance attestation for its tarballs and a CycloneDX SBOM.
+# The changelog is written on release by scripts/changelog.mjs (git-cliff, cliff.toml):
+# it goes into the package's CHANGELOG.md, the GitHub release notes, and back onto main.
 # Check a download with: gh attestation verify rerunix.tgz --repo 3dyonic/rerunix
 
 on:
@@ -49,6 +51,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The changelog reads every commit since the last release tag.
+          fetch-depth: 0
       - name: Is this version new?
         id: plan
         run: |
@@ -71,6 +75,12 @@ jobs:
           registry-url: https://registry.npmjs.org
       - if: steps.plan.outputs.release == 'true'
         run: npm ci
+      # Before the build, so the CHANGELOG.md in the package already lists this version.
+      - name: Changelog for this version
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: node scripts/changelog.mjs "$VERSION" --notes "$RUNNER_TEMP/release-notes.md"
       - if: steps.plan.outputs.release == 'true'
         run: npm run build
       - name: Install the packed tarball and use it
@@ -155,5 +165,35 @@ jobs:
           FILE: ${{ steps.pack.outputs.file }}
           SBOM: ${{ steps.sbom.outputs.file }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA"
+          notes="$RUNNER_TEMP/release-notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$notes"
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$notes" --target "$GITHUB_SHA"
+          fi
           gh release upload "$TAG" "$FILE" rerunix.tgz "$SBOM" --clobber
+      # One commit on main with the new CHANGELOG.md section, made through the API so GitHub signs it.
+      # A push made with this run's token starts no workflow, so this does not release again.
+      # The release is already out, so a refusal here only warns.
+      - name: Save the changelog on main
+        if: steps.plan.outputs.release == 'true' && env.DRY_RUN == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          if git diff --quiet -- CHANGELOG.md; then
+            echo "CHANGELOG.md on main already has $TAG."
+            exit 0
+          fi
+          path="repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md"
+          on_main=$(gh api "$path?ref=main" --jq .sha)
+          if [ "$on_main" != "$(git rev-parse HEAD:CHANGELOG.md)" ]; then
+            echo "::warning::CHANGELOG.md changed on main during this release. Add the $TAG section from the release notes by hand."
+            exit 0
+          fi
+          content=$(base64 -w0 CHANGELOG.md)
+          if gh api -X PUT "$path" -f message="Changelog for $TAG" -f content="$content" -f sha="$on_main" -f branch=main --jq .commit.sha; then
+            echo "CHANGELOG.md on main now lists $TAG."
+          else
+            echo "::warning::Could not save CHANGELOG.md on main. Add the $TAG section from the release notes by hand."
+          fi

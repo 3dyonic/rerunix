@@ -36,6 +36,8 @@ Every PR also runs the security checks: dependency review, OSV-Scanner, `npm aud
 3. Run the checks above.
 4. Open a PR into `main` and fill in the template. A visible change needs a screenshot from a real build.
 
+The PR title becomes the line in the changelog, so write it for people who use Rerunix. A title that starts with "Fix" is listed under Fixed. To write the entry yourself, add it under `## [Unreleased]` in `CHANGELOG.md`; on release it is used instead of the titles.
+
 ## Rules
 
 - Rerunix runs on the user's machine and sends nothing anywhere. A change must not add telemetry or network calls.
