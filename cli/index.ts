@@ -16,7 +16,7 @@ import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findin
 import { countOf, loadedSkills, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
-import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
+import { coverageLine, makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import { ownChecksLine } from "../src/core/own-checks";
@@ -276,6 +276,7 @@ function checkCmd(flags: Args["flags"]) {
       : `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters and fits in what Claude Code keeps after a compaction`);
     const long = r.report.longSteps ?? [];
     if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))} words, line ${long.reduce((a, s) => (s.words > a.words ? s : a)).line})`);
+    if (r.report.promises) head.push(`  ${coverageLine(r.report.promises)}`);
     const own = ownChecksLine(r.report.innerChecks);
     if (own) head.push(`  ${own}`);
     head.push(...scriptLines(r.report.scripts ?? []));

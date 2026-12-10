@@ -19,6 +19,7 @@ import { skillBundle, type BundledFile } from "./bundle";
 import { toolFit, type ToolFit } from "./tool-fit";
 import { descriptionTests, type DescriptionTest } from "./description-tests";
 import { ownChecks, type OwnCheck } from "./own-checks";
+import { makeTests, promiseCoverage, type PromiseCoverage } from "./line-tests";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -80,6 +81,8 @@ export interface ShapeReport {
   tools: string[];
   /** The checks the skill brings in its own folder: check scripts, eval cases, script tests, output shapes. Never run. */
   innerChecks: OwnCheck[];
+  /** How many of the skill's promises have a proven test, with the total. */
+  promises?: PromiseCoverage;
 }
 
 export interface ShapeResult {
@@ -408,5 +411,6 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.bundle = skillBundle(raw, dir, [...files]);
   report.toolFit = toolFit(anatomy, raw, data);
   report.innerChecks = ownChecks(dir, raw);
+  report.promises = promiseCoverage(anatomy, makeTests(anatomy, name || skillId));
   return { skillId, path: skillMdPath, fails, report };
 }

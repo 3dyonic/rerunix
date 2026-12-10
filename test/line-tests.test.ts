@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile, readAnatomy } from "../src/core/anatomy";
-import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests } from "../src/core/line-tests";
+import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests, coverageLine } from "../src/core/line-tests";
 import { bannedTexts } from "../src/core/observe";
 import { listedValues } from "../src/core/tables";
 
@@ -48,11 +48,19 @@ describe("tests from a skill's own words", () => {
     const pack = makeTests(anatomy);
     const words = pack.tests.filter((t) => t.heldBy === "words").length + pack.noTest.filter((l) => l.heldBy === "words").length;
     expect(words).toBe(anatomy.heldBy.words);
-    expect(testsSummary(anatomy, pack).split("\n").slice(0, 3)).toEqual([
+    expect(testsSummary(anatomy, pack).split("\n").slice(0, 4)).toEqual([
       "pdes-ux-writing   tests from the skill's own words",
+      "Promises with a test: 8 of 43 (4 of 5 from the description, 4 of 38 lines in SKILL.md). The other 35 are not checked.",
       "Words only              37 lines: 3 with a proven test · 0 dropped · 34 with no test",
       "Script, tool, template  1 line: 1 with a proven test · 0 dropped · 0 with no test",
     ]);
+  });
+
+  it("the promise count always shows its total and what is not checked", () => {
+    const c = (lt: number, ln: number, u: number, dt: number, dn: number) => ({ tested: lt + dt, total: ln + dn, lines: { tested: lt, total: ln, unsorted: u }, description: { tested: dt, total: dn } });
+    expect(coverageLine(c(0, 29, 14, 12, 12))).toBe("Promises with a test: 12 of 41 (12 of 12 from the description, 0 of 29 lines in SKILL.md). The other 29 are not checked, 14 of them because they sit under headings Rerunix does not know.");
+    expect(coverageLine(c(0, 26, 20, 0, 0))).toBe("Promises with a test: 0 of 26 (the description names nothing to test, 0 of 26 lines in SKILL.md). The other 26 are not checked, 20 of them because they sit under headings Rerunix does not know.");
+    expect(coverageLine(c(0, 0, 0, 0, 0))).toBe("Promises with a test: none. The skill has no instruction line and its description names nothing to test.");
   });
 
   it("gives a line that names a script or a command a step test, proven on made-up actions", () => {

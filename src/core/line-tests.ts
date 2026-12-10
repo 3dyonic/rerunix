@@ -577,6 +577,32 @@ export function parseTests(raw: string): TestPack {
 
 export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit", "table-shape": "table shape", "column-filled": "column filled", "cell-value": "cell value", "sentence-form": "sentence form" };
 
+/**
+ * How many of a skill's promises have a proven test, always with the total. A promise is each instruction line
+ * in SKILL.md and each phrase, job or ruled-out case in its description. The rest is not checked, and counted.
+ */
+export interface PromiseCoverage {
+  tested: number;
+  total: number;
+  lines: { tested: number; total: number; unsorted: number };
+  description: { tested: number; total: number };
+}
+
+export function promiseCoverage(anatomy: AnatomyRecord, pack: TestPack): PromiseCoverage {
+  const testedIds = new Set(pack.tests.filter((t) => t.proof.state === "proven").map((t) => t.lineId));
+  const lines = { tested: anatomy.lines.filter((l) => testedIds.has(l.id)).length, total: anatomy.lines.length, unsorted: anatomy.lines.filter((l) => l.kind === "unsorted").length };
+  const description = { tested: pack.fromDescription.filter((d) => d.proof.state === "proven").length, total: pack.fromDescription.length };
+  return { tested: lines.tested + description.tested, total: lines.total + description.total, lines, description };
+}
+
+/** One plain line: "Promises with a test: 13 of 27 …". */
+export function coverageLine(c: PromiseCoverage): string {
+  if (!c.total) return "Promises with a test: none. The skill has no instruction line and its description names nothing to test.";
+  const desc = c.description.total ? `${c.description.tested} of ${c.description.total} from the description` : "the description names nothing to test";
+  const unsorted = c.lines.unsorted ? `, ${c.lines.unsorted} of them because they sit under headings Rerunix does not know` : "";
+  return `Promises with a test: ${c.tested} of ${c.total} (${desc}, ${c.lines.tested} of ${c.lines.total} lines in SKILL.md). The other ${c.total - c.tested} are not checked${unsorted}.`;
+}
+
 /** What `rerunix anatomy <skill> --tests` prints. */
 export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
   const words = (l: { heldBy: Hold }) => l.heldBy === "words";
@@ -591,6 +617,7 @@ export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
   };
   const out = [
     `${anatomy.skillId}   tests from the skill's own words`,
+    coverageLine(promiseCoverage(anatomy, pack)),
     `Words only              ${lines(false)}`,
     `Script, tool, template  ${lines(true)}`,
     `Test pack ${pack.hash}, made from SKILL.md ${pack.skillHash}`,
