@@ -185,6 +185,17 @@ describe("anatomy as the screens show it", async () => {
     expect(v.runs).toBeUndefined();
   });
 
+  it("says what can check each line from the skill's own tests, and sends only the rest to the person", () => {
+    const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Rules",
+      "- Never write \"Click here\".", "- Every reply is under 60 words.", "- Run `git stash pop && sleep 2` first.", "- Keep the tone warm."].join("\n");
+    const v = anatomyView(readAnatomy({ skillId: "demo", markdown: md, files: [] }));
+    const say = (start: string) => v.lines.find((l) => l.text.startsWith(start))!.canCheck;
+    expect(say("Never write")).toMatch(/text this line bans/);
+    expect(say("Every reply")).toMatch(/^A script checks it on a recorded pair, with and without the skill \(length limit\)/);
+    expect(say("Run `git stash")).toMatch(/^Its test was dropped \(.*\) It waits on your rating list\.$/);
+    expect(say("Keep the tone")).toBe("No check fits this line. It waits on your rating list.");
+  });
+
   it("is read from the file in a real repo, with no sample data", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-view-"));
     fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
