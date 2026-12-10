@@ -29,6 +29,8 @@ export type SessionEvent =
   | (EventBase & { type: "command"; command: string; failed: boolean })
   | (EventBase & { type: "write"; file: string; added: string; replaced?: string; failed: boolean })
   | (EventBase & { type: "tool"; name: string; failed: boolean })
+  /** Text Claude wrote back to the person. For a writing skill this is the output. What the person typed is never kept. */
+  | (EventBase & { type: "reply"; text: string })
   | (EventBase & { type: "compaction" });
 
 export interface SessionRead {
@@ -212,6 +214,8 @@ export function readLogText(text: string, agent?: string): FileRead {
       // An error line Claude Code writes in Claude's name, such as a failed sign-in, is not a reply.
       if (model !== "<synthetic>" && row.isApiErrorMessage !== true) r.replies += 1;
       if (!Array.isArray(content)) return;
+      const said = model !== "<synthetic>" && row.isApiErrorMessage !== true ? content.map((b) => (isObj(b) && b.type === "text" ? str(b.text) : "")).filter((t) => t.trim()).join("\n") : "";
+      if (said) r.events.push({ ...base(), type: "reply", text: said });
       for (const b of content) {
         if (!isObj(b) || b.type !== "tool_use") continue;
         const name = str(b.name);

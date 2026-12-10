@@ -195,6 +195,16 @@ export function bannedTexts(lineText: string): Banned[] {
   return out.filter((b, i) => out.findIndex((x) => x.text === b.text) === i);
 }
 
+/** A reply this long is an output, not a remark. Fixed. */
+export const OUTPUT_REPLY_CHARS = 200;
+
+/** The first line of a reply that holds the banned text, or null. A text in quotes is matched as a whole phrase, in its own letter case. */
+export function saidLineWith(banned: Banned, reply: string): string | null {
+  const t = escapeRe(banned.text);
+  const re = new RegExp(banned.as === "code" ? `(?<![\\w-])${t}(?![\\w-])` : `(?<![\\p{L}\\p{N}])${t}(?![\\p{L}\\p{N}])`, "u");
+  return reply.split(/\r?\n/).find((l) => re.test(l)) ?? null;
+}
+
 /** The first line of `added` that holds the banned text, or null. */
 export function writtenLineWith(banned: Banned, added: string): string | null {
   const t = escapeRe(banned.text);
@@ -327,7 +337,10 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
       for (const { session, events } of judgedSessions) {
         const date = session.startedAt.slice(0, 10);
         const writes = events.filter((e) => e.type === "write");
-        let row: LineInSession = writes.length
+        const replies = events.filter((e) => e.type === "reply");
+        // The line came up when Claude edited a file, or wrote a reply long enough to be an output.
+        const wrote = writes.length > 0 || replies.some((e) => e.type === "reply" && e.text.length >= OUTPUT_REPLY_CHARS);
+        let row: LineInSession = wrote
           ? { sessionId: session.id, date, state: "followed", editsAfterLoad: writes.length }
           : { sessionId: session.id, date, state: "did-not-come-up" };
         search: for (const e of writes) {
@@ -347,6 +360,26 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
               },
             });
             break search;
+          }
+        }
+        // For a writing skill the output is the reply itself: a banned text there breaks the line too.
+        if (row.state !== "broken") {
+          said: for (const e of replies) {
+            if (e.type !== "reply") continue;
+            for (const b of banned) {
+              const proof = saidLineWith(b, e.text);
+              if (!proof) continue;
+              const file = "Claude's reply";
+              row = { sessionId: session.id, date, state: "broken", proof: proof.trim(), file, turn: e.turn };
+              evidence.push({
+                at: row,
+                input: {
+                  skillId: skill.id, lineId: line.id, lineHash: line.hash, kind: "written-line", proof, file,
+                  session: { id: session.id, date: session.startedAt, turn: e.turn, logLine: e.line, ...(e.agent ? { agent: e.agent } : {}) },
+                },
+              });
+              break said;
+            }
           }
         }
         counts[row.state] += 1;

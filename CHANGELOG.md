@@ -6,8 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.2]
+
 ### Added
 
+- Observe reads what Claude wrote back to you, so a skill whose output is the reply itself gets checked. A banned text in a reply breaks the line, with the reply line as proof. A session counts for such a line when Claude edited a file or wrote a reply of 200 characters or more. What you typed is still never kept. The question `rerunix sessions` asks says so.
 - The scan reads the skills that load in every repo: the ones in your home folder (`~/.claude/skills`) and the ones of installed plugins (`~/.claude/plugins`). Each is its own source. A plugin skill kept several times with the same text counts once. So a skill a session loaded from a plugin can be observed like a repo skill. Set `RERUNIX_CLAUDE_HOME=off` to scan the repo only.
 - The anatomy reads many more skills. A heading that is not on the list is sorted by a word it holds ("Form layout rules" is a Rule heading, "Worked examples" is not judged). Under any other heading, such as "Layout" or "Labels", each list item is read as a rule. A plain paragraph there stays unsorted. On the 20 skills of anthropics/skills this reads 1,041 instruction lines, up from 102.
 - Three kinds of test that read tables: "table shape" (the output has the tables and columns of the skill's own template), "cell value" (a cell holds only the values the template lists for its column, such as yes or no) and "column filled" (a line that asks every row for a column the template names). They run on a recorded pair when one of the two outputs holds a table. Tables are read by a Markdown parser, and its exact version is part of the test pack hash.
@@ -61,6 +64,7 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/3dyonic/rerunix/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/3dyonic/rerunix/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/3dyonic/rerunix/releases/tag/v0.2.0

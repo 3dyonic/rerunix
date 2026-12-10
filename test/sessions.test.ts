@@ -57,7 +57,7 @@ describe("session reader on the test sessions", () => {
     const s = one("s-compaction");
     expect(s.compactions).toBe(1);
     expect(s.prompts).toBe(2);
-    const kinds = s.events.map((e) => `${e.type}${e.afterCompaction ? "*" : ""}`);
+    const kinds = s.events.filter((e) => e.type !== "reply").map((e) => `${e.type}${e.afterCompaction ? "*" : ""}`);
     expect(kinds).toEqual(["skill-loaded", "command", "compaction*", "skill-put-back*", "command*"]);
     expect(s.events.find((e) => e.type === "skill-put-back")).toMatchObject({ names: ["lint-copy"] });
   });
@@ -98,8 +98,12 @@ describe("session reader on the test sessions", () => {
     for (const f of ["followed", "skipped", "broken", "compaction", "unknown-type"]) {
       expect(fs.readFileSync(path.join(dir, `-fixture-repo/${f}.jsonl`), "utf8")).toContain(SECRET);
     }
-    // Events keep commands and written text only: no prompt, no reply.
+    // Events keep what Claude did and wrote: commands, written text and replies. Never what the person typed.
     expect(JSON.stringify(all().map((s) => s.events))).not.toContain(SECRET);
+    // A reply's text is kept in a reply event, and nowhere else.
+    const events = all().flatMap((s) => s.events);
+    expect(events.some((e) => e.type === "reply" && e.text.includes("OKAPI-REPLY-4402"))).toBe(true);
+    expect(JSON.stringify(events.filter((e) => e.type !== "reply"))).not.toContain("OKAPI-REPLY-4402");
   });
 });
 

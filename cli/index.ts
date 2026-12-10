@@ -255,7 +255,8 @@ async function maySeeSessions(flags: Args["flags"]): Promise<boolean> {
   const what =
     `Rerunix wants to read your Claude Code session logs in ${pretty(sessionsDir())}.\n` +
     `  It reads only the sessions that ran in this repo.\n` +
-    `  It keeps nothing from them yet, and nothing leaves this machine.\n`;
+    `  It reads what Claude did and wrote: commands, edits and replies. It never keeps what you typed.\n` +
+    `  It keeps only the lines that prove a finding, in .rerunix in this repo. Nothing leaves this machine.\n`;
   if (!process.stdin.isTTY) {
     process.stdout.write(`${what}Say yes with: npx rerunix sessions --yes\n`);
     return false;
@@ -332,7 +333,7 @@ async function observeCmd(flags: Args["flags"]) {
     if (l.check === "never-written") {
       out.push(`  must never be written: ${l.target}`);
       if (r.judged) {
-        out.push(`  Broken in ${l.counts.broken} of ${r.judged} · Not written in ${l.counts.followed} of ${r.judged} · Did not come up in ${l.counts["did-not-come-up"]} of ${r.judged} (no edits)`);
+        out.push(`  Broken in ${l.counts.broken} of ${r.judged} · Not written in ${l.counts.followed} of ${r.judged} · Did not come up in ${l.counts["did-not-come-up"]} of ${r.judged} (no edits and no long reply)`);
         for (const s of l.sessions) if (s.state === "broken") out.push(`    ${s.date}, turn ${s.turn}, ${s.file}: ${s.proof}`);
       }
       continue;

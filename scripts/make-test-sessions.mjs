@@ -11,6 +11,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SECRET = "ZEBRA-SECRET-7731";
+// Replies are read, so they carry their own mark: a test can prove a reply is kept only as a reply.
+export const REPLY_MARK = "OKAPI-REPLY-4402";
 export const REPO = "/fixture/repo";
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "test", "fixtures", "sessions");
 
@@ -39,7 +41,7 @@ function session(id, { cwd = REPO, day = "2026-12-01", agent } = {}) {
     prompt: (text = `Please do the filler task. ${SECRET}`) => (rows.push(JSON.stringify({ ...base("user"), promptId: `${id}-p${n}`, message: { role: "user", content: text } })), api),
     typed: (name, args = "") =>
       api.prompt(`<command-message>${name}</command-message>\n<command-name>/${name}</command-name>\n<command-args>${args}</command-args>`),
-    say: (text = `Here is some filler reply. ${SECRET}`) =>
+    say: (text = `Here is some filler reply. ${REPLY_MARK}`) =>
       (rows.push(JSON.stringify({ ...base("assistant"), requestId: `req-${n}`, message: { role: "assistant", model: "claude-sonnet-5-5", stop_reason: "end_turn", content: [{ type: "text", text }] } })), api),
     call: (name, input, { error = false, result = "ok" } = {}) => {
       tool += 1;
