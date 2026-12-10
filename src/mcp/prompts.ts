@@ -13,7 +13,6 @@ export interface McpPrompt {
   text: (args: Record<string, string | undefined>) => string;
 }
 
-const SAMPLE_NOTE = "If an answer says it is sample data, tell me so first.";
 
 export const MCP_PROMPTS: McpPrompt[] = [
   {
@@ -38,7 +37,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     description: "Finds the skills in this repo that say they do a job, with the line in each SKILL.md that says so.",
     arg: { name: "job", description: "A job id or plain words, such as fix-error-messages" },
     text: ({ job }) =>
-      `Use the rerunix tools list_jobs and get_job to find the job closest to "${job}". List every skill that claims it, with the SKILL.md line that says so and whether a test run has proved it. ${SAMPLE_NOTE}`,
+      `Use the rerunix tools list_jobs and get_job to find the job closest to "${job}". List every skill that claims it, with the SKILL.md line that says so and whether a test run has proved it.`,
   },
   {
     name: "compare_skills",
@@ -46,7 +45,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     description: "Puts the skills that claim one job side by side: what each promises, its state and any test results.",
     arg: { name: "job", description: "A job id or plain words, such as write-tests" },
     text: ({ job }) =>
-      `Use the rerunix tools get_job and get_skill to compare the skills that claim the job "${job}". For each skill give its promise lines, its state and any test result, then say which one has the most evidence. Do not guess a winner where there are no results; say "not tested yet". ${SAMPLE_NOTE}`,
+      `Use the rerunix tools get_job and get_skill to compare the skills that claim the job "${job}". For each skill give its promise lines, its state and any test result, then say which one has the most evidence. Do not guess a winner where there are no results; say "not tested yet".`,
   },
   {
     name: "explain_skill",
@@ -54,7 +53,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     description: "Reads one skill: its purpose, the jobs it claims and the lines that make each promise.",
     arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
     text: ({ skill }) =>
-      `Use the rerunix tool get_skill for "${skill}" and explain in plain words what it says it does, which jobs it claims, and the exact lines behind each claim. ${SAMPLE_NOTE}`,
+      `Use the rerunix tool get_skill for "${skill}" and explain in plain words what it says it does, which jobs it claims, and the exact lines behind each claim.`,
   },
   {
     name: "skill_in_real_use",
@@ -62,28 +61,28 @@ export const MCP_PROMPTS: McpPrompt[] = [
     description: "Shows what happened to a skill's lines in your own past sessions: followed, skipped or broken, and which lines only words hold.",
     arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
     text: ({ skill }) =>
-      `Use the rerunix tools get_real_use and get_anatomy for "${skill}". Tell me in how many sessions it was loaded, then list the lines that were skipped or broken with how many sessions each count comes from, and the lines that only words hold. Give the counts as they are and do not add a score or a verdict of your own. If the answer says reading sessions is not allowed, tell me where to allow it. ${SAMPLE_NOTE}`,
+      `Use the rerunix tools get_real_use and get_anatomy for "${skill}". Tell me in how many sessions it was loaded, then list the lines that were skipped or broken with how many sessions each count comes from, and the lines that only words hold. Give the counts as they are and do not add a score or a verdict of your own. If the answer says reading sessions is not allowed, tell me where to allow it.`,
   },
   {
     name: "skill_sources",
     title: "Where do my skills come from?",
     description: "Groups the skills in this repo by where they came from, with a count for each source.",
     text: () =>
-      `Use the rerunix tools list_sources and list_skills to group my skills by where they came from. Give each source with its skill count, biggest first. ${SAMPLE_NOTE}`,
+      `Use the rerunix tools list_sources and list_skills to group my skills by where they came from. Give each source with its skill count, biggest first.`,
   },
   {
     name: "untestable_skills",
     title: "Which skills can't be tested yet?",
     description: "Finds skills that name no job or whose front matter can't be read, so nothing can test them yet.",
     text: () =>
-      `Use the rerunix tool list_skills to find skills with no jobs or with a problem reading them. List each with its path and what to fix in its SKILL.md. ${SAMPLE_NOTE}`,
+      `Use the rerunix tool list_skills to find skills with no jobs or with a problem reading them. List each with its path and what to fix in its SKILL.md.`,
   },
   {
     name: "shared_jobs",
     title: "Which jobs do several skills claim?",
     description: "Lists the jobs that two or more skills say they do, the places where skills overlap.",
     text: () =>
-      `Use the rerunix tool list_jobs to find the jobs two or more skills claim. List each job with the skills that claim it, most skills first. ${SAMPLE_NOTE}`,
+      `Use the rerunix tool list_jobs to find the jobs two or more skills claim. List each job with the skills that claim it, most skills first.`,
   },
 ];
 

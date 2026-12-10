@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
-import { SampleButton } from "@/components/common/SampleButton";
 
 /** What a screen shows when its data comes from Phase 2 or a step not taken yet. */
 export function NotYet({
@@ -16,7 +15,7 @@ export function NotYet({
   art?: string;
 }) {
   return (
-    <EmptyState art={art} title={title} actions={action ?? (art === "waiting" ? <SampleButton /> : undefined)}>
+    <EmptyState art={art} title={title} actions={action}>
       {children}
     </EmptyState>
   );

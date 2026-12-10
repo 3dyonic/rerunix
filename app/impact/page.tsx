@@ -37,7 +37,7 @@ export default async function ImpactPage() {
         {head}
         <NotYet title="No impact yet">
           Impact reads git: pull requests whose commits name a skill, the checks that ran on them, and what was merged or reverted. It
-          arrives after Phase 2.
+          is not built yet.
         </NotYet>
       </>
     );

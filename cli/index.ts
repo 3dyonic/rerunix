@@ -37,7 +37,7 @@ Usage
 Options for the app
   --port <n>                  Port on localhost (default 6060)
   --no-open                   Don't open the browser
-  --data <empty|sample|real>  Which data to show (default: empty until a scan, then real)
+  --data <empty|real>         Which data to show (default: empty until a scan, then real)
 
 Options for scan
   --json                      Print the result as JSON
@@ -100,7 +100,7 @@ function fail(message: string): never {
 function dataMode(flags: Args["flags"]): DataMode {
   if (flags.data === undefined) return defaultMode();
   const parsed = DataMode.safeParse(flags.data);
-  if (!parsed.success) fail(`--data must be empty, sample or real, not "${String(flags.data)}".`);
+  if (!parsed.success || (parsed.data === "sample" && process.env.RERUNIX_DEV_SAMPLE !== "1")) fail(`--data must be empty or real, not "${String(flags.data)}".`);
   return parsed.data;
 }
 

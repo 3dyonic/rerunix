@@ -26,7 +26,7 @@ const SAMPLE = [
 
 async function serve(cwd, port) {
   const ui = spawn(process.execPath, [path.join(root, "bin/rerunix.js"), "--no-open", "--port", String(port)], {
-    cwd, stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, RERUNIX_DATA: "", RERUNIX_CLAUDE_HOME: "off" },
+    cwd, stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, RERUNIX_DATA: "", RERUNIX_CLAUDE_HOME: "off", RERUNIX_DEV_SAMPLE: "1" },
   });
   await new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error("the app did not start in 60s")), 60000);

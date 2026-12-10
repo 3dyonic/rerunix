@@ -51,7 +51,7 @@ export default async function McpPage() {
           ))}
         </ul>
       </Section>
-      <Section title={`${MCP_TOOLS.length} tools`} note="Every answer says whether it is sample data.">
+      <Section title={`${MCP_TOOLS.length} tools`} note="Every answer comes from your own scan.">
         <Table>
           <TableHeader>
             <TableRow>
