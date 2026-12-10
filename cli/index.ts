@@ -19,6 +19,7 @@ import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
+import type { ScriptPowers } from "../src/core/script-powers";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -237,6 +238,7 @@ function checkCmd(flags: Args["flags"]) {
     const long = r.report.longSteps ?? [];
     if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))} words, line ${long.reduce((a, s) => (s.words > a.words ? s : a)).line})`);
     if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
+    head.push(...scriptLines(r.report.scripts ?? []));
     if (!r.fails.length && flags.json) {
       /* json mode below */
     }
@@ -244,6 +246,34 @@ function checkCmd(flags: Args["flags"]) {
   }
   if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools, skillNames })), null, 2) + "\n");
   if (failed) process.exit(1);
+}
+
+/** What a skill's scripts can do, as lines for the check output: facts with their lines, no verdict. */
+function scriptLines(scripts: ScriptPowers[]): string[] {
+  if (!scripts.length) return [];
+  const WHAT: Record<string, string> = {
+    network: "can reach the network",
+    programs: "starts programs",
+    "writes-outside": "writes outside the skill and the project",
+    environment: "reads environment variables or a secrets file",
+    "unnamed-command": "runs a program the skill's text never names",
+  };
+  const off = scripts.filter((s) => !s.checked);
+  const none = scripts.every((s) => !s.powers.length);
+  const out = [
+    `  Scripts: ${scripts.length}, read and never run${none && !off.length ? ". None reaches the network, starts a program, writes outside the project or reads the environment" : ""}${off.length ? `; ${off.length} in a language Rerunix does not read, not checked: ${off.map((s) => s.file).join(", ")}` : ""}`,
+  ];
+  for (const s of scripts) {
+    for (const kind of Object.keys(WHAT)) {
+      const hits = s.powers.filter((p) => p.kind === kind);
+      if (!hits.length) continue;
+      const first = hits[0];
+      const named = kind === "programs" || kind === "unnamed-command" ? [...new Set(hits.map((h) => h.command).filter(Boolean))] : [];
+      const extra = named.length ? `: ${named.slice(0, 5).join(", ")}${named.length > 5 ? ", …" : ""}` : "";
+      out.push(`    ${s.file} ${WHAT[kind]}${extra} (line ${first.line}${hits.length > 1 ? ` and ${hits.length - 1} more` : ""}: ${first.code})`);
+    }
+  }
+  return out;
 }
 
 function scanCmd(flags: Args["flags"]) {

@@ -2,6 +2,7 @@
  * Folder shape gate: fixed rules on front matter and named files. Fails stop the check;
  * other findings are reported only.
  */
+import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
@@ -36,6 +37,8 @@ export interface ShapeReport {
   unfoundFiles?: { path: string; line: number }[];
   /** The body's size against what Claude Code keeps after a compaction, and the first file line it would lose. */
   size?: { bodyChars: number; keptChars: number; firstLostLine?: number };
+  /** What each script in the skill folder can do, read from its text and never run. */
+  scripts?: ScriptPowers[];
   /** What a load puts in the conversation, in characters, and about how many tokens that is. */
   loadCost?: { chars: number; tokens: number };
   missingSections: string[];
@@ -418,6 +421,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
     else report.unfoundFiles.push({ path: rel, line: line + shift });
   }
 
+  report.scripts = skillScriptPowers(dir, [...files], raw);
   report.innerChecks = innerShipped(dir);
   return { skillId, path: skillMdPath, fails, report };
 }
