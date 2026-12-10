@@ -141,6 +141,11 @@ const RUNNERS = new Set([
   "bash", "sh", "zsh", "git", "gh", "make", "cargo", "go", "docker", "curl", "ruby", "php", "claude",
 ]);
 const SHELL_LANGS = new Set(["", "bash", "sh", "shell", "zsh", "console", "terminal"]);
+/** Claude Code's own tools. Named in code (`AskUserQuestion`), one holds the line even when the skill lists no tools. */
+const CLAUDE_TOOLS = new Set([
+  "Bash", "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "WebFetch", "WebSearch", "Task", "Agent",
+  "AskUserQuestion", "TodoWrite", "Skill", "NotebookEdit", "ExitPlanMode", "EnterPlanMode",
+]);
 const FILE_TOKEN = /(?:\.\/)?[\w@-]+(?:\/[\w@.-]+)+\.\w{1,5}|(?:\.\/)?[\w@-]+\.(?:py|sh|bash|zsh|mjs|cjs|js|ts|rb|pl|php)\b/g;
 
 const sha12 = (s: string) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 12);
@@ -236,6 +241,11 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
   const src = input.markdown.replace(/\r\n?/g, "\n").split("\n");
   if (src[src.length - 1] === "") src.pop();
   const files = new Set((input.files ?? []).map((f) => f.replace(/^\.\//, "")));
+  // A bare file name points at a file of the skill only when exactly one file has that name.
+  const byName = new Map<string, string>();
+  const seen = new Map<string, number>();
+  for (const f of files) seen.set(path.basename(f), (seen.get(path.basename(f)) ?? 0) + 1);
+  for (const f of files) if (seen.get(path.basename(f)) === 1) byName.set(path.basename(f), f);
   const fm = frontMatterBlock(src);
   const tools = toolList(fm.data);
   const out: AnatomyEntry[] = [];
@@ -252,9 +262,16 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       } else if (OWN_FOLDERS.test(f)) found.missingFiles.push(f);
     }
     for (const m of text.matchAll(/`([^`]+)`/g)) {
+      // A file of the skill named in code: by its path after a folder variable ("$SKILL_DIR/scripts/parse.py"),
+      // by its path with no extension ("scripts/task-start"), or by its bare name when one file has that name.
+      for (const word of m[1].trim().split(/\s+/)) {
+        const f = word.replace(/^(?:\$\{?\w+\}?\/)+/, "").replace(/^\.\//, "");
+        const own = files.has(f) ? f : f.includes("/") ? "" : (byName.get(f) ?? "");
+        if (own && (SCRIPT_EXT.test(own) || /^scripts\//.test(own))) found.scripts.push(own);
+      }
       const first = m[1].trim().replace(/^\$\s+/, "").split(/\s+/)[0];
       if (RUNNERS.has(first) && m[1].trim().includes(" ")) found.commands.push(m[1].trim().replace(/^\$\s+/, ""));
-      else if (/^mcp__\w+$/.test(m[1].trim())) found.tools.push(m[1].trim());
+      else if (/^mcp__\w+$/.test(m[1].trim()) || CLAUDE_TOOLS.has(m[1].trim())) found.tools.push(m[1].trim());
     }
     for (const t of tools) {
       if (new RegExp(`(?<![\\w-])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(text)) found.tools.push(t);

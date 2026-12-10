@@ -94,6 +94,26 @@ describe("skill anatomy", () => {
     expect(a.lines.find((l) => l.n === 11)).toMatchObject({ kind: "rule", heldBy: "tool", commands: ["npx vitest run"] });
   });
 
+  it("finds a script of the skill by bare name, after a folder variable, or with no extension, and a Claude tool named in code", () => {
+    const md = [
+      "---", "name: parse-docs", "description: Use to parse a scan.", "---",
+      "## Steps",
+      "1. Run `parse.py` on the scan.",
+      "2. Use `$SKILL_DIR/scripts/parse.py` from any folder.",
+      "3. Run `scripts/task-start PLAN 1` first.",
+      "4. Ask with `AskUserQuestion` before you start.",
+      "5. Run `helper.py` once.",
+    ].join("\n");
+    const a = readAnatomy({ skillId: "parse-docs", markdown: md, files: ["SKILL.md", "scripts/parse.py", "scripts/task-start", "a/helper.py", "b/helper.py"] });
+    const held = (n: number) => a.lines.find((l) => l.n === n && l.kind === "step");
+    expect(held(6)).toMatchObject({ heldBy: "script", scripts: ["scripts/parse.py"] });
+    expect(held(7)).toMatchObject({ heldBy: "script", scripts: ["scripts/parse.py"] });
+    expect(held(8)).toMatchObject({ heldBy: "script", scripts: ["scripts/task-start"] });
+    expect(held(9)).toMatchObject({ heldBy: "tool", tools: ["AskUserQuestion"] });
+    // Two files share the name: the bare name points at neither.
+    expect(held(10)).toMatchObject({ heldBy: "words", scripts: [] });
+  });
+
   it("guesses nothing: an unknown heading makes its lines Unsorted, outside every count", () => {
     const a = readAnatomy({ skillId: "lint-copy", markdown: MD, files: [] });
     expect(a.kinds.unsorted).toBe(1);
