@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { descriptionTests } from "../src/core/description-tests";
-import { gradeLoadRuns, loadCommand, loadGradeText, planLoadRuns, readLoadRuns } from "../src/core/load-tests";
+import { LOAD_TURNS, gradeLoadRuns, loadCommand, loadGradeText, planLoadRuns, readLoadRuns } from "../src/core/load-tests";
 import { readSessions } from "../src/core/sessions";
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "rx-load-"));
@@ -27,7 +27,14 @@ describe("load tests: printed for the person, graded from the logs", () => {
     expect(runs.map((r) => r.prompt)).toEqual(["review this dashboard", "is this chart clear", "what's wrong with my KPIs"]);
     expect(planLoadRuns(root, [skill]).map((r) => r.sessionId)).toEqual(runs.map((r) => r.sessionId));
     expect(readLoadRuns(root)).toHaveLength(3);
-    expect(loadCommand(runs[2])).toBe(`claude -p --session-id ${runs[2].sessionId} --permission-mode plan --max-turns 1 'what'\\''s wrong with my KPIs'`);
+    // A run saved before the cap was recorded reads as one turn, and a new plan gives it a fresh run.
+    const file = path.join(root, ".rerunix", "load-runs.json");
+    fs.writeFileSync(file, JSON.stringify(readLoadRuns(root).map(({ turns: _t, ...r }) => r)));
+    expect(readLoadRuns(root).every((r) => r.turns === 1)).toBe(true);
+    const again = planLoadRuns(root, [skill]);
+    expect(again.every((r) => r.turns === LOAD_TURNS && !runs.some((o) => o.sessionId === r.sessionId))).toBe(true);
+    expect(readLoadRuns(root)).toHaveLength(6);
+    expect(loadCommand(runs[2])).toBe(`claude -p --session-id ${runs[2].sessionId} --permission-mode plan --max-turns 2 'what'\\''s wrong with my KPIs'`);
   });
 
   it("finds each run by its session id: loaded, a rival loaded, nothing loaded, not run yet", () => {

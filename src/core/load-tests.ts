@@ -23,8 +23,16 @@ export const LoadRun = z.object({
   testId: z.string(),
   prompt: z.string(),
   printedAt: z.string(),
+  /** How many turns the command lets Claude take. Runs saved before this field were one turn. */
+  turns: z.number().int().positive().default(1),
 });
 export type LoadRun = z.infer<typeof LoadRun>;
+
+/**
+ * Turns each run may take. Claude often looks around before it picks a skill, and a load before the person's
+ * next message still counts, so one turn is too short to show whether Claude picks the skill.
+ */
+export const LOAD_TURNS = 2;
 
 export type LoadGrade =
   | { run: LoadRun; state: "not-run" }
@@ -48,12 +56,12 @@ export function planLoadRuns(root: string, skills: { id: string; name: string; t
   const planned: LoadRun[] = [];
   for (const s of skills) {
     for (const t of s.tests.filter((x) => x.proof.state === "proven")) {
-      const had = all.find((r) => r.skillId === s.id && r.testId === t.id && r.prompt === t.prompt);
+      const had = all.find((r) => r.skillId === s.id && r.testId === t.id && r.prompt === t.prompt && r.turns === LOAD_TURNS);
       if (had) {
         planned.push(had);
         continue;
       }
-      const run: LoadRun = { sessionId: crypto.randomUUID(), skillId: s.id, skillName: s.name, testId: t.id, prompt: t.prompt, printedAt: now.toISOString() };
+      const run: LoadRun = { sessionId: crypto.randomUUID(), skillId: s.id, skillName: s.name, testId: t.id, prompt: t.prompt, printedAt: now.toISOString(), turns: LOAD_TURNS };
       all.push(run);
       planned.push(run);
     }
@@ -67,11 +75,11 @@ export function planLoadRuns(root: string, skills: { id: string; name: string; t
 const quoted = (x: string) => `'${x.replace(/'/g, `'\\''`)}'`;
 
 /**
- * The command for one run. Plan mode lets Claude make no edits and run nothing that changes a file. One turn is
- * enough: a skill Claude picks is loaded on its first turn.
+ * The command for one run. Plan mode lets Claude make no edits and run nothing that changes a file. The turn cap
+ * keeps each run short.
  */
 export function loadCommand(run: LoadRun): string {
-  return `claude -p --session-id ${run.sessionId} --permission-mode plan --max-turns 1 ${quoted(run.prompt)}`;
+  return `claude -p --session-id ${run.sessionId} --permission-mode plan --max-turns ${run.turns} ${quoted(run.prompt)}`;
 }
 
 /** Grades each run from the session with its id. A run with no session yet is "not run". */
@@ -92,7 +100,7 @@ export function loadGradeText(grades: LoadGrade[]): string {
   const loaded = grades.filter((g) => g.state === "loaded").length;
   const out = [`Load tests: ${ran.length} of ${grades.length} run. Claude loaded the skill in ${loaded} of ${ran.length}.`, ""];
   for (const g of grades) {
-    const head = `  ${g.run.skillName}  "${g.run.prompt}"`;
+    const head = `  ${g.run.skillName}  "${g.run.prompt}"  (${g.run.turns} ${g.run.turns === 1 ? "turn" : "turns"})`;
     if (g.state === "not-run") out.push(`${head}  not run yet`);
     else if (g.state === "no-reply") out.push(`${head}  the session has no reply from Claude, so it did not run`);
     else if (g.state === "loaded") out.push(`${head}  loaded (${g.proof})`);
