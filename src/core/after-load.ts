@@ -310,13 +310,16 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
   const commands: AfterLoad["commands"] = { failed: 0, retried: 0, failedAgain: 0, sessions: windows.length, list: [] };
   // The program and its first word, after any leading "cd <folder> &&" and VAR=value settings.
   const head = (c: string) =>
-    c.trim().replace(/^(?:cd\s+(?:"[^"]*"|'[^']*'|\S+)\s*(?:&&|;)\s*)+/, "").replace(/^(?:[A-Z_][A-Z0-9_]*=\S*\s+)+/, "").split(/\s+/).filter((w, i) => i === 0 || !w.startsWith("-")).slice(0, 2).join(" ");
+    c.trim().replace(/^(?:cd\s+(?:"[^"]*"|'[^']*'|\S+)\s*(?:&&|;)\s*)+/, "").replace(/^(?:[A-Z_][A-Z0-9_]*=\S*\s+)+/, "").split(/&&|\|\||;|\|/)[0].trim().split(/\s+/).filter((w, i) => i === 0 || !w.startsWith("-")).slice(0, 2).join(" ");
   for (const { s, events } of windows) {
     const cmds = events.filter((e): e is Extract<SessionEvent, { type: "command" }> => e.type === "command");
     cmds.forEach((c, i) => {
       if (!c.failed) return;
       commands.failed += 1;
-      const again = cmds.slice(i + 1).find((d) => d.command.trim() === c.command.trim() || head(d.command) === head(c.command));
+      // The same command, or the same program and first word that is not a flag. A bare program is too little:
+      // "ls -R" and "ls -a" are not the same command run again.
+      const h = head(c.command);
+      const again = cmds.slice(i + 1).find((d) => d.command.trim() === c.command.trim() || (h.includes(" ") && head(d.command) === h));
       const short = (x: string) => x.trim().split("\n")[0].slice(0, 160);
       commands.list.push({ sessionId: s.id, logLine: c.line, command: short(c.command), ...(again ? { retry: { logLine: again.line, command: short(again.command), failed: again.failed } } : {}) });
       if (again) {

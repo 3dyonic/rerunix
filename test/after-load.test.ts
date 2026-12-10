@@ -282,3 +282,19 @@ describe("template blanks", () => {
     expect(dropBlanks("Owner and Date")).toBe("Owner and Date");
   });
 });
+
+describe("retries", () => {
+  it("a bare program or a shared start before && is not a retry; the same program and word is (near miss)", () => {
+    const { file } = skillDir();
+    const a = anatomyOfFile("brief-writer", file);
+    const s = session("r", [
+      ev("skill-loaded", { name: "brief-writer", by: "claude", dir: path.dirname(file) }),
+      ev("command", { command: "cd /p/.claude/skills/x && ls -R && python3 tools/collect.py", failed: true }),
+      ev("command", { command: "ls -a && find . -name collect.py", failed: false }),
+      ev("command", { command: "git push origin main", failed: true }),
+      ev("command", { command: "git push --force-with-lease origin main", failed: false }),
+    ]);
+    const r = afterLoad({ skill: { name: "brief-writer", file }, anatomy: a, report: checkSkill("brief-writer", file).report, tests: [], sessions: [s], changedAt: 0 } as never);
+    expect(r.commands.list.map((c) => c.retry?.command ?? "")).toEqual(["", "git push --force-with-lease origin main"]);
+  });
+});
