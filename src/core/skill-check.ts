@@ -244,6 +244,47 @@ export function triggerPhrases(description: string): string[] {
   return [...out.values()];
 }
 
+export interface SharedClaim {
+  /** The other skill. */
+  skill: string;
+  /** Jobs both skills claim, matched on the same key the scan uses. */
+  jobs: string[];
+  /** Trigger phrases both descriptions quote, ignoring case. */
+  triggers: string[];
+}
+
+/**
+ * For each skill, the other skills that claim one of its jobs or quote one of its trigger phrases. Two
+ * skills that answer the same words compete to be loaded when a person says them.
+ */
+export function sharedClaims(
+  skills: { id: string; description: string }[],
+  jobs: { title: string; claims: { skillId: string }[] }[],
+): Map<string, SharedClaim[]> {
+  const pairs = new Map<string, Map<string, SharedClaim>>();
+  const add = (a: string, b: string, kind: "jobs" | "triggers", what: string) => {
+    const mine = pairs.get(a) ?? pairs.set(a, new Map()).get(a)!;
+    const c = mine.get(b) ?? mine.set(b, { skill: b, jobs: [], triggers: [] }).get(b)!;
+    if (!c[kind].includes(what)) c[kind].push(what);
+  };
+  const share = (kind: "jobs" | "triggers", what: string, ids: string[]) => {
+    const one = [...new Set(ids)].sort();
+    for (const a of one) for (const b of one) if (a !== b) add(a, b, kind, what);
+  };
+  for (const j of jobs) share("jobs", j.title, j.claims.map((c) => c.skillId));
+  const byPhrase = new Map<string, { text: string; ids: string[] }>();
+  for (const s of skills) {
+    for (const p of triggerPhrases(s.description)) {
+      const e = byPhrase.get(p.toLowerCase()) ?? byPhrase.set(p.toLowerCase(), { text: p, ids: [] }).get(p.toLowerCase())!;
+      e.ids.push(s.id);
+    }
+  }
+  for (const e of byPhrase.values()) share("triggers", e.text, e.ids);
+  const out = new Map<string, SharedClaim[]>();
+  for (const [id, m] of pairs) out.set(id, [...m.values()].sort((x, y) => y.jobs.length + y.triggers.length - (x.jobs.length + x.triggers.length) || x.skill.localeCompare(y.skill)));
+  return out;
+}
+
 /** Folders a skill bundles its own files in. A path under one of them points into the skill's folder. */
 const BUNDLE_DIRS = /^(?:scripts|references|reference|assets|templates|template|examples|resources|schemas?)\//;
 /** A path that is a pattern, a placeholder or a command, not one file: <file>, {id}, *.md, a space, a regex. */

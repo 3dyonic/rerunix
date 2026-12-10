@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkSkill, findUseWhen, triggerPhrases, judgeTools, longSteps, namedPaths, skillMentions, splitToolList, toolOf } from "../src/core/skill-check";
+import { checkSkill, findUseWhen, sharedClaims, triggerPhrases, judgeTools, longSteps, namedPaths, skillMentions, splitToolList, toolOf } from "../src/core/skill-check";
 
 const pdes = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
 
@@ -120,6 +120,27 @@ describe("rerunix check shape gate", () => {
   it("lists the quoted trigger phrases in the description, and no template slot", () => {
     const d = `Use when someone says "check my survey for bias", 'write up the crit', or “why not option B”. Not for "<scene> - bad" or "{name}". Say "check my survey for bias," again. Don't use it for it's own sake.`;
     expect(triggerPhrases(d)).toEqual(["check my survey for bias", "write up the crit", "why not option B"]);
+  });
+
+  it("lists the other skills that claim the same job or quote the same trigger phrase", () => {
+    const skills = [
+      { id: "a", description: 'Use when someone says "why not option B" or "Design review deck".' },
+      { id: "b", description: 'Use when someone says "design review deck".' },
+      { id: "c", description: 'Use when someone says "why not option B".' },
+      { id: "d", description: "Nothing quoted." },
+    ];
+    const jobs = [
+      { title: "Write release notes", claims: [{ skillId: "a" }, { skillId: "d" }] },
+      { title: "Plan sprint", claims: [{ skillId: "b" }] },
+    ];
+    const s = sharedClaims(skills, jobs);
+    expect(s.get("a")).toEqual([
+      { skill: "b", jobs: [], triggers: ["Design review deck"] },
+      { skill: "c", jobs: [], triggers: ["why not option B"] },
+      { skill: "d", jobs: ["Write release notes"], triggers: [] },
+    ]);
+    expect(s.get("d")).toEqual([{ skill: "a", jobs: ["Write release notes"], triggers: [] }]);
+    expect(s.has("e")).toBe(false);
   });
 
   it("reports the description's word count", () => {

@@ -18,7 +18,7 @@ import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
-import { checkSkill } from "../src/core/skill-check";
+import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -173,6 +173,7 @@ function checkCmd(flags: Args["flags"]) {
   let failed = 0;
   const seenTools = toolNamesSeen();
   const skillNames = new Set(result.skills.map((s) => s.name));
+  const shared = sharedClaims(result.skills, result.jobs);
   for (const skill of skills) {
     const r = checkSkill(skill.id, absolute(skill.path), { seenTools, skillNames });
     const head = [`${skill.id} (${pretty(skill.path)})`];
@@ -186,6 +187,13 @@ function checkCmd(flags: Args["flags"]) {
     head.push(tr.length
       ? `  Triggers: ${tr.length} quoted ${tr.length === 1 ? "phrase" : "phrases"} in the description: ${tr.slice(0, 5).map((q) => `"${q}"`).join(", ")}${tr.length > 5 ? ", …" : ""}`
       : "  Triggers: the description quotes no phrase a person would say");
+    for (const c of shared.get(skill.id) ?? []) {
+      const what = [
+        c.jobs.length ? `${c.jobs.length === 1 ? "the job" : "the jobs"} ${c.jobs.map((j) => `"${j}"`).join(", ")}` : "",
+        c.triggers.length ? `${c.triggers.length === 1 ? "the phrase" : `${c.triggers.length} phrases:`} ${c.triggers.slice(0, 3).map((q) => `"${q}"`).join(", ")}${c.triggers.length > 3 ? ", …" : ""}` : "",
+      ].filter(Boolean).join(" and ");
+      head.push(`  Same claim as ${c.skill}: ${what}`);
+    }
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
     if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);
