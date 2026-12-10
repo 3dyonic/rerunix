@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The scan reads the skills that load in every repo: the ones in your home folder (`~/.claude/skills`) and the ones of installed plugins (`~/.claude/plugins`). Each is its own source. A plugin skill kept several times with the same text counts once. So a skill a session loaded from a plugin can be observed like a repo skill. Set `RERUNIX_CLAUDE_HOME=off` to scan the repo only.
 - The anatomy reads many more skills. A heading that is not on the list is sorted by a word it holds ("Form layout rules" is a Rule heading, "Worked examples" is not judged). Under any other heading, such as "Layout" or "Labels", each list item is read as a rule. A plain paragraph there stays unsorted. On the 20 skills of anthropics/skills this reads 1,041 instruction lines, up from 102.
 - Three kinds of test that read tables: "table shape" (the output has the tables and columns of the skill's own template), "cell value" (a cell holds only the values the template lists for its column, such as yes or no) and "column filled" (a line that asks every row for a column the template names). They run on a recorded pair when one of the two outputs holds a table. Tables are read by a Markdown parser, and its exact version is part of the test pack hash.
 

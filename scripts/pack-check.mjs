@@ -3,6 +3,9 @@
  * every command works: --version, scan, the app on localhost and the MCP server.
  */
 import { execFileSync, spawn } from "node:child_process";
+
+// The check reads the test repo only, never this machine's own Claude Code folder.
+process.env.RERUNIX_CLAUDE_HOME = "off";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
