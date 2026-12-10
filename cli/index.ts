@@ -24,6 +24,7 @@ import type { Part } from "../src/core/parts";
 import type { SkillInputs } from "../src/core/inputs";
 import type { Rule } from "../src/core/rules";
 import type { TemplateShape } from "../src/core/template";
+import type { DoneCriterion } from "../src/core/done-check";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -225,6 +226,7 @@ function checkCmd(flags: Args["flags"]) {
     head.push(...partLines(r.report.parts ?? []));
     if (r.report.inputs) head.push(...inputLines(r.report.inputs));
     head.push(...templateLines(r.report.templates ?? []));
+    head.push(...doneLines(r.report.done ?? []));
     head.push(...ruleLines(r.report.rules ?? []));
     const ex = r.report.examples ?? [];
     const exPart = (r.report.parts ?? []).find((p) => p.name === "examples" && p.found);
@@ -299,6 +301,16 @@ function templateLines(ts: TemplateShape[]): string[] {
     out.push(`    ${where} (${t.format}): ${shape.length ? shape.join("; ") : "no headings, tables, fields or blanks read"}`);
   }
   if (ts.length > 4) out.push(`    and ${ts.length - 4} more (all of them with --json)`);
+  return out;
+}
+
+/** The done check as lines for the check output: each criterion and what a fixed rule could check in it. */
+function doneLines(d: DoneCriterion[]): string[] {
+  if (!d.length) return ["  Done check: nothing says what must be true before it is done"];
+  const judged = d.filter((x) => !x.checkable.length).length;
+  const out = [`  Done check: ${d.length} ${d.length === 1 ? "criterion" : "criteria"}; ${d.length - judged} ${d.length - judged === 1 ? "names" : "name"} something a fixed rule could check, ${judged} ${judged === 1 ? "is" : "are"} judgment only`];
+  for (const x of d.slice(0, 6)) out.push(`    line ${x.line}${x.checkable.length ? ` (names a ${x.checkable.join(", a ")})` : " (judgment only)"}: ${x.text.length > 100 ? x.text.slice(0, 99) + "…" : x.text}`);
+  if (d.length > 6) out.push(`    and ${d.length - 6} more (all of them with --json)`);
   return out;
 }
 
