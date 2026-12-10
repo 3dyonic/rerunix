@@ -16,11 +16,12 @@ import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findin
 import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
 import { readRuns, saveRuns, summarize, summaryText } from "../src/core/runs";
+import { hookStatus, HOOKS, installHooks, runHook, statusText, uninstallHooks } from "../src/core/hooks";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { coverageLine, makeTests, testsSummary, writeTests } from "../src/core/line-tests";
-import { absolute, pretty } from "../src/core/paths";
+import { absolute, pretty, repoRoot } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import { ownChecksLine } from "../src/core/own-checks";
 import type { ScriptPowers } from "../src/core/script-powers";
@@ -58,6 +59,10 @@ Usage
   npx rerunix judge <skill> --log <session file>
                               Score one finished run with the skill's proven tests, and keep the verdict
   npx rerunix judge <skill>   Show the kept verdicts by source: staged with, staged without, live
+  npx rerunix hooks install   Judge real work as it happens: check skills at session start and after a SKILL.md
+                              edit, and judge each skill Claude used when it ends a turn. Informs, never blocks
+  npx rerunix hooks status    Show which of Rerunix's hooks are on in this repo
+  npx rerunix hooks uninstall Take Rerunix's hooks out, and nothing else
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -89,6 +94,10 @@ Options for judge
   --without                   The run was meant to be without the skill (default: with it)
   --live                      The run is a turn of real work, not a staged run
   --json                      Print the result as JSON
+
+Options for hooks
+  --strict                    Also send Claude back when it says it ran something, or that it is done, and the log
+                              doesn't back it. Once per turn; it never loops
 
 Options for sessions
   --yes                       Allow reading this repo's session logs without being asked
@@ -128,7 +137,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge" || cmd === "hooks" || cmd === "hook") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -810,6 +819,38 @@ async function judgeCmd(flags: Args["flags"]) {
   process.stdout.write(flags.json ? JSON.stringify(v, null, 2) + "\n" : verdictText(v).join("\n") + "\nKept in .rerunix/runs/. See all: npx rerunix judge " + sk.id + "\n");
 }
 
+function hooksCmd(flags: Args["flags"]) {
+  const root = repoRoot();
+  const what = typeof flags._arg === "string" ? flags._arg : "status";
+  if (what === "status") {
+    process.stdout.write(statusText(hookStatus(root)).join("\n") + "\n");
+    return;
+  }
+  if (what !== "install" && what !== "uninstall") fail(`hooks takes install, uninstall or status, not "${what}".`);
+  const r = what === "install" ? installHooks(root, { bin: path.resolve(process.argv[1]), strict: flags.strict === true }) : uninstallHooks(root);
+  if (!r.ok) fail(r.why);
+  if (what === "uninstall") {
+    process.stdout.write(r.removed ? `Took ${r.removed} Rerunix hook${r.removed === 1 ? "" : "s"} out of ${r.file}. Other hooks are untouched.\n` : "Rerunix's hooks were not installed here. Nothing changed.\n");
+    return;
+  }
+  const lines = [`Installed in ${r.file}, your personal settings for this repo:`, ...HOOKS.map((h) => `  ${h.name}: ${h.what}`)];
+  lines.push(flags.strict === true ? "Strict mode is on: Claude is sent back once when it says it ran something, or that it is done, and the log doesn't back it." : "They inform Claude and never block it. Add --strict to also stop a claim the log doesn't back.");
+  lines.push("Verdicts are kept in .rerunix/runs/. See them with: npx rerunix judge <skill>. Start a new Claude Code session for the hooks to apply.");
+  process.stdout.write(lines.join("\n") + "\n");
+}
+
+/** Called by Claude Code, not by people: reads the event on stdin and prints what Claude should know. Always exits 0. */
+function hookCmd(flags: Args["flags"]) {
+  let stdin = "";
+  try {
+    stdin = fs.readFileSync(0, "utf8");
+  } catch {
+    /* no input: nothing to judge */
+  }
+  const out = runHook(typeof flags._arg === "string" ? flags._arg : "", stdin, { strict: flags.strict === true });
+  if (out) process.stdout.write(JSON.stringify(out) + "\n");
+}
+
 export async function main(argv = process.argv.slice(2)) {
   process.env.NEXT_TELEMETRY_DISABLED = "1";
   process.env.RERUNIX_ROOT ??= process.cwd();
@@ -824,6 +865,8 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "doctor") return doctorCmd(flags);
   if (cmd === "judge") return judgeCmd(flags);
+  if (cmd === "hooks") return hooksCmd(flags);
+  if (cmd === "hook") return hookCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);
   if (cmd === "load-tests") return loadTestsCmd(flags);
   if (cmd === "mcp") return mcp(flags);
