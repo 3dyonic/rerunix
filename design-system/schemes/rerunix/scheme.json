@@ -149,8 +149,8 @@
               ]
             },
             "large": {
-              "not_used": true,
-              "why": "Attention belongs to the text: one clear action per section, at the normal size.",
+              "use": "Only Run compare, the button that opens a run of a skill with and without it. It is the one action a page about a skill's lines leads to, so it stands above every other button there.",
+              "why": "The owner asked for a bigger Run compare. Every other action stays at the normal size, so attention still belongs to the text.",
               "because": [
                 "human.q1",
                 "tasks.q2"
@@ -2071,13 +2071,13 @@
             "step": 4,
             "steps": {
               "compact": -1,
-              "large": 0
+              "large": 2
             },
             "follows": [
               "accessibility.values",
               "spacing.roles"
             ],
-            "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text."
+            "why": "Pointer use (accessibility.values pointer), but a row takes the default and must hold the 44px hit area, so the default is 44px. Compact is one 4px step below, 40px, for buttons beside text. Large is two steps above, 52px, for Run compare only."
           }
         },
         "control": {

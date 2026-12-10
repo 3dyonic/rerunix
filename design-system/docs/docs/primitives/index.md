@@ -8,7 +8,7 @@ hide_table_of_contents: true
 
 # Primitives
 
-:::intro{stats="190 Primitives|106 In use|84 Spare"}
+:::intro{stats="191 Primitives|107 In use|84 Spare"}
 The raw values of Rerunix. Primitives hold the values; semantic tokens give them a job (see [Foundations](../foundations/)), and components read only the jobs. Color ramps stay whole, so some color steps wait for a use; every other primitive is read by something.
 :::
 
@@ -30,12 +30,12 @@ The raw values of Rerunix. Primitives hold the values; semantic tokens give them
 
 ## Every kind
 
-**190** primitives. **106** are used by a semantic token, a theme or a component key. **84** are not used yet.
+**191** primitives. **107** are used by a semantic token, a theme or a component key. **84** are not used yet.
 
 | Kind | Primitives | Used |
 | --- | --- | --- |
 | [Color](./color/index.md) | 139 | 60 |
-| [Space and size](./space-and-size.md) | 15 | 13 |
+| [Space and size](./space-and-size.md) | 16 | 14 |
 | [Shape](./shape.md) | 8 | 7 |
 | [Type](./type/index.md) | 14 | 13 |
 | [Motion](./motion.md) | 5 | 4 |

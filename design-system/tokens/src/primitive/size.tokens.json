@@ -28,6 +28,10 @@
       "$type": "dimension",
       "$value": "3rem"
     },
+    "52": {
+      "$type": "dimension",
+      "$value": "3.25rem"
+    },
     "$description": "Size options for controls, rows and icons."
   }
 }

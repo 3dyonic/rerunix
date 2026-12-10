@@ -427,7 +427,7 @@ export const Anatomy = z.object({
   comparison: z.string(),
   lines: z.array(AnatomyLine),
   focusLine: z.string(),
-  /** The two fields below need runs with and without the skill. Missing until the runner exists. */
+  /** The two fields below need judged runs with and without the skill. Missing until there are some. */
   runs: z.object({
     job: z.string(),
     withSkill: z.array(z.object({ run: z.number().int(), kept: z.boolean(), note: z.string() })),

@@ -32,8 +32,8 @@ Each token points to another token. Values live only on primitives, below.
 | | dark | `size.44` |
 | `size.control.compact` | light | `size.40` |
 | | dark | `size.40` |
-| `size.control.large` | light | `size.44` |
-| | dark | `size.44` |
+| `size.control.large` | light | `size.52` |
+| | dark | `size.52` |
 | `color.border.focus` | light | `rerunix.theme.light.color.border.focus` → `color.navy.light.600` |
 | | dark | `rerunix.theme.dark.color.border.focus` → `color.navy.dark.600` |
 | `focus.ring.width` | light | `border-width.2` |

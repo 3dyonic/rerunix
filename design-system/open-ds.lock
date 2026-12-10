@@ -13,7 +13,7 @@
     {
       "scheme": "rerunix",
       "version": "1.0.0",
-      "sha256": "988e2bc7c6e9ead03edc682732982c9d2d683dbaa83a1c1bed1f47ea7a837fb2"
+      "sha256": "79af6ad9c18c6d76a777b35a35659782d2cc0a95d9cfab10bfcccae1a348387d"
     }
   ],
   "scopes": {
@@ -51,7 +51,7 @@
     },
     "accessibility": {
       "version": "1.0.0",
-      "sha256": "f1d0a5500f0dbc43b683a95553c9a37f60c5368861543fb16d5d9ba6f56d0615"
+      "sha256": "403c518f69834172d9aaabc9d1c011a18aceca1d5e0ca688f89db75f3f6fd656"
     },
     "naming": {
       "version": "1.0.0",
@@ -72,7 +72,7 @@
   },
   "built": {
     "path": "build/scheme.json",
-    "sha256": "988e2bc7c6e9ead03edc682732982c9d2d683dbaa83a1c1bed1f47ea7a837fb2"
+    "sha256": "79af6ad9c18c6d76a777b35a35659782d2cc0a95d9cfab10bfcccae1a348387d"
   },
   "raised": []
 }
