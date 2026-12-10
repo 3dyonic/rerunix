@@ -66,6 +66,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "git-cliff": "2.14.2",
     "open-ds": "^0.4.2",
     "style-dictionary": "^5.8.0",
     "tailwindcss": "^4.3.5",
