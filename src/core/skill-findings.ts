@@ -7,9 +7,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { readAnatomy, skillFolderFiles, type AnatomyRecord } from "./anatomy";
 
-/** Words by which a line claims control. One fixed list. */
-export const CLAIM_WORDS = ["always enforced", "enforced", "is blocked", "blocked", "must", "guaranteed", "mandatory", "required"];
-const CLAIM = new RegExp(`\\b(?:${CLAIM_WORDS.join("|")})\\b`, "i");
+/**
+ * A line claims control when it says something other than Claude's reading holds it: the rule itself "is
+ * enforced", a hook, script, gate, linter or CI "blocks" or "enforces" it, or the line is marked "(scripted)".
+ * A state ("list what is blocked"), a firm word ("must", "required") or a research word ("a scripted
+ * scenario") claims nothing about what checks the line.
+ */
+export const CLAIM = new RegExp(
+  [
+    String.raw`\b(?:this|these|the|each|every|all)\s+(?:\w+\s+){0,2}(?:rules?|checks?|lines?|limits?|policy|policies)\s+(?:is|are)\s+(?:always\s+|strictly\s+|automatically\s+)?enforced\b`,
+    String.raw`\b(?:enforced|blocked|checked|validated|rejected)\s+(?:automatically\s+)?by\s+(?:a|an|the|our)\s+(?:\w+\s+)?(?:hook|script|gate|linter|validator|CI|pipeline|check)\b`,
+    String.raw`\b(?:a|an|the)\s+(?:\w+\s+)?(?:hook|script|gate|linter|validator)\s+(?:blocks|enforces|rejects|refuses|fails)\b`,
+    String.raw`\(\s*scripted\b`,
+    String.raw`\b(?:always|automatically)\s+enforced\b`,
+  ].join("|"),
+  "i",
+);
+/** A rule's own id, such as STRUCT-01. */
+const RULE_ID = /\b[A-Z][A-Z0-9]+-\d+\b/g;
+const SCRIPT_FILE = /^scripts\/|\.(?:py|sh|bash|zsh|mjs|cjs|js|ts|rb|pl|php)$/;
 
 /**
  * After a compaction Claude Code puts a skill back as one text of at most this many characters: a header
@@ -57,7 +73,10 @@ export interface SkillFindings {
   skillId: string;
   skillHash: string;
   instructionLines: number;
-  /** Lines that say they are enforced, held by words only: no script, no tool. */
+  /**
+   * Lines that say they are enforced, held by words only: no script or tool on the line, and no script
+   * in the skill folder that holds the line's rule id.
+   */
   claimsControl: (LineRef & { word: string })[];
   /** Lines that name a file that is not in the skill folder. */
   missingFiles: (LineRef & { files: string[] })[];
@@ -89,13 +108,31 @@ export function skillFindings(skillId: string, markdown: string, files: string[]
   const keptChars = keptBodyChars(dir);
   const limit = start + keptChars;
 
+  // A claim with a rule id ("STRUCT-01 (scripted)") is kept when a script in the skill folder holds that id.
+  let scriptText: string | null = null;
+  const idInScript = (text: string): boolean => {
+    const ids = text.match(RULE_ID);
+    if (!ids || !dir) return false;
+    scriptText ??= files
+      .filter((f) => SCRIPT_FILE.test(f))
+      .map((f) => {
+        try {
+          return fs.readFileSync(path.join(dir, f), "utf8");
+        } catch {
+          return "";
+        }
+      })
+      .join("\n");
+    return ids.some((id) => new RegExp(`\\b${id}\\b`).test(scriptText as string));
+  };
+
   return {
     skillId,
     skillHash: a.skillHash,
     instructionLines: a.instructionLines,
     claimsControl: judged
-      .filter((l) => l.heldBy === "words" && l.kind !== "when" && CLAIM.test(unquoted(l.text)))
-      .map((l) => ({ ...ref(l), word: unquoted(l.text).match(CLAIM)![0].toLowerCase() })),
+      .filter((l) => l.heldBy === "words" && l.kind !== "when" && CLAIM.test(unquoted(l.text)) && !idInScript(l.text))
+      .map((l) => ({ ...ref(l), word: unquoted(l.text).match(CLAIM)![0].toLowerCase().replace(/\s+/g, " ").replace(/^\(\s*/, "") })),
     missingFiles: judged.filter((l) => l.missingFiles.length).map((l) => ({ ...ref(l), files: l.missingFiles })),
     wordsOnly: a.heldBy.words,
     tokens: estimateTokens(loadedChars(markdown, dir)),

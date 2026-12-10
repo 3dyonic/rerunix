@@ -51,10 +51,11 @@ describe("Real use screens", () => {
   it("lists a claim the skill does not hold", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-side-"));
     const file = path.join(dir, "SKILL.md");
-    fs.writeFileSync(file, "---\nname: strict\ndescription: Use for strict things.\n---\n## Rules\n- Every error must name the next step.\n");
+    fs.writeFileSync(file, "---\nname: strict\ndescription: Use for strict things.\n---\n## Rules\n- Every error must name the next step.\n- A hook blocks a commit with no test.\n");
     const rows = skillSide("strict", file);
+    // "Must" asks firmly and claims nothing; the hook line claims something holds it, and nothing in the skill does.
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ where: "Line 6", kind: "Claim" });
-    expect(rows[0].text).toMatch(/says “must”/);
+    expect(rows[0]).toMatchObject({ where: "Line 7", kind: "Claim" });
+    expect(rows[0].text).toMatch(/says “a hook blocks”/);
   });
 });
