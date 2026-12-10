@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { findEvidence } from "../src/core/evidence";
 import { bannedTexts, commandMatches, loadedOverview, observeSkill, scriptMatches, writtenLineWith } from "../src/core/observe";
 import { readSessions } from "../src/core/sessions";
+import { anatomyOfFile } from "../src/core/anatomy";
+import { makeTests, writeTests } from "../src/core/line-tests";
 
 const sessionsDir = path.join(__dirname, "fixtures/sessions");
 const skill = { id: "lint-copy", name: "lint-copy", file: path.join(__dirname, "fixtures/observe-repo/.claude/skills/lint-copy/SKILL.md") };
@@ -258,5 +260,45 @@ describe("observe: never written", () => {
     const copy = result.lines.find((l) => l.target === "Submit, OK")!;
     expect(copy.sessions.find((x) => x.sessionId === "s-broken")).toMatchObject({ state: "followed", editsAfterLoad: 3 });
     expect(result.onlySaysIt.map((l) => l.text)).toEqual(["Keep spacing on the 4 point grid."]);
+  });
+});
+
+describe("observe: only a proven test judges a line", () => {
+  const md = ["---", "name: proof-demo", "description: Use for a demo.", "---", "## Steps",
+    "1. Run `npm run lint` after each edit.", "2. Run `git stash pop && sleep 2` when you are done."].join("\n");
+  const make = () => {
+    const dir = tmp();
+    const file = path.join(dir, "SKILL.md");
+    fs.writeFileSync(file, md);
+    return { id: "proof-demo", name: "proof-demo", file };
+  };
+
+  it("a step whose test was dropped is left for the person, and the proven one is judged", () => {
+    const skill = make();
+    const pack = makeTests(anatomyOfFile(skill.id, skill.file));
+    expect(pack.tests.map((t) => [t.n, t.proof.state])).toEqual([[6, "proven"], [7, "dropped"]]);
+    const result = observeSkill(skill, { root: tmp(), sessions: [], changedAt: OLD });
+    expect(result.lines.map((l) => l.n)).toEqual([6]);
+    expect(result.onlySaysIt.map((l) => l.n)).toEqual([7]);
+  });
+
+  it("a frozen pack changed by hand judges nothing", () => {
+    const skill = make();
+    const root = tmp();
+    const file = writeTests(makeTests(anatomyOfFile(skill.id, skill.file)), root);
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("npm run lint", "npm run test"));
+    const result = observeSkill(skill, { root, sessions: [], changedAt: OLD });
+    expect(result.testPack).toEqual({ notChecked: "This test pack was changed after it was made. No test in it was run." });
+    expect(result.lines).toEqual([]);
+  });
+
+  it("a pack made by an older Rerunix is made again, with the same proof", () => {
+    const skill = make();
+    const root = tmp();
+    const file = writeTests(makeTests(anatomyOfFile(skill.id, skill.file)), root);
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/"kindsVersion": \d+/, '"kindsVersion": 1'));
+    const result = observeSkill(skill, { root, sessions: [], changedAt: OLD });
+    expect(result.testPack).toEqual({ notChecked: "The frozen test pack was made by an older Rerunix. Run scan." });
+    expect(result.lines.map((l) => l.n)).toEqual([6]);
   });
 });

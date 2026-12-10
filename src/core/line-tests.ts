@@ -23,7 +23,7 @@ import { asksCommandFirst, clearlyNotCommand, SENTENCE_READER } from "./sentence
 import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 7;
+export const KINDS_VERSION = 8;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
 export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"]);
@@ -448,7 +448,7 @@ function templateFits(line: AnatomyEntry): Fit[] {
 export function packHash(skillHash: string, tests: LineTest[], fromDescription: DescriptionTest[] = []): string {
   const body = JSON.stringify([
     KINDS_VERSION, TABLE_READER, SENTENCE_READER, DESCRIPTION_RULES, skillHash,
-    tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state]),
+    tests.map((t) => [t.kind, t.lineHash, t.text, t.checks, t.targets, t.proof.state]),
     fromDescription.map((d) => [d.kind, d.from, d.prompt, d.proof.state]),
   ]);
   return crypto.createHash("sha256").update(body).digest("hex").slice(0, 12);
@@ -533,12 +533,13 @@ export function writeTests(pack: TestPack, root = repoRoot()): string {
   return file;
 }
 
-export type PackLoad = { ok: true; pack: TestPack } | { ok: false; reason: string };
+/** remake: the pack is only missing or out of date, so making the tests again from the SKILL.md is safe. */
+export type PackLoad = { ok: true; pack: TestPack } | { ok: false; reason: string; remake?: boolean };
 
 /** Loads the frozen pack for a skill. parseTests throws become not checked; missing file or hash mismatch too. */
 export function loadTestPack(skillId: string, skillHash: string, root = repoRoot()): PackLoad {
   const file = path.join(testsDir(root), `${safeName(skillId)}.json`);
-  if (!fs.existsSync(file)) return { ok: false, reason: "No frozen test pack for this skill. Run scan." };
+  if (!fs.existsSync(file)) return { ok: false, reason: "No frozen test pack for this skill. Run scan.", remake: true };
   let raw = "";
   try {
     raw = fs.readFileSync(file, "utf8");
@@ -546,9 +547,15 @@ export function loadTestPack(skillId: string, skillHash: string, root = repoRoot
     return { ok: false, reason: "Could not read the frozen test pack." };
   }
   try {
+    const made = (JSON.parse(raw) as { kindsVersion?: unknown }).kindsVersion;
+    if (made !== KINDS_VERSION) return { ok: false, reason: "The frozen test pack was made by an older Rerunix. Run scan.", remake: true };
+  } catch {
+    return { ok: false, reason: "The frozen test pack could not be loaded." };
+  }
+  try {
     const pack = parseTests(raw);
     if (pack.skillId !== skillId) return { ok: false, reason: "The frozen test pack is for another skill." };
-    if (pack.skillHash !== skillHash) return { ok: false, reason: "The frozen test pack is for an older SKILL.md. Run scan." };
+    if (pack.skillHash !== skillHash) return { ok: false, reason: "The frozen test pack is for an older SKILL.md. Run scan.", remake: true };
     return { ok: true, pack };
   } catch (e) {
     const reason = e instanceof Error ? e.message : "The frozen test pack could not be loaded.";
