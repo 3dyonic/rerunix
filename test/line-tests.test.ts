@@ -3,8 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile, readAnatomy } from "../src/core/anatomy";
-import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests } from "../src/core/line-tests";
+import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests, coverageLine } from "../src/core/line-tests";
 import { bannedTexts } from "../src/core/observe";
+import { listedValues } from "../src/core/tables";
 
 const pdesFile = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
 const pdes = () => anatomyOfFile("pdes-ux-writing", pdesFile);
@@ -47,11 +48,19 @@ describe("tests from a skill's own words", () => {
     const pack = makeTests(anatomy);
     const words = pack.tests.filter((t) => t.heldBy === "words").length + pack.noTest.filter((l) => l.heldBy === "words").length;
     expect(words).toBe(anatomy.heldBy.words);
-    expect(testsSummary(anatomy, pack).split("\n").slice(0, 3)).toEqual([
+    expect(testsSummary(anatomy, pack).split("\n").slice(0, 4)).toEqual([
       "pdes-ux-writing   tests from the skill's own words",
+      "Promises with a test: 8 of 43 (4 of 5 from the description, 4 of 38 lines in SKILL.md). The other 35 are not checked.",
       "Words only              37 lines: 3 with a proven test · 0 dropped · 34 with no test",
       "Script, tool, template  1 line: 1 with a proven test · 0 dropped · 0 with no test",
     ]);
+  });
+
+  it("the promise count always shows its total and what is not checked", () => {
+    const c = (lt: number, ln: number, u: number, dt: number, dn: number) => ({ tested: lt + dt, total: ln + dn, lines: { tested: lt, total: ln, unsorted: u }, description: { tested: dt, total: dn } });
+    expect(coverageLine(c(0, 29, 14, 12, 12))).toBe("Promises with a test: 12 of 41 (12 of 12 from the description, 0 of 29 lines in SKILL.md). The other 29 are not checked, 14 of them because they sit under headings Rerunix does not know.");
+    expect(coverageLine(c(0, 26, 20, 0, 0))).toBe("Promises with a test: 0 of 26 (the description names nothing to test, 0 of 26 lines in SKILL.md). The other 26 are not checked, 20 of them because they sit under headings Rerunix does not know.");
+    expect(coverageLine(c(0, 0, 0, 0, 0))).toBe("Promises with a test: none. The skill has no instruction line and its description names nothing to test.");
   });
 
   it("gives a line that names a script or a command a step test, proven on made-up actions", () => {
@@ -275,5 +284,30 @@ describe("more kinds, each filled from the line's own words", () => {
     expect(makeTests(skill("- Each title never starts with a verb.")).tests).toEqual([]);
     expect(one("- Start each bullet with an action verb.").kind).toBe("sentence-form");
     expect(one("- All headings are written in the imperative.").kind).toBe("sentence-form");
+  });
+
+  it("always written: a fallback, one choice of two, or a blank to fill is not a text the output always holds", () => {
+    const named = (line: string) => makeTests(skill(line)).tests.filter((x) => x.kind === "always-written").flatMap((x) => x.targets.map((y) => y.name));
+    expect(named('- Every deviation has a `Ruling:` line.')).toEqual(["Ruling:"]);
+    expect(named('- Every recommendation has an owner, a decision or "[awaiting decision]".')).toEqual([]);
+    expect(named('- Each component has `source: observed` or `source: inferred`.')).toEqual([]);
+    expect(named('- Every row has all columns (use "—" when there is none).')).toEqual([]);
+    expect(named('- Every theme has a count as "[n] of [N] participants".')).toEqual([]);
+  });
+
+  it("length limit: no test for a limit on one part, or for a floor", () => {
+    const kinds = (line: string) => makeTests(skill(line)).tests.map((x) => x.kind);
+    expect(kinds("- Every reply is under 60 words.")).toEqual(["length-limit"]);
+    expect(kinds("- Use all caps only for short labels (at most 3 words).")).toEqual([]);
+    expect(kinds("- Evidence: file paths and line numbers, at most 240 characters.")).toEqual([]);
+    expect(kinds("- Below 45 characters: too short, the eye jumps lines.")).toEqual([]);
+  });
+
+  it("cell value: a cell that lists what to write is not a list of values to pick", () => {
+    expect(listedValues("[yes, no]")).toEqual(["yes", "no"]);
+    expect(listedValues("[label, button, helper]")).toEqual(["label", "button", "helper"]);
+    expect(listedValues("[finding, source, date]")).toBeNull();
+    expect(listedValues("[n, who]")).toBeNull();
+    expect(listedValues("[flag, if any]")).toBeNull();
   });
 });

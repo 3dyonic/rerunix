@@ -48,6 +48,8 @@ ok(["inputs", "steps", "output", "done check"].every((n) => found.includes(n)), 
 ok(checked.frontMatter.every((f) => f.status === "acted-on"), "rerunix check --json says which front matter fields Claude Code reads");
 ok(checked.rules.length === 3 && checked.done.length === 10, "rerunix check --json lists the rules and the done check");
 ok(Array.isArray(checked.examples) && Array.isArray(checked.bundle) && Array.isArray(checked.toolFit.missing) && checked.inputs.items.length > 0, "rerunix check --json carries examples, bundled files, inputs and tool fit");
+const fromDescription = checked.descriptionTests ?? [];
+ok(fromDescription.length === 5 && fromDescription.filter((d) => d.proof.state === "proven").length === 4 && fromDescription.every((d) => d.kind === "skill-loads"), "rerunix check --json writes tests from the description's trigger phrases and jobs");
 
 const port = 6190 + Math.floor(Math.random() * 100);
 const ui = spawn(bin, ["--no-open", "--port", String(port)], { cwd: app, stdio: ["ignore", "pipe", "inherit"] });
@@ -96,6 +98,7 @@ ok(prompts.prompts.length === 8, "MCP lists 8 prompts");
 const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
 ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0 && Array.isArray(anatomy.examples), "MCP get_anatomy returns the lines of a skill and its examples");
 const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+ok(mcpCheck.report.descriptionTests.length === 5, "MCP get_check carries the tests from the description");
 ok(mcpCheck.report.rules.length === 3 && mcpCheck.report.parts.some((p) => p.name === "done check" && p.found), "MCP get_check returns the skill's check report");
 const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
 ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");

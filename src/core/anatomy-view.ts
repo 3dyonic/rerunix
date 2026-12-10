@@ -7,7 +7,7 @@ import type { Anatomy, HeldBy } from "../api/schema";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
 import { checkSkill, type ShapeResult } from "./skill-check";
 import type { Snapshot } from "./data";
-import { bannedTexts } from "./observe";
+import { KIND_LABEL, makeTests, type LineTest } from "./line-tests";
 import { absolute } from "./paths";
 
 const KIND: Record<AnatomyEntry["kind"], { word: string; tells: string }> = {
@@ -29,15 +29,25 @@ function holdsToday(l: AnatomyEntry): string {
   return "Words only. Claude may follow it or skip it.";
 }
 
-function canCheck(l: AnatomyEntry): string {
-  if (l.scripts.length || l.commands.length || l.tools.length) return "Whether it happened in your sessions, after the skill was loaded.";
-  if (bannedTexts(l.text).length) return "Whether Claude wrote the text this line bans, in your sessions.";
+/**
+ * What can check the line, read from the skill's own test pack: the same answer the tests give. A line with
+ * no proven test is one only a person can rate.
+ */
+function canCheck(l: AnatomyEntry, tests: LineTest[]): string {
+  const mine = tests.filter((t) => t.lineId === l.id);
+  const proven = mine.filter((t) => t.proof.state === "proven");
+  if (proven.some((t) => t.kind === "step-happened")) return "Whether it happened in your sessions, after the skill was loaded.";
+  if (proven.some((t) => t.kind === "never-written")) return "Whether Claude wrote the text this line bans, in your sessions and in a recorded pair.";
+  if (proven.length) return `A script checks it on a recorded pair, with and without the skill (${proven.map((t) => KIND_LABEL[t.kind]).join(", ")}): ${proven[0].checks}`;
+  const dropped = mine.find((t) => t.proof.state === "dropped");
+  if (dropped) return `Its test was dropped (${dropped.proof.reason}) It waits on your rating list.`;
   return "No check fits this line. It waits on your rating list.";
 }
 
 /** Turns the reader's record into what the anatomy screens show. Counts come straight from the record. */
 export function anatomyView(r: AnatomyRecord): Anatomy {
   const words = r.heldBy.words ?? 0;
+  const tests = makeTests(r).tests;
   const parts = (Object.keys(KIND) as AnatomyEntry["kind"][])
     .map((k) => {
       const mine = r.lines.filter((l) => l.kind === k);
@@ -45,7 +55,7 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
       return { part: KIND[k].word, lines: mine.length, tells: KIND[k].tells, heldBy: held.length === 1 ? cap(HOLD[held[0].h]) : held.map((x) => `${x.n} ${HOLD[x.h]}`).join(" · ") };
     })
     .filter((p) => p.lines > 0);
-  const checkable = r.lines.find((l) => l.scripts.length || l.commands.length || l.tools.length || bannedTexts(l.text).length);
+  const checkable = r.lines.find((l) => tests.some((t) => t.lineId === l.id && t.proof.state === "proven"));
   return {
     skillId: r.skillId,
     totalLines: r.totalLines,
@@ -59,7 +69,7 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
       : "Every section of the file is counted.",
     comparison: "What holds a line is a fact about the file. It is not a score.",
     examples: r.examples.map(({ n, section, kind, text }) => ({ n, section, kind, text })),
-    lines: r.lines.map((l) => ({ id: l.id, n: l.n, section: l.section, text: l.text, kind: l.kind, heldBy: l.heldBy, holdsToday: holdsToday(l), canCheck: canCheck(l) })),
+    lines: r.lines.map((l) => ({ id: l.id, n: l.n, section: l.section, text: l.text, kind: l.kind, heldBy: l.heldBy, holdsToday: holdsToday(l), canCheck: canCheck(l, tests) })),
     focusLine: (checkable ?? r.lines[0])?.id ?? "",
     lineChecks: [],
   };

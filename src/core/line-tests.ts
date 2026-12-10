@@ -18,11 +18,12 @@ import { bannedTexts, sameClause, targetHit, targetsOf, type Banned, type Probe,
 import { itemBreaks } from "./pair-checks";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 import type { PairLineCheck } from "../api/schema";
+import { DESCRIPTION_RULES, DescriptionTest, descriptionTests } from "./description-tests";
 import { asksCommandFirst, clearlyNotCommand, SENTENCE_READER } from "./sentences";
 import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 5;
+export const KINDS_VERSION = 8;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
 export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"]);
@@ -77,6 +78,8 @@ export const TestPack = z.object({
   tests: z.array(LineTest),
   /** Instruction lines no kind fits. */
   noTest: z.array(z.object({ lineId: z.string(), n: z.number().int().positive(), text: z.string(), lineKind: LineKind, heldBy: Hold })),
+  /** Tests written from the description: does Claude load the skill when a person sends its trigger phrases and jobs? */
+  fromDescription: z.array(DescriptionTest).default([]),
 });
 export type TestPack = z.infer<typeof TestPack>;
 
@@ -325,6 +328,11 @@ function bannedExamples(text: string): TestTarget[] {
   return out.filter((t, i) => out.findIndex((x) => x.shape === t.shape) === i);
 }
 
+/** A word before a quoted text that makes it one choice or one case, not something always written. */
+const FALLBACK = /\b(?:or|either|otherwise|unless|if|when|instead)\b/i;
+/** A blank in a template: [name], <name>, {name}. */
+const BLANK = /[[\]<>{}]/;
+
 /** Texts the line says the output always holds. */
 function requiredTexts(text: string): TestTarget[] {
   const out: TestTarget[] = [];
@@ -333,9 +341,14 @@ function requiredTexts(text: string): TestTarget[] {
     if (NEVER_WORD.test(masked)) continue;
     const verb = masked.match(ALWAYS);
     if (!verb || verb.index === undefined) continue;
-    for (const m of sentence.slice(verb.index + verb[0].length).matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
+    const after = sentence.slice(verb.index + verb[0].length);
+    for (const m of after.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
       const name = (m[1] ?? m[2] ?? m[3]).trim();
-      if (name) out.push({ name, as: m[3] !== undefined ? "code" : "copy" });
+      // "a decision or `[awaiting decision]`": a fallback, written only in one case. "[n] of [N]": a blank to fill, not the text.
+      // The words just after it, up to the end of the clause: "`source: observed` or `inferred`", "`—` when there is none".
+      const next = mask(after.slice((m.index ?? 0) + m[0].length)).split(/[,;.:]/)[0];
+      if (!name || FALLBACK.test(mask(after.slice(0, m.index))) || FALLBACK.test(next) || BLANK.test(name)) continue;
+      out.push({ name, as: m[3] !== undefined ? "code" : "copy" });
     }
   }
   return out.filter((t, i) => out.findIndex((x) => x.name === t.name) === i);
@@ -345,7 +358,12 @@ function requiredTexts(text: string): TestTarget[] {
 function lengthLimit(text: string): TestTarget | null {
   const masked = mask(text);
   const m = masked.match(LIMIT_BEFORE) ?? masked.match(LIMIT_AFTER);
-  if (!m) return null;
+  if (!m || m.index === undefined) return null;
+  // The limit holds for one part, not for every item: it sits in brackets ("labels (≤3 words)"), or after the
+  // name of a part ("Evidence: … at most 240 characters"). A floor ("below 45 characters: too short") is no limit.
+  const sentence = masked.slice(Math.max(0, masked.lastIndexOf(".", m.index) + 1), m.index);
+  const open = (masked.slice(0, m.index).match(/\(/g) ?? []).length - (masked.slice(0, m.index).match(/\)/g) ?? []).length;
+  if (open > 0 || sentence.includes(":") || /\b(?:too short|at least|minimum|min\.?)\b/i.test(masked)) return null;
   const strict = /\b(?:under|below|fewer than|less than)\b|<(?!=)/i.test(m[0]);
   const max = Number(m[1]) - (strict ? 1 : 0);
   if (!(max > 0)) return null;
@@ -427,13 +445,17 @@ function templateFits(line: AnatomyEntry): Fit[] {
   return out;
 }
 
-export function packHash(skillHash: string, tests: LineTest[]): string {
-  const body = JSON.stringify([KINDS_VERSION, TABLE_READER, SENTENCE_READER, skillHash, tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state])]);
+export function packHash(skillHash: string, tests: LineTest[], fromDescription: DescriptionTest[] = []): string {
+  const body = JSON.stringify([
+    KINDS_VERSION, TABLE_READER, SENTENCE_READER, DESCRIPTION_RULES, skillHash,
+    tests.map((t) => [t.kind, t.lineHash, t.text, t.checks, t.targets, t.proof.state]),
+    fromDescription.map((d) => [d.kind, d.from, d.prompt, d.proof.state]),
+  ]);
   return crypto.createHash("sha256").update(body).digest("hex").slice(0, 12);
 }
 
-/** Makes the tests for one skill from its anatomy. Same SKILL.md, same pack, same hash. */
-export function makeTests(anatomy: AnatomyRecord): TestPack {
+/** Makes the tests for one skill from its anatomy. `name` is the name Claude Code loads it by. Same SKILL.md, same pack, same hash. */
+export function makeTests(anatomy: AnatomyRecord, name = anatomy.skillId): TestPack {
   const tests: LineTest[] = [];
   const noTest: TestPack["noTest"] = [];
   const template = templateTables(anatomy);
@@ -441,7 +463,8 @@ export function makeTests(anatomy: AnatomyRecord): TestPack {
     if (line.kind === "unsorted") continue;
     const text = line.text.split("\n")[0];
     // A "when" line says when to load the skill, not what to write or do: no kind reads that.
-    const one = line.kind === "when" ? null : fit(line, template);
+    // A template line is the shape itself: its own words ("every row") are not an instruction about it.
+    const one = line.kind === "when" || line.heldBy === "template" ? null : fit(line, template);
     // The template line is the one line that can give more than one test.
     const found = one ? [one] : line.heldBy === "template" ? templateFits(line) : [];
     if (!found.length) {
@@ -460,7 +483,9 @@ export function makeTests(anatomy: AnatomyRecord): TestPack {
       .sort((a, b) => names(b).length - names(a).length || a.n - b.n)[0];
     if (carrier) t.sharesWith = carrier.lineId;
   }
-  return { format: 1, skillId: anatomy.skillId, skillHash: anatomy.skillHash, kindsVersion: KINDS_VERSION, hash: packHash(anatomy.skillHash, tests), tests, noTest };
+  const description = anatomy.lines.find((l) => l.section === "description")?.text ?? "";
+  const fromDescription = descriptionTests(description, name);
+  return { format: 1, skillId: anatomy.skillId, skillHash: anatomy.skillHash, kindsVersion: KINDS_VERSION, hash: packHash(anatomy.skillHash, tests, fromDescription), tests, noTest, fromDescription };
 }
 
 /** The tests that run on an output: proven, of this kind, and not covered by another line's test. */
@@ -508,12 +533,13 @@ export function writeTests(pack: TestPack, root = repoRoot()): string {
   return file;
 }
 
-export type PackLoad = { ok: true; pack: TestPack } | { ok: false; reason: string };
+/** remake: the pack is only missing or out of date, so making the tests again from the SKILL.md is safe. */
+export type PackLoad = { ok: true; pack: TestPack } | { ok: false; reason: string; remake?: boolean };
 
 /** Loads the frozen pack for a skill. parseTests throws become not checked; missing file or hash mismatch too. */
 export function loadTestPack(skillId: string, skillHash: string, root = repoRoot()): PackLoad {
   const file = path.join(testsDir(root), `${safeName(skillId)}.json`);
-  if (!fs.existsSync(file)) return { ok: false, reason: "No frozen test pack for this skill. Run scan." };
+  if (!fs.existsSync(file)) return { ok: false, reason: "No frozen test pack for this skill. Run scan.", remake: true };
   let raw = "";
   try {
     raw = fs.readFileSync(file, "utf8");
@@ -521,9 +547,15 @@ export function loadTestPack(skillId: string, skillHash: string, root = repoRoot
     return { ok: false, reason: "Could not read the frozen test pack." };
   }
   try {
+    const made = (JSON.parse(raw) as { kindsVersion?: unknown }).kindsVersion;
+    if (made !== KINDS_VERSION) return { ok: false, reason: "The frozen test pack was made by an older Rerunix. Run scan.", remake: true };
+  } catch {
+    return { ok: false, reason: "The frozen test pack could not be loaded." };
+  }
+  try {
     const pack = parseTests(raw);
     if (pack.skillId !== skillId) return { ok: false, reason: "The frozen test pack is for another skill." };
-    if (pack.skillHash !== skillHash) return { ok: false, reason: "The frozen test pack is for an older SKILL.md. Run scan." };
+    if (pack.skillHash !== skillHash) return { ok: false, reason: "The frozen test pack is for an older SKILL.md. Run scan.", remake: true };
     return { ok: true, pack };
   } catch (e) {
     const reason = e instanceof Error ? e.message : "The frozen test pack could not be loaded.";
@@ -539,11 +571,37 @@ export function parseTests(raw: string): TestPack {
   const unknown = listed.find((t) => typeof t?.kind !== "string" || !kinds.has(t.kind));
   if (unknown) throw new Error(`This test pack holds a test of a kind Rerunix does not know: "${String(unknown.kind)}". No test in it was run.`);
   const pack = TestPack.parse(data);
-  if (pack.hash !== packHash(pack.skillHash, pack.tests)) throw new Error("This test pack was changed after it was made. No test in it was run.");
+  if (pack.hash !== packHash(pack.skillHash, pack.tests, pack.fromDescription)) throw new Error("This test pack was changed after it was made. No test in it was run.");
   return pack;
 }
 
 export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit", "table-shape": "table shape", "column-filled": "column filled", "cell-value": "cell value", "sentence-form": "sentence form" };
+
+/**
+ * How many of a skill's promises have a proven test, always with the total. A promise is each instruction line
+ * in SKILL.md and each phrase, job or ruled-out case in its description. The rest is not checked, and counted.
+ */
+export interface PromiseCoverage {
+  tested: number;
+  total: number;
+  lines: { tested: number; total: number; unsorted: number };
+  description: { tested: number; total: number };
+}
+
+export function promiseCoverage(anatomy: AnatomyRecord, pack: TestPack): PromiseCoverage {
+  const testedIds = new Set(pack.tests.filter((t) => t.proof.state === "proven").map((t) => t.lineId));
+  const lines = { tested: anatomy.lines.filter((l) => testedIds.has(l.id)).length, total: anatomy.lines.length, unsorted: anatomy.lines.filter((l) => l.kind === "unsorted").length };
+  const description = { tested: pack.fromDescription.filter((d) => d.proof.state === "proven").length, total: pack.fromDescription.length };
+  return { tested: lines.tested + description.tested, total: lines.total + description.total, lines, description };
+}
+
+/** One plain line: "Promises with a test: 13 of 27 …". */
+export function coverageLine(c: PromiseCoverage): string {
+  if (!c.total) return "Promises with a test: none. The skill has no instruction line and its description names nothing to test.";
+  const desc = c.description.total ? `${c.description.tested} of ${c.description.total} from the description` : "the description names nothing to test";
+  const unsorted = c.lines.unsorted ? `, ${c.lines.unsorted} of them because they sit under headings Rerunix does not know` : "";
+  return `Promises with a test: ${c.tested} of ${c.total} (${desc}, ${c.lines.tested} of ${c.lines.total} lines in SKILL.md). The other ${c.total - c.tested} are not checked${unsorted}.`;
+}
 
 /** What `rerunix anatomy <skill> --tests` prints. */
 export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
@@ -559,6 +617,7 @@ export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
   };
   const out = [
     `${anatomy.skillId}   tests from the skill's own words`,
+    coverageLine(promiseCoverage(anatomy, pack)),
     `Words only              ${lines(false)}`,
     `Script, tool, template  ${lines(true)}`,
     `Test pack ${pack.hash}, made from SKILL.md ${pack.skillHash}`,
@@ -572,6 +631,14 @@ export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
     out.push(`  ${String(t.n).padStart(4)}  ${KIND_LABEL[t.kind].padEnd(13)}  ${short(what, 44).padEnd(44)}  ${state}`);
   }
   if (pack.tests.some((t) => t.strength === "proxy" && t.proof.state === "proven")) out.push("", "A proxy catches a clear break. Passing it does not show the line was fully kept.");
+  if (pack.fromDescription.length) {
+    const kept = pack.fromDescription.filter((d) => d.proof.state === "proven").length;
+    out.push("", `From the description: ${pack.fromDescription.length} ${pack.fromDescription.length === 1 ? "test" : "tests"}, ${kept} proven. Each asks: when a person sends these words, does Claude load the skill?`);
+    for (const d of pack.fromDescription) {
+      const state = d.proof.state === "proven" ? "proven" : `dropped: ${d.proof.reason}`;
+      out.push(`  ${d.from.join(", ").padEnd(13)}  ${short(`"${d.prompt}"`, 44).padEnd(44)}  ${state}`);
+    }
+  }
   if (pack.noTest.length) {
     out.push("", "No test: no check kind fits these lines. A person rates them.");
     for (const l of pack.noTest) out.push(`  ${String(l.n).padStart(4)}  ${short(l.text, 96)}`);

@@ -9,12 +9,17 @@ import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
+import { triggerPhrases } from "./job-phrases";
+export { triggerPhrases } from "./job-phrases";
 import { readAnatomy, skillFolderFiles, type AnatomyRecord } from "./anatomy";
 import { skillRules, type Rule } from "./rules";
 import { skillTemplates, type TemplateShape } from "./template";
 import { doneCheck, type DoneCriterion } from "./done-check";
 import { skillBundle, type BundledFile } from "./bundle";
 import { toolFit, type ToolFit } from "./tool-fit";
+import { descriptionTests, type DescriptionTest } from "./description-tests";
+import { ownChecks, type OwnCheck } from "./own-checks";
+import { makeTests, promiseCoverage, type PromiseCoverage } from "./line-tests";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -30,6 +35,8 @@ export interface ShapeReport {
   useWhen?: string;
   /** Phrases the description quotes as what a person would say to load the skill. */
   triggers?: string[];
+  /** Tests written from the description: each trigger phrase and job, as a "does Claude load it" test. */
+  descriptionTests?: DescriptionTest[];
   /** Words in the front matter description. Reported, never failed. */
   descriptionWords?: number;
   /** A heading says why the skill exists. */
@@ -72,7 +79,10 @@ export interface ShapeReport {
   parts?: Part[];
   missingSections: string[];
   tools: string[];
-  innerChecks: { kind: string; path: string }[];
+  /** The checks the skill brings in its own folder: check scripts, eval cases, script tests, output shapes. Never run. */
+  innerChecks: OwnCheck[];
+  /** How many of the skill's promises have a proven test, with the total. */
+  promises?: PromiseCoverage;
 }
 
 export interface ShapeResult {
@@ -241,22 +251,6 @@ export function longSteps(body: string): { line: number; words: number }[] {
 }
 
 
-/**
- * Trigger phrases: what the description quotes as a person's words ("check my survey for bias"). Only the
- * description counts, since it is all Claude Code sees before it loads a skill. A template slot or code
- * ("<scene> - bad", "{name}") is not something a person types.
- */
-export function triggerPhrases(description: string): string[] {
-  const out = new Map<string, string>();
-  const re = /["“]([^"”\n]{3,80})["”]|(?:^|[\s(,:])'([^'\n]{3,80})'(?=[\s,.;:)!?]|$)/g;
-  for (const m of description.matchAll(re)) {
-    const p = (m[1] ?? m[2]).trim().replace(/[\s.,;:\\]+$/, "");
-    if (p.length < 3 || /[<>{}|`=]/.test(p)) continue;
-    if (!out.has(p.toLowerCase())) out.set(p.toLowerCase(), p);
-  }
-  return [...out.values()];
-}
-
 export interface SharedClaim {
   /** The other skill. */
   skill: string;
@@ -341,33 +335,6 @@ export function namedPaths(body: string): { path: string; line: number; link: bo
   return [...out].map(([p, v]) => ({ path: p, ...v }));
 }
 
-const innerShipped = (dir: string): { kind: string; path: string }[] => {
-  const out: { kind: string; path: string }[] = [];
-  const walk = (d: string, rel: string) => {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const e of entries) {
-      const full = path.join(d, e.name);
-      const r = rel ? `${rel}/${e.name}` : e.name;
-      if (e.isDirectory()) {
-        if (e.name === "node_modules" || e.name === ".git") continue;
-        walk(full, r);
-        continue;
-      }
-      const low = e.name.toLowerCase();
-      if (low.includes("eval") && low.endsWith(".json")) out.push({ kind: "evals file", path: r });
-      else if (low.endsWith(".schema.json")) out.push({ kind: "json schema", path: r });
-      else if (low === "fixtures.json" || low.startsWith("fixture")) out.push({ kind: "fixtures", path: r });
-    }
-  };
-  walk(dir, "");
-  return out;
-};
-
 export function checkSkill(skillId: string, skillMdPath: string, opts: { seenTools?: Set<string>; skillNames?: Set<string> } = {}): ShapeResult {
   const fails: ShapeFail[] = [];
   const report: ShapeReport = { missingSections: [], tools: [], innerChecks: [] };
@@ -398,6 +365,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   if (useWhen) report.useWhen = useWhen;
   report.descriptionWords = description ? description.split(/\s+/).length : 0;
   report.triggers = triggerPhrases(description ?? "");
+  report.descriptionTests = descriptionTests(description, name || folder);
 
   report.tools = toolList(data);
   report.toolFindings = judgeTools(
@@ -442,6 +410,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.done = doneCheck(anatomy, raw, report.templates);
   report.bundle = skillBundle(raw, dir, [...files]);
   report.toolFit = toolFit(anatomy, raw, data);
-  report.innerChecks = innerShipped(dir);
+  report.innerChecks = ownChecks(dir, raw);
+  report.promises = promiseCoverage(anatomy, makeTests(anatomy, name || skillId));
   return { skillId, path: skillMdPath, fails, report };
 }

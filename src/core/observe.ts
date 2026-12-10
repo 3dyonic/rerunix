@@ -15,7 +15,7 @@ import path from "node:path";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
 import { saveEvidence, type NewEvidence } from "./evidence";
 import { repoRoot } from "./paths";
-import { loadTestPack } from "./line-tests";
+import { loadTestPack, makeTests, runOnOutput, type LineTest } from "./line-tests";
 import { copyOf, readSessions, type Copy, type SessionEvent, type SessionRead } from "./sessions";
 
 export type LineState = "followed" | "broken" | "skipped" | "did-not-come-up";
@@ -295,6 +295,15 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
   const anatomy: AnatomyRecord = anatomyOfFile(skill.id, skill.file);
   const packLoad = loadTestPack(skill.id, anatomy.skillHash, root);
   const testPack = packLoad.ok ? { hash: packLoad.pack.hash } : { notChecked: packLoad.reason };
+  // Only a proven test judges a line. The tests come from the frozen pack; a pack that is only missing or out
+  // of date is made again from the SKILL.md, with the same proof. A pack changed by hand judges nothing.
+  const tests: LineTest[] = packLoad.ok ? packLoad.pack.tests : packLoad.remake ? makeTests(anatomy).tests : [];
+  const provenOf = (lineId: string, kinds: LineTest["kind"][]) => tests.filter((t) => t.lineId === lineId && kinds.includes(t.kind) && t.proof.state === "proven");
+  // A banned text is looked for only when a proven test catches it: a never-written test that names it, or a
+  // text-pattern test that fails on it.
+  const provenBan = (lineId: string, text: string) =>
+    provenOf(lineId, ["never-written"]).some((t) => t.targets.some((x) => x.name === text)) ||
+    provenOf(lineId, ["text-pattern"]).some((t) => !runOnOutput(t, [{ key: "ban", text }]).pass);
   const sessions = opts.sessions ?? readSessions({ root, dir: opts.sessionsDir });
   const changedAt = opts.changedAt ?? skillChangedAt(skill.file);
   const copies = Array.isArray(opts.copies) && opts.copies.length > 1 ? opts.copies : null;
@@ -337,8 +346,8 @@ export function observeSkill(skill: ObservedSkill, opts: ObserveOptions = {}): O
 
   for (const line of anatomy.lines) {
     if (line.kind === "unsorted" || line.kind === "when") continue;
-    const target = targetsOf(line)[0];
-    const banned = target ? [] : bannedTexts(line.text);
+    const target = provenOf(line.id, ["step-happened"]).length ? targetsOf(line)[0] : undefined;
+    const banned = target ? [] : bannedTexts(line.text).filter((b) => provenBan(line.id, b.text));
     if (!target && banned.length) {
       const counts: Record<LineState, number> = { followed: 0, broken: 0, skipped: 0, "did-not-come-up": 0 };
       const per: LineInSession[] = [];

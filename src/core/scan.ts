@@ -17,7 +17,8 @@ export function frontMatter(raw: string): { data: Record<string, unknown>; conte
 }
 import type { Claim, Job, Skill, Source } from "../api/schema";
 import { readConfig } from "./config";
-import { jobKey, jobsInList, jobsInSentence, sentences } from "./job-phrases";
+import { claimedJobs, jobKey } from "./job-phrases";
+export { claimedJobs, jobTitle, MAX_JOBS } from "./job-phrases";
 import { anatomyOfFile } from "./anatomy";
 import { makeTests, writeTests } from "./line-tests";
 import { ensureRerunixDir, pretty, repoRoot, rerunixDir, resolveSkillPath, scanFile } from "./paths";
@@ -140,19 +141,6 @@ export function findSkillFiles(dir: string): string[] {
   return walkSkills(dir).files;
 }
 
-const QUOTED = /["“]([^"”]{3,80})["”]/g;
-
-/** Turns a quoted "Use for" phrase into a job title, or null when it only names the skill. */
-export function jobTitle(phrase: string, skillName: string): string | null {
-  let t = phrase.trim().replace(/[.!?]+$/, "");
-  if (/^run\s/i.test(t) || t.toLowerCase() === skillName.toLowerCase()) return null;
-  t = t.replace(/\b(my|this|the|our)\s+/gi, "").replace(/\s+/g, " ").trim();
-  if (t.length < 3) return null;
-  // Template slots and code ("<scene> - bad", "{name}", "a|b") are examples in the skill, not jobs.
-  if (/[<>{}[\]|`\\=]/.test(t)) return null;
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
-
 /** A job id no other job has: two titles can give the same id while their keys differ. */
 function uniqueJobId(title: string, taken: Set<string>): string {
   const base = jobId(title) || "job";
@@ -168,48 +156,6 @@ export function jobId(title: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
-
-/**
- * The jobs a skill claims, by fixed rules only:
- * 1. plain "Use when the user asks to …" lists in its description (quoted trigger lists are not jobs);
- * 2. bullets under a "Use for" or "When to use" heading in its body.
- * "Done when" attaches a check to a job; it does not name one.
- */
-export function claimedJobs(description: string, body: string, name: string): { title: string; quote: string; line?: number }[] {
-  const out: { title: string; quote: string; line?: number }[] = [];
-  const plain = description.replace(QUOTED, " ");
-  for (const s of sentences(plain)) {
-    for (const j of jobsInSentence(s)) {
-      const titled = jobTitle(j.title, name);
-      if (titled) out.push({ ...j, title: titled });
-    }
-  }
-  const lines = body.split("\n");
-  let under: "use-for" | "when" | null = null;
-  lines.forEach((line, i) => {
-    if (/^#{1,4}\s/.test(line)) under = /^#{1,4}\s+use (for|it for)\b/i.test(line) ? "use-for" : /^#{1,4}\s+(when to use|use (this skill |it |this )?when)\b/i.test(line) ? "when" : null;
-    else if (under) {
-      const m = line.match(/^\s*[-*]\s+(.+)$/);
-      if (!m) return;
-      if (under === "use-for") {
-        const title = jobTitle(m[1].replace(/["“”]/g, ""), name);
-        if (title) out.push({ title, quote: m[1], line: i + 1 });
-      } else for (const j of jobsInList(m[1].replace(QUOTED, "$1"))) out.push({ ...j, quote: m[1], line: i + 1 });
-    }
-  });
-  const seen = new Set<string>();
-  return out
-    .filter((j) => {
-      const id = jobKey(j.title);
-      if (!id || seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    })
-    .slice(0, MAX_JOBS);
-}
-
-/** A skill that lists twenty things is describing itself, not naming jobs. The first ones are kept. */
-export const MAX_JOBS = 6;
 
 function firstSentence(text: string): string {
   const s = text.split(/(?<=[.!?])\s/)[0] ?? text;
@@ -615,7 +561,7 @@ export function writeScan(result: ScanResult, root = repoRoot()): string {
     if (skill.state === "cant-read" || skill.problem) continue;
     try {
       const anatomy = anatomyOfFile(skill.id, resolveSkillPath(skill.path, root));
-      writeTests(makeTests(anatomy), root);
+      writeTests(makeTests(anatomy, skill.name), root);
     } catch {
       /* unreadable or empty: no pack written */
     }
