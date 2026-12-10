@@ -194,6 +194,7 @@ function checkCmd(flags: Args["flags"]) {
     }
     const here = (r.report.mentions ?? []).filter((m) => m.here);
     if (here.length) head.push(`  Mentions ${here.length} other ${here.length === 1 ? "skill" : "skills"} (${here.filter((m) => m.linked).length} linked): ${here.map((m) => m.name).join(", ")}`);
+    for (const u of r.report.unfoundFiles ?? []) head.push(`  Line ${u.line}: names ${u.path}, which is not in the skill's folder (it may live in your project)`);
     const size = r.report.size;
     if (size) head.push(size.firstLostLine
       ? `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters. After a compaction Claude Code keeps the first ${size.keptChars.toLocaleString("en-US")}, so from line ${size.firstLostLine} on can be lost`

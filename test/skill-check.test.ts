@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkSkill, findUseWhen, judgeTools, longSteps, skillMentions, splitToolList, toolOf } from "../src/core/skill-check";
+import { checkSkill, findUseWhen, judgeTools, longSteps, namedPaths, skillMentions, splitToolList, toolOf } from "../src/core/skill-check";
 
 const pdes = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
 
@@ -96,6 +96,24 @@ describe("rerunix check shape gate", () => {
       { name: "tdd", line: 1, here: true, linked: false },
       { name: "code-review", line: 2, here: true, linked: true },
       { name: "aws-cdk", line: 3, here: false, linked: false },
+    ]);
+  });
+
+  it("fails a link that leads nowhere, and only reports a path in backticks", () => {
+    const body = [
+      "See [connectors](../../CONNECTORS.md) and [here](references/here.md).",
+      "Run `scripts/run.py` first.",
+      "- **Example**: `scripts/rotate_pdf.py` for PDF rotation",
+      "Your `package.json` and `src/app.ts` stay as they are.",
+      "```",
+      "[x](gone.md)",
+      "```",
+      "Docs at [site](https://example.com/a.md) and `scripts/...`.",
+    ].join("\n");
+    expect(namedPaths(body)).toEqual([
+      { path: "../../CONNECTORS.md", line: 1, link: true },
+      { path: "references/here.md", line: 1, link: true },
+      { path: "scripts/run.py", line: 2, link: false },
     ]);
   });
 

@@ -30,6 +30,8 @@ export interface ShapeReport {
   longSteps?: { line: number; words: number }[];
   /** Other skills the body mentions. */
   mentions?: SkillMention[];
+  /** Paths under the skill's own folders (scripts/, references/…) written in backticks and not found there. */
+  unfoundFiles?: { path: string; line: number }[];
   /** The body's size against what Claude Code keeps after a compaction, and the first file line it would lose. */
   size?: { bodyChars: number; keptChars: number; firstLostLine?: number };
   missingSections: string[];
@@ -224,15 +226,48 @@ const sectionIds = (body: string): Set<string> => {
   return out;
 };
 
-const namedPaths = (body: string): string[] => {
-  const out: string[] = [];
-  const re = /`([^`\n]+)`|\(([^)\n]+\.(?:md|mdx|json|ya?ml|mjs|cjs|js|ts|py|sh))\)/gi;
-  for (const m of body.matchAll(re)) {
-    const p = (m[1] ?? m[2] ?? "").trim();
-    if (p.includes("/") || /\.[a-z0-9]+$/i.test(p)) out.push(p.replace(/^\.\//, ""));
-  }
-  return [...new Set(out)];
-};
+/** Folders a skill bundles its own files in. A path under one of them points into the skill's folder. */
+const BUNDLE_DIRS = /^(?:scripts|references|reference|assets|templates|template|examples|resources|schemas?)\//;
+/** A path that is a pattern, a placeholder or a command, not one file: <file>, {id}, *.md, a space, a regex. */
+const NOT_ONE_FILE = /[<>{}*?^$|\s~]|\\|\.\.\.|…/;
+
+/**
+ * Files the skill says are in its own folder, outside code blocks: a relative link ("[x](references/a.md)"),
+ * a path under a bundle folder ("scripts/run.py"), or a path from ${CLAUDE_SKILL_DIR}. A file in the user's
+ * repo ("package.json", "CLAUDE.md"), a pattern or a placeholder is not a file the folder must hold.
+ */
+/** Words that mark a line as an example or as being about the user's own project, not the skill's folder. */
+const EXAMPLE_LINE = /\b(?:examples?|e\.g\.|such as|for instance|repo root|would be)\b/i;
+
+export function namedPaths(body: string): { path: string; line: number; link: boolean }[] {
+  const out = new Map<string, { line: number; link: boolean }>();
+  let fence = false;
+  body.split("\n").forEach((l, i) => {
+    if (/^\s*(```|~~~)/.test(l)) {
+      fence = !fence;
+      return;
+    }
+    if (fence) return;
+    const take = (raw: string, link: boolean) => {
+      let p = raw.trim().replace(/^\$\{CLAUDE_SKILL_DIR\}\//, "").replace(/#.*$/, "").replace(/^\.\//, "");
+      if (!p || NOT_ONE_FILE.test(p) || p.endsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(p) || p.startsWith("/")) return;
+      try {
+        p = decodeURI(p);
+      } catch {
+        return;
+      }
+      const had = out.get(p);
+      if (!had || (link && !had.link)) out.set(p, { line: had?.line ?? i + 1, link: link || !!had?.link });
+    };
+    for (const m of l.matchAll(/\]\(([^)\s]+)\)/g)) if (!m[1].startsWith("#")) take(m[1], true);
+    if (EXAMPLE_LINE.test(l)) return;
+    for (const m of l.matchAll(/`([^`\n]+)`/g)) {
+      const p = m[1].trim();
+      if (p.startsWith("${CLAUDE_SKILL_DIR}/") || BUNDLE_DIRS.test(p.replace(/^\.\//, ""))) take(p, false);
+    }
+  });
+  return [...out].map(([p, v]) => ({ path: p, ...v }));
+}
 
 const innerShipped = (dir: string): { kind: string; path: string }[] => {
   const out: { kind: string; path: string }[] = [];
@@ -310,11 +345,13 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
 
   const dir = path.dirname(skillMdPath);
   const files = new Set(skillFolderFiles(dir).map((f) => f.replace(/^\.\//, "")));
-  for (const rel of namedPaths(parsed.content)) {
-    const base = path.basename(rel);
-    if (!files.has(rel) && !files.has(base) && !fs.existsSync(path.join(dir, rel)) && !fs.existsSync(path.join(dir, base))) {
-      fails.push({ kind: "missing-file", message: `Named file is missing: ${rel}`, path: rel });
-    }
+  // A link that leads nowhere is a fail. A path only written in backticks may be a file of the user's
+  // project, so it is reported, never failed.
+  report.unfoundFiles = [];
+  for (const { path: rel, line, link } of namedPaths(parsed.content)) {
+    if (files.has(rel) || fs.existsSync(path.resolve(dir, rel))) continue;
+    if (link) fails.push({ kind: "missing-file", message: `Line ${line + shift}: links to ${rel}, which is not there.`, path: rel });
+    else report.unfoundFiles.push({ path: rel, line: line + shift });
   }
 
   report.innerChecks = innerShipped(dir);
