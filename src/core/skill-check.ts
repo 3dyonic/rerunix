@@ -9,7 +9,8 @@ import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
-import { skillFolderFiles } from "./anatomy";
+import { readAnatomy, skillFolderFiles } from "./anatomy";
+import { skillRules, type Rule } from "./rules";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -49,6 +50,8 @@ export interface ShapeReport {
   frontMatter?: FrontMatterField[];
   /** Characters of description and when_to_use together, and how many fall past what Claude sees. */
   listing?: { chars: number; cut: number };
+  /** Every "never", "always" and "must" line, with its line number and what holds it. */
+  rules?: Rule[];
   /** What the skill needs before it can start. */
   inputs?: SkillInputs;
   /** The skill's parts, each found and named, with the lines it spans. */
@@ -418,6 +421,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   }
 
   report.scripts = skillScriptPowers(dir, [...files], raw);
+  report.rules = skillRules(readAnatomy({ skillId, markdown: raw, files: [...files] }), raw);
   report.innerChecks = innerShipped(dir);
   return { skillId, path: skillMdPath, fails, report };
 }

@@ -130,7 +130,7 @@ const HEADING_WORDS: [RegExp, SectionKind][] = [
   [/\b(?:checklist|criteria|quality)\b/, "promise"],
   [/\b(?:output|deliverables?|template|format)\b/, "output"],
   // A warning heading is rules even when it names the process ("Red Flags - STOP and Follow Process").
-  [/\b(?:never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?)\b/, "rule"],
+  [/\b(?:never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|boundaries|warnings)\b/, "rule"],
   [/\b(?:workflow|steps|process|procedure)\b/, "step"],
   [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts|never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|edge cases|failure modes)\b/, "rule"],
 ];

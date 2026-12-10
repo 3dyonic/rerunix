@@ -22,6 +22,7 @@ import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import type { ScriptPowers } from "../src/core/script-powers";
 import type { Part } from "../src/core/parts";
 import type { SkillInputs } from "../src/core/inputs";
+import type { Rule } from "../src/core/rules";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -222,6 +223,7 @@ function checkCmd(flags: Args["flags"]) {
     head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
     head.push(...partLines(r.report.parts ?? []));
     if (r.report.inputs) head.push(...inputLines(r.report.inputs));
+    head.push(...ruleLines(r.report.rules ?? []));
     for (const f of r.report.toolFindings ?? []) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
       head.push(`  Tool ${f.name} (${f.where}): ${what}`);
@@ -265,6 +267,21 @@ function frontMatterLines(fields: FrontMatterField[], listing?: { chars: number;
   if (ignored.length) out.push(`    never read by Claude Code: ${ignored.map((f) => (f.meant ? `${f.key} (Claude Code reads ${f.meant})` : f.key)).join(", ")}`);
   for (const f of fields) if (f.problem) out.push(`    ${f.key} ${f.problem}`);
   if (listing?.cut) out.push(`    description and when_to_use run to ${listing.chars} characters; Claude sees the first ${LISTING_CAP}, so the last ${listing.cut} never reach it`);
+  return out;
+}
+
+/** The skill's rules as lines for the check output: counts, then the first few with their lines. */
+function ruleLines(rules: Rule[]): string[] {
+  if (!rules.length) return ["  Rules: no line says never, always or must"];
+  const n = (s: Rule["strength"]) => rules.filter((r) => r.strength === s).length;
+  const outside = rules.filter((r) => !r.inRules).length;
+  const held = rules.filter((r) => r.heldBy !== "words").length;
+  const kinds = [n("forbids") ? `${n("forbids")} forbid` : "", n("requires") ? `${n("requires")} require` : "", n("advises") ? `${n("advises")} advise` : ""].filter(Boolean).join(", ");
+  const out = [
+    `  Rules: ${rules.length} (${kinds}); ${outside} sit outside a rules section; ${held ? `${held} held by a script, tool or template, the rest by words only` : "all held by words only"}`,
+  ];
+  for (const r of rules.slice(0, 8)) out.push(`    line ${r.line} (${r.word}): ${r.text.length > 110 ? r.text.slice(0, 109) + "…" : r.text}`);
+  if (rules.length > 8) out.push(`    and ${rules.length - 8} more (all of them with --json)`);
   return out;
 }
 
