@@ -92,9 +92,22 @@ function walk(dir: string, out: string[] = [], depth = 0): string[] {
 
 const isSubagentFile = (p: string) => path.basename(p).startsWith("agent-") || p.split(path.sep).includes("subagents");
 
-function inside(cwd: string, root: string): boolean {
+/** The folder as the disk names it: links followed, and on a disk that ignores letter case, in the disk's own case. */
+function onDisk(p: string): string {
+  const full = path.resolve(p);
+  try {
+    return fs.realpathSync.native(full);
+  } catch {
+    return full;
+  }
+}
+
+/** Mac and Windows disks ignore letter case in a path, so two spellings of one folder are the same folder there. */
+const sameCase = (p: string, platform: string) => (platform === "darwin" || platform === "win32" ? p.toLowerCase() : p);
+
+export function inside(cwd: string, root: string, platform: string = process.platform): boolean {
   if (!cwd) return false;
-  const rel = path.relative(path.resolve(root), path.resolve(cwd));
+  const rel = path.relative(sameCase(onDisk(root), platform), sameCase(onDisk(cwd), platform));
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 

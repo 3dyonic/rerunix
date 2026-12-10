@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A "never" word inside a quoted text no longer makes the line a ban.
 - A "never" word bans a text only when the text sits in the same clause, and a quoted word used as the sentence's own verb is not a ban.
 
+### Fixed
+
+- `rerunix sessions` and `rerunix observe` now find a repo's Claude Code sessions when the folder path is spelled with different capital letters or reached through a link. On a Mac these are the same folder, and before they were read as two.
+
 ## [0.2.0]
 
 The first public version.

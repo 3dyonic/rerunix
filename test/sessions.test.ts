@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { describe, expect, it } from "vitest";
-import { countOf, loadedSkills, readLogText, readSessions, type SessionRead } from "../src/core/sessions";
+import { countOf, inside, loadedSkills, readLogText, readSessions, type SessionRead } from "../src/core/sessions";
 
 const dir = path.join(__dirname, "fixtures/sessions");
 const ROOT = "/fixture/repo";
@@ -99,5 +100,27 @@ describe("session reader on the test sessions", () => {
     }
     // Events keep commands and written text only: no prompt, no reply.
     expect(JSON.stringify(all().map((s) => s.events))).not.toContain(SECRET);
+  });
+});
+
+describe("which sessions belong to a repo", () => {
+  it("a session started in the repo or below it belongs, one started beside it does not", () => {
+    expect(inside("/work/app", "/work/app", "linux")).toBe(true);
+    expect(inside("/work/app/packages/ui", "/work/app", "linux")).toBe(true);
+    expect(inside("/work/app-two", "/work/app", "linux")).toBe(false);
+    expect(inside("", "/work/app", "linux")).toBe(false);
+  });
+
+  it("letter case in the path is ignored where the disk ignores it", () => {
+    expect(inside("/Users/a/Projects/app", "/Users/a/projects/app", "darwin")).toBe(true);
+    expect(inside("/Users/a/Projects/app", "/Users/a/projects/app", "linux")).toBe(false);
+  });
+
+  it("a link to the repo is the repo", () => {
+    const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "rx-link-"));
+    fs.mkdirSync(path.join(base, "real"));
+    fs.symlinkSync(path.join(base, "real"), path.join(base, "link"));
+    expect(inside(path.join(base, "real"), path.join(base, "link"), "linux")).toBe(true);
+    fs.rmSync(base, { recursive: true, force: true });
   });
 });
