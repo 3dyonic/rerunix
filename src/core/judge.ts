@@ -6,9 +6,10 @@
  * A run is one session log. With the skill, the judge reads what Claude did after it loaded the skill. Without it,
  * it reads the whole run, and a run where the skill loaded anyway is not a fair "without" run.
  */
+import fs from "node:fs";
 import path from "node:path";
 import { anatomyOfFile, type AnatomyRecord } from "./anatomy";
-import { claimsIn, doneChecksOf, doneSaidIn, namedCommands, outputIn, stepLinesOf, templatesOf, type Claim, type DoneSaid, type OutputCheck } from "./after-load";
+import { claimsIn, doneChecksOf, doneSaidIn, namedCommands, outputIn, stepLinesOf, templatesOf, writePathsOf, type Claim, type DoneSaid, type OutputCheck } from "./after-load";
 import { loadTestPack, makeTests, OUTPUT_KINDS, runOnOutput, type LineTest } from "./line-tests";
 import { bannedTexts, isConditional, judgeBan, judgeStep, OUTPUT_REPLY_CHARS, targetsOf, type LineState } from "./observe";
 import { repoRoot } from "./paths";
@@ -196,7 +197,14 @@ export function judgeRun(ctx: JudgeContext, run: RunInput): RunVerdict {
   // With a template, only a file or reply that holds at least half of it is the output. A reply that only talks about
   // the work is not. Without one, the last file written whole or the last long reply is.
   const templates = templatesOf(ctx.report);
-  const matched = outputIn(templates, events, session.cwd, session.id);
+  const writeTo = (() => {
+    try {
+      return writePathsOf(fs.readFileSync(ctx.skill.file, "utf8"));
+    } catch {
+      return [];
+    }
+  })();
+  const matched = outputIn(templates, events, session.cwd, session.id, writeTo);
   const plain = matched || templates.length ? null : lastOutput(events, session.cwd);
   const text = matched?.text ?? plain?.text ?? null;
   const output: RunVerdict["output"] = matched

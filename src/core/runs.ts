@@ -203,7 +203,10 @@ export function sideBySideText(s: SideBySide): string[] {
   if (s.clearUse) out.push(`  The skill loaded in ${s.clearUse.loaded} of ${s.clearUse.of} runs meant to use it`);
   if (s.consistency) out.push(`  ${s.consistency.agree} of ${s.consistency.of} runs with the skill agree with the rest of their case`);
   for (const h of s.harm) out.push(`  Line ${h.n} held more often without the skill (${h.without}) than with it (${h.with}): ${h.text.slice(0, 80)}`);
+  // With fair pairs to compare, an empty list is a finding too: say so, never leave it blank.
+  if (s.benefit && !s.harm.length) out.push("  No line held more often without the skill than with it");
   for (const k of s.keptWithout) out.push(`  Line ${k.n} held without the skill too (${k.without}): ${k.text.slice(0, 80)}`);
+  if (s.benefit && !s.keptWithout.length) out.push("  No line held in every fair run without the skill");
   for (const n of s.notChecked) out.push(`  Not checked: ${n}`);
   return out;
 }

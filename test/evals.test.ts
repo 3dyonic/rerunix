@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { casesFor, evalCommand, filesUnder, gradersFor, importResult, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
 import type { RunVerdict } from "../src/core/judge";
 import { makeTests } from "../src/core/line-tests";
-import { sideBySide } from "../src/core/runs";
+import { sideBySide, sideBySideText } from "../src/core/runs";
 
 const SKILL = `---
 name: brief-writer
@@ -163,6 +163,15 @@ describe("staged with the skill against without it", () => {
     expect(s.clearUse).toEqual({ loaded: 3, of: 4 });
     expect(s.consistency).toEqual({ agree: 2, of: 3 });
     expect(s.notChecked).toEqual([]);
+  });
+
+  it("with fair pairs and nothing found, it says so instead of leaving the line out", () => {
+    const s = sideBySide([v("with", [["a", "followed"]], { case: "c1" }), v("without", [["a", "skipped"]], { case: "c1" })]);
+    expect([s.harm, s.keptWithout]).toEqual([[], []]);
+    const text = sideBySideText(s).join("\n");
+    expect(text).toContain("No line held more often without the skill than with it");
+    expect(text).toContain("No line held in every fair run without the skill");
+    expect(sideBySideText(sideBySide([v("with", [["a", "followed"]])])).join("\n")).not.toContain("No line held");
   });
 
   it("says what it could not check instead of guessing", () => {

@@ -196,9 +196,21 @@ export function templatesOf(report: ShapeReport): TemplateMarks[] {
  * The output of one run against the skill's templates: a file Claude wrote whole, or a long reply, that holds at
  * least half of a template's headings, columns and fields. The closest match wins. Null when none does.
  */
-export function outputIn(templates: TemplateMarks[], events: SessionEvent[], cwd: string, sessionId: string): { check: OutputCheck; text: string } | null {
+/** Where the skill says to write its result: the paths its words name, such as `briefs/[name].md`. */
+export const writePathsOf = (raw: string): string[] => [...new Set([...raw.matchAll(WRITE_TO)].map((m) => m[1]).filter((p) => !/^https?:/.test(p) && !p.startsWith("~")))];
+
+/**
+ * The output of one run: the file written whole or the long reply that holds at least half of the template.
+ * When the skill says where to write its result, a reply is never the output: it can only sketch or quote the
+ * result. A file written somewhere else still is; "where it writes" reports the wrong place.
+ */
+export function outputIn(templates: TemplateMarks[], events: SessionEvent[], cwd: string, sessionId: string, writeTo: string[] = []): { check: OutputCheck; text: string } | null {
   const texts = events.flatMap((e) =>
-    e.type === "write" && e.replaced === undefined && e.added.trim() ? [{ where: relTo(cwd, e.file), text: e.added, line: e.line }] : e.type === "reply" && e.text.length >= OUTPUT_REPLY_CHARS ? [{ where: "Claude's reply", text: e.text, line: e.line }] : [],
+    e.type === "write" && e.replaced === undefined && e.added.trim()
+      ? [{ where: relTo(cwd, e.file), text: e.added, line: e.line }]
+      : e.type === "reply" && !writeTo.length && e.text.length >= OUTPUT_REPLY_CHARS
+        ? [{ where: "Claude's reply", text: e.text, line: e.line }]
+        : [],
   );
   let best: { check: OutputCheck; text: string } | null = null;
   const share = (c: OutputCheck) => c.kept.length / (c.kept.length + c.missing.length);
@@ -425,13 +437,13 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
   // of the template's headings, columns and fields is taken as this skill's output.
   const outputs: OutputCheck[] = [];
   const templates = templatesOf(report);
+  const writePaths = writePathsOf(raw);
   for (const { s, events } of windows) {
-    const best = outputIn(templates, events, s.cwd, s.id);
+    const best = outputIn(templates, events, s.cwd, s.id, writePaths);
     if (best) outputs.push(best.check);
   }
 
-  // Where the skill says to write its result.
-  const writePaths = [...new Set([...raw.matchAll(WRITE_TO)].map((m) => m[1]).filter((p) => !/^https?:/.test(p) && !p.startsWith("~")))];
+  // Where the skill says to write its result: writePaths, above.
   const writeTo = writePaths.length
     ? {
         paths: writePaths,

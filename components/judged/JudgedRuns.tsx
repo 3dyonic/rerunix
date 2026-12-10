@@ -70,6 +70,11 @@ export function JudgedRuns({
   ];
   const findings = sides
     ? [
+        ...(sides.benefit
+          ? [
+              `Checks passed: ${sides.benefit.with.passed} of ${sides.benefit.with.of} with the skill, ${sides.benefit.without.passed} of ${sides.benefit.without.of} without it, in the same cases.`,
+            ]
+          : []),
         ...(sides.clearUse
           ? [
               `The skill loaded in ${sides.clearUse.loaded} of ${sides.clearUse.of} staged runs meant to use it.`,
@@ -84,10 +89,16 @@ export function JudgedRuns({
           (h) =>
             `Line ${h.n} held more often without the skill (${h.without}) than with it (${h.with}).`,
         ),
+        ...(sides.benefit && !sides.harm.length
+          ? ["No line held more often without the skill than with it."]
+          : []),
         ...sides.keptWithout.map(
           (k) =>
             `Line ${k.n} held without the skill too (${k.without}), so a run shows nothing the skill adds there.`,
         ),
+        ...(sides.benefit && !sides.keptWithout.length
+          ? ["No line held in every fair run without the skill."]
+          : []),
         ...sides.notChecked.map((n) => `Not checked: ${n}`),
       ]
     : [];
