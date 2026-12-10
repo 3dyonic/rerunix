@@ -182,6 +182,10 @@ function checkCmd(flags: Args["flags"]) {
     }
     if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
     head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
+    const tr = r.report.triggers ?? [];
+    head.push(tr.length
+      ? `  Triggers: ${tr.length} quoted ${tr.length === 1 ? "phrase" : "phrases"} in the description: ${tr.slice(0, 5).map((q) => `"${q}"`).join(", ")}${tr.length > 5 ? ", …" : ""}`
+      : "  Triggers: the description quotes no phrase a person would say");
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
     if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);

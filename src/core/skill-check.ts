@@ -18,6 +18,8 @@ export interface ShapeFail {
 
 export interface ShapeReport {
   useWhen?: string;
+  /** Phrases the description quotes as what a person would say to load the skill. */
+  triggers?: string[];
   /** Words in the front matter description. Reported, never failed. */
   descriptionWords?: number;
   /** A heading says why the skill exists. */
@@ -226,6 +228,22 @@ const sectionIds = (body: string): Set<string> => {
   return out;
 };
 
+/**
+ * Trigger phrases: what the description quotes as a person's words ("check my survey for bias"). Only the
+ * description counts, since it is all Claude Code sees before it loads a skill. A template slot or code
+ * ("<scene> - bad", "{name}") is not something a person types.
+ */
+export function triggerPhrases(description: string): string[] {
+  const out = new Map<string, string>();
+  const re = /["“]([^"”\n]{3,80})["”]|(?:^|[\s(,:])'([^'\n]{3,80})'(?=[\s,.;:)!?]|$)/g;
+  for (const m of description.matchAll(re)) {
+    const p = (m[1] ?? m[2]).trim().replace(/[\s.,;:\\]+$/, "");
+    if (p.length < 3 || /[<>{}|`=]/.test(p)) continue;
+    if (!out.has(p.toLowerCase())) out.set(p.toLowerCase(), p);
+  }
+  return [...out.values()];
+}
+
 /** Folders a skill bundles its own files in. A path under one of them points into the skill's folder. */
 const BUNDLE_DIRS = /^(?:scripts|references|reference|assets|templates|template|examples|resources|schemas?)\//;
 /** A path that is a pattern, a placeholder or a command, not one file: <file>, {id}, *.md, a space, a regex. */
@@ -323,6 +341,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   const useWhen = findUseWhen(description);
   if (useWhen) report.useWhen = useWhen;
   report.descriptionWords = description ? description.split(/\s+/).length : 0;
+  report.triggers = triggerPhrases(description ?? "");
 
   report.tools = toolList(data);
   report.toolFindings = judgeTools(
