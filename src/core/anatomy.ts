@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
+import { doingVerb } from "./job-phrases";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 
 export const LineKind = z.enum(["when", "input", "step", "rule", "output", "promise", "unsorted"]);
@@ -113,15 +114,18 @@ const HEADINGS: Record<string, SectionKind> = {
 
 /**
  * For a heading that is not on the list: the first of these words it holds gives its kind.
- * Fixed order, whole words. "Form layout rules" is a Rule heading, "Worked examples" is not judged.
+ * Fixed order, whole words. "Form layout rules" is a Rule heading, "Worked examples" is not judged,
+ * "Step 4: Score severity" is a Step heading, "Common mistakes" is a Rule heading.
  */
 const HEADING_WORDS: [RegExp, SectionKind][] = [
-  [/\b(?:examples?|overview|introduction|background|resources|see also|related|troubleshooting|faq|installation|setup)\b/, "not-judged"],
-  [/\bwhen (?:not )?to\b/, "when"],
+  [/\b(?:examples?|overview|introduction|background|resources|references?|see also|related|troubleshooting|faq|installation|setup)\b/, "not-judged"],
+  // A numbered heading ("4. The run", "Step 0 — Route", "Phase 2: Build") is a step of the skill's process.
+  [/^(?:(?:step|phase|stage|part)\s+\d+[a-z]?\b|\d+[a-z]?[.)]?\s)/, "step"],
+  [/\bwhen (?:not )?to\b|\btriggers?\b/, "when"],
   [/\b(?:checklist|criteria|quality)\b/, "promise"],
   [/\b(?:output|deliverables?|template|format)\b/, "output"],
   [/\b(?:workflow|steps|process|procedure)\b/, "step"],
-  [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts)\b/, "rule"],
+  [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts|never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|edge cases|failure modes)\b/, "rule"],
 ];
 
 function kindOfHeading(title: string): SectionKind {
@@ -202,6 +206,30 @@ function toolList(data: Record<string, unknown>): string[] {
     .map((t) => String(t).replace(/\(.*$/, "").trim())
     .filter((t) => t.length > 1)
     .sort();
+}
+
+/** Verbs that open an instruction, beyond the verbs of doing a job: "Use", "Keep", "Avoid", "Ask". */
+const INSTRUCT = new Set(
+  `use keep avoid prefer consider maintain ensure include exclude ask start stop put give show tell say follow load call pass return flag mark
+  note list state match link label limit place pick lead open close save send stay wait skip drop remove delete hold leave let try treat
+  name cite quote count compare confirm record log reply respond answer offer suggest warn end begin group sort align`.split(/\s+/),
+);
+/** Words that make a line an instruction wherever they sit. */
+const MODAL = /\b(?:must|never|always|should|shall|do not|don't|avoid|only|required?)\b/i;
+
+/** Whether a list item reads as an instruction: it opens with a verb, or holds a word like "must" or "never". */
+export function isInstruction(text: string): boolean {
+  const first = text.replace(/^[^A-Za-z]+/, "").split(/[\s:,]/)[0] ?? "";
+  // "Skills: Scans …" and "Column drop: reduce …" describe a thing: a label and a colon open them.
+  if (/^[^:]{1,40}:\s/.test(text) && !doingVerb(first) && !INSTRUCT.has(first.toLowerCase())) return MODAL.test(text);
+  return Boolean(doingVerb(first)) || INSTRUCT.has(first.toLowerCase()) || MODAL.test(text);
+}
+
+/** A line that carries on the one before it: text that starts no new block. */
+function isWrapped(line: string | undefined): boolean {
+  if (line === undefined || !line.trim()) return false;
+  const s = line.trim();
+  return !/^(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|\||```|~~~|<!--|>|[-*_]{3,}$)/.test(s);
 }
 
 export function readAnatomy(input: AnatomyInput): AnatomyRecord {
@@ -315,9 +343,25 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
       continue;
     }
 
-    const numbered = raw.match(/^\s{0,3}\d+[.)]\s+(.*)$/);
-    const bullet = raw.match(/^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/);
+    // A paragraph or list item wrapped over several lines of the file is one instruction: its next lines
+    // (not blank, not a heading, list item, table row, code fence or comment) join it.
+    let whole = raw;
+    if (!/^\s*\|/.test(raw)) {
+      let j = i + 1;
+      // A list item takes only the lines indented under it; a plain paragraph takes every wrapped line.
+      const item = /^\s*(?:[-*+]|\d+[.)])\s/.test(raw);
+      while (j < src.length && isWrapped(src[j]) && (!item || /^\s+\S/.test(src[j]))) whole += " " + src[j++].trim();
+      i = j - 1;
+    }
+    const numbered = whole.match(/^\s{0,3}\d+[.)]\s+(.*)$/);
+    const bullet = whole.match(/^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/);
     const clean = (s: string) => s.replace(/\*\*|__/g, "").trim();
+
+    // A table under a step or a "when" heading is reference data the step reads, not an instruction.
+    if (/^\s*\|/.test(raw) && (kind === "step" || kind === "when")) {
+      push(n, section, "unsorted", whole);
+      continue;
+    }
 
     if (kind === "step") {
       if (numbered) {
@@ -327,16 +371,17 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
         for (const part of splitParts(rest)) push(n, section, "rule", part);
       } else {
         // Sub-bullets and the lines around the numbered items are do's and don'ts.
-        const text = clean(bullet ? bullet[1] : raw);
+        const text = clean(bullet ? bullet[1] : whole);
         for (const part of inItem || bullet ? splitParts(text) : [text]) push(n, section, "rule", part);
       }
       continue;
     }
 
-    // Under a heading Rerunix does not know, a list item is still an instruction: it is read as a rule.
-    // A plain paragraph there stays unsorted.
-    const read: LineKind = kind === "unsorted" && (bullet || numbered) ? "rule" : kind;
-    push(n, section, read, clean(bullet ? bullet[1] : numbered ? numbered[1] : raw));
+    // Under a heading Rerunix does not know, a list item is a rule only when it reads as an instruction.
+    // A description ("Column drop: reduce columns") and a plain paragraph there stay unsorted.
+    const itemText = clean(bullet ? bullet[1] : numbered ? numbered[1] : whole);
+    const read: LineKind = kind === "unsorted" && (bullet || numbered) && isInstruction(itemText) ? "rule" : kind;
+    push(n, section, read, itemText);
   }
 
   const kinds = Object.fromEntries(LineKind.options.map((k) => [k, out.filter((l) => l.kind === k).length])) as Record<LineKind, number>;

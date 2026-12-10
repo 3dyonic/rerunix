@@ -185,6 +185,9 @@ describe("headings Rerunix does not know", () => {
     "Forms are hard to get right.",
     "- Use one column",
     "- Group related fields",
+    "- Column drop: reduce columns at smaller sizes",
+    "- Settings mode: Adjust parameters",
+    "- Labels: never placeholder-only",
     "## Labels and Instructions",
     "1. Put the label above the field",
     "## Form layout rules",
@@ -202,6 +205,10 @@ describe("headings Rerunix does not know", () => {
     expect(kindOf("Group related fields")).toBe("rule");
     expect(kindOf("Put the label above the field")).toBe("rule");
     expect(kindOf("Forms are hard to get right.")).toBe("unsorted");
+    // A description of a thing is not an instruction, unless it holds a word like "never".
+    expect(kindOf("Column drop: reduce columns at smaller sizes")).toBe("unsorted");
+    expect(kindOf("Settings mode: Adjust parameters")).toBe("unsorted");
+    expect(kindOf("Labels: never placeholder-only")).toBe("rule");
   });
 
   it("sorts a heading by a word it holds", () => {
