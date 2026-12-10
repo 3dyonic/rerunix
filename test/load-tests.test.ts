@@ -49,6 +49,8 @@ describe("load tests: printed for the person, graded from the logs", () => {
     expect(grades[1]).toMatchObject({ why: "Claude loaded chart-critique instead." });
     expect(grades[2]).toMatchObject({ why: "Claude loaded no skill." });
     expect(loadGradeText(grades).split("\n")[0]).toBe("Load tests: 3 of 4 run. Claude loaded the skill in 1 of 3.");
+    expect(loadGradeText(grades)).toContain(`"is this chart clear"  (2 turns)  not loaded: Claude loaded chart-critique instead.`);
+    expect(loadGradeText(grades)).toContain("not loaded: Claude loaded no skill within 2 turns.");
   });
 
   it("a session from another run, with the same words, is not taken for this one", () => {

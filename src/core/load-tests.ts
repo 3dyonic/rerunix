@@ -104,7 +104,8 @@ export function loadGradeText(grades: LoadGrade[]): string {
     if (g.state === "not-run") out.push(`${head}  not run yet`);
     else if (g.state === "no-reply") out.push(`${head}  the session has no reply from Claude, so it did not run`);
     else if (g.state === "loaded") out.push(`${head}  loaded (${g.proof})`);
-    else out.push(`${head}  not loaded: ${g.why}`);
+    // A run with no load may only have been cut short by its cap, so the cap is said with it.
+    else out.push(`${head}  not loaded: ${g.why === "Claude loaded no skill." ? `Claude loaded no skill within ${g.run.turns} ${g.run.turns === 1 ? "turn" : "turns"}.` : g.why}`);
   }
   return out.join("\n");
 }
