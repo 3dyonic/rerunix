@@ -81,3 +81,16 @@ describe("next to Rerunix's own count", () => {
     expect(text).toContain("shown, not compared");
   });
 });
+
+describe("the same answer from every door", () => {
+  it("the MCP tool and the API say not allowed before the person allows reading sessions", async () => {
+    const { callTool, MCP_TOOLS } = await import("../src/mcp/tools");
+    expect(MCP_TOOLS.map((t) => t.name)).toContain("get_skill_doctor");
+    const fs = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-doc-"));
+    const r = callTool("get_skill_doctor", {}, "real", dir) as { data: { state: string } };
+    expect(r.data.state).toBe("not-allowed");
+  });
+});

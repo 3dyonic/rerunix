@@ -12,8 +12,8 @@ import { DataMode } from "../src/api/schema";
 import { answerSessionLogs, sessionLogsAllowed } from "../src/core/config";
 import { forgetEvidence } from "../src/core/evidence";
 import { loadedOverview, observeSkill, type LineState } from "../src/core/observe";
-import { estimateTokens, loadedChars, skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
-import { compareWithDoctor, doctorText, findDoctorReports } from "../src/core/skill-doctor";
+import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
+import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { countOf, loadedSkills, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
@@ -774,25 +774,11 @@ async function doctorCmd(flags: Args["flags"]) {
     if (sessionLogsAllowed() === false) process.stdout.write("Not read: you said no. Change it with: npx rerunix doctor --yes\n");
     return;
   }
-  const all = flags["all-folders"] === true;
-  const root = all ? path.parse(process.cwd()).root : process.cwd();
-  const { reports, unread } = findDoctorReports(root);
-  if (!reports.length) {
-    const why = unread ? `Found ${unread === 1 ? "a skill doctor report" : `${unread} skill doctor reports`} in a shape Rerunix doesn't read, so nothing is compared.` : `No skill doctor report in the session logs ${all ? "on this machine" : "of this repo"}.`;
-    return void process.stdout.write(`${why} Run /skill-doctor in Claude Code here, or: claude -p "/skill-doctor"\n`);
-  }
-  const loadTokens = new Map<string, number>();
-  for (const s of scan().skills) {
-    try {
-      const file = absolute(s.path);
-      loadTokens.set(s.name, estimateTokens(loadedChars(fs.readFileSync(file, "utf8"), path.dirname(file))));
-    } catch {
-      // A file that can't be read gets no estimate.
-    }
-  }
-  const c = compareWithDoctor(reports[0], readSessions({ root, all: true }), { allFolders: all, loadTokens });
-  if (flags.json) return void process.stdout.write(JSON.stringify(c, null, 2) + "\n");
-  process.stdout.write(doctorText(c).join("\n") + "\n");
+  const skills = scan().skills.map((s) => ({ name: s.name, file: absolute(s.path) }));
+  const a = doctorFor(process.cwd(), { allFolders: flags["all-folders"] === true, skills });
+  if (a.state === "no-report") return void process.stdout.write(flags.json ? JSON.stringify(a, null, 2) + "\n" : a.next + "\n");
+  if (flags.json) return void process.stdout.write(JSON.stringify(a.compare, null, 2) + "\n");
+  process.stdout.write(doctorText(a.compare).join("\n") + "\n");
 }
 
 export async function main(argv = process.argv.slice(2)) {

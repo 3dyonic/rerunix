@@ -9,7 +9,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { inside, sessionsDir, type SessionRead } from "./sessions";
+import { inside, readSessions, sessionsDir, type SessionRead } from "./sessions";
+import { estimateTokens, loadedChars } from "./skill-findings";
 
 export interface DoctorRow {
   skill: string;
@@ -203,4 +204,32 @@ export function doctorText(c: DoctorCompare): string[] {
     out.push("", "The listing is paid on every turn; a full load only when the skill runs. They measure different things, so they are shown, not compared.");
   }
   return out;
+}
+
+export type DoctorAnswer =
+  | { state: "compared"; compare: DoctorCompare }
+  | { state: "no-report"; unread: number; next: string };
+
+/**
+ * The newest skill doctor report under root, set against the sessions under root. The one entry point
+ * the command line, the app and the MCP server share. skills: the scanned skills, for the full-load estimate.
+ */
+export function doctorFor(root: string, opts: { allFolders: boolean; skills: { name: string; file: string }[] }): DoctorAnswer {
+  const from = opts.allFolders ? path.parse(root).root : root;
+  const { reports, unread } = findDoctorReports(from);
+  if (!reports.length) {
+    const why = unread
+      ? `Found ${unread === 1 ? "a skill doctor report" : `${unread} skill doctor reports`} in a shape Rerunix doesn't read, so nothing is compared.`
+      : `No skill doctor report in the session logs ${opts.allFolders ? "on this machine" : "of this repo"}.`;
+    return { state: "no-report", unread, next: `${why} Run /skill-doctor in Claude Code here, or: claude -p "/skill-doctor"` };
+  }
+  const loadTokens = new Map<string, number>();
+  for (const s of opts.skills) {
+    try {
+      loadTokens.set(s.name, estimateTokens(loadedChars(fs.readFileSync(s.file, "utf8"), path.dirname(s.file))));
+    } catch {
+      // A file that can't be read gets no estimate.
+    }
+  }
+  return { state: "compared", compare: compareWithDoctor(reports[0], readSessions({ root: from, all: true }), { allFolders: opts.allFolders, loadTokens }) };
 }

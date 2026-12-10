@@ -5,9 +5,11 @@
 import { z } from "zod";
 import type { DataMode } from "../api/schema";
 import { recordPair } from "../core/loops";
-import { repoRoot } from "../core/paths";
+import { absolute, repoRoot } from "../core/paths";
 import { anatomyFor, checkFor } from "../core/anatomy-view";
 import { observedUse } from "../core/real-use";
+import { sessionLogsAllowed } from "../core/config";
+import { doctorFor } from "../core/skill-doctor";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
@@ -19,7 +21,8 @@ export const MCP_TOOLS = [
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output) and impact grades. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
-  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
+  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
+  { name: "get_skill_doctor", description: "Claude Code's /skill-doctor report, found in the person's session logs, next to Rerunix's own count for the same skills: uses and last use, each difference with its cause or \"not explained\". The listing cost (every turn) and a full load (once per run) are shown side by side, never compared. Reads this repo's sessions unless allFolders is true. Answers \"not allowed\" until the person allows reading sessions.", input: { allFolders: z.boolean().optional().describe("Read every folder's sessions, as skill doctor does") } },
   {
     name: "record_pair",
     description:
@@ -99,6 +102,11 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       if (use.state === "not-allowed")
         return wrap({ state: use.state, next: `Rerunix has not been allowed to read past sessions. The person can allow it on the skill's Real use page in the Rerunix app: /skills/${id}/use` });
       return wrap(use);
+    }
+    case "get_skill_doctor": {
+      const r = root ?? repoRoot();
+      if (sessionLogsAllowed(r) !== true) return wrap({ state: "not-allowed", next: "Rerunix has not been allowed to read past sessions. The person can allow it in the Rerunix app, or run: npx rerunix doctor --yes" });
+      return wrap(doctorFor(r, { allFolders: args.allFolders === true, skills: s.skills.map((k) => ({ name: k.name, file: absolute(k.path) })) }));
     }
     case "record_pair": {
       if (s.mode !== "real") return wrap({ saved: false, reason: s.sample ? "Sample data is on. Turn it off to record real runs." : "Scan the repo first: npx rerunix scan" });
