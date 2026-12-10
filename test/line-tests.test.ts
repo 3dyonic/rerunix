@@ -249,4 +249,21 @@ describe("more kinds, each filled from the line's own words", () => {
     expect(shape.withSkill.pass).toBe(true);
     expect(shape.noSkill.pass).toBe(false);
   });
+
+  it("sentence form: a line that asks every item to open with a verb flags the clear breaks only", () => {
+    const test = one("- Every commit message starts with a verb in the imperative.");
+    expect(test.kind).toBe("sentence-form");
+    expect(test.strength).toBe("proxy");
+    expect(test.proof).toEqual({ state: "proven" });
+    const commands = items("Add tests", "fix(auth): handle expired tokens", "Close", "Bump version", "Group related fields");
+    expect(runOnOutput(test, commands)).toEqual({ pass: true, broken: [] });
+    expect(runOnOutput(test, items("Add tests", "Added tests", "Adding tests", "The new parser", "Fixes login")).broken).toEqual(["i2", "i3", "i4", "i5"]);
+  });
+
+  it("sentence form: no test for a line about one kind of thing, or one that says never", () => {
+    expect(makeTests(skill("- Buttons start with a verb.")).tests).toEqual([]);
+    expect(makeTests(skill("- Each title never starts with a verb.")).tests).toEqual([]);
+    expect(one("- Start each bullet with an action verb.").kind).toBe("sentence-form");
+    expect(one("- All headings are written in the imperative.").kind).toBe("sentence-form");
+  });
 });

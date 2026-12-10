@@ -18,20 +18,21 @@ import { bannedTexts, sameClause, targetHit, targetsOf, type Banned, type Probe,
 import { itemBreaks } from "./pair-checks";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 import type { PairLineCheck } from "../api/schema";
+import { asksCommandFirst, clearlyNotCommand, SENTENCE_READER } from "./sentences";
 import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 4;
+export const KINDS_VERSION = 5;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
-export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value"]);
+export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"]);
 export type TestKind = z.infer<typeof TestKind>;
 
 export const TestTarget = z.object({
   /** The text, command, script or tool, exactly as the line names it. */
   name: z.string().min(1),
   /** How the line names it: quoted copy, code, a script file, a command or a tool. */
-  as: z.enum(["copy", "code", "script", "command", "tool", "example", "limit", "table", "column"]),
+  as: z.enum(["copy", "code", "script", "command", "tool", "example", "limit", "table", "column", "form"]),
   /** "table" and "column": the columns that name the table in the skill's own output template. */
   columns: z.array(z.string()).optional(),
   /** "column" in a cell-value test: the values the template lists for the cell. */
@@ -86,7 +87,7 @@ const step = (t: TestTarget): Target => ({ kind: t.as as Target["kind"], name: t
 
 /** Kinds that read what Claude wrote. "Step happened" reads what Claude did. */
 const TABLE_KINDS: TestKind[] = ["table-shape", "column-filled", "cell-value"];
-export const OUTPUT_KINDS: TestKind[] = ["never-written", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value"];
+export const OUTPUT_KINDS: TestKind[] = ["never-written", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"];
 
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -130,6 +131,9 @@ export function runOnOutput(test: Pick<LineTest, "kind" | "targets">, items: Ite
   if (test.kind === "text-pattern") {
     const shapes = test.targets.map((t) => shaped(t.shape ?? escapeRe(t.name)));
     return hit((i) => shapes.some((re) => re.test(i.text)));
+  }
+  if (test.kind === "sentence-form") {
+    return hit((i) => clearlyNotCommand(i.text));
   }
   if (test.kind === "length-limit") {
     const t = test.targets[0];
@@ -220,6 +224,11 @@ function outputSample(kind: TestKind, t: TestTarget): Sample {
     // The example itself breaks the line. The same letters with no digit or separator do not.
     const plainWord = t.name.replace(/[^A-Za-z]/g, "") || "plain";
     return { good: PLAIN, damaged: [...PLAIN, { key: "x", text: `set ${t.name} on it` }], nearMiss: [...PLAIN, { key: "n", text: `the ${plainWord} one` }] };
+  }
+  if (kind === "sentence-form") {
+    // Good: commands. Damaged: one item in the past tense. Near miss: a command after a list mark and a quote.
+    const command: Item[] = [{ key: "a", text: "Add the missing field" }, { key: "b", text: "Remove the old flag" }];
+    return { good: command, damaged: [...command, { key: "x", text: "Added the missing field" }], nearMiss: [{ key: "n", text: '- "Fix the broken link"' }] };
   }
   if (kind === "length-limit") {
     const max = t.max ?? 1;
@@ -347,7 +356,7 @@ function lengthLimit(text: string): TestTarget | null {
 /**
  * The one rule that picks a kind for a line. In this order, and the first that fits wins:
  * a named script, command or tool; a ban on texts "like" an example; a ban on exact texts;
- * a text the output always holds; a length limit.
+ * a text the output always holds; a length limit; a sentence form; a column every row fills.
  */
 function fit(line: AnatomyEntry, template: ReadTable[]): Fit | null {
   const steps = targetsOf(line);
@@ -363,6 +372,10 @@ function fit(line: AnatomyEntry, template: ReadTable[]): Fit | null {
   if (required.length) return { kind: "always-written", targets: required, checks: `The output holds ${list(required)}.`, strength: "proxy" };
   const limit = lengthLimit(line.text);
   if (limit) return { kind: "length-limit", targets: [limit], checks: `No item is longer than ${limit.name}.`, strength: "proxy" };
+  if (asksCommandFirst(line.text)) {
+    const t: TestTarget = { name: "a command verb first", as: "form" };
+    return { kind: "sentence-form", targets: [t], checks: "No item clearly opens another way: in the past tense (Added), with an -ing form (Adding), with a word such as The or Your, or with a verb that ends in s (Fixes). English only.", strength: "proxy" };
+  }
   const filled = filledColumns(line.text, template);
   if (filled.length) return { kind: "column-filled", targets: filled, checks: `Every row has text under ${filled.map((t) => `"${t.name}"`).join(", ")}. It does not read whether the text is right.`, strength: "proxy" };
   return null;
@@ -415,7 +428,7 @@ function templateFits(line: AnatomyEntry): Fit[] {
 }
 
 export function packHash(skillHash: string, tests: LineTest[]): string {
-  const body = JSON.stringify([KINDS_VERSION, TABLE_READER, skillHash, tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state])]);
+  const body = JSON.stringify([KINDS_VERSION, TABLE_READER, SENTENCE_READER, skillHash, tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state])]);
   return crypto.createHash("sha256").update(body).digest("hex").slice(0, 12);
 }
 
@@ -507,7 +520,7 @@ export function parseTests(raw: string): TestPack {
   return pack;
 }
 
-export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit", "table-shape": "table shape", "column-filled": "column filled", "cell-value": "cell value" };
+export const KIND_LABEL: Record<TestKind, string> = { "never-written": "never written", "step-happened": "step happened", "always-written": "always written", "text-pattern": "text pattern", "length-limit": "length limit", "table-shape": "table shape", "column-filled": "column filled", "cell-value": "cell value", "sentence-form": "sentence form" };
 
 /** What `rerunix anatomy <skill> --tests` prints. */
 export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
