@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0]
+
 ### Added
 
 - `rerunix judge` scores one finished run of a skill from its session log, by fixed rules and with the skill's proven tests only. It reports the steps that ran or were skipped, banned text Claude wrote, whether the output kept the skill's template and left no blank, and whether each command Claude said it ran, and each "done", is backed by the log. A run counts only when it is fair: the skill loaded in a run with it, and never loaded or was read as a file in a run without it. Verdicts are kept in `.rerunix/runs/` and shown by source (staged with the skill, staged without it, live turns), side by side and never added together, in the command, the app's Benchmark tab, `get_results` and `/api/results`. Observe and the after-load reader now use the same checks, and their results are unchanged.
@@ -151,7 +153,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/3dyonic/rerunix/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/3dyonic/rerunix/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/3dyonic/rerunix/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/3dyonic/rerunix/compare/v0.2.3...v0.2.4
