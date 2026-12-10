@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile } from "../src/core/anatomy";
 import { execFileSync } from "node:child_process";
-import { casesFor, evalCommand, filesUnder, gradersFor, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
+import { casesFor, evalCommand, filesUnder, gradersFor, importResult, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
 import type { RunVerdict } from "../src/core/judge";
 import { makeTests } from "../src/core/line-tests";
 import { sideBySide } from "../src/core/runs";
@@ -121,6 +121,20 @@ describe("a plugin eval suite from the proven tests", () => {
       'claude plugin eval .rerunix/evals/brief-writer --runs 2 --no-publish --keep-temp --trust-plugin --allow-tools "Write" "Edit" "Bash(python3 tools/check_brief.py:*)" --json .rerunix/evals/brief-writer/result.json',
     );
     expect(runCount(plan)).toBe(8);
+  });
+});
+
+describe("import", () => {
+  it("says why a run was not judged: plugin eval's own refusal, or a trace that is gone", () => {
+    const { root, file } = skill();
+    const result = path.join(root, "result.json");
+    fs.writeFileSync(result, JSON.stringify({ cases: [{ name: "task-1", arms: { with: [{ tracePath: "", error: "the Bash sandbox cannot\n run here" }], without: [{ tracePath: path.join(root, "gone.jsonl") }] } }] }));
+    const out = importResult(result, { id: "brief-writer", name: "brief-writer", file }, root);
+    expect(out.verdicts).toEqual([]);
+    expect(out.notRead.map((x) => [x.side, x.why])).toEqual([
+      ["with", "Plugin eval did not run it: the Bash sandbox cannot run here"],
+      ["without", "Its trace is gone. Run plugin eval with --keep-temp, and import before the temp folders are cleaned."],
+    ]);
   });
 });
 

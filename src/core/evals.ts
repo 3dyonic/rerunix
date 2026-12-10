@@ -239,7 +239,7 @@ interface EvalResult {
   suite?: { root?: string };
   cases?: {
     name: string;
-    arms?: Partial<Record<"with" | "without", { startedAt?: string; tracePath?: string; costUsd?: number; graders?: { name: string; passed: boolean }[] }[]>>;
+    arms?: Partial<Record<"with" | "without", { startedAt?: string; tracePath?: string; costUsd?: number; error?: string; graders?: { name: string; passed: boolean }[] }[]>>;
   }[];
 }
 
@@ -296,7 +296,9 @@ export function importResult(resultFile: string, skill: JudgeSkill, root = repoR
         const where = { case: c.name, side, run: i + 1 };
         const session = r.tracePath ? readSessionFile(r.tracePath) : null;
         if (!session) {
-          out.notRead.push({ ...where, why: "Its trace is gone. Run plugin eval with --keep-temp, and import before the temp folders are cleaned." });
+          // A run plugin eval refused never had a trace: say why it refused, not that the trace is gone.
+          const why = r.error ? `Plugin eval did not run it: ${r.error.replace(/\s+/g, " ").trim()}` : "Its trace is gone. Run plugin eval with --keep-temp, and import before the temp folders are cleaned.";
+          out.notRead.push({ ...where, why });
           return;
         }
         // Every trace of a suite has the same file name: the case, side, run and start time tell the runs apart.
