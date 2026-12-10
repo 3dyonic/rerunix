@@ -14,6 +14,7 @@ import { skillRules, type Rule } from "./rules";
 import { skillTemplates, type TemplateShape } from "./template";
 import { doneCheck, type DoneCriterion } from "./done-check";
 import { skillBundle, type BundledFile } from "./bundle";
+import { toolFit, type ToolFit } from "./tool-fit";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -55,6 +56,8 @@ export interface ShapeReport {
   listing?: { chars: number; cut: number };
   /** The shape the result must have: each output template, in SKILL.md or a template file. */
   templates?: TemplateShape[];
+  /** Whether the allowed-tools list fits the commands and MCP tools the skill uses. */
+  toolFit?: ToolFit;
   /** The files the skill bundles, the SKILL.md lines that name each, and which ones nothing points to. */
   bundle?: BundledFile[];
   /** What must be true before the skill says it is done, each with what a fixed rule could check. */
@@ -438,6 +441,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.examples = anatomy.examples;
   report.done = doneCheck(anatomy, raw, report.templates);
   report.bundle = skillBundle(raw, dir, [...files]);
+  report.toolFit = toolFit(anatomy, raw, data);
   report.innerChecks = innerShipped(dir);
   return { skillId, path: skillMdPath, fails, report };
 }

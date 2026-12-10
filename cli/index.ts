@@ -26,6 +26,7 @@ import type { Rule } from "../src/core/rules";
 import type { TemplateShape } from "../src/core/template";
 import type { DoneCriterion } from "../src/core/done-check";
 import type { BundledFile } from "../src/core/bundle";
+import { programOf, type ToolFit } from "../src/core/tool-fit";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -229,6 +230,7 @@ function checkCmd(flags: Args["flags"]) {
     head.push(...templateLines(r.report.templates ?? []));
     head.push(...doneLines(r.report.done ?? []));
     head.push(...bundleLines(r.report.bundle ?? []));
+    if (r.report.toolFit) head.push(...toolFitLines(r.report.toolFit));
     head.push(...ruleLines(r.report.rules ?? []));
     const ex = r.report.examples ?? [];
     const exPart = (r.report.parts ?? []).find((p) => p.name === "examples" && p.found);
@@ -303,6 +305,24 @@ function templateLines(ts: TemplateShape[]): string[] {
     out.push(`    ${where} (${t.format}): ${shape.length ? shape.join("; ") : "no headings, tables, fields or blanks read"}`);
   }
   if (ts.length > 4) out.push(`    and ${ts.length - 4} more (all of them with --json)`);
+  return out;
+}
+
+/** Whether the allowed-tools list fits what the skill runs, as lines for the check output. */
+function toolFitLines(f: ToolFit): string[] {
+  const programs = (cmds: string[] = []) => [...new Set(cmds.map(programOf))].join(", ");
+  const bash = f.uses.find((u) => u.tool === "Bash");
+  if (!f.listed.length)
+    return bash ? [`  Allowed tools: none listed, so Claude Code asks before each command the skill runs (${programs(bash.commands)}) unless your own settings allow it`] : [];
+  const out = [`  Allowed tools: ${f.listed.length} listed. Commands and MCP tools are checked against what the skill uses`];
+  for (const m of f.missing) {
+    const what = m.tool === "Bash" ? (m.commands ?? []).slice(0, 3).map((c) => (c === "script" ? "a bundled script" : `\`${c.length > 60 ? c.slice(0, 59) + "…" : c}\``)).join(", ") : m.tool;
+    out.push(`    Used but not allowed, so Claude Code asks each time unless your own settings allow it: ${what} (line${m.lines.length === 1 ? "" : "s"} ${m.lines.slice(0, 5).join(", ")})`);
+  }
+  if (f.wideBash) out.push(`    Wider than needed: plain Bash lets any shell command run without asking, and the skill runs only ${f.wideBash.join(", ")}`);
+  const unused = [...f.unused, ...f.unusedPatterns];
+  if (unused.length) out.push(`    Allowed but never used: ${unused.slice(0, 5).join(", ")}${unused.length > 5 ? `, and ${unused.length - 5} more` : ""}`);
+  if (f.notChecked.length) out.push(`    Not checked: ${f.notChecked.join(", ")}. Only commands and MCP tools are read from the skill's words`);
   return out;
 }
 
