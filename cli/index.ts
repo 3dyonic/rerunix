@@ -23,6 +23,7 @@ import type { ScriptPowers } from "../src/core/script-powers";
 import type { Part } from "../src/core/parts";
 import type { SkillInputs } from "../src/core/inputs";
 import type { Rule } from "../src/core/rules";
+import type { TemplateShape } from "../src/core/template";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -223,6 +224,7 @@ function checkCmd(flags: Args["flags"]) {
     head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
     head.push(...partLines(r.report.parts ?? []));
     if (r.report.inputs) head.push(...inputLines(r.report.inputs));
+    head.push(...templateLines(r.report.templates ?? []));
     head.push(...ruleLines(r.report.rules ?? []));
     for (const f of r.report.toolFindings ?? []) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
@@ -267,6 +269,25 @@ function frontMatterLines(fields: FrontMatterField[], listing?: { chars: number;
   if (ignored.length) out.push(`    never read by Claude Code: ${ignored.map((f) => (f.meant ? `${f.key} (Claude Code reads ${f.meant})` : f.key)).join(", ")}`);
   for (const f of fields) if (f.problem) out.push(`    ${f.key} ${f.problem}`);
   if (listing?.cut) out.push(`    description and when_to_use run to ${listing.chars} characters; Claude sees the first ${LISTING_CAP}, so the last ${listing.cut} never reach it`);
+  return out;
+}
+
+/** The output templates as lines for the check output: where each is and the shape it asks for. */
+function templateLines(ts: TemplateShape[]): string[] {
+  if (!ts.length) return ["  Output template: none, so the result has no fixed shape to check"];
+  const list = (xs: string[], n = 4) => xs.slice(0, n).join(", ") + (xs.length > n ? `, and ${xs.length - n} more` : "");
+  const out = [`  Output template${ts.length === 1 ? "" : "s"}: ${ts.length}`];
+  for (const t of ts.slice(0, 4)) {
+    const where = t.lines ? `${t.source} lines ${t.lines.start}-${t.lines.end}` : t.source;
+    const shape = [
+      t.headings.length ? `headings ${list(t.headings)}` : "",
+      t.tables.length ? `${t.tables.length === 1 ? "a table" : `${t.tables.length} tables`} with columns ${list(t.tables[0].columns)}` : "",
+      t.fields.length ? `fields ${list(t.fields)}` : "",
+      t.placeholders.length ? `${t.placeholders.length} ${t.placeholders.length === 1 ? "blank" : "blanks"} to fill` : "",
+    ].filter(Boolean);
+    out.push(`    ${where} (${t.format}): ${shape.length ? shape.join("; ") : "no headings, tables, fields or blanks read"}`);
+  }
+  if (ts.length > 4) out.push(`    and ${ts.length - 4} more (all of them with --json)`);
   return out;
 }
 
