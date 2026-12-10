@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://rerunix.dev"><img src=".github/rerunix-hero.png" alt="Rerunix: does your skill really do the job? A pixel-art unicorn weighs a skill on a scale." width="100%"></a>
+  <a href="https://rerunix.dev"><img src="https://raw.githubusercontent.com/3dyonic/rerunix/main/.github/rerunix-hero.png" alt="Rerunix: does your skill really do the job? A pixel-art unicorn weighs a skill on a scale." width="100%"></a>
 </p>
 
 <h1 align="center">Rerunix</h1>
@@ -20,7 +20,7 @@
   <a href="https://github.com/3dyonic/rerunix/actions/workflows/ci.yml"><img src="https://github.com/3dyonic/rerunix/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/3dyonic/rerunix/actions/workflows/security.yml"><img src="https://github.com/3dyonic/rerunix/actions/workflows/security.yml/badge.svg?branch=main" alt="Security checks"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/3dyonic/rerunix"><img src="https://api.scorecard.dev/projects/github.com/3dyonic/rerunix/badge" alt="OpenSSF Scorecard"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/3dyonic/rerunix" alt="MIT license"></a>
+  <a href="https://github.com/3dyonic/rerunix/blob/main/LICENSE"><img src="https://img.shields.io/github/license/3dyonic/rerunix" alt="MIT license"></a>
 </p>
 
 ```sh
@@ -99,8 +99,8 @@ Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_real_
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). What changed in each release: [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](https://github.com/3dyonic/rerunix/blob/main/CONTRIBUTING.md) and the [Code of Conduct](https://github.com/3dyonic/rerunix/blob/main/CODE_OF_CONDUCT.md). What changed in each release: [CHANGELOG.md](https://github.com/3dyonic/rerunix/blob/main/CHANGELOG.md).
 
 ## License
 
-The code is under the [MIT licence](LICENSE). The licence does not cover the Rerunix name or logo: see [TRADEMARKS.md](TRADEMARKS.md).
+The code is under the [MIT licence](https://github.com/3dyonic/rerunix/blob/main/LICENSE). The licence does not cover the Rerunix name or logo: see [TRADEMARKS.md](https://github.com/3dyonic/rerunix/blob/main/TRADEMARKS.md).
