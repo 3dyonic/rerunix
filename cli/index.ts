@@ -19,6 +19,7 @@ import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy
 import { makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
+import { ownChecksLine } from "../src/core/own-checks";
 import type { ScriptPowers } from "../src/core/script-powers";
 import type { Part } from "../src/core/parts";
 import type { SkillInputs } from "../src/core/inputs";
@@ -265,7 +266,8 @@ function checkCmd(flags: Args["flags"]) {
       : `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters and fits in what Claude Code keeps after a compaction`);
     const long = r.report.longSteps ?? [];
     if (long.length) head.push(`  Long steps: ${long.length} numbered ${long.length === 1 ? "step has" : "steps have"} more than 20 words (longest ${Math.max(...long.map((s) => s.words))} words, line ${long.reduce((a, s) => (s.words > a.words ? s : a)).line})`);
-    if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
+    const own = ownChecksLine(r.report.innerChecks);
+    if (own) head.push(`  ${own}`);
     head.push(...scriptLines(r.report.scripts ?? []));
     if (!r.fails.length && flags.json) {
       /* json mode below */

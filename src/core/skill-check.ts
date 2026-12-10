@@ -18,6 +18,7 @@ import { doneCheck, type DoneCriterion } from "./done-check";
 import { skillBundle, type BundledFile } from "./bundle";
 import { toolFit, type ToolFit } from "./tool-fit";
 import { descriptionTests, type DescriptionTest } from "./description-tests";
+import { ownChecks, type OwnCheck } from "./own-checks";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -77,7 +78,8 @@ export interface ShapeReport {
   parts?: Part[];
   missingSections: string[];
   tools: string[];
-  innerChecks: { kind: string; path: string }[];
+  /** The checks the skill brings in its own folder: check scripts, eval cases, script tests, output shapes. Never run. */
+  innerChecks: OwnCheck[];
 }
 
 export interface ShapeResult {
@@ -330,33 +332,6 @@ export function namedPaths(body: string): { path: string; line: number; link: bo
   return [...out].map(([p, v]) => ({ path: p, ...v }));
 }
 
-const innerShipped = (dir: string): { kind: string; path: string }[] => {
-  const out: { kind: string; path: string }[] = [];
-  const walk = (d: string, rel: string) => {
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(d, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const e of entries) {
-      const full = path.join(d, e.name);
-      const r = rel ? `${rel}/${e.name}` : e.name;
-      if (e.isDirectory()) {
-        if (e.name === "node_modules" || e.name === ".git") continue;
-        walk(full, r);
-        continue;
-      }
-      const low = e.name.toLowerCase();
-      if (low.includes("eval") && low.endsWith(".json")) out.push({ kind: "evals file", path: r });
-      else if (low.endsWith(".schema.json")) out.push({ kind: "json schema", path: r });
-      else if (low === "fixtures.json" || low.startsWith("fixture")) out.push({ kind: "fixtures", path: r });
-    }
-  };
-  walk(dir, "");
-  return out;
-};
-
 export function checkSkill(skillId: string, skillMdPath: string, opts: { seenTools?: Set<string>; skillNames?: Set<string> } = {}): ShapeResult {
   const fails: ShapeFail[] = [];
   const report: ShapeReport = { missingSections: [], tools: [], innerChecks: [] };
@@ -432,6 +407,6 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.done = doneCheck(anatomy, raw, report.templates);
   report.bundle = skillBundle(raw, dir, [...files]);
   report.toolFit = toolFit(anatomy, raw, data);
-  report.innerChecks = innerShipped(dir);
+  report.innerChecks = ownChecks(dir, raw);
   return { skillId, path: skillMdPath, fails, report };
 }
