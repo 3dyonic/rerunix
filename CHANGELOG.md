@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- A script check that no side has broken in any recorded pair is left out of the score and listed on the score page, because it tells the sides apart in none. It counts again as soon as one side breaks it.
 - Two lines of a skill that ban the same texts now share one script check on a recorded pair, so the same ban is not counted twice.
 - A "never" word inside a quoted text no longer makes the line a ban.
 

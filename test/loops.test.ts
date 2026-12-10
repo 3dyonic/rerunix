@@ -107,6 +107,32 @@ description: Use for "fix my button labels".
     expect(recordPair(root, input).lineChecks).toEqual(pair.lineChecks);
   });
 
+  it("leaves a script check out of the score while no side has broken it, and lists it", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
+    const md = ["---", "name: button-copy", 'description: Use for "fix my button labels".', "---", "# Button copy", "", "## Rules", '- No button reads "Submit", "OK" or "Click here"', "- A label names what happens next", ""].join("\n");
+    fs.mkdirSync(path.join(root, ".claude/skills/button-copy"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude/skills/button-copy/SKILL.md"), md);
+    fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(scan(root)));
+    const s0 = snapshot("real", root);
+    const base = { jobId: s0.jobs[0].id, jobTitle: s0.jobs[0].title, skill: s0.skills[0], file: "src/form.tsx", run: { withSkill: "a", noSkill: "b" } };
+
+    // Both sides keep to the line: the check can't tell them apart yet.
+    recordPair(root, { ...base, withSkill: [{ key: "save", text: "Save changes" }], noSkill: [{ key: "save", text: "Save" }] });
+    const quiet = snapshot("real", root).ratingLoops[0].scores[0];
+    expect(quiet.scriptTests).toBe(0);
+    expect(quiet.withSkill.scriptTotal).toBe(0);
+    expect(quiet.noSignal).toEqual([{ lineId: expect.any(String), n: 8, text: 'No button reads "Submit", "OK" or "Click here"', pairs: 1 }]);
+
+    // One side breaks it in a later pair: the check counts again, over both pairs.
+    recordPair(root, { ...base, withSkill: [{ key: "save", text: "Save changes" }], noSkill: [{ key: "save", text: "Submit" }] });
+    const loud = snapshot("real", root).ratingLoops[0].scores[0];
+    expect(loud.noSignal).toBeUndefined();
+    expect(loud.scriptTests).toBe(1);
+    expect(loud.withSkill).toMatchObject({ scriptPassed: 1, scriptTotal: 1 });
+    expect(loud.noSkill).toMatchObject({ scriptPassed: 0.5, scriptTotal: 1 });
+  });
+
   it("a pair for a skill that bans no text has no script part", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
     fs.mkdirSync(path.join(root, ".claude/skills/ux-copy"), { recursive: true });

@@ -188,6 +188,8 @@ export const GeneralScore = z.object({
   tokens: z.object({ withSkill: z.number().int(), noSkill: z.number().int() }),
   raters: z.number().int().nonnegative(),
   verdict: z.enum(["helps", "no-benefit", "scripts-only"]),
+  /** Script checks left out of the score: no side has broken them in any recorded pair, so they tell the sides apart in none. */
+  noSignal: z.array(z.object({ lineId: z.string(), n: z.number().int().positive(), text: z.string(), pairs: z.number().int().positive() })).optional(),
 });
 export type GeneralScore = z.infer<typeof GeneralScore>;
 
