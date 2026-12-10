@@ -107,7 +107,7 @@ export function summaryText(skill: string, buckets: BucketSummary[]): string[] {
 }
 
 /** Every skill with judged runs here, with its summary by source. */
-export function allJudged(root = repoRoot()): { skillId: string; sources: BucketSummary[] }[] {
+export function allJudged(root = repoRoot()): { skillId: string; sources: BucketSummary[]; sideBySide: SideBySide }[] {
   let files: string[];
   try {
     files = fs.readdirSync(runsDir(root)).filter((f) => f.endsWith(".json")).sort();
@@ -117,9 +117,79 @@ export function allJudged(root = repoRoot()): { skillId: string; sources: Bucket
   return files.flatMap((f) => {
     try {
       const r = JSON.parse(fs.readFileSync(path.join(runsDir(root), f), "utf8")) as RunsFile;
-      return r.format === 1 && Array.isArray(r.verdicts) ? [{ skillId: r.skillId, sources: summarize(r.verdicts) }] : [];
+      return r.format === 1 && Array.isArray(r.verdicts) ? [{ skillId: r.skillId, sources: summarize(r.verdicts), sideBySide: sideBySide(r.verdicts) }] : [];
     } catch {
       return [];
     }
   });
+}
+
+const rate = (l: { held: number; cameUp: number }) => l.held / l.cameUp;
+
+/** Staged runs with the skill against staged runs without it. Fair runs only; null fields could not be judged. */
+export interface SideBySide {
+  /** Checks passed with the skill and without it (6.09). Shown side by side: the difference is the benefit. */
+  benefit: { with: { passed: number; of: number }; without: { passed: number; of: number } } | null;
+  /** Lines that held more often without the skill than with it (6.10). */
+  harm: { n: number; text: string; with: string; without: string }[];
+  /** Lines that held every time without the skill too: the skill adds nothing there that a run shows (6.13). */
+  keptWithout: { n: number; text: string; without: string }[];
+  /** Runs meant to use the skill where it loaded (6.11). */
+  clearUse: { loaded: number; of: number } | null;
+  /** Runs with the skill whose line verdicts match the most common verdict of their case (6.12). Cases with 2 runs or more. */
+  consistency: { agree: number; of: number } | null;
+  notChecked: string[];
+}
+
+export function sideBySide(verdicts: RunVerdict[]): SideBySide {
+  const staged = verdicts.filter((v) => v.source === "staged");
+  const withRuns = staged.filter((v) => v.side === "with");
+  const fairWith = withRuns.filter((v) => v.fair);
+  const fairWithout = staged.filter((v) => v.side === "without" && v.fair);
+  const notChecked: string[] = [];
+  const [w, wo] = summarize([...fairWith, ...fairWithout]).reduce<[BucketSummary | undefined, BucketSummary | undefined]>((acc, b) => (b.bucket === "staged-with" ? [b, acc[1]] : b.bucket === "staged-without" ? [acc[0], b] : acc), [undefined, undefined]);
+  if (!w) notChecked.push("No fair staged run with the skill yet.");
+  if (!wo) notChecked.push("No fair staged run without the skill yet, so there is nothing to compare with.");
+  const both = w && wo;
+  const harm: SideBySide["harm"] = [];
+  const keptWithout: SideBySide["keptWithout"] = [];
+  if (both)
+    for (const lw of wo.lines) {
+      const l = w.lines.find((x) => x.lineId === lw.lineId);
+      if (l && rate(lw) > rate(l)) harm.push({ n: l.n, text: l.text, with: `${l.held} of ${l.cameUp}`, without: `${lw.held} of ${lw.cameUp}` });
+      if (lw.held === lw.cameUp) keptWithout.push({ n: lw.n, text: lw.text, without: `${lw.held} of ${lw.cameUp}` });
+    }
+  const sig = (v: RunVerdict) => JSON.stringify([...v.lines.map((l) => `${l.lineId}:${l.state}`), ...v.outputTests.map((t) => `${t.lineId}:${t.pass}`)].sort());
+  const byCase = new Map<string, RunVerdict[]>();
+  for (const v of fairWith) if (v.case) byCase.set(v.case, [...(byCase.get(v.case) ?? []), v]);
+  let agree = 0;
+  let of = 0;
+  for (const runs of byCase.values()) {
+    if (runs.length < 2) continue;
+    const counts = new Map<string, number>();
+    for (const r of runs) counts.set(sig(r), (counts.get(sig(r)) ?? 0) + 1);
+    agree += Math.max(...counts.values());
+    of += runs.length;
+  }
+  if (!of) notChecked.push("Consistency needs a case run twice or more with the skill.");
+  return {
+    benefit: both ? { with: { passed: w.checks.passed, of: w.checks.passed + w.checks.failed }, without: { passed: wo.checks.passed, of: wo.checks.passed + wo.checks.failed } } : null,
+    harm,
+    keptWithout,
+    clearUse: withRuns.length ? { loaded: withRuns.filter((v) => v.loaded).length, of: withRuns.length } : null,
+    consistency: of ? { agree, of } : null,
+    notChecked,
+  };
+}
+
+/** The comparison in plain words. */
+export function sideBySideText(s: SideBySide): string[] {
+  const out: string[] = ["", "Staged with the skill against staged without it:"];
+  if (s.benefit) out.push(`  Checks passed: ${s.benefit.with.passed} of ${s.benefit.with.of} with the skill, ${s.benefit.without.passed} of ${s.benefit.without.of} without it`);
+  if (s.clearUse) out.push(`  The skill loaded in ${s.clearUse.loaded} of ${s.clearUse.of} runs meant to use it`);
+  if (s.consistency) out.push(`  ${s.consistency.agree} of ${s.consistency.of} runs with the skill agree with the rest of their case`);
+  for (const h of s.harm) out.push(`  Line ${h.n} held more often without the skill (${h.without}) than with it (${h.with}): ${h.text.slice(0, 80)}`);
+  for (const k of s.keptWithout) out.push(`  Line ${k.n} held without the skill too (${k.without}): ${k.text.slice(0, 80)}`);
+  for (const n of s.notChecked) out.push(`  Not checked: ${n}`);
+  return out;
 }

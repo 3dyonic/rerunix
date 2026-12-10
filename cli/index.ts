@@ -15,12 +15,13 @@ import { loadedOverview, observeSkill, type LineState } from "../src/core/observ
 import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findings";
 import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
-import { readRuns, saveRuns, summarize, summaryText } from "../src/core/runs";
+import { readRuns, saveRuns, sideBySide, sideBySideText, summarize, summaryText } from "../src/core/runs";
 import { hookStatus, HOOKS, installHooks, runHook, statusText, uninstallHooks } from "../src/core/hooks";
+import { casesFor, evalCommand, gradersFor, runCount, writeSuite } from "../src/core/evals";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
-import { coverageLine, makeTests, testsSummary, writeTests } from "../src/core/line-tests";
+import { coverageLine, loadTestPack, makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty, repoRoot } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import { ownChecksLine } from "../src/core/own-checks";
@@ -63,6 +64,9 @@ Usage
                               edit, and judge each skill Claude used when it ends a turn. Informs, never blocks
   npx rerunix hooks status    Show which of Rerunix's hooks are on in this repo
   npx rerunix hooks uninstall Take Rerunix's hooks out, and nothing else
+  npx rerunix evals export <skill> [--prompt "<task>"]
+                              Write a plugin eval suite from the skill's proven tests, to run with and without
+                              the skill. Prints the command; Rerunix never runs it
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -93,11 +97,17 @@ Options for judge
   --log <file>                The session log of the run to score
   --without                   The run was meant to be without the skill (default: with it)
   --live                      The run is a turn of real work, not a staged run
+  --case <name>               The staged case the run belongs to, to compare its runs for consistency
   --json                      Print the result as JSON
 
 Options for hooks
   --strict                    Also send Claude back when it says it ran something, or that it is done, and the log
                               doesn't back it. Once per turn; it never loops
+
+Options for evals export
+  --prompt "<task>"           A task for the skill, in your words. Give it more than once for more cases.
+                              The skill's own trigger phrases and jobs are added when its tests prove them
+  --runs <n>                  Runs per case and side (default 3)
 
 Options for sessions
   --yes                       Allow reading this repo's session logs without being asked
@@ -131,13 +141,17 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "-v") flags.version = true;
     else if (a.startsWith("--")) {
       const [k, inline] = a.slice(2).split("=", 2);
-      if (inline !== undefined) flags[k] = inline;
-      else if ((k === "port" || k === "data" || k === "log") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
+      if (k === "prompt" && (inline !== undefined || argv[i + 1] !== undefined)) {
+        // --prompt can be given more than once: the prompts are kept apart by a unit separator.
+        const p = inline ?? argv[++i];
+        flags.prompt = typeof flags.prompt === "string" ? `${flags.prompt}\u001f${p}` : p;
+      } else if (inline !== undefined) flags[k] = inline;
+      else if ((k === "port" || k === "data" || k === "log" || k === "runs" || k === "case") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
       else flags[k] = true;
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge" || cmd === "hooks" || cmd === "hook") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge" || cmd === "hooks" || cmd === "hook" || cmd === "evals") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -808,13 +822,15 @@ async function judgeCmd(flags: Args["flags"]) {
   const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
   if (!sk) fail(`no scanned skill named "${name}" here.`);
   if (typeof flags.log !== "string") {
-    const buckets = summarize(readRuns(sk.id));
-    process.stdout.write(flags.json ? JSON.stringify(buckets, null, 2) + "\n" : summaryText(sk.name, buckets).join("\n") + "\n");
+    const kept = readRuns(sk.id);
+    const buckets = summarize(kept);
+    const sides = sideBySide(kept);
+    process.stdout.write(flags.json ? JSON.stringify(buckets, null, 2) + "\n" : [...summaryText(sk.name, buckets), ...(buckets.some((b) => b.bucket !== "live") ? sideBySideText(sides) : [])].join("\n") + "\n");
     return;
   }
   const session = readSessionFile(path.resolve(flags.log));
   if (!session) fail(`can't read the log ${flags.log}.`);
-  const v = judgeRun(judgeContext({ id: sk.id, name: sk.name, file: absolute(sk.path) }), { session, source: flags.live ? "live" : "staged", side: flags.without ? "without" : "with" });
+  const v = judgeRun(judgeContext({ id: sk.id, name: sk.name, file: absolute(sk.path) }), { session, source: flags.live ? "live" : "staged", side: flags.without ? "without" : "with", ...(typeof flags.case === "string" ? { case: flags.case } : {}) });
   saveRuns(sk.id, [v]);
   process.stdout.write(flags.json ? JSON.stringify(v, null, 2) + "\n" : verdictText(v).join("\n") + "\nKept in .rerunix/runs/. See all: npx rerunix judge " + sk.id + "\n");
 }
@@ -839,6 +855,33 @@ function hooksCmd(flags: Args["flags"]) {
   process.stdout.write(lines.join("\n") + "\n");
 }
 
+function evalsCmd(flags: Args["flags"]) {
+  const what = typeof flags._arg === "string" ? flags._arg : "";
+  if (what !== "export") fail(`evals takes export, such as: npx rerunix evals export my-skill --prompt "Write a brief on moving the standup"`);
+  const all = scan().skills;
+  const name = typeof flags._extra === "string" ? flags._extra : "";
+  const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
+  if (!sk) fail(name ? `no scanned skill named "${name}" here.` : "name a skill to export.");
+  const runs = flags.runs === undefined ? 3 : Number(flags.runs);
+  if (!Number.isInteger(runs) || runs < 1 || runs > 50) fail("--runs must be a whole number from 1 to 50.");
+  const file = absolute(sk.path);
+  const anatomy = anatomyOfFile(sk.id, file);
+  const load = loadTestPack(sk.id, anatomy.skillHash);
+  const pack = load.ok ? load.pack : makeTests(anatomy, sk.name);
+  const prompts = typeof flags.prompt === "string" ? flags.prompt.split("\u001f").map((p) => p.trim()).filter(Boolean) : [];
+  const cases = casesFor(pack.fromDescription, prompts);
+  if (!cases.length) fail(`${sk.name}'s description gives no trigger phrase or job Rerunix could prove, so there is no prompt to stage. Give one in your words with --prompt "<task>".`);
+  const { graders, notExported } = gradersFor(pack.tests, sk.name);
+  const plan = { skillId: sk.id, name: sk.name, skillHash: anatomy.skillHash, testPack: pack.hash, runs, cases, graders, notExported };
+  const dir = writeSuite(file, plan);
+  const lines = [`Wrote a plugin eval suite for ${sk.name} in ${pretty(dir)}:`, `  ${cases.length} case${cases.length === 1 ? "" : "s"}: ${cases.map((c) => `${c.name} (${c.from === "person" ? "your prompt" : c.kind === "loads" ? "from the description" : "the description rules it out"})`).join(", ")}`];
+  lines.push(`  ${graders.length} grader${graders.length === 1 ? "" : "s"} from proven tests: ${graders.map((g) => (g.n ? `line ${g.n}` : "skill loaded")).join(", ")}`);
+  for (const x of notExported) lines.push(`  Line ${x.n} is judged when the runs come back: ${x.why}`);
+  lines.push("", `Running it starts ${runCount(plan)} Claude Code runs on your account (each case ${runs} times with the skill and ${runs} without), so it spends tokens. Rerunix doesn't run it. When you want to, run:`, `  ${evalCommand(dir, runs)}`);
+  lines.push("--no-publish keeps the report on this machine.");
+  process.stdout.write(lines.join("\n") + "\n");
+}
+
 /** Called by Claude Code, not by people: reads the event on stdin and prints what Claude should know. Always exits 0. */
 function hookCmd(flags: Args["flags"]) {
   let stdin = "";
@@ -857,7 +900,7 @@ export async function main(argv = process.argv.slice(2)) {
   const { cmd, flags } = parseArgs(argv);
   if (flags.version) return void process.stdout.write(`${VERSION}\n`);
   if (flags.help || cmd === "help") return void process.stdout.write(HELP);
-  if (flags._extra) fail(`unexpected "${String(flags._extra)}".`);
+  if (flags._extra && cmd !== "evals") fail(`unexpected "${String(flags._extra)}".`);
   if (cmd === "ui") return ui(flags);
   if (cmd === "scan") return scanCmd(flags);
   if (cmd === "check") return checkCmd(flags);
@@ -866,6 +909,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "doctor") return doctorCmd(flags);
   if (cmd === "judge") return judgeCmd(flags);
   if (cmd === "hooks") return hooksCmd(flags);
+  if (cmd === "evals") return evalsCmd(flags);
   if (cmd === "hook") return hookCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);
   if (cmd === "load-tests") return loadTestsCmd(flags);

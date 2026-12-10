@@ -61,6 +61,8 @@ export interface OutputTestVerdict {
 export interface RunVerdict {
   skill: string;
   runId: string;
+  /** The staged case the run belongs to: runs of one case are compared for consistency. */
+  case?: string;
   source: RunSource;
   side: RunSide;
   /** The skill loaded in the run. */
@@ -139,6 +141,7 @@ export interface RunInput {
   side: RunSide;
   /** Only this request of the session (a live turn). Default: the whole run. */
   turn?: number;
+  case?: string;
 }
 
 /** Scores one run. Read only. */
@@ -230,6 +233,7 @@ export function judgeRun(ctx: JudgeContext, run: RunInput): RunVerdict {
   return {
     skill: name,
     runId: session.id,
+    ...(run.case ? { case: run.case } : {}),
     source,
     side,
     loaded,
