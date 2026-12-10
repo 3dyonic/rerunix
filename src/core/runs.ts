@@ -103,7 +103,7 @@ export function summarize(verdicts: RunVerdict[]): BucketSummary[] {
 
 /** How to get a judged run. A run spends tokens on the person's own plan, so it starts only when they confirm it. */
 export const HOW_TO_JUDGE = (skill: string) =>
-  `Press Run to try a task here with the skill and without it: you see what it will cost before anything starts. You can also score a run you made yourself with npx rerunix judge ${skill} --log <session file>, or judge real work as it happens with npx rerunix hooks install.`;
+  `Press Run compare to try a task here with the skill and without it: you see what it will cost before anything starts. You can also score a run you made yourself with npx rerunix judge ${skill} --log <session file>, or judge real work as it happens with npx rerunix hooks install.`;
 
 export interface LineAcross {
   /** Whether any judged run checked this line: only a line with a proven test is ever checked. */

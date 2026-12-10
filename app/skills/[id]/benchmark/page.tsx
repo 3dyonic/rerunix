@@ -34,8 +34,12 @@ export default async function Benchmark({ params }: { params: Promise<{ id: stri
   // Runs start only in your own repo, and only after you confirm the estimate.
   const run = snap.sample ? null : (
     <Panel className="rx-sunken">
-      <h2 className="text-heading">Run a task with the skill and without it</h2>
-      <RunPair skillId={skill.id} prompt={firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) })} running={runningStage(skill.id)} />
+      <RunPair skillId={skill.id} prompt={firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) })} running={runningStage(skill.id)} again={kept.some((v) => v.source === "staged")}>
+        <h2 className="text-heading">With the skill and without it</h2>
+        <p className="text-body rx-muted rx-measure">
+          {kept.some((v) => v.source === "staged") ? "Run the same task again with the skill and without it, to add to the runs above." : "Not run yet. Rerunix can run a task here with the skill and without it, on your own Claude Code, and judge both runs from their logs. You see the cost before anything starts."}
+        </p>
+      </RunPair>
     </Panel>
   );
   if (rows.length === 0 && judged.length)

@@ -8,7 +8,6 @@ import { anatomyFor } from "@/src/core/anatomy-view";
 import { observedUse } from "@/src/core/real-use";
 import type { LineState, ObservedLine } from "@/src/api/schema";
 import { JudgedLine } from "@/components/judged/JudgedLine";
-import { RunPair } from "@/components/judged/RunPair";
 import { firstPrompt, runningStage } from "@/src/core/stage";
 import { absolute } from "@/src/core/paths";
 import { lineAcross, readRuns } from "@/src/core/runs";
@@ -81,7 +80,12 @@ export default async function LinePage({ params }: { params: Promise<{ id: strin
           </>
         )}
         {/* Judged runs are real verdicts kept in this repo: never shown with sample data. */}
-        <JudgedLine across={snap.sample ? null : lineAcross(readRuns(skill.id), line)} skill={skill.name} benchmark={`/skills/${skill.id}/benchmark`} run={!snap.sample && <RunPair skillId={skill.id} prompt={firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) })} running={runningStage(skill.id)} />} />
+        <JudgedLine
+          across={snap.sample ? null : lineAcross(readRuns(skill.id), line)}
+          checkable={!!found}
+          benchmark={`/skills/${skill.id}/benchmark`}
+          runner={snap.sample ? undefined : { skillId: skill.id, prompt: firstPrompt({ id: skill.id, name: skill.name, file: absolute(skill.path) }), running: runningStage(skill.id) }}
+        />
       </Section>
       {o.lines.length + o.onlySaysIt.length > 1 && (
         <Section title={o.judged ? `The other lines, same ${plural(o.judged, "session")}` : "The other lines"}>
