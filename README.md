@@ -29,9 +29,9 @@ npx rerunix
 
 ---
 
-Rerunix reads the Claude skills in your repo, lists the jobs each one says it does, and shows them in a local app and a local MCP server. Jobs come first: when two skills claim the same job, you see them side by side.
+Rerunix reads the Claude skills in your repo, in your home folder and in your installed plugins. It lists the jobs each one says it does, and shows them in a local app and a local MCP server. Jobs come first: when two skills claim the same job, you see them side by side.
 
-This is Phase 1: the package, the app shell and every screen. The scan is real. Runs, scores and ratings arrive in Phase 2; until then those screens show sample data, and every sample screen says so.
+It then checks whether a skill does its job. It takes each skill apart line by line, makes tests from the skill's own words, and reads your own Claude Code sessions to see which lines Claude followed, skipped or broke. You can also have Claude run a job with and without a skill, and rate the two results side by side. Scripts do the judging. No model writes a verdict.
 
 ## Try it
 
@@ -85,8 +85,9 @@ Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_real_
 
 ## What it reads and writes
 
-- It reads `SKILL.md` files under your repo (and any folders you add on the Sources screen). It skips `node_modules`, `.git` and build folders.
-- It writes only `.rerunix/` in your repo: `scan.json` and `config.json`. Add `.rerunix/` to your `.gitignore` if you don't want to commit it.
+- It reads `SKILL.md` files under your repo, in `~/.claude/skills`, in `~/.claude/plugins`, and in any folder you add on the Sources screen. It skips `node_modules`, `.git` and build folders.
+- It reads your Claude Code session logs only after you say yes, and only the sessions that ran in this repo. It reads what Claude did and wrote: commands, edits and replies. It never keeps what you typed.
+- It writes only `.rerunix/` in your repo: the scan, your settings, each skill's anatomy and tests, the lines that prove a finding, and the runs you rate. Add `.rerunix/` to your `.gitignore` if you don't want to commit it.
 - It sends nothing anywhere. No telemetry, no network calls.
 
 ## Data on screen
@@ -94,8 +95,7 @@ Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_real_
 | Mode | When | What you see |
 | --- | --- | --- |
 | Empty | No scan yet | Empty states that ask you to scan. |
-| Your scan | After a scan | Your skills and the jobs they claim. Run and score screens say "arrives in Phase 2". |
-| Sample data | "Show sample data" switch in the top bar | A full example repo, so you can walk every flow: run, rate, score, test added, anatomy. Labelled "Sample data" everywhere. |
+| Your scan | After a scan | Your skills and the jobs they claim, each skill's anatomy and tests, what your sessions show, and the runs you rated. |
 
 ## Contributing
 
