@@ -327,9 +327,10 @@ function templateLines(ts: TemplateShape[]): string[] {
 function descriptionTestLines(tests: DescriptionTest[]): string[] {
   if (!tests.length) return ["  Tests from the description: none, it quotes no trigger phrase and names no job"];
   const kept = tests.filter((t) => t.proof.state === "proven");
-  const out = [`  Tests from the description: ${tests.length}, ${kept.length} proven. Each asks: when a person sends these words, does Claude load the skill? They run only when you start them.`];
+  const stays = tests.some((t) => t.kind === "skill-stays-out");
+  const out = [`  Tests from the description: ${tests.length}, ${kept.length} proven. Each asks: when a person sends these words, does Claude load the skill${stays ? ", or leave it alone where the description rules them out" : ""}? They run only when you start them.`];
   for (const t of tests) {
-    const from = t.from.length === 2 ? "trigger and job" : t.from[0];
+    const from = t.from.length === 2 ? "trigger and job" : t.from[0] === "not-for" ? `not for${t.instead ? `, use ${t.instead}` : ""}` : t.from[0];
     out.push(`    ${from.padEnd(15)} "${t.prompt}"${t.proof.state === "dropped" ? `  dropped: ${t.proof.reason}` : ""}`);
   }
   return out;

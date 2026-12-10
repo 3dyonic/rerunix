@@ -60,4 +60,18 @@ describe("load tests: printed for the person, graded from the logs", () => {
     logOf(logs, "6f1c2d4e-0000-4000-8000-000000000001", "dash-review");
     expect(gradeLoadRuns([a], readSessions({ root: "/fixture/repo", dir: logs }))[0].state).toBe("not-run");
   });
+
+  it("a stay-out run passes when Claude leaves the skill alone, and fails when it loads it", () => {
+    const root = tmp();
+    const stays = descriptionTests(`${description} Not for chart palettes (use color-system).`, "dash-review").filter((t) => t.kind === "skill-stays-out");
+    const [a] = planLoadRuns(root, [{ ...skill, tests: stays }]);
+    const [b] = planLoadRuns(tmp(), [{ ...skill, tests: stays }]);
+    const logs = tmp();
+    logOf(logs, a.sessionId, "color-system");
+    logOf(logs, b.sessionId, "dash-review");
+    const grades = gradeLoadRuns([a, b], readSessions({ root: "/fixture/repo", dir: logs }));
+    expect(grades.map((g) => g.state)).toEqual(["stayed-out", "loaded-anyway"]);
+    expect(loadGradeText(grades).split("\n")[0]).toBe("Load tests: 2 of 2 run. It left the skill alone in 1 of 2 the description rules out.");
+    expect(loadGradeText(grades)).toContain('dash-review (should stay out)  "chart palettes"  (2 turns)  left alone: Claude loaded color-system.');
+  });
 });

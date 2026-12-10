@@ -10,7 +10,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { loadResult, type DescriptionTest } from "./description-tests";
+import { loadResult, stayOutResult, type DescriptionTest } from "./description-tests";
 import { ensureRerunixDir, rerunixDir } from "./paths";
 import type { SessionRead } from "./sessions";
 
@@ -25,6 +25,8 @@ export const LoadRun = z.object({
   printedAt: z.string(),
   /** How many turns the command lets Claude take. Runs saved before this field were one turn. */
   turns: z.number().int().positive().default(1),
+  /** skill-loads: Claude should load the skill. skill-stays-out: the description rules these words out. */
+  kind: z.enum(["skill-loads", "skill-stays-out"]).default("skill-loads"),
 });
 export type LoadRun = z.infer<typeof LoadRun>;
 
@@ -38,7 +40,9 @@ export type LoadGrade =
   | { run: LoadRun; state: "not-run" }
   | { run: LoadRun; state: "no-reply" }
   | { run: LoadRun; state: "loaded"; proof: string }
-  | { run: LoadRun; state: "not-loaded"; why: string };
+  | { run: LoadRun; state: "not-loaded"; why: string }
+  | { run: LoadRun; state: "stayed-out"; proof: string }
+  | { run: LoadRun; state: "loaded-anyway"; why: string };
 
 const runsFile = (root: string) => path.join(rerunixDir(root), "load-runs.json");
 
@@ -61,7 +65,7 @@ export function planLoadRuns(root: string, skills: { id: string; name: string; t
         planned.push(had);
         continue;
       }
-      const run: LoadRun = { sessionId: crypto.randomUUID(), skillId: s.id, skillName: s.name, testId: t.id, prompt: t.prompt, printedAt: now.toISOString(), turns: LOAD_TURNS };
+      const run: LoadRun = { sessionId: crypto.randomUUID(), skillId: s.id, skillName: s.name, testId: t.id, prompt: t.prompt, printedAt: now.toISOString(), turns: LOAD_TURNS, kind: t.kind };
       all.push(run);
       planned.push(run);
     }
@@ -88,6 +92,10 @@ export function gradeLoadRuns(runs: LoadRun[], sessions: SessionRead[]): LoadGra
     const s = sessions.find((x) => x.id === run.sessionId);
     if (!s) return { run, state: "not-run" };
     if (!s.replies && !s.events.some((e) => e.type === "skill-loaded")) return { run, state: "no-reply" };
+    if (run.kind === "skill-stays-out") {
+      const r = stayOutResult(run.skillName, s.events);
+      return r.pass ? { run, state: "stayed-out", proof: r.proof! } : { run, state: "loaded-anyway", why: r.why! };
+    }
     const r = loadResult(run.skillName, s.events);
     return r.pass ? { run, state: "loaded", proof: r.proof! } : { run, state: "not-loaded", why: r.why! };
   });
@@ -96,14 +104,20 @@ export function gradeLoadRuns(runs: LoadRun[], sessions: SessionRead[]): LoadGra
 /** What `rerunix load-tests --grade` prints. Every count says out of how many. */
 export function loadGradeText(grades: LoadGrade[]): string {
   if (!grades.length) return "No load tests planned yet. Run: npx rerunix load-tests <skill>";
-  const ran = grades.filter((g) => g.state === "loaded" || g.state === "not-loaded");
-  const loaded = grades.filter((g) => g.state === "loaded").length;
-  const out = [`Load tests: ${ran.length} of ${grades.length} run. Claude loaded the skill in ${loaded} of ${ran.length}.`, ""];
+  const ran = grades.filter((g) => g.state !== "not-run" && g.state !== "no-reply");
+  const loads = ran.filter((g) => g.run.kind === "skill-loads");
+  const stays = ran.filter((g) => g.run.kind === "skill-stays-out");
+  const head = [`Load tests: ${ran.length} of ${grades.length} run.`];
+  if (loads.length || !stays.length) head.push(`Claude loaded the skill in ${loads.filter((g) => g.state === "loaded").length} of ${loads.length}.`);
+  if (stays.length) head.push(`It left the skill alone in ${stays.filter((g) => g.state === "stayed-out").length} of ${stays.length} the description rules out.`);
+  const out = [head.join(" "), ""];
   for (const g of grades) {
-    const head = `  ${g.run.skillName}  "${g.run.prompt}"  (${g.run.turns} ${g.run.turns === 1 ? "turn" : "turns"})`;
+    const head = `  ${g.run.skillName}${g.run.kind === "skill-stays-out" ? " (should stay out)" : ""}  "${g.run.prompt}"  (${g.run.turns} ${g.run.turns === 1 ? "turn" : "turns"})`;
     if (g.state === "not-run") out.push(`${head}  not run yet`);
     else if (g.state === "no-reply") out.push(`${head}  the session has no reply from Claude, so it did not run`);
     else if (g.state === "loaded") out.push(`${head}  loaded (${g.proof})`);
+    else if (g.state === "stayed-out") out.push(`${head}  left alone: ${g.proof}`);
+    else if (g.state === "loaded-anyway") out.push(`${head}  not left alone: ${g.why}`);
     // A run with no load may only have been cut short by its cap, so the cap is said with it.
     else out.push(`${head}  not loaded: ${g.why === "Claude loaded no skill." ? `Claude loaded no skill within ${g.run.turns} ${g.run.turns === 1 ? "turn" : "turns"}.` : g.why}`);
   }

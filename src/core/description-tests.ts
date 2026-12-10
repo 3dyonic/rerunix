@@ -8,22 +8,28 @@
  * the skill, fails one where Claude loaded another skill or none, and is not fooled by a near miss.
  * Words that can't make a fair test (one keyword, a slash command, the skill's own name) are dropped
  * with the reason. Running the tests is a separate step that the person starts.
+ *
+ * Each case the description rules out ("Not for X", "Does not cover X", "For X, use Y") becomes a stay-out
+ * test: when a person sends those words, does Claude leave this skill alone?
  */
 import { z } from "zod";
 import { claimedJobs, triggerPhrases } from "./job-phrases";
 import type { SessionEvent } from "./sessions";
 
 /** Goes up when the rules that write or read these tests change. Part of every pack hash. */
-export const DESCRIPTION_RULES = 1;
+export const DESCRIPTION_RULES = 2;
 
 export const DescriptionTest = z.object({
   /** "d1", "d2": in the order the description gives them. */
   id: z.string(),
   /** Where the words come from: a quoted trigger phrase, a job the description names, or both. */
-  from: z.array(z.enum(["trigger", "job"])).min(1),
+  from: z.array(z.enum(["trigger", "job", "not-for"])).min(1),
   /** What the person sends, exactly as the description words it. */
   prompt: z.string(),
-  kind: z.literal("skill-loads"),
+  /** skill-loads: Claude should load the skill. skill-stays-out: the description rules these words out. */
+  kind: z.enum(["skill-loads", "skill-stays-out"]),
+  /** For a stay-out test: the skill the description sends these words to instead, when it names one. */
+  instead: z.string().optional(),
   /** What the test looks at, in plain words. */
   checks: z.string(),
   proof: z.object({ state: z.enum(["proven", "dropped"]), reason: z.string().optional() }),
@@ -83,6 +89,99 @@ export function proveLoad(name: string): DescriptionTest["proof"] {
 }
 
 /**
+ * Reads one run of a stay-out test. It passes unless Claude itself loaded the skill in answer to the first
+ * prompt, in the main conversation: the same load the load test looks for, the other way round.
+ */
+export function stayOutResult(name: string, events: SessionEvent[]): LoadResult {
+  const loads = events.filter((e): e is Extract<SessionEvent, { type: "skill-loaded" }> => e.type === "skill-loaded" && e.turn === 1 && !e.agent && e.by === "claude");
+  const mine = loads.find((e) => sameSkill(e.name, name));
+  if (mine) return { pass: false, why: `Claude loaded ${mine.name} although the description rules these words out (line ${mine.line}).` };
+  const others = [...new Set(loads.map((e) => e.name))];
+  return { pass: true, proof: others.length ? `Claude loaded ${others.join(", ")}.` : "Claude loaded no skill." };
+}
+
+function stayOutRun(name: string) {
+  return {
+    none: stayOutResult(name, []).pass,
+    other: stayOutResult(name, [loaded("another-skill")]).pass,
+    longerName: stayOutResult(name, [loaded(`${name}-extra`)]).pass,
+    byPerson: stayOutResult(name, [loaded(name, "person")]).pass,
+    later: stayOutResult(name, [{ ...loaded(name), turn: 2 }]).pass,
+    helper: stayOutResult(name, [{ ...loaded(name), agent: "helper" }]).pass,
+    loaded: !stayOutResult(name, [loaded(name)]).pass,
+    asPlugin: !stayOutResult(name, [loaded(`some-plugin:${name}`)]).pass,
+  };
+}
+
+/** Proven, or dropped with the reason in plain words. */
+export function proveStayOut(name: string): DescriptionTest["proof"] {
+  const first = stayOutRun(name);
+  if (JSON.stringify(first) !== JSON.stringify(stayOutRun(name))) return { state: "dropped", reason: "Two runs on the same sample disagreed." };
+  if (!first.loaded || !first.asPlugin) return { state: "dropped", reason: `A sample where Claude loaded ${name} was not caught.` };
+  if (!first.none || !first.other) return { state: "dropped", reason: `A sample where Claude left ${name} alone was seen as a load.` };
+  if (!first.longerName || !first.byPerson || !first.later || !first.helper) return { state: "dropped", reason: `Something that only looks like Claude loading ${name} was counted as it.` };
+  return { state: "proven" };
+}
+
+/** A sentence that rules a case out, and the words after its opening. */
+const RULED_OUT = /^(?:but\s+)?(?:not\s+for|do\s+not\s+use(?:\s+(?:it|this(?:\s+skill)?))?\s+(?:for|to|when)|don't\s+use(?:\s+(?:it|this(?:\s+skill)?))?\s+(?:for|to|when)|does\s+not\s+cover|doesn't\s+cover)\s*:?\s+(.+)$/i;
+/** "For X, use Y" or "For X use the Y skill instead": X goes to another skill. */
+const SEND_ON = /^for\s+(.+?),?\s+use\s+(?:the\s+)?`?([\w:-]+)`?(?:\s+skill)?(?:\s+instead)?[.;]?$/i;
+/** A skill named as where to go instead: "(use X)", "— use `X`", "(→ X)". */
+const USE = /(?:\buse|→)\s+(?:the\s+)?`?([\w:-]+)`?/i;
+
+/** Splits on commas outside brackets, with an "or", "nor" or "and" after them, and on "and not for". */
+function splitItems(body: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === "(") depth++;
+    if (ch === ")") depth = Math.max(0, depth - 1);
+    if (depth === 0 && ch === ",") {
+      out.push(cur);
+      cur = "";
+      continue;
+    }
+    cur += ch;
+  }
+  out.push(cur);
+  return out
+    .flatMap((x) => x.split(/\s+and\s+not\s+for\s+/i))
+    .map((x) => x.replace(/^\s*(?:or|nor|and)\s+/i, "").replace(/^\s*for\s+/i, "").trim())
+    // "such as …" is an example of the item before it, and "prefer …" is advice: neither is a case of its own.
+    .filter((x) => x && !/^(?:such\s+as|like|e\.g\.|including|for\s+example|prefer|use|see|try)\b/i.test(x));
+}
+
+/** The cases a description rules out, each with the skill it sends them to when it names one. Same text, same cases. */
+export function ruledOut(description: string): { prompt: string; instead?: string }[] {
+  const out: { prompt: string; instead?: string }[] = [];
+  for (const raw of description.replace(/\s+/g, " ").split(/(?<=[.;!?])\s+/)) {
+    const s = raw.trim();
+    // "For X use A, for Y use B": one case per clause.
+    if (/^for\s/i.test(s)) {
+      const clauses = s.split(/,\s*(?:and\s+)?(?=for\s)/i).map((c) => c.trim().match(SEND_ON));
+      if (clauses.every(Boolean)) {
+        for (const c of clauses) out.push({ prompt: c![1].replace(/\s*\([^)]*\)/g, "").trim(), instead: c![2] });
+        continue;
+      }
+    }
+    const m = s.match(RULED_OUT);
+    if (!m) continue;
+    // What follows "though", "but" or a dash is about something else, unless the dash names where to go.
+    const [body, after] = m[1].split(/\s+[—–]\s+|,\s+(?:though|but)\s+/);
+    const sentenceInstead = after?.match(USE)?.[1];
+    for (const item of splitItems(body.replace(/[.;!?]+$/, ""))) {
+      const instead = item.match(/\(([^)]*)\)/g)?.map((p) => p.match(USE)?.[1]).find(Boolean) ?? sentenceInstead;
+      const prompt = item.replace(/\s*\([^)]*\)/g, "").replace(/[.;:,]+$/, "").trim();
+      if (prompt) out.push(instead ? { prompt, instead } : { prompt });
+    }
+  }
+  return out;
+}
+
+/**
  * A phrase cut short: it ends on a word that never ends a request ("the", "and", "our"), or on "for"
  * outside a question ("write tests for"). "What is this prototype for" is a whole question and stays.
  */
@@ -111,7 +210,7 @@ export function descriptionTests(description: string, name: string): Description
   for (const p of triggerPhrases(description)) add(p, "trigger");
   for (const j of claimedJobs(description, "", name)) add(j.title, "job");
   const proof = proveLoad(name);
-  return [...byWords.values()].map((w, i) => {
+  const loads: DescriptionTest[] = [...byWords.values()].map((w, i) => {
     const reason = unfit(w.prompt, name);
     return {
       id: `d${i + 1}`,
@@ -122,4 +221,23 @@ export function descriptionTests(description: string, name: string): Description
       proof: reason ? { state: "dropped" as const, reason } : proof,
     };
   });
+  const stayProof = proveStayOut(name);
+  const seen = new Set(byWords.keys());
+  const stays: DescriptionTest[] = [];
+  for (const r of ruledOut(description)) {
+    const key = r.prompt.toLowerCase().replace(/[.!?]+$/, "").trim();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const reason = unfit(r.prompt, name);
+    stays.push({
+      id: `d${loads.length + stays.length + 1}`,
+      from: ["not-for"],
+      prompt: r.prompt,
+      kind: "skill-stays-out",
+      ...(r.instead ? { instead: r.instead } : {}),
+      checks: `A person sends "${r.prompt}". Claude leaves ${name} alone${r.instead ? `; the description sends it to ${r.instead}` : ""}.`,
+      proof: reason ? { state: "dropped", reason } : stayProof,
+    });
+  }
+  return [...loads, ...stays];
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { descriptionTests, loadResult, proveLoad, unfit } from "../src/core/description-tests";
+import { descriptionTests, loadResult, proveLoad, unfit, proveStayOut, ruledOut, stayOutResult } from "../src/core/description-tests";
 import { makeTests, parseTests } from "../src/core/line-tests";
 import { readAnatomy } from "../src/core/anatomy";
 import type { SessionEvent } from "../src/core/sessions";
@@ -54,5 +54,41 @@ describe("tests written from the description", () => {
     expect(parseTests(JSON.stringify(pack)).fromDescription).toEqual(pack.fromDescription);
     const changed = { ...pack, fromDescription: pack.fromDescription.slice(1) };
     expect(() => parseTests(JSON.stringify(changed))).toThrow(/changed after it was made/);
+  });
+
+  it("stay-out tests: each case the description rules out, with where it sends it", () => {
+    expect(ruledOut("Reviews forms. Not for UI copy (use Righter) and not for GTM page structure (use gtm-positioning), though it writes the sections.")).toEqual([
+      { prompt: "UI copy", instead: "Righter" },
+      { prompt: "GTM page structure", instead: "gtm-positioning" },
+    ]);
+    expect(ruledOut("For visual finish use ui-polish, for behavior and states use ux-check; for copy use ux-writing.")).toEqual([
+      { prompt: "visual finish", instead: "ui-polish" },
+      { prompt: "behavior and states", instead: "ux-check" },
+      { prompt: "copy", instead: "ux-writing" },
+    ]);
+    expect(ruledOut("Does NOT cover Lambda, ECS/Fargate, or IAM policy authoring.").map((r) => r.prompt)).toEqual(["Lambda", "ECS/Fargate", "IAM policy authoring"]);
+    // "or" with no comma joins one case: "resolving or reopening a finding" stays whole.
+    expect(ruledOut("Not for resolving or reopening a finding, nor for a project's documents.").map((r) => r.prompt)).toEqual(["resolving or reopening a finding", "a project's documents"]);
+    // Near misses: an example of the item before, advice, "rather than", a "for" sentence with no skill to send to.
+    expect(ruledOut("Do not use it to answer a question about the code, such as what an attacker can reach.").map((r) => r.prompt)).toEqual(["answer a question about the code"]);
+    expect(ruledOut("Do NOT use for MSK questions, prefer specific skills.").map((r) => r.prompt)).toEqual(["MSK questions"]);
+    expect(ruledOut("Gives feedback grounded in principles rather than opinion.")).toEqual([]);
+    expect(ruledOut("For teams who ship weekly, it keeps the log short.")).toEqual([]);
+    const tests = descriptionTests('Reviews dashboards. Use when someone says "review this dashboard". Not for chart palettes (use color-system), or EC2.', "dash-review");
+    expect(tests.map((t) => [t.id, t.kind, t.prompt, t.instead ?? "", t.proof.state])).toEqual([
+      ["d1", "skill-loads", "review this dashboard", "", "proven"],
+      ["d2", "skill-stays-out", "chart palettes", "color-system", "proven"],
+      ["d3", "skill-stays-out", "EC2", "", "dropped"],
+    ]);
+  });
+
+  it("a stay-out run passes unless Claude itself loads the skill on the first request", () => {
+    const at = (name: string, more: object = {}) => ({ type: "skill-loaded" as const, name, by: "claude" as const, line: 4, turn: 1, afterCompaction: false, ...more });
+    expect(stayOutResult("dash-review", [])).toEqual({ pass: true, proof: "Claude loaded no skill." });
+    expect(stayOutResult("dash-review", [at("color-system")])).toEqual({ pass: true, proof: "Claude loaded color-system." });
+    expect(stayOutResult("dash-review", [at("kit:dash-review")]).pass).toBe(false);
+    expect(stayOutResult("dash-review", [at("dash-review", { turn: 2 })]).pass).toBe(true);
+    expect(stayOutResult("dash-review", [at("dash-review", { agent: "helper" })]).pass).toBe(true);
+    expect(proveStayOut("dash-review")).toEqual({ state: "proven" });
   });
 });
