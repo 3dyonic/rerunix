@@ -178,7 +178,8 @@ function checkCmd(flags: Args["flags"]) {
       failed += 1;
       head.push(...r.fails.map((f) => `  FAIL ${f.message}`));
     }
-    if (r.report.useWhen) head.push(`  Use when: ${r.report.useWhen}`);
+    if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
+    head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
     if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);
     if (r.report.tools.length) head.push(`  Tools: ${r.report.tools.join(", ")}`);
     if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);

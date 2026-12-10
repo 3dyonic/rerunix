@@ -17,6 +17,8 @@ export interface ShapeFail {
 
 export interface ShapeReport {
   useWhen?: string;
+  /** Words in the front matter description. Reported, never failed. */
+  descriptionWords?: number;
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -29,7 +31,17 @@ export interface ShapeResult {
   report: ShapeReport;
 }
 
-const toolList = (data: Record<string, unknown>): string[] => {
+/**
+ * The part of a description that says when to use the skill: "use", up to six words in the
+ * same sentence, then "when" ("Use when", "Use this skill when", "Use only when").
+ * "used", "user" and "useful" do not count.
+ */
+export function findUseWhen(description: string): string | undefined {
+  const m = description.match(/\buse\b(?:[ \t]+[^\s.!?]+){0,6}?[ \t]+when\b[^.!?]{0,200}/i);
+  return m ? m[0].trim() : undefined;
+}
+
+const toolList =(data: Record<string, unknown>): string[] => {
   const raw = data.tools ?? data["allowed-tools"] ?? data.allowed_tools;
   if (Array.isArray(raw)) return raw.map((t) => String(t).trim()).filter(Boolean);
   if (typeof raw === "string") return raw.split(/[,;\s]+/).map((t) => t.trim()).filter(Boolean);
@@ -112,8 +124,9 @@ export function checkSkill(skillId: string, skillMdPath: string): ShapeResult {
   if (!name) fails.push({ kind: "name", message: "Front matter has no name." });
 
   const description = typeof data.description === "string" ? data.description.trim() : "";
-  const useM = description.match(/\buse when\b[^.]{0,200}/i);
-  if (useM) report.useWhen = useM[0].trim();
+  const useWhen = findUseWhen(description);
+  if (useWhen) report.useWhen = useWhen;
+  report.descriptionWords = description ? description.split(/\s+/).length : 0;
 
   report.tools = toolList(data);
   const have = sectionIds(parsed.content);
