@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.2]
+
 ### Added
 
 - Observe reads what Claude wrote back to you, so a skill whose output is the reply itself gets checked. A banned text in a reply breaks the line, with the reply line as proof. A session counts for such a line when Claude edited a file or wrote a reply of 200 characters or more. What you typed is still never kept. The question `rerunix sessions` asks says so.
@@ -62,6 +64,7 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/3dyonic/rerunix/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/3dyonic/rerunix/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/3dyonic/rerunix/releases/tag/v0.2.0
