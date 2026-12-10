@@ -415,6 +415,8 @@ export const Anatomy = z.object({
   headline: z.string(),
   summary: z.string(),
   ladder: z.record(HeldBy, z.number().int()),
+  /** Example lines written among the instructions, kept out of every count: they show, they do not instruct. */
+  examples: z.array(z.object({ n: z.number().int(), section: z.string(), kind: z.enum(["example", "good", "bad"]), text: z.string() })).optional(),
   parts: z.array(
     z.object({ part: z.string(), lines: z.number().int(), tells: z.string(), heldBy: z.string() }),
   ),
