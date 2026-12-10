@@ -28,7 +28,8 @@ interface EventBase {
 
 export type SessionEvent =
   /** chars: the length of the skill text Claude Code handed to Claude, its folder line included. */
-  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string; dir?: string; chars?: number })
+  /** at: when the load happened, as Claude Code wrote it. */
+  | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string; dir?: string; chars?: number; at?: string })
   /** cut: the skills Claude Code put back only in part, with its cut marker. */
   | (EventBase & { type: "skill-put-back"; names: string[]; cut?: string[] })
   | (EventBase & { type: "command"; command: string; failed: boolean })
@@ -231,7 +232,7 @@ export function readLogText(text: string, agent?: string): FileRead {
         const input = isObj(b.input) ? b.input : {};
         let ev: SessionEvent;
         if (name === "Skill" && str(input.skill)) {
-          ev = { ...base(), type: "skill-loaded", name: str(input.skill), by: "claude", ...(str(input.args) ? { args: str(input.args) } : {}) };
+          ev = { ...base(), type: "skill-loaded", name: str(input.skill), by: "claude", ...(str(input.args) ? { args: str(input.args) } : {}), ...(str(row.timestamp) ? { at: str(row.timestamp) } : {}) };
         } else if ((name === "Bash" || name === "bash") && str(input.command)) {
           ev = { ...base(), type: "command", command: str(input.command), failed: false };
         } else if (name === "Edit" && str(input.file_path)) {
@@ -273,7 +274,7 @@ export function readLogText(text: string, agent?: string): FileRead {
         }
       }
       const typed = typedCommand(text);
-      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}) });
+      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}), ...(str(row.timestamp) ? { at: str(row.timestamp) } : {}) });
     }
     if (Array.isArray(content)) {
       for (const b of content) {

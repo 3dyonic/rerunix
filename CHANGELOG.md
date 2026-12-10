@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `rerunix doctor` puts Claude Code's `/skill-doctor` report next to what Rerunix reads in your session logs, skill by skill. Uses and last use are compared; where they differ, the cause is named (the use is older than your oldest session log, or Rerunix read only this repo) or the row says it is not explained. Skill doctor's listing cost, paid every turn, is shown next to Rerunix's estimate of a full load, paid when the skill runs, and never compared with it. It reads only the report Claude Code wrote to the log, and this repo's sessions unless you add `--all-folders`.
 - `rerunix observe <skill>` now says what happened around the skill in your sessions, with every count out of its total:
   - how often it was loaded, in which sessions, by Claude or by you, by the main conversation or a helper agent, and on which request;
   - how many sessions offered it to Claude and never loaded it, and which other skills were loaded with it;
