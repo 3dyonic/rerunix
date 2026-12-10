@@ -18,11 +18,12 @@ import { bannedTexts, sameClause, targetHit, targetsOf, type Banned, type Probe,
 import { itemBreaks } from "./pair-checks";
 import { ensureRerunixDir, repoRoot, rerunixDir } from "./paths";
 import type { PairLineCheck } from "../api/schema";
+import { DESCRIPTION_RULES, DescriptionTest, descriptionTests } from "./description-tests";
 import { asksCommandFirst, clearlyNotCommand, SENTENCE_READER } from "./sentences";
 import { columnIndex, listedValues, readTables, TABLE_READER, tableWith, unfence, type ReadTable } from "./tables";
 
 /** Goes up when a kind is added or the meaning of one changes. Part of every pack hash. */
-export const KINDS_VERSION = 5;
+export const KINDS_VERSION = 6;
 
 /** The fixed list. A test of any other kind makes the whole pack fail to load. */
 export const TestKind = z.enum(["never-written", "step-happened", "always-written", "text-pattern", "length-limit", "table-shape", "column-filled", "cell-value", "sentence-form"]);
@@ -77,6 +78,8 @@ export const TestPack = z.object({
   tests: z.array(LineTest),
   /** Instruction lines no kind fits. */
   noTest: z.array(z.object({ lineId: z.string(), n: z.number().int().positive(), text: z.string(), lineKind: LineKind, heldBy: Hold })),
+  /** Tests written from the description: does Claude load the skill when a person sends its trigger phrases and jobs? */
+  fromDescription: z.array(DescriptionTest).default([]),
 });
 export type TestPack = z.infer<typeof TestPack>;
 
@@ -427,13 +430,17 @@ function templateFits(line: AnatomyEntry): Fit[] {
   return out;
 }
 
-export function packHash(skillHash: string, tests: LineTest[]): string {
-  const body = JSON.stringify([KINDS_VERSION, TABLE_READER, SENTENCE_READER, skillHash, tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state])]);
+export function packHash(skillHash: string, tests: LineTest[], fromDescription: DescriptionTest[] = []): string {
+  const body = JSON.stringify([
+    KINDS_VERSION, TABLE_READER, SENTENCE_READER, DESCRIPTION_RULES, skillHash,
+    tests.map((t) => [t.kind, t.lineHash, t.targets, t.proof.state]),
+    fromDescription.map((d) => [d.kind, d.from, d.prompt, d.proof.state]),
+  ]);
   return crypto.createHash("sha256").update(body).digest("hex").slice(0, 12);
 }
 
-/** Makes the tests for one skill from its anatomy. Same SKILL.md, same pack, same hash. */
-export function makeTests(anatomy: AnatomyRecord): TestPack {
+/** Makes the tests for one skill from its anatomy. `name` is the name Claude Code loads it by. Same SKILL.md, same pack, same hash. */
+export function makeTests(anatomy: AnatomyRecord, name = anatomy.skillId): TestPack {
   const tests: LineTest[] = [];
   const noTest: TestPack["noTest"] = [];
   const template = templateTables(anatomy);
@@ -460,7 +467,9 @@ export function makeTests(anatomy: AnatomyRecord): TestPack {
       .sort((a, b) => names(b).length - names(a).length || a.n - b.n)[0];
     if (carrier) t.sharesWith = carrier.lineId;
   }
-  return { format: 1, skillId: anatomy.skillId, skillHash: anatomy.skillHash, kindsVersion: KINDS_VERSION, hash: packHash(anatomy.skillHash, tests), tests, noTest };
+  const description = anatomy.lines.find((l) => l.section === "description")?.text ?? "";
+  const fromDescription = descriptionTests(description, name);
+  return { format: 1, skillId: anatomy.skillId, skillHash: anatomy.skillHash, kindsVersion: KINDS_VERSION, hash: packHash(anatomy.skillHash, tests, fromDescription), tests, noTest, fromDescription };
 }
 
 /** The tests that run on an output: proven, of this kind, and not covered by another line's test. */
@@ -539,7 +548,7 @@ export function parseTests(raw: string): TestPack {
   const unknown = listed.find((t) => typeof t?.kind !== "string" || !kinds.has(t.kind));
   if (unknown) throw new Error(`This test pack holds a test of a kind Rerunix does not know: "${String(unknown.kind)}". No test in it was run.`);
   const pack = TestPack.parse(data);
-  if (pack.hash !== packHash(pack.skillHash, pack.tests)) throw new Error("This test pack was changed after it was made. No test in it was run.");
+  if (pack.hash !== packHash(pack.skillHash, pack.tests, pack.fromDescription)) throw new Error("This test pack was changed after it was made. No test in it was run.");
   return pack;
 }
 
@@ -572,6 +581,14 @@ export function testsSummary(anatomy: AnatomyRecord, pack: TestPack): string {
     out.push(`  ${String(t.n).padStart(4)}  ${KIND_LABEL[t.kind].padEnd(13)}  ${short(what, 44).padEnd(44)}  ${state}`);
   }
   if (pack.tests.some((t) => t.strength === "proxy" && t.proof.state === "proven")) out.push("", "A proxy catches a clear break. Passing it does not show the line was fully kept.");
+  if (pack.fromDescription.length) {
+    const kept = pack.fromDescription.filter((d) => d.proof.state === "proven").length;
+    out.push("", `From the description: ${pack.fromDescription.length} ${pack.fromDescription.length === 1 ? "test" : "tests"}, ${kept} proven. Each asks: when a person sends these words, does Claude load the skill?`);
+    for (const d of pack.fromDescription) {
+      const state = d.proof.state === "proven" ? "proven" : `dropped: ${d.proof.reason}`;
+      out.push(`  ${d.from.join(", ").padEnd(13)}  ${short(`"${d.prompt}"`, 44).padEnd(44)}  ${state}`);
+    }
+  }
   if (pack.noTest.length) {
     out.push("", "No test: no check kind fits these lines. A person rates them.");
     for (const l of pack.noTest) out.push(`  ${String(l.n).padStart(4)}  ${short(l.text, 96)}`);

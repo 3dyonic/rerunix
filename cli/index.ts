@@ -27,6 +27,7 @@ import type { TemplateShape } from "../src/core/template";
 import type { DoneCriterion } from "../src/core/done-check";
 import type { BundledFile } from "../src/core/bundle";
 import { programOf, type ToolFit } from "../src/core/tool-fit";
+import type { DescriptionTest } from "../src/core/description-tests";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -222,6 +223,7 @@ function checkCmd(flags: Args["flags"]) {
       ].filter(Boolean).join(" and ");
       head.push(`  Same claim as ${c.skill}: ${what}`);
     }
+    head.push(...descriptionTestLines(r.report.descriptionTests ?? []));
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
     head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
@@ -309,6 +311,18 @@ function templateLines(ts: TemplateShape[]): string[] {
 }
 
 /** Whether the allowed-tools list fits what the skill runs, as lines for the check output. */
+/** The tests written from the description: one per trigger phrase or job, with the ones dropped and why. */
+function descriptionTestLines(tests: DescriptionTest[]): string[] {
+  if (!tests.length) return ["  Tests from the description: none, it quotes no trigger phrase and names no job"];
+  const kept = tests.filter((t) => t.proof.state === "proven");
+  const out = [`  Tests from the description: ${tests.length}, ${kept.length} proven. Each asks: when a person sends these words, does Claude load the skill? They run only when you start them.`];
+  for (const t of tests) {
+    const from = t.from.length === 2 ? "trigger and job" : t.from[0];
+    out.push(`    ${from.padEnd(15)} "${t.prompt}"${t.proof.state === "dropped" ? `  dropped: ${t.proof.reason}` : ""}`);
+  }
+  return out;
+}
+
 function toolFitLines(f: ToolFit): string[] {
   const programs = (cmds: string[] = []) => [...new Set(cmds.map(programOf))].join(", ");
   const bash = f.uses.find((u) => u.tool === "Bash");
@@ -477,7 +491,7 @@ function anatomyCmd(flags: Args["flags"]) {
   }
   const file = writeAnatomy(record);
   if (flags.tests) {
-    const pack = makeTests(record);
+    const pack = makeTests(record, skill.name);
     const saved = writeTests(pack);
     if (flags.json) {
       process.stdout.write(JSON.stringify(pack, null, 2) + "\n");

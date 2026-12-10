@@ -9,12 +9,15 @@ import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
 import path from "node:path";
 import { frontMatter } from "./scan";
+import { triggerPhrases } from "./job-phrases";
+export { triggerPhrases } from "./job-phrases";
 import { readAnatomy, skillFolderFiles, type AnatomyRecord } from "./anatomy";
 import { skillRules, type Rule } from "./rules";
 import { skillTemplates, type TemplateShape } from "./template";
 import { doneCheck, type DoneCriterion } from "./done-check";
 import { skillBundle, type BundledFile } from "./bundle";
 import { toolFit, type ToolFit } from "./tool-fit";
+import { descriptionTests, type DescriptionTest } from "./description-tests";
 import { bodyStart, estimateTokens, keptBodyChars, loadedChars } from "./skill-findings";
 
 /** The house sections, each with the part that holds it. */
@@ -30,6 +33,8 @@ export interface ShapeReport {
   useWhen?: string;
   /** Phrases the description quotes as what a person would say to load the skill. */
   triggers?: string[];
+  /** Tests written from the description: each trigger phrase and job, as a "does Claude load it" test. */
+  descriptionTests?: DescriptionTest[];
   /** Words in the front matter description. Reported, never failed. */
   descriptionWords?: number;
   /** A heading says why the skill exists. */
@@ -241,22 +246,6 @@ export function longSteps(body: string): { line: number; words: number }[] {
 }
 
 
-/**
- * Trigger phrases: what the description quotes as a person's words ("check my survey for bias"). Only the
- * description counts, since it is all Claude Code sees before it loads a skill. A template slot or code
- * ("<scene> - bad", "{name}") is not something a person types.
- */
-export function triggerPhrases(description: string): string[] {
-  const out = new Map<string, string>();
-  const re = /["“]([^"”\n]{3,80})["”]|(?:^|[\s(,:])'([^'\n]{3,80})'(?=[\s,.;:)!?]|$)/g;
-  for (const m of description.matchAll(re)) {
-    const p = (m[1] ?? m[2]).trim().replace(/[\s.,;:\\]+$/, "");
-    if (p.length < 3 || /[<>{}|`=]/.test(p)) continue;
-    if (!out.has(p.toLowerCase())) out.set(p.toLowerCase(), p);
-  }
-  return [...out.values()];
-}
-
 export interface SharedClaim {
   /** The other skill. */
   skill: string;
@@ -398,6 +387,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   if (useWhen) report.useWhen = useWhen;
   report.descriptionWords = description ? description.split(/\s+/).length : 0;
   report.triggers = triggerPhrases(description ?? "");
+  report.descriptionTests = descriptionTests(description, name || folder);
 
   report.tools = toolList(data);
   report.toolFindings = judgeTools(

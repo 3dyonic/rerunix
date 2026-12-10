@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - each done criterion, and whether a fixed rule could check it;
   - the files it bundles, which lines point to each, and the ones nothing points to;
   - whether its allowed tools fit the commands it runs.
+- Tests written from a skill's description. Each trigger phrase it quotes, and each job it names, becomes a test: when a person sends those words, does Claude load the skill? The words are the description's own, so no model writes them. Each test is proven on made-up sessions before it is kept. A one-word keyword, a slash command, a phrase that names the skill or a phrase cut short is dropped, with the reason. `rerunix check` and `rerunix anatomy <skill> --tests` list them. They run only when you start them.
 - A `get_check` tool in the MCP server, and the same report on a skill's page data, for a scanned repo.
 
 ### Changed
