@@ -132,14 +132,28 @@ export const RatingValue = z.enum(["met", "partly", "not-met"]);
 export type RatingValue = z.infer<typeof RatingValue>;
 
 /** One "never write this" line of the skill, checked by a script on both outputs of a pair. */
-const CheckedSide = z.object({ items: z.number().int().nonnegative(), broken: z.array(z.string()) });
+const CheckedSide = z.object({
+  items: z.number().int().nonnegative(),
+  /** The keys of the items that break the line. */
+  broken: z.array(z.string()),
+  /** False when the side fails the check. Left out on older pairs: then the side passes when nothing is broken. */
+  pass: z.boolean().optional(),
+  /** One line on why the side fails, when no single item is to blame. */
+  why: z.string().optional(),
+});
 export const PairLineCheck = z.object({
   lineId: z.string(),
   n: z.number().int().positive(),
   text: z.string(),
   /** The hash of the line's text when the check was made. */
   lineHash: z.string().optional(),
-  /** The texts the line bans, in its own words. */
+  /** The check kind. Left out on older pairs, which only had "never-written". */
+  kind: z.string().optional(),
+  /** What the script looks at, in plain words. */
+  checks: z.string().optional(),
+  /** "proxy": the check catches a clear break, but passing it does not show the line was fully kept. */
+  strength: z.enum(["firm", "proxy"]).optional(),
+  /** What the check was filled with, in the line's own words: the banned texts, the examples, the limit. */
   banned: z.array(z.string()),
   /** Per side: how many items it holds, and the keys of the items that hold a banned text. */
   withSkill: CheckedSide,

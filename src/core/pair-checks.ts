@@ -7,9 +7,6 @@
 import { bannedTexts, writtenLineWith, type Banned } from "./observe";
 import type { PairLineCheck } from "../api/schema";
 
-type Item = { key: string; text: string };
-/** The part of a line test a pair check needs. */
-export type PairTest = { lineId: string; n: number; text: string; lineHash: string; targets: { name: string; as: string }[] };
 
 /** True when this output item holds the banned text: as the whole item, or as a whole quoted piece or token inside it. */
 export function itemBreaks(banned: Banned, text: string): boolean {
@@ -17,20 +14,10 @@ export function itemBreaks(banned: Banned, text: string): boolean {
   return writtenLineWith(banned, text) !== null;
 }
 
-function side(banned: Banned[], items: Item[]) {
-  return { items: items.length, broken: items.filter((i) => banned.some((b) => itemBreaks(b, i.text))).map((i) => i.key) };
-}
-
-/** One check per proven "never written" test, run on both sides of the pair. */
-export function pairLineChecks(tests: PairTest[], withSkill: Item[], noSkill: Item[]): PairLineCheck[] {
-  return tests.map((t) => {
-    const banned: Banned[] = t.targets.map((x) => ({ text: x.name, as: x.as === "code" ? "code" : "copy" }));
-    return { lineId: t.lineId, n: t.n, text: t.text, lineHash: t.lineHash, banned: banned.map((b) => b.text), withSkill: side(banned, withSkill), noSkill: side(banned, noSkill) };
-  });
-}
-
 /** True when a script already checks this rating line, so a person does not rate it too. */
 export function checkedByScript(criterionText: string, checks: PairLineCheck[]): boolean {
+  // The check was made from this very line, or from a line that bans every text this one bans.
+  if (checks.some((c) => c.text === criterionText)) return true;
   const banned = bannedTexts(criterionText).map((b) => b.text);
-  return banned.length > 0 && checks.some((c) => banned.every((t) => c.banned.includes(t)));
+  return banned.length > 0 && checks.some((c) => (c.kind ?? "never-written") === "never-written" && banned.every((t) => c.banned.includes(t)));
 }

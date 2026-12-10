@@ -114,6 +114,11 @@ const NEVER = /\b(?:never|no|not|don't|do not|avoid|without)\b/i;
 /** After one of these words the sentence says what to do instead: texts named there are not banned. */
 const INSTEAD = /\b(?:instead|but|use|prefer|rather)\b/i;
 
+/** True when these words run on without a clause break, and are few: the gap between a "never" word and what it bans. */
+export function sameClause(between: string): boolean {
+  return !/[,;:()]|\s[-–—]\s/.test(between) && between.trim().split(/\s+/).filter(Boolean).length <= 10;
+}
+
 const QUOTED = /"[^"\n]{1,80}"|“[^”\n]{1,80}”|`[^`\n]{1,80}`/g;
 
 export interface Banned {
@@ -138,7 +143,15 @@ export function bannedTexts(lineText: string): Banned[] {
     const from = lead ? lead[0].length : 0;
     const stop = rest.slice(from).match(INSTEAD);
     if (stop && stop.index !== undefined) rest = rest.slice(0, from + stop.index);
-    for (const m of rest.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)) {
+    const marked = [...rest.matchAll(/"([^"\n]{1,80})"|“([^”\n]{1,80})”|`([^`\n]{1,80})`/g)];
+    // The first text must sit in the same clause as the "never" word: "if no target file), … `x`" bans nothing.
+    if (marked.length && !sameClause(rest.slice(0, marked[0].index))) continue;
+    // never "correct" its kind: a quoted word used as the sentence's own verb is not a text to ban.
+    if (marked.length && !rest.slice(0, marked[0].index).trim()) {
+      const after = rest.slice((marked[0].index ?? 0) + marked[0][0].length);
+      if (/^\s+(?!(?:or|and|nor)\b)[A-Za-z]/.test(after)) continue;
+    }
+    for (const m of marked) {
       const text = (m[1] ?? m[2] ?? m[3]).trim();
       if (text) out.push({ text, as: m[3] !== undefined ? "code" : "copy" });
     }

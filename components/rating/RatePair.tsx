@@ -67,13 +67,15 @@ function Marked({ text, other }: { text: string; other?: string }) {
 /** One side of a script-checked line: how many items hold a text the line bans, and which. */
 function Broke({ side, label }: { side: PairLineCheck["withSkill"]; label: string }) {
   const n = side.broken.length;
+  const fails = side.pass === undefined ? n > 0 : !side.pass;
   return (
     <span className="flex flex-col gap-map-x1">
       <span className="text-caption rx-muted md:hidden">{label}</span>
-      <span className={cn("text-label", n === 0 ? "rx-success" : "rx-danger")}>
-        {n} of {side.items} break it
+      <span className={cn("text-label", fails ? "rx-danger" : "rx-success")}>
+        {side.why ? (fails ? "Breaks it" : "Keeps it") : `${n} of ${side.items} break it`}
       </span>
       {n > 0 && <span className="text-caption font-data rx-muted rx-name">{side.broken.join(", ")}</span>}
+      {side.why && <span className="text-caption rx-muted">{side.why}</span>}
     </span>
   );
 }
@@ -193,14 +195,20 @@ export function RatePair({ pair, skillName }: { pair: RatingPair; skillName: str
               <div key={c.lineId} className={cn(BAND, "items-start gap-y-map-x1 py-map-x2")}>
                 <p className="text-body">
                   <span className="text-caption font-data rx-muted">Line {c.n}</span> {c.text}
+                  {c.checks ? (
+                    <span className="block text-caption rx-muted">
+                      Checks: {c.checks}
+                      {c.strength === "proxy" ? " A proxy: it catches a clear break, not every break." : ""}
+                    </span>
+                  ) : null}
                 </p>
                 <Broke side={c.withSkill} label={skillName} />
                 <Broke side={c.noSkill} label="No skill" />
               </div>
             ))}
             <p className="text-caption rx-muted">
-              The script looks in every item for the exact texts the line bans. Both outputs are as Claude reported them; Rerunix has not
-              checked them against the session.
+              Each check is filled from the line&apos;s own words. Both outputs are as Claude reported them; Rerunix has not checked them
+              against the session.
               {pair.testPack ? (
                 <>
                   {" "}Test pack <span className="font-data">{pair.testPack}</span>: each test was proven on made-up samples before this run.

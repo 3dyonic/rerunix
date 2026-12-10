@@ -185,11 +185,12 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
     // Script part: the lines a script checked on each recorded pair. A line passes on a side when no item breaks it.
     const checked = loop.pairs.filter((p) => p.skillId === sc.skillId && p.lineChecks?.length);
     // A check that no side has broken in any pair tells the sides apart in none. It is left out of the score and listed.
+    const fails = (x: { broken: string[]; pass?: boolean }) => (x.pass === undefined ? x.broken.length > 0 : !x.pass);
     const seen = new Map<string, { lineId: string; n: number; text: string; pairs: number; broken: boolean }>();
     for (const p of checked) {
       for (const c of p.lineChecks!) {
         const row = seen.get(c.lineId) ?? { lineId: c.lineId, n: c.n, text: c.text, pairs: 0, broken: false };
-        seen.set(c.lineId, { ...row, pairs: row.pairs + 1, broken: row.broken || c.withSkill.broken.length > 0 || c.noSkill.broken.length > 0 });
+        seen.set(c.lineId, { ...row, pairs: row.pairs + 1, broken: row.broken || fails(c.withSkill) || fails(c.noSkill) });
       }
     }
     const noSignal = [...seen.values()].filter((r) => !r.broken).map(({ lineId, n, text, pairs }) => ({ lineId, n, text, pairs }));
@@ -197,7 +198,7 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
     const counted = (p: RatingPair) => p.lineChecks!.filter((c) => !quiet.has(c.lineId));
     const scriptTotal = checked.length ? Math.max(...checked.map((p) => counted(p).length)) : sc.withSkill.scriptTotal;
     const passed = (side: "withSkill" | "noSkill") =>
-      checked.length ? checked.reduce((n, p) => n + counted(p).filter((c) => c[side].broken.length === 0).length, 0) / checked.length : sc[side].scriptPassed;
+      checked.length ? checked.reduce((n, p) => n + counted(p).filter((c) => !fails(c[side])).length, 0) / checked.length : sc[side].scriptPassed;
     const withSkill = { ...sc.withSkill, scriptTotal, scriptPassed: passed("withSkill"), humanPoints: avg("skill") };
     const noSkill = { ...sc.noSkill, scriptTotal, scriptPassed: passed("noSkill"), humanPoints: avg("none") };
     const raters = done.length > 0 ? 1 : 0;

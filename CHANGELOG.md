@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `CHANGELOG.md` ships in the package.
 - `rerunix anatomy <skill> --tests` lists the tests Rerunix makes from the skill's own words. A line that bans a text gets a "never written" test, and a line that names a script, command or tool gets a "step happened" test. Each test is proven on made-up samples before it is kept; one that fails its proof is dropped and listed with the reason. Lines that fit no kind are listed with no test. The tests are saved as a pack with a hash in `.rerunix/tests/`.
+- Three more kinds of test: "always written" (the output must hold a text the line names), "text pattern" (a ban on texts "like" an example catches every text of the same shape, so a ban on `bg-blue-500` also catches `text-red-600`) and "length limit" ("under 60 characters", "25 words or fewer"). Each test says in plain words what it checks. One that catches a clear break but cannot show the line was fully kept is marked a proxy.
+- Script checks on a recorded pair now run every kind that reads what Claude wrote, and the rating view shows what each one checks.
 - A recorded pair keeps the hash of the test pack its script checks came from, and the rating view shows it.
 - Each GitHub release carries a build provenance attestation for its tarballs (`gh attestation verify rerunix.tgz --repo 3dyonic/rerunix`) and a CycloneDX SBOM.
 
@@ -18,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A script check that no side has broken in any recorded pair is left out of the score and listed on the score page, because it tells the sides apart in none. It counts again as soon as one side breaks it.
 - Two lines of a skill that ban the same texts now share one script check on a recorded pair, so the same ban is not counted twice.
 - A "never" word inside a quoted text no longer makes the line a ban.
+- A "never" word bans a text only when the text sits in the same clause, and a quoted word used as the sentence's own verb is not a ban.
 
 ## [0.2.0]
 

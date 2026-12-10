@@ -95,8 +95,8 @@ description: Use for "fix my button labels".
     const check = pair.lineChecks![0];
     expect(check.banned).toEqual(["Submit", "OK", "Click here"]);
     // "Submit your review" is not the banned label: only a whole item or a whole quoted piece counts.
-    expect(check.withSkill).toEqual({ items: 3, broken: [] });
-    expect(check.noSkill).toEqual({ items: 3, broken: ["save", "send"] });
+    expect(check.withSkill).toEqual({ items: 3, broken: [], pass: true });
+    expect(check.noSkill).toEqual({ items: 3, broken: ["save", "send"], pass: false });
     expect(pair.criteria.map((c) => c.text)).toEqual(["A label names what happens next", JOB_DONE.text]);
 
     const score = snapshot("real", root).ratingLoops[0].scores[0];
@@ -133,10 +133,10 @@ description: Use for "fix my button labels".
     expect(loud.noSkill).toMatchObject({ scriptPassed: 0.5, scriptTotal: 1 });
   });
 
-  it("a pair for a skill that bans no text has no script part", () => {
+  it("a pair for a skill with no line a script can read has no script part", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-loop-"));
     fs.mkdirSync(path.join(root, ".claude/skills/ux-copy"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".claude/skills/ux-copy/SKILL.md"), MD);
+    fs.writeFileSync(path.join(root, ".claude/skills/ux-copy/SKILL.md"), MD.replace("- No error codes like ERR_402 are shown to people", "- Plain words a person would say"));
     fs.mkdirSync(path.join(root, ".rerunix"), { recursive: true });
     fs.writeFileSync(path.join(root, ".rerunix/scan.json"), JSON.stringify(scan(root)));
     const s0 = snapshot("real", root);
