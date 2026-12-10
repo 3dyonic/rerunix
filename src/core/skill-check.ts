@@ -2,6 +2,7 @@
  * Folder shape gate: fixed rules on front matter and named files. Fails stop the check;
  * other findings are reported only.
  */
+import { frontMatterFields, listingLength, type FrontMatterField } from "./front-matter";
 import { partsOf, type Part, type PartName } from "./parts";
 import { skillScriptPowers, type ScriptPowers } from "./script-powers";
 import fs from "node:fs";
@@ -43,6 +44,10 @@ export interface ShapeReport {
   scripts?: ScriptPowers[];
   /** What a load puts in the conversation, in characters, and about how many tokens that is. */
   loadCost?: { chars: number; tokens: number };
+  /** Each front matter field and what Claude Code does with it. */
+  frontMatter?: FrontMatterField[];
+  /** Characters of description and when_to_use together, and how many fall past what Claude sees. */
+  listing?: { chars: number; cut: number };
   /** The skill's parts, each found and named, with the lines it spans. */
   parts?: Part[];
   missingSections: string[];
@@ -362,6 +367,8 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
     parsed = { data: {}, content: raw };
   }
   const data = parsed.data;
+  report.frontMatter = frontMatterFields(data);
+  report.listing = listingLength(data);
   const name = typeof data.name === "string" ? data.name.trim() : "";
   if (name && name !== folder) fails.push({ kind: "name", message: `Front matter name "${name}" does not match folder "${folder}".` });
   if (!name) fails.push({ kind: "name", message: "Front matter has no name." });

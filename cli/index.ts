@@ -21,6 +21,7 @@ import { absolute, pretty } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
 import type { ScriptPowers } from "../src/core/script-powers";
 import type { Part } from "../src/core/parts";
+import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 
@@ -217,6 +218,7 @@ function checkCmd(flags: Args["flags"]) {
     }
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
+    head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
     head.push(...partLines(r.report.parts ?? []));
     for (const f of r.report.toolFindings ?? []) {
       const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
@@ -247,6 +249,21 @@ function checkCmd(flags: Args["flags"]) {
   }
   if (flags.json) process.stdout.write(JSON.stringify(skills.map((s) => checkSkill(s.id, absolute(s.path), { seenTools, skillNames })), null, 2) + "\n");
   if (failed) process.exit(1);
+}
+
+/** The front matter as lines for the check output: what Claude Code acts on, accepts, and never reads. */
+function frontMatterLines(fields: FrontMatterField[], listing?: { chars: number; cut: number }): string[] {
+  if (!fields.length) return [];
+  const of = (s: FrontMatterField["status"]) => fields.filter((f) => f.status === s).map((f) => f.key);
+  const acted = of("acted-on");
+  const accepted = of("accepted");
+  const ignored = fields.filter((f) => f.status === "ignored");
+  const out = [`  Front matter: ${fields.length} ${fields.length === 1 ? "field" : "fields"}. Claude Code acts on ${acted.join(", ") || "none"}`];
+  if (accepted.length) out.push(`    accepted but not acted on: ${accepted.join(", ")}`);
+  if (ignored.length) out.push(`    never read by Claude Code: ${ignored.map((f) => (f.meant ? `${f.key} (Claude Code reads ${f.meant})` : f.key)).join(", ")}`);
+  for (const f of fields) if (f.problem) out.push(`    ${f.key} ${f.problem}`);
+  if (listing?.cut) out.push(`    description and when_to_use run to ${listing.chars} characters; Claude sees the first ${LISTING_CAP}, so the last ${listing.cut} never reach it`);
+  return out;
 }
 
 /** The parts map as lines for the check output: where each part is, and which are not found. */
