@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A "sentence form" kind of test, for a line that asks every item to open with a verb ("Every commit message starts with a verb", "Start each bullet with an action verb"). It flags only the clear breaks: an item that opens in the past tense, with an -ing form, with a word such as The or Your, or with a verb that ends in s. It is a proxy and reads English only. A line about one kind of thing, such as buttons, gets no test.
 
+### Changed
+
+- The README says what Rerunix does today, and what it reads and writes. The lines about sample data and about a later phase are gone.
+
 ## [0.2.3]
 
 ### Fixed
