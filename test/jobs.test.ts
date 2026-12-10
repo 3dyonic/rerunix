@@ -36,8 +36,10 @@ describe("jobs as people really write them", () => {
   });
 
   it("reads a verb in any of its forms, and nothing that is not a deed", () => {
-    expect(["creating", "creates", "created", "merging", "summarises", "applies"].map(doingVerb)).toEqual(["create", "create", "create", "merge", "summarise", "apply"]);
+    expect(["creating", "creates", "merging", "summarises", "applies"].map(doingVerb)).toEqual(["create", "create", "merge", "summarise", "apply"]);
     expect(doingVerb("guidelines")).toBeNull();
+    // A past form describes a thing ("generated code"); it is not a deed.
+    expect(doingVerb("created")).toBeNull();
     expect(phraseJob("the user wants to tidy things")).toBeNull();
     expect(phraseJob("create it")).toBeNull();
     expect(phraseJob("style guidelines")).toBeNull();
@@ -50,6 +52,12 @@ describe("jobs as people really write them", () => {
     expect(isStatement("fix my error messages")).toBe(false);
     expect(isStatement("better button labels")).toBe(false);
     expect(titles("Use when the user asks to write a design principle.")).toEqual(["Write design principle"]);
+  });
+
+  it("lets a list piece borrow the verb only when it is plainly a thing", () => {
+    expect(titles("Use when the user wants to create spreadsheets, dashboards, or PDFs.")).toEqual(["Create spreadsheets", "Create dashboards", "Create PDFs"]);
+    expect(titles("Use when reviewing motion, or copy that is janky, vague, or excessive.")).toEqual(["Review motion"]);
+    expect(titles("Use to add transitions, or when motion feels slow.")).toEqual(["Add transitions"]);
   });
 
   it("reads bullets under a When to use heading", () => {
