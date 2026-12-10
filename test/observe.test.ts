@@ -17,6 +17,38 @@ const run = (over = {}) => {
   return { store, result: observeSkill(skill, { root: store, sessions, changedAt: OLD, ...over }) };
 };
 
+describe("observe: a banned text in Claude's reply", () => {
+  const row = (o: object) => JSON.stringify({ sessionId: "s-reply", cwd: "/fixture/repo", timestamp: "2026-12-02T10:00:00Z", ...o });
+  const say = (text: string) => row({ type: "assistant", message: { role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "text", text }] } });
+  const load = row({ type: "assistant", message: { role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "tool_use", id: "t1", name: "Skill", input: { skill: "tokens-only" } }] } });
+  const prompt = row({ type: "user", message: { role: "user", content: 'Write the button. I like "Submit" myself.' } });
+  const tokens = { id: "tokens-only", name: "tokens-only", file: path.join(__dirname, "fixtures/observe-repo/.claude/skills/tokens-only/SKILL.md") };
+  const observe = (...rows: string[]) => {
+    const dir = tmp();
+    fs.mkdirSync(path.join(dir, "p"));
+    fs.writeFileSync(path.join(dir, "p", "s-reply.jsonl"), [prompt, load, ...rows].join("\n"));
+    const store = tmp();
+    const result = observeSkill(tokens, { root: store, sessions: readSessions({ root: "/fixture/repo", dir }), changedAt: OLD });
+    return { store, line: result.lines.find((l) => l.check === "never-written" && l.target.includes("Submit"))! };
+  };
+  const long = "Here is the copy deck for the whole sign-up flow, with one row for each string. ".repeat(3);
+
+  it("Broken when the reply holds the banned text, with the reply line as proof", () => {
+    const { line, store } = observe(say(`${long}\nThe button reads Submit.`));
+    expect(line.counts.broken).toBe(1);
+    expect(line.sessions[0]).toMatchObject({ state: "broken", proof: "The button reads Submit.", file: "Claude's reply" });
+    expect(findEvidence("tokens-only", line.sessions[0].evidenceId!, store)).toMatchObject({ kind: "written-line", file: "Claude's reply", proof: "The button reads Submit." });
+  });
+
+  it("not Broken by a longer word that only holds the text, or by what the person typed", () => {
+    expect(observe(say(`${long}\nSubmitting the form sends the invite.`)).line.counts).toMatchObject({ broken: 0, followed: 1 });
+  });
+
+  it("a short remark with no edit is not an output: the line did not come up", () => {
+    expect(observe(say("Done.")).line.counts).toMatchObject({ "did-not-come-up": 1, followed: 0, broken: 0 });
+  });
+});
+
 describe("matching a named command", () => {
   it("matches whole words in order, with or without a version", () => {
     expect(commandMatches("npx shadcn info", "npx shadcn@latest info")).toBe(true);
