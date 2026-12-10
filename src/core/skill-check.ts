@@ -19,6 +19,10 @@ export interface ShapeReport {
   useWhen?: string;
   /** Words in the front matter description. Reported, never failed. */
   descriptionWords?: number;
+  /** A heading says why the skill exists. */
+  saysWhy?: boolean;
+  /** Where the skill says when it fires: its description, a heading, or nowhere. */
+  saysWhen?: "description" | "section" | "no";
   missingSections: string[];
   tools: string[];
   innerChecks: { kind: string; path: string }[];
@@ -48,14 +52,21 @@ const toolList =(data: Record<string, unknown>): string[] => {
   return [];
 };
 
+/**
+ * Headings that say why the skill exists or when it fires, as a fixed list. A topic heading
+ * such as "Why repositories fail" or "When to use surveys" is about the subject, not the skill.
+ */
+const WHY_HEADINGS = /^(why|purpose|why (this|the|use this) skill( exists)?|why (this|it) exists|why use (this|it))$/;
+const WHEN_HEADINGS = /^(when|use when|when to use|when to use (it|this|this skill)|when to (apply|activate)( (it|this skill))?|when this skill (applies|triggers|fires)|triggers)$/;
+
 const sectionIds = (body: string): Set<string> => {
   const out = new Set<string>();
   for (const line of body.split("\n")) {
     const m = line.match(/^#{1,6}\s+(.+)/);
     if (!m) continue;
     const h = m[1].trim().toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, " ");
-    if (h.includes("why")) out.add("why");
-    if (h === "when" || h.startsWith("when to use") || h === "use when") out.add("when");
+    if (WHY_HEADINGS.test(h)) out.add("why");
+    if (WHEN_HEADINGS.test(h)) out.add("when");
     if (h.includes("input") || h.includes("what you need") || h.includes("prerequisite")) out.add("input");
     if (/^(run|steps|workflow|process|instructions|how to use)$/.test(h) || h.includes("how to")) out.add("run");
     if (h.includes("done") || h.includes("quality bar") || h.includes("success criteria") || h.includes("acceptance")) out.add("done");
@@ -131,6 +142,8 @@ export function checkSkill(skillId: string, skillMdPath: string): ShapeResult {
   report.tools = toolList(data);
   const have = sectionIds(parsed.content);
   for (const s of HOUSE_SECTIONS) if (!have.has(s)) report.missingSections.push(s);
+  report.saysWhy = have.has("why");
+  report.saysWhen = useWhen ? "description" : have.has("when") ? "section" : "no";
 
   const dir = path.dirname(skillMdPath);
   const files = new Set(skillFolderFiles(dir).map((f) => f.replace(/^\.\//, "")));

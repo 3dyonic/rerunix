@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkSkill, findUseWhen } from "../src/core/skill-check";
@@ -20,6 +22,23 @@ describe("rerunix check shape gate", () => {
     expect(findUseWhen("Useful when you need a table.")).toBeUndefined();
     expect(findUseWhen("Use it. When done, stop.")).toBeUndefined();
     expect(findUseWhen("Use for one two three four five six seven when x.")).toBeUndefined();
+  });
+
+  it("counts only headings about the skill itself as why and when", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-why-"));
+    const write = (name: string, body: string) => {
+      fs.mkdirSync(path.join(dir, name));
+      const p = path.join(dir, name, "SKILL.md");
+      fs.writeFileSync(p, `---\nname: ${name}\ndescription: Writes things.\n---\n${body}`);
+      return checkSkill(name, p).report;
+    };
+    const good = write("good", "## Why this skill exists\nx\n## When to use\ny\n");
+    expect(good.saysWhy).toBe(true);
+    expect(good.saysWhen).toBe("section");
+    const topic = write("topic", "## Why repositories fail\nx\n## When to use surveys\ny\n");
+    expect(topic.saysWhy).toBe(false);
+    expect(topic.saysWhen).toBe("no");
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it("reports the description's word count", () => {

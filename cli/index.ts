@@ -180,6 +180,8 @@ function checkCmd(flags: Args["flags"]) {
     }
     if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
     head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
+    head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
+    if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
     if (r.report.missingSections.length) head.push(`  Missing sections: ${r.report.missingSections.join(", ")}`);
     if (r.report.tools.length) head.push(`  Tools: ${r.report.tools.join(", ")}`);
     if (r.report.innerChecks.length) head.push(`  Ships: ${r.report.innerChecks.map((x) => `${x.kind} ${x.path}`).join("; ")}`);
