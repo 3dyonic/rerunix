@@ -272,3 +272,13 @@ describe("a load that failed, and a skill read as a plain file", () => {
     expect(r.listedNotLoaded.ids).toEqual(["o"]);
   });
 });
+
+describe("template blanks", () => {
+  it("drops blanks until none is left, and keeps plain words (near miss)", async () => {
+    const { dropBlanks } = await import("../src/core/after-load");
+    const BLANK = /\{\{[^}]*\}\}|\{[^}]*\}|\[[^\]]*\]|<[^>]*>/;
+    for (const x of ["Brief: [name]", "<<b>script>", "[[a]name]", "{{a}} and {b} and <c>", "<scr<script>ipt>"]) expect(BLANK.test(dropBlanks(x))).toBe(false);
+    expect(dropBlanks("Brief: [name]").trim()).toBe("Brief:");
+    expect(dropBlanks("Owner and Date")).toBe("Owner and Date");
+  });
+});

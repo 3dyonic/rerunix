@@ -126,6 +126,14 @@ const CLAIM = /\b(?:ran|re-ran|reran|executed|run(?:ning)?)\b[^.\n`]{0,60}`([^`\
 const DONE = /(?:^|[.!\n]\s*)(?:all\s+)?(?:done|finished|complete)\b[.!]|(?:^|[.!\n]\s*)done:|\b(?:is|are|it's)\s+(?:now\s+)?(?:done|complete|finished)\b|\bwork is complete\b/i;
 /** A blank in a template, to drop from a heading or field before matching it: [name], {name}, {{name}}, <name>. */
 const BLANK = /\{\{[^}]*\}\}|\{[^}]*\}|\[[^\]]*\]|<[^>]*>/g;
+/** Drops every blank, again until none is left: one pass can leave a blank that two nested ones formed ("[[a]b]"). */
+export function dropBlanks(text: string): string {
+  for (let prev = ""; prev !== text; ) {
+    prev = text;
+    text = text.replace(BLANK, "");
+  }
+  return text;
+}
 /** A path the skill tells Claude to write its result to. */
 const WRITE_TO = /\b(?:save|saved|write|written|writes|put|create|store|output)\b[^.\n]{0,40}?\b(?:to|in|into|at|as)\b[^.\n`]{0,20}`([^`\s]*[/.][^`\s]*)`/gi;
 
@@ -321,7 +329,7 @@ export function afterLoad(input: AfterLoadInput): AfterLoad {
   // The output against the skill's template: a file Claude wrote whole, or a long reply, that holds at least half
   // of the template's headings, columns and fields is taken as this skill's output.
   const outputs: OutputCheck[] = [];
-  const templates = (report.templates ?? []).map((t) => ({ marks: [...new Set([...t.headings, ...(t.tables[0]?.columns ?? []), ...t.fields].map((m) => m.replace(BLANK, "").trim()).filter((m) => m.length > 1))], blanks: t.placeholders }));
+  const templates = (report.templates ?? []).map((t) => ({ marks: [...new Set([...t.headings, ...(t.tables[0]?.columns ?? []), ...t.fields].map((m) => dropBlanks(m).trim()).filter((m) => m.length > 1))], blanks: t.placeholders }));
   for (const { s, events } of windows) {
     const texts = events.flatMap((e) =>
       e.type === "write" && e.replaced === undefined && e.added.trim() ? [{ where: relTo(s.cwd, e.file), text: e.added, line: e.line }] : e.type === "reply" && e.text.length >= OUTPUT_REPLY_CHARS ? [{ where: "Claude's reply", text: e.text, line: e.line }] : [],
