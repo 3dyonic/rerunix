@@ -29,6 +29,7 @@ import type { DoneCriterion } from "../src/core/done-check";
 import type { BundledFile } from "../src/core/bundle";
 import { programOf, type ToolFit } from "../src/core/tool-fit";
 import type { DescriptionTest } from "../src/core/description-tests";
+import { gradeLoadRuns, loadCommand, loadGradeText, planLoadRuns, readLoadRuns } from "../src/core/load-tests";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
@@ -45,6 +46,10 @@ Usage
   npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
   npx rerunix observe [skill] Show, line by line, what Claude did after it loaded a skill here
   npx rerunix sessions        List this repo's Claude Code sessions: skills loaded, commands, edits
+  npx rerunix load-tests <skill[,skill:d2]>
+                              Print one command per trigger phrase or job, for you to run
+  npx rerunix load-tests --grade
+                              Read the runs from your session logs: did Claude load the skill?
   npx rerunix mcp             Start the local MCP server (stdio) for Claude Code
 
 Options for the app
@@ -70,6 +75,11 @@ Options for sessions
   --yes                       Allow reading this repo's session logs without being asked
   --forget                    Take that permission back
   --json                      Print the counts as JSON
+
+Options for load-tests
+  --grade                     Grade the runs you made. Needs the OK to read session logs
+  --yes                       Allow reading this repo's session logs without being asked
+  --json                      Print the result as JSON
 
 Options for mcp
   --print-config              Print the snippet that adds it to Claude Code, then exit
@@ -99,7 +109,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -558,6 +568,45 @@ async function maySeeSessions(flags: Args["flags"]): Promise<boolean> {
 const STATE_WORD: Record<LineState, string> = { followed: "Followed", broken: "Broken", skipped: "Skipped", "did-not-come-up": "Did not come up" };
 const times = (n: number) => (n === 1 ? "1 session" : `${n} sessions`);
 
+/**
+ * Load tests. Rerunix prints the commands and never runs them: each one starts Claude and spends your tokens.
+ * With --grade it reads the sessions those commands made, found by the session id each command sets.
+ */
+async function loadTestsCmd(flags: Args["flags"]) {
+  const root = process.cwd();
+  if (flags.grade) {
+    if (!(await maySeeSessions(flags))) {
+      if (sessionLogsAllowed() === false) process.stdout.write("Not read: you said no. Change it with: npx rerunix load-tests --grade --yes\n");
+      return;
+    }
+    const grades = gradeLoadRuns(readLoadRuns(root), readSessions({ root }));
+    process.stdout.write((flags.json ? JSON.stringify(grades, null, 2) : loadGradeText(grades)) + "\n");
+    return;
+  }
+  const want = typeof flags._arg === "string" ? flags._arg : "";
+  if (!want) fail("name a skill, such as: npx rerunix load-tests my-skill (or my-skill:d2 for one test, a,b for two skills)");
+  const all = scan().skills;
+  const picked = want.split(",").map((w) => w.trim()).filter(Boolean).map((w) => {
+    const [name, testId] = w.split(":");
+    const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
+    if (!sk) fail(`no skill named "${name}" here.`);
+    const tests = (checkSkill(sk.id, absolute(sk.path)).report.descriptionTests ?? []).filter((t) => !testId || t.id === testId);
+    if (testId && !tests.length) fail(`${name} has no test ${testId}. See them with: npx rerunix check ${name}`);
+    return { id: sk.id, name: sk.name, tests };
+  });
+  const runs = planLoadRuns(root, picked);
+  if (flags.json) return void process.stdout.write(JSON.stringify(runs.map((r) => ({ ...r, command: loadCommand(r) })), null, 2) + "\n");
+  if (!runs.length) return void process.stdout.write("No proven load test for that skill. See why with: npx rerunix check " + picked[0].id + "\n");
+  process.stdout.write([
+    `${runs.length} load ${runs.length === 1 ? "test" : "tests"}. Each command starts Claude in this folder with one phrase, so each one spends your tokens.`,
+    "Rerunix does not run them. Plan mode keeps Claude from editing files, and one turn is enough to see which skill it loads.",
+    "",
+    ...runs.map((r) => `# ${r.skillName} ${r.testId}\n${loadCommand(r)}`),
+    "",
+    "Then read the results with: npx rerunix load-tests --grade",
+  ].join("\n") + "\n");
+}
+
 async function observeCmd(flags: Args["flags"]) {
   if (flags.forget) {
     const n = forgetEvidence();
@@ -721,6 +770,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "anatomy") return anatomyCmd(flags);
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);
+  if (cmd === "load-tests") return loadTestsCmd(flags);
   if (cmd === "mcp") return mcp(flags);
   fail(`unknown command "${cmd}".`);
 }
