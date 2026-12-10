@@ -119,12 +119,13 @@ export interface EvalCase {
   kind: "loads" | "stays-out";
 }
 
-/** Cases from the proven description tests, then the person's own prompts. */
-export function casesFor(fromDescription: DescriptionTest[], prompts: string[]): EvalCase[] {
+/** Cases from the proven description tests, then the person's own prompts: tasks for the skill, and tasks it should stay out of. */
+export function casesFor(fromDescription: DescriptionTest[], prompts: string[], avoid: string[] = []): EvalCase[] {
   const cases: EvalCase[] = [];
   for (const d of fromDescription.filter((x) => x.proof.state === "proven"))
     cases.push({ name: `${d.kind === "skill-loads" ? "loads" : "stays-out"}-${d.id}`, prompt: d.prompt, from: "description", kind: d.kind === "skill-loads" ? "loads" : "stays-out" });
   prompts.forEach((p, k) => cases.push({ name: `task-${k + 1}`, prompt: p, from: "person", kind: "loads" }));
+  avoid.forEach((p, k) => cases.push({ name: `stays-out-task-${k + 1}`, prompt: p, from: "person", kind: "stays-out" }));
   return cases;
 }
 
@@ -143,15 +144,56 @@ export interface ExportPlan {
   graders: Grader[];
   notExported: NotExported[];
   tools: CaseTools;
+  /** Files and folders, relative to the repo, that each run starts with. */
+  files?: string[];
+}
+
+/** Each file under the paths given, relative to the repo. Skips .git, .rerunix and node_modules. */
+export function filesUnder(paths: string[], root = repoRoot()): { rel: string; abs: string; exec: boolean }[] {
+  const out: { rel: string; abs: string; exec: boolean }[] = [];
+  const walk = (abs: string) => {
+    const st = fs.statSync(abs);
+    if (st.isDirectory()) {
+      for (const e of fs.readdirSync(abs).sort()) if (![".git", ".rerunix", "node_modules"].includes(e)) walk(path.join(abs, e));
+    } else if (st.isFile()) out.push({ rel: path.relative(root, abs).split(path.sep).join("/"), abs, exec: (st.mode & 0o111) !== 0 });
+  };
+  for (const p of paths) {
+    const abs = path.resolve(root, p);
+    if (path.relative(root, abs).startsWith("..")) throw new Error(`${p} is outside this repo.`);
+    if (!fs.existsSync(abs)) throw new Error(`${p} is not here.`);
+    walk(abs);
+  }
+  return out;
+}
+
+/** The most a staged folder may hold: the script carries every file inside itself. */
+export const FILES_LIMIT = 1024 * 1024;
+
+/**
+ * A scaffold script that writes the files into the run's empty folder. The files are carried inside the script,
+ * because plugin eval doesn't say where the script can find its case folder.
+ */
+export function scaffoldScript(files: { rel: string; abs: string; exec: boolean }[]): string {
+  const total = files.reduce((n, f) => n + fs.statSync(f.abs).size, 0);
+  if (total > FILES_LIMIT) throw new Error(`the files come to ${total} bytes, more than the ${FILES_LIMIT} a staged folder may hold.`);
+  const lines = ["#!/usr/bin/env bash", "# Written by Rerunix: puts the files each run starts with into the run's empty folder.", "set -euo pipefail"];
+  for (const f of files) {
+    const dir = path.posix.dirname(f.rel);
+    if (dir !== ".") lines.push(`mkdir -p '${dir.replace(/'/g, "'\\''")}'`);
+    const q = `'${f.rel.replace(/'/g, "'\\''")}'`;
+    lines.push(`base64 --decode > ${q} <<'RERUNIX_FILE'`, fs.readFileSync(f.abs).toString("base64").replace(/(.{76})/g, "$1\n").trim(), "RERUNIX_FILE");
+    if (f.exec) lines.push(`chmod +x ${q}`);
+  }
+  return lines.join("\n") + "\n";
 }
 
 export const evalsDir = (skillId: string, root = repoRoot()) => path.join(root, ".rerunix", "evals", skillId.replace(/[^A-Za-z0-9._-]/g, "_"));
 
 /** The command that runs the suite. Rerunix prints it and never runs it. The report stays on this machine. */
-export function evalCommand(dir: string, runs: number, gated: string[], root = repoRoot()): string {
+export function evalCommand(dir: string, runs: number, gated: string[], root = repoRoot(), scaffold = false): string {
   const rel = path.relative(root, dir) || ".";
   const grant = gated.length ? ` --allow-tools ${gated.map((g) => JSON.stringify(g)).join(" ")}` : "";
-  return `claude plugin eval ${rel} --runs ${runs} --no-publish --keep-temp --trust-plugin${grant} --json ${path.join(rel, "result.json")}`;
+  return `claude plugin eval ${rel} --runs ${runs} --no-publish --keep-temp --trust-plugin${scaffold ? " --scaffold" : ""}${grant} --json ${path.join(rel, "result.json")}`;
 }
 
 /**
@@ -176,6 +218,11 @@ export function writeSuite(skillFile: string, plan: ExportPlan, root = repoRoot(
         ? plan.graders
         : [{ file: "00-skill-stays-out.md", front: { type: "tool_used", tool: "Skill", input_match: skillFiredPattern(plan.name), min: 0, max: 0, arm: "both" }, checks: `Claude did not load ${plan.name}.` }];
     for (const g of graders) fs.writeFileSync(path.join(caseDir, "graders", g.file), `---\n${yaml(g.front)}\n---\n${g.checks}\n`);
+    if (plan.files?.length) {
+      // prompt.md and graders/ stay as they are; case.yaml only names the script that puts the files in place.
+      fs.writeFileSync(path.join(caseDir, "case.yaml"), `schema_version: "1.1"\nname: ${JSON.stringify(c.name)}\ncontext:\n  scaffold_script: fixture.sh\n`);
+      fs.writeFileSync(path.join(caseDir, "fixture.sh"), scaffoldScript(filesUnder(plan.files, root)), { mode: 0o755 });
+    }
   }
   fs.writeFileSync(path.join(dir, "rerunix.json"), JSON.stringify({ format: 1, ...plan }, null, 2) + "\n");
   return dir;

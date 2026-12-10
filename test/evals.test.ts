@@ -3,7 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile } from "../src/core/anatomy";
-import { casesFor, evalCommand, gradersFor, runCount, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
+import { execFileSync } from "node:child_process";
+import { casesFor, evalCommand, filesUnder, gradersFor, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
 import type { RunVerdict } from "../src/core/judge";
 import { makeTests } from "../src/core/line-tests";
 import { sideBySide } from "../src/core/runs";
@@ -70,6 +71,36 @@ describe("a plugin eval suite from the proven tests", () => {
       ["task-1", "person", "loads"],
     ]);
     expect(casesFor([], [])).toEqual([]);
+    expect(casesFor([], [], ["Count the lines in a file"]).map((c) => [c.name, c.from, c.kind])).toEqual([["stays-out-task-1", "person", "stays-out"]]);
+  });
+
+  it("stages the files each run starts with: a script that holds them writes the same bytes into an empty folder", () => {
+    const { root, file, pack } = skill();
+    fs.mkdirSync(path.join(root, "tools", "deep"), { recursive: true });
+    fs.writeFileSync(path.join(root, "tools", "collect.py"), "print('notes: \\'quoted\\' $HOME `x`')\n");
+    fs.writeFileSync(path.join(root, "tools", "deep", "it's.bin"), Buffer.from([0, 1, 2, 255, 10]));
+    fs.writeFileSync(path.join(root, "tools", "run.sh"), "echo hi\n", { mode: 0o755 });
+    fs.mkdirSync(path.join(root, "tools", ".rerunix"));
+    fs.writeFileSync(path.join(root, "tools", ".rerunix", "skip.json"), "{}");
+    const files = filesUnder(["tools"], root);
+    expect(files.map((f) => f.rel)).toEqual(["tools/collect.py", "tools/deep/it's.bin", "tools/run.sh"]);
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-run-"));
+    fs.writeFileSync(path.join(empty, "fixture.sh"), scaffoldScript(files));
+    execFileSync("bash", ["fixture.sh"], { cwd: empty });
+    for (const f of files) expect(fs.readFileSync(path.join(empty, f.rel)).equals(fs.readFileSync(f.abs))).toBe(true);
+    expect(fs.statSync(path.join(empty, "tools", "run.sh")).mode & 0o111).not.toBe(0);
+    expect(fs.existsSync(path.join(empty, "tools", ".rerunix"))).toBe(false);
+    // A path outside the repo or one that isn't there is refused, never guessed.
+    expect(() => filesUnder(["../elsewhere"], root)).toThrow(/outside this repo/);
+    expect(() => filesUnder(["notes"], root)).toThrow(/is not here/);
+    // In the suite: case.yaml names the script, prompt.md stays, and the command asks plugin eval to run it.
+    const tools = toolsFor(pack.tests, path.dirname(file));
+    const plan = { tools, skillId: "brief-writer", name: "brief-writer", skillHash: "h", testPack: pack.hash, runs: 1, cases: casesFor([], ["Write a brief"]), graders: [], notExported: [], files: ["tools"] };
+    const dir = writeSuite(file, plan, root);
+    expect(fs.readFileSync(path.join(dir, "evals", "task-1", "case.yaml"), "utf8")).toBe('schema_version: "1.1"\nname: "task-1"\ncontext:\n  scaffold_script: fixture.sh\n');
+    expect(fs.existsSync(path.join(dir, "evals", "task-1", "prompt.md"))).toBe(true);
+    expect(evalCommand(dir, 1, [], root, true)).toContain("--trust-plugin --scaffold");
+    expect(evalCommand(dir, 1, [], root)).not.toContain("--scaffold");
   });
 
   it("writes a plugin of its own with a copy of the skill, and prints a command that keeps the report local", () => {

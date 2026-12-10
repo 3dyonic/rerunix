@@ -17,7 +17,7 @@ import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
 import { readRuns, saveRuns, sideBySide, sideBySideText, summarize, summaryText } from "../src/core/runs";
 import { hookStatus, HOOKS, installHooks, runHook, statusText, uninstallHooks } from "../src/core/hooks";
-import { casesFor, evalCommand, evalsDir, gradersFor, importResult, runCount, toolsFor, writeSuite } from "../src/core/evals";
+import { casesFor, evalCommand, evalsDir, filesUnder, gradersFor, importResult, runCount, toolsFor, writeSuite } from "../src/core/evals";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
@@ -109,6 +109,9 @@ Options for hooks
 Options for evals export
   --prompt "<task>"           A task for the skill, in your words. Give it more than once for more cases.
                               The skill's own trigger phrases and jobs are added when its tests prove them
+  --avoid "<task>"            A task the skill should stay out of, in your words. Give it more than once for more cases
+  --files <path>              A file or folder of this repo each run starts with, such as the notes or scripts the
+                              skill's steps use. Give it more than once. Each run otherwise starts in an empty folder
   --runs <n>                  Runs per case and side (default 3)
 
 Options for evals import
@@ -146,10 +149,10 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "-v") flags.version = true;
     else if (a.startsWith("--")) {
       const [k, inline] = a.slice(2).split("=", 2);
-      if (k === "prompt" && (inline !== undefined || argv[i + 1] !== undefined)) {
-        // --prompt can be given more than once: the prompts are kept apart by a unit separator.
+      if ((k === "prompt" || k === "avoid" || k === "files") && (inline !== undefined || argv[i + 1] !== undefined)) {
+        // --prompt, --avoid and --files can be given more than once: the values are kept apart by a unit separator.
         const p = inline ?? argv[++i];
-        flags.prompt = typeof flags.prompt === "string" ? `${flags.prompt}\u001f${p}` : p;
+        flags[k] = typeof flags[k] === "string" ? `${flags[k]}\u001f${p}` : p;
       } else if (inline !== undefined) flags[k] = inline;
       else if ((k === "port" || k === "data" || k === "log" || k === "runs" || k === "case" || k === "result") && argv[i + 1] && !argv[i + 1].startsWith("-")) flags[k] = argv[++i];
       else flags[k] = true;
@@ -874,19 +877,30 @@ function evalsCmd(flags: Args["flags"]) {
   const anatomy = anatomyOfFile(sk.id, file);
   const load = loadTestPack(sk.id, anatomy.skillHash);
   const pack = load.ok ? load.pack : makeTests(anatomy, sk.name);
-  const prompts = typeof flags.prompt === "string" ? flags.prompt.split("\u001f").map((p) => p.trim()).filter(Boolean) : [];
-  const cases = casesFor(pack.fromDescription, prompts);
+  const many = (v: unknown) => (typeof v === "string" ? v.split("\u001f").map((p) => p.trim()).filter(Boolean) : []);
+  const prompts = many(flags.prompt);
+  const files = many(flags.files);
+  const cases = casesFor(pack.fromDescription, prompts, many(flags.avoid));
   if (!cases.length) fail(`${sk.name}'s description gives no trigger phrase or job Rerunix could prove, so there is no prompt to stage. Give one in your words with --prompt "<task>".`);
   const { graders, notExported } = gradersFor(pack.tests, sk.name);
   const tools = toolsFor(pack.tests, path.dirname(file));
-  const plan = { skillId: sk.id, name: sk.name, skillHash: anatomy.skillHash, testPack: pack.hash, runs, cases, graders, notExported, tools };
-  const dir = writeSuite(file, plan);
+  const plan = { skillId: sk.id, name: sk.name, skillHash: anatomy.skillHash, testPack: pack.hash, runs, cases, graders, notExported, tools, ...(files.length ? { files } : {}) };
+  let dir = "";
+  try {
+    dir = writeSuite(file, plan);
+  } catch (e) {
+    fail(`can't stage those files: ${(e as Error).message}`);
+  }
+  const staged = files.length ? filesUnder(files) : [];
   const lines = [`Wrote a plugin eval suite for ${sk.name} in ${pretty(dir)}:`, `  ${cases.length} case${cases.length === 1 ? "" : "s"}: ${cases.map((c) => `${c.name} (${c.from === "person" ? "your prompt" : c.kind === "loads" ? "from the description" : "the description rules it out"})`).join(", ")}`];
   lines.push(`  ${graders.length} grader${graders.length === 1 ? "" : "s"} from proven tests: ${graders.map((g) => (g.n ? `line ${g.n}` : "skill loaded")).join(", ")}`);
   for (const x of notExported) lines.push(`  Line ${x.n} is judged when the runs come back: ${x.why}`);
   lines.push(`  Each case may use: ${tools.allowed.join(", ")}. Plugin eval refuses any other tool.`);
-  for (const o of tools.outside) lines.push(`  Line ${o.n} names ${o.path}, which is not in the skill's folder. Each run starts in an empty folder, so that step can't work there. Put it in the skill's folder, or expect the step to fail.`);
-  lines.push("", `Running it starts ${runCount(plan)} Claude Code runs on your account (each case ${runs} times with the skill and ${runs} without), so it spends tokens. Rerunix doesn't run it. When you want to, run:`, `  ${evalCommand(dir, runs, tools.gated)}`);
+  if (staged.length) lines.push(`  Each run starts with ${staged.length} file${staged.length === 1 ? "" : "s"} from ${files.join(", ")}, put in place by a script in each case (fixture.sh), which you can read first.`);
+  for (const o of tools.outside.filter((x) => !staged.some((f) => f.rel === x.path || f.rel.startsWith(x.path.replace(/\/?$/, "/")))))
+    lines.push(`  Line ${o.n} names ${o.path}, which is not in the skill's folder. Each run starts in an empty folder, so that step can't work there. Give it with --files ${o.path}, or expect the step to fail.`);
+  lines.push("", `Running it starts ${runCount(plan)} Claude Code runs on your account (each case ${runs} times with the skill and ${runs} without), so it spends tokens. Rerunix doesn't run it. When you want to, run:`, `  ${evalCommand(dir, runs, tools.gated, undefined, staged.length > 0)}`);
+  if (staged.length) lines.push("--scaffold runs each case's fixture.sh on your machine, outside Claude's sandbox, to put the files in place.");
   lines.push("--trust-plugin says you trust this folder: it holds a copy of your skill and the graders Rerunix wrote, which you can read first.");
   lines.push("--allow-tools grants only what the skill's steps need. --no-publish keeps the report on this machine. --keep-temp keeps each run's log, which import reads.");
   lines.push(`Then judge the runs: npx rerunix evals import ${sk.id}`);
