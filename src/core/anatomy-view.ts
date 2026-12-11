@@ -99,7 +99,8 @@ export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
 export function checkFor(snap: Snapshot, skillId: string): ShapeResult | null {
   if (snap.mode !== "real") return null;
   const skill = snap.skills.find((s) => s.id === skillId);
-  if (!skill || skill.problem) return null;
+  // A skill whose front matter does not parse is still checked: the check says what it could not read.
+  if (!skill) return null;
   const file = absolute(skill.path);
   if (!fs.existsSync(file)) return null;
   try {

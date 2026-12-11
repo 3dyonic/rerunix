@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `rerunix check` no longer reports guesses when a skill's front matter does not parse. The name, description, triggers, tools, source and maker show as not checked, instead of missing.
 - Each tool `rerunix check` lists now names the SKILL.md line it is written on.
 - The promise count gives a reason for every promise that has no test: no check kind fits, it only says when to load the skill, it sits under a heading Rerunix does not know, or its test's proof failed.
+- The app's skill page data and the MCP server's `get_check` now check a skill whose front matter does not parse, as `rerunix check` already did. They say what was not read, instead of giving no check or saying the SKILL.md could not be read.
 - `rerunix observe` shows how many sessions each count comes from, for example "loaded in 3 of 8 sessions".
 - Wording that read as certain now says what it rests on: a script's read finds no sign of network use, rather than saying it has none, and an allowed tool is unused by the skill's text, rather than never used.
 
