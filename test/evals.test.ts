@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile } from "../src/core/anatomy";
 import { execFileSync } from "node:child_process";
-import { casesFor, evalCommand, filesUnder, gradersFor, importResult, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
+import { casesFor, EVAL_TESTED, evalCommand, exportVersionNote, filesUnder, gradersFor, importResult, importVersionNote, newerVersion, runCount, scaffoldScript, skillFiredPattern, toolsFor, writeSuite } from "../src/core/evals";
 import type { RunVerdict } from "../src/core/judge";
 import { makeTests } from "../src/core/line-tests";
 import { lineAcross, sideBySide, sideBySideText } from "../src/core/runs";
@@ -135,6 +135,35 @@ describe("import", () => {
       ["with", "Plugin eval did not run it: the Bash sandbox cannot run here"],
       ["without", "Its trace is gone. Run plugin eval with --keep-temp, and import before the temp folders are cleaned."],
     ]);
+  });
+});
+
+describe("the Claude Code version plugin eval was tested on", () => {
+  it("compares versions part by part, and a version with no number is never newer", () => {
+    expect(newerVersion("2.1.300", "2.1.272")).toBe(true);
+    expect(newerVersion("2.2.0", "2.1.272")).toBe(true);
+    expect(newerVersion("2.1.272", "2.1.272")).toBe(false);
+    expect(newerVersion("2.1.99", "2.1.272")).toBe(false);
+    expect(newerVersion("unknown", "2.1.272")).toBe(false);
+  });
+
+  it("before an export, warns when the newest session here ran a newer Claude Code, and says how to check when unknown", () => {
+    expect(exportVersionNote("2.9.0")).toMatch(/^Warning: your Claude Code \(2\.9\.0.*newer than 2\.1\.272/);
+    expect(exportVersionNote(EVAL_TESTED.claudeCode)).not.toMatch(/Warning/);
+    expect(exportVersionNote(null)).toMatch(/Check with: claude --version/);
+  });
+
+  it("on import, warns from the result itself: a newer Claude Code, an unstated one, or another result format", () => {
+    expect(importVersionNote("2.1.272", 1)).toBeNull();
+    expect(importVersionNote("2.3.1", 1)).toMatch(/Claude Code 2\.3\.1 ran it, newer than 2\.1\.272/);
+    expect(importVersionNote(undefined, 1)).toMatch(/does not say which Claude Code ran it/);
+    expect(importVersionNote("2.1.272", 2)).toMatch(/result format is 2, not 1/);
+    const { root, file } = skill();
+    const result = path.join(root, "result.json");
+    fs.writeFileSync(result, JSON.stringify({ schemaVersion: 1, claudeVersion: "2.4.0", cases: [] }));
+    expect(importResult(result, { id: "brief-writer", name: "brief-writer", file }, root).versionWarning).toMatch(/2\.4\.0/);
+    fs.writeFileSync(result, JSON.stringify({ schemaVersion: 1, claudeVersion: "2.1.272", cases: [] }));
+    expect(importResult(result, { id: "brief-writer", name: "brief-writer", file }, root)).not.toHaveProperty("versionWarning");
   });
 });
 

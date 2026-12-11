@@ -235,7 +235,43 @@ export const runCount = (plan: Pick<ExportPlan, "cases" | "runs">) => plan.cases
 
 
 /** The parts of plugin eval's result file that Rerunix reads. */
+/**
+ * The plugin eval this export was tested on: the Claude Code that ran it and its result format. Plugin eval is marked
+ * experimental, so a newer Claude Code may change the format. Raise these only after a real run on the newer version.
+ */
+export const EVAL_TESTED = { claudeCode: "2.1.272", resultSchema: 1 } as const;
+
+const versionParts = (v: string) => (v.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+
+/** True when version a is newer than b, part by part. A version with no number in it is never newer. */
+export function newerVersion(a: string, b: string): boolean {
+  const x = versionParts(a);
+  const y = versionParts(b);
+  if (!x.length) return false;
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
+/** What to say about the Claude Code version before an export is run. installed: the newest version this repo's logs show, or null when unknown. */
+export function exportVersionNote(installed: string | null): string {
+  if (!installed) return `Tested on Claude Code ${EVAL_TESTED.claudeCode}. Rerunix can't tell which version you have without reading your session logs. Check with: claude --version. Plugin eval is experimental, so a newer version may change it.`;
+  if (newerVersion(installed, EVAL_TESTED.claudeCode))
+    return `Warning: your Claude Code (${installed}, the newest in this repo's session logs) is newer than ${EVAL_TESTED.claudeCode}, the version this export was tested on. Plugin eval is experimental, so its format may have changed. Check the results before you trust them.`;
+  return `Tested on Claude Code ${EVAL_TESTED.claudeCode}. Your newest session here ran ${installed}.`;
+}
+
+/** What to say about the version that ran, from the result file itself. Null when it matches what was tested. */
+export function importVersionNote(claudeVersion: unknown, schemaVersion: unknown): string | null {
+  const notes: string[] = [];
+  if (typeof claudeVersion !== "string") notes.push("the result does not say which Claude Code ran it");
+  else if (newerVersion(claudeVersion, EVAL_TESTED.claudeCode)) notes.push(`Claude Code ${claudeVersion} ran it, newer than ${EVAL_TESTED.claudeCode}, the version this import was tested on`);
+  if (schemaVersion !== EVAL_TESTED.resultSchema) notes.push(`its result format is ${schemaVersion === undefined ? "not stated" : JSON.stringify(schemaVersion)}, not ${EVAL_TESTED.resultSchema}`);
+  return notes.length ? `Warning: ${notes.join("; ")}. Plugin eval is experimental, so check the verdicts before you trust them.` : null;
+}
+
 interface EvalResult {
+  schemaVersion?: unknown;
+  claudeVersion?: unknown;
   suite?: { root?: string };
   cases?: {
     name: string;
@@ -272,6 +308,8 @@ export interface ImportResult {
   /** Where plugin eval's own "skill fired" grader and the log disagree: the call was made, but the skill never loaded. */
   disagree: { case: string; side: "with" | "without"; run: number; why: string }[];
   notRead: { case: string; side: "with" | "without"; run: number; why: string }[];
+  /** Set when the run's Claude Code or result format is not the one this import was tested on. */
+  versionWarning?: string;
 }
 
 /**
@@ -288,7 +326,8 @@ export function importResult(resultFile: string, skill: JudgeSkill, root = repoR
     /* a suite Rerunix did not write: every case is judged as a "loads" case */
   }
   const ctx = judgeContext(skill, root);
-  const out: ImportResult = { verdicts: [], staysOut: [], disagree: [], notRead: [] };
+  const warning = importVersionNote(result.claudeVersion, result.schemaVersion);
+  const out: ImportResult = { verdicts: [], staysOut: [], disagree: [], notRead: [], ...(warning ? { versionWarning: warning } : {}) };
   for (const c of result.cases ?? []) {
     const kind = plan.cases?.find((x) => x.name === c.name)?.kind ?? "loads";
     for (const side of ["with", "without"] as const) {

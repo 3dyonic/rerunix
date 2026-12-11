@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `rerunix evals export` and `evals import` say which Claude Code version the plugin eval format was tested on (2.1.272). Import warns when a run came from a newer Claude Code or another result format, read from the result file itself. Export warns when the newest session in this repo ran a newer version, and only reads that when you allowed reading sessions; otherwise it tells you how to check. Rerunix still never runs the eval or `claude` itself.
+
+### Changed
+
+- When you load a skill by typing `/name` followed by words, Rerunix no longer keeps those words. It keeps only which skill you loaded, as it already did for everything else you type.
+
 ## [0.6.0]
 
 ### Added
