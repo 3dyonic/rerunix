@@ -13,7 +13,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { judgeContext, judgeRun, verdictText, type RunVerdict } from "./judge";
 import { saveRuns } from "./runs";
-import { readSessionFile, type SessionRead } from "./sessions";
+import { sessionLogsAllowed } from "./config";
+import { readSessionFile, readSessions, type SessionRead } from "./sessions";
 import { checkSkill } from "./skill-check";
 
 export type HookName = "session-start" | "post-edit" | "stop";
@@ -206,6 +207,16 @@ export function hookProof(sessions: SessionRead[]): HookProofs {
     };
   });
   return { sessionsRead: sessions.length, hooks };
+}
+
+/** What the app and the MCP server answer about the hooks: which are on, and, once the person allowed it, what the logs show. */
+export type HooksReport = { status: HookStatus } & ({ logs: "read"; proof: HookProofs } | { logs: "not-allowed"; next: string });
+
+export function hooksReport(root: string): HooksReport {
+  const status = hookStatus(root);
+  if (sessionLogsAllowed(root) !== true)
+    return { status, logs: "not-allowed", next: "Rerunix has not been allowed to read past sessions. The person can allow it in the Rerunix app, or run: npx rerunix hooks status --yes" };
+  return { status, logs: "read", proof: hookProof(readSessions({ root, all: true })) };
 }
 
 const secs = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
