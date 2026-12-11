@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0]
+
 ### Added
 
 - `rerunix history <skill>` reads a skill's judged runs and git. It says whether the skill's files changed since the last run that proved it, and which ones. It says whether Claude Code or the model changed since then, read from the newest session in this repo once you allow reading sessions. It lists the last 10 runs of each source, side by side. And it follows each file Claude wrote with the skill in git: committed or not, as Claude wrote it or with changes, changed later, or deleted. The same is in the app's API at `/api/skills/<id>/history` and in the MCP server as `get_history`.
@@ -182,7 +184,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/3dyonic/rerunix/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/3dyonic/rerunix/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/3dyonic/rerunix/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/3dyonic/rerunix/compare/v0.3.0...v0.4.0
