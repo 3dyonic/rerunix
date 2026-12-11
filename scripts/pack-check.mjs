@@ -1,6 +1,6 @@
 /**
  * Installs the packed tarball into an empty folder, the way a person would, and checks that
- * every command works: --version, scan, check, the app on localhost and the MCP server.
+ * every command works: --version, scan, check, judge, evals export, hooks, the app on localhost and the MCP server.
  */
 import { execFileSync, spawn } from "node:child_process";
 
@@ -51,6 +51,24 @@ ok(Array.isArray(checked.examples) && Array.isArray(checked.bundle) && Array.isA
 const fromDescription = checked.descriptionTests ?? [];
 ok(fromDescription.length === 5 && fromDescription.filter((d) => d.proof.state === "proven").length === 4 && fromDescription.every((d) => d.kind === "skill-loads"), "rerunix check --json writes tests from the description's trigger phrases and jobs");
 
+// The judge: one made-up run is scored and kept, then shown by source.
+const runLog = path.join(root, "test/fixtures/sessions/-fixture-repo/followed.jsonl");
+ok(/checks passed/.test(run(bin, ["judge", "pdes-ux-writing", "--log", runLog], app)), "rerunix judge --log scores a run from its log");
+ok(fs.existsSync(path.join(app, ".rerunix/runs/pdes-ux-writing.json")), "the verdict is kept in .rerunix/runs");
+const buckets = JSON.parse(run(bin, ["judge", "pdes-ux-writing", "--json"], app));
+ok(buckets.find((b) => b.bucket === "staged-with")?.runs === 1, "rerunix judge --json shows the kept run by source");
+
+// Evals export writes a suite and runs nothing.
+ok(/plugin eval suite/.test(run(bin, ["evals", "export", "pdes-ux-writing", "--prompt", "Rewrite the error messages on the sign-up form"], app)), "rerunix evals export writes a plugin eval suite");
+ok(fs.readdirSync(path.join(app, ".rerunix/evals/pdes-ux-writing")).length > 0, "the suite is in .rerunix/evals/<skill>");
+
+// The hooks: install, status with no session read, a hook run, and the report the app and MCP server give.
+ok(/Installed in/.test(run(bin, ["hooks", "install"], app)), "rerunix hooks install");
+const hooks = JSON.parse(run(bin, ["hooks", "status", "--json"], app));
+ok(hooks.status.hooks.length === 3 && hooks.status.hooks.every((h) => h.installed && h.runs) && hooks.proof === null, "rerunix hooks status --json: three hooks on, and no session read before the person allows it");
+const hookOut = execFileSync(bin, ["hook", "session-start"], { cwd: app, input: "{}", encoding: "utf8" });
+ok(hookOut === "" || JSON.parse(hookOut).hookSpecificOutput?.hookEventName === "SessionStart", "the installed session-start hook runs and exits 0");
+
 const port = 6190 + Math.floor(Math.random() * 100);
 const ui = spawn(bin, ["--no-open", "--port", String(port)], { cwd: app, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve, reject) => {
@@ -68,6 +86,10 @@ try {
   ok(one.check.report.done.length === 10 && Array.isArray(one.anatomy.examples), "API serves a skill's check report and its examples beside the anatomy");
   const asked = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
   ok(asked.sample === false && asked.mode === "real", "the made-up repo cannot be turned on in the installed app");
+  const results = (await (await fetch(`http://localhost:${port}/api/results`)).json()).data;
+  ok(results.judged.some((j) => j.skillId === "pdes-ux-writing"), "API /api/results carries the judged runs");
+  const apiHooks = (await (await fetch(`http://localhost:${port}/api/hooks`)).json()).data;
+  ok(apiHooks.status.hooks.every((h) => h.installed) && apiHooks.logs === "not-allowed", "API /api/hooks shows the hooks and reads no session before the person allows it");
   // The local guard: the three requests from the audit must be refused.
   const http = await import("node:http");
   const raw = (method, p, headers, body) =>
@@ -90,7 +112,7 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 11 && tools.tools.some((t) => t.name === "get_skill_doctor"), "MCP lists 11 tools, get_skill_doctor among them");
+ok(tools.tools.length === 12 && ["get_skill_doctor", "get_hooks"].every((n) => tools.tools.some((t) => t.name === n)), "MCP lists 12 tools, get_skill_doctor and get_hooks among them");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
@@ -104,6 +126,12 @@ const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments:
 ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");
 const doc = JSON.parse((await client.callTool({ name: "get_skill_doctor", arguments: {} })).content[0].text).data;
 ok(doc.state === "not-allowed", "MCP get_skill_doctor reads no session before the person allows it");
+const mcpHooks = JSON.parse((await client.callTool({ name: "get_hooks", arguments: {} })).content[0].text).data;
+ok(mcpHooks.status.hooks.every((h) => h.installed) && mcpHooks.logs === "not-allowed", "MCP get_hooks shows the hooks and reads no session before the person allows it");
+const mcpResults = JSON.parse((await client.callTool({ name: "get_results", arguments: {} })).content[0].text).data;
+ok(mcpResults.judged.some((j) => j.skillId === "pdes-ux-writing"), "MCP get_results carries the judged runs");
+const missing = await client.callTool({ name: "get_skill", arguments: { id: "no-such-skill" } });
+ok(missing.isError === true && /list_skills/.test(missing.content[0].text), "MCP marks an unknown skill as an error and names the way out");
 const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });
 ok(/get_job/.test(got.messages[0].content.text) && /fix-error-messages/.test(got.messages[0].content.text), "MCP skills_for_job prompt names the job and the tools");
 const plain = await client.getPrompt({ name: "skill_sources" });
@@ -121,4 +149,5 @@ const rec = JSON.parse(
 ).data;
 ok(rec.saved === true && fs.existsSync(path.join(app, ".rerunix/loops", `${job.id}.json`)), "MCP record_pair saves a pair in .rerunix/loops");
 await client.close();
+ok(/Took 3 Rerunix hooks out/.test(run(bin, ["hooks", "uninstall"], app)), "rerunix hooks uninstall takes the three hooks out");
 console.log(`\nAll good. Installed from ${path.join(tmp, tgz)}`);

@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, beforeEach } from "vitest";
 import { acceptTest, finishPair, findLoop, ratingRate, ratePair, resetSample, scriptRate, snapshot } from "../src/core/data";
-import { callTool, MCP_TOOLS } from "../src/mcp/tools";
+import { callTool, isToolError, MCP_TOOLS } from "../src/mcp/tools";
+import { answerSessionLogs } from "../src/core/config";
+import { installHooks } from "../src/core/hooks";
 import { scan, writeScan } from "../src/core/scan";
 import { parseArgs } from "../cli/index";
 
@@ -102,5 +104,62 @@ describe("CLI arguments", () => {
     expect(parseArgs(["--port", "7000", "--no-open"])).toEqual({ cmd: "ui", flags: { port: "7000", "no-open": true } });
     expect(parseArgs(["mcp", "--print-config"])).toEqual({ cmd: "mcp", flags: { "print-config": true } });
     expect(parseArgs(["--data=sample"]).flags.data).toBe("sample");
+  });
+});
+
+describe("MCP get_hooks and errors", () => {
+  type Answer<T> = { mode: string; data: T };
+  const repo = () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rx-hooks-"));
+    fs.cpSync(path.join(__dirname, "fixtures/repo"), tmp, { recursive: true, filter: (f) => !f.includes(".rerunix") });
+    writeScan(scan(tmp), tmp);
+    return tmp;
+  };
+  const sessions = fs.mkdtempSync(path.join(os.tmpdir(), "rx-hook-logs-"));
+
+  it("shows which hooks are on, and reads no session until the person allows it", () => {
+    const tmp = repo();
+    installHooks(tmp, { bin: "/opt/rerunix/bin/rerunix.js" });
+    // Should the gate ever break, the test reads an empty folder, never this machine's own logs.
+    const before = process.env.RERUNIX_SESSIONS_DIR;
+    process.env.RERUNIX_SESSIONS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "rx-no-logs-"));
+    let r: Answer<{ status: { hooks: { installed: boolean }[] }; logs: string; next: string; proof?: unknown }>;
+    try {
+      r = callTool("get_hooks", {}, "real", tmp) as typeof r;
+    } finally {
+      if (before === undefined) delete process.env.RERUNIX_SESSIONS_DIR;
+      else process.env.RERUNIX_SESSIONS_DIR = before;
+    }
+    expect(r.data.status.hooks.every((h) => h.installed)).toBe(true);
+    expect(r.data.logs).toBe("not-allowed");
+    expect(r.data.next).toMatch(/hooks status --yes/);
+    expect(r.data.proof).toBeUndefined();
+  });
+
+  it("once allowed, counts this repo's hook runs from the session logs", () => {
+    const tmp = repo();
+    answerSessionLogs(true, tmp);
+    const line = (n: number, a: Record<string, unknown>) => JSON.stringify({ type: "attachment", timestamp: `2026-01-01T10:00:0${n}.000Z`, sessionId: "s1", cwd: tmp, attachment: a });
+    const reply = JSON.stringify({ type: "assistant", timestamp: "2026-01-01T10:00:05.000Z", sessionId: "s1", cwd: tmp, message: { model: "m", content: [{ type: "text", text: "ok" }] } });
+    fs.writeFileSync(path.join(sessions, "s1.jsonl"), [line(1, { type: "hook_success", hookEvent: "SessionStart", toolUseID: "a", command: "node /opt/rerunix/bin/rerunix.js hook session-start", exitCode: 0, durationMs: 900 }), reply].join("\n") + "\n");
+    const before = process.env.RERUNIX_SESSIONS_DIR;
+    process.env.RERUNIX_SESSIONS_DIR = sessions;
+    try {
+      const r = callTool("get_hooks", {}, "real", tmp) as Answer<{ logs: string; proof: { sessionsRead: number; hooks: { name: string; runs: number; medianMs?: number }[] } }>;
+      expect(r.data.logs).toBe("read");
+      expect(r.data.proof.sessionsRead).toBe(1);
+      expect(r.data.proof.hooks.find((h) => h.name === "session-start")).toMatchObject({ runs: 1, medianMs: 900 });
+    } finally {
+      if (before === undefined) delete process.env.RERUNIX_SESSIONS_DIR;
+      else process.env.RERUNIX_SESSIONS_DIR = before;
+    }
+  });
+
+  it("marks a refusal or an error as one, and a result as a result", () => {
+    expect(isToolError(callTool("get_skill", { id: "nope" }, "sample"))).toBe(true);
+    expect(isToolError(callTool("get_hooks", {}, "sample"))).toBe(true);
+    expect(isToolError(callTool("record_pair", { job: "nope" }, "sample"))).toBe(true);
+    expect(isToolError(callTool("get_skill", { id: "pdes-ux-writing" }, "sample"))).toBe(false);
+    expect(isToolError(callTool("list_skills", {}, "sample"))).toBe(false);
   });
 });

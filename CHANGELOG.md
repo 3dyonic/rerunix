@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `rerunix hooks status` now shows what Rerunix's hooks did in this repo, read from your session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (a typical run, the longest and the total), how many runs failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. It reads the logs only once you allow it, and `--json` prints the result.
+- The same report is in the app's API at `/api/hooks` and in the MCP server as `get_hooks`: which of Rerunix's hooks are on, and, once you allow reading sessions, what they did.
+
+### Changed
+
+- The MCP server now marks a refusal or an error, such as an unknown skill id, as an error, so the client can tell it from a result. The message still says what to do next.
 
 ## [0.5.0]
 
