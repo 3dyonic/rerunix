@@ -132,6 +132,14 @@ describe("Rerunix's own promises, on a whole repo", () => {
     for (const { f, text } of saved(ctx.repo)) for (const t of TYPED) expect(text.includes(t), `${t} in ${f}`).toBe(false);
   });
 
+  it("every group total shows its sample size: how many sessions it was counted from", async () => {
+    const overview = (await everyOutput(ctx.repo))["cli observe"];
+    const totals = overview.split("\n").filter((l) => /loaded in/.test(l));
+    expect(totals.length).toBeGreaterThan(1);
+    const read = Number(overview.match(/^(\d+) sessions? of /)?.[1]);
+    for (const l of totals) expect(l, l).toMatch(new RegExp(`loaded in \\d+ of ${read} sessions?`));
+  });
+
   it("gives the same output for the same input, byte for byte", async () => {
     const first = await everyOutput(ctx.repo);
     const files = saved(ctx.repo);

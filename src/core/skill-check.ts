@@ -32,6 +32,8 @@ export interface ShapeFail {
 }
 
 export interface ShapeReport {
+  /** Set when the front matter does not parse: the name, description and tools were not read, so nothing is said about them. */
+  frontMatterUnread?: string;
   useWhen?: string;
   /** Phrases the description quotes as what a person would say to load the skill. */
   triggers?: string[];
@@ -140,11 +142,14 @@ const toolList = (data: Record<string, unknown>): string[] => splitToolList(data
 export interface ToolFinding {
   name: string;
   where: "front matter" | "body";
+  /** The SKILL.md line where it is first named. */
+  line?: number;
   /**
    * built-in: a Claude Code tool. seen: used in this machine's sessions. short-name: an MCP tool written without
    * its server, which Claude Code names in full (fullName). unknown: none of these, which does not mean it is not real.
+   * not-checked: not a Claude Code tool, and the sessions it would be looked up in were not read.
    */
-  status: "built-in" | "seen" | "short-name" | "unknown";
+  status: "built-in" | "seen" | "short-name" | "unknown" | "not-checked";
   fullName?: string;
   /** For a short name that several tools in the user's sessions end with: how many. None is named, since any one would be a guess. */
   sameEnd?: number;
@@ -152,15 +157,30 @@ export interface ToolFinding {
 
 const globToRe = (g: string) => new RegExp(`^${g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
 
-export function judgeTools(names: { name: string; where: ToolFinding["where"] }[], seen: Set<string>): ToolFinding[] {
+/** The first line, from line `from` to line `to` (1-based), that names `name` as a whole word, outside code blocks. */
+export function firstLine(raw: string, name: string, from: number, to = Number.POSITIVE_INFINITY): number | undefined {
+  const re = new RegExp(`(?<![\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
+  let fence = false;
+  const lines = raw.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*```/.test(lines[i])) fence = !fence;
+    const n = i + 1;
+    if (n < from || n > to || fence) continue;
+    if (re.test(lines[i])) return n;
+  }
+  return undefined;
+}
+
+/** seen: tool names from the sessions Rerunix may read. Undefined when it may not read them: then only built-in tools are known. */
+export function judgeTools(names: { name: string; where: ToolFinding["where"]; line?: number }[], seen: Set<string> | undefined): ToolFinding[] {
   const out = new Map<string, ToolFinding>();
-  for (const { name, where } of names) {
+  for (const { name, where, line } of names) {
     if (out.has(name)) continue;
-    let status: ToolFinding["status"] = "unknown";
+    let status: ToolFinding["status"] = seen ? "unknown" : "not-checked";
     if (BUILT_IN_TOOLS.has(name)) status = "built-in";
-    else if (seen.has(name) || (name.includes("*") && [...seen].some((s) => globToRe(name).test(s)))) status = "seen";
-    const finding: ToolFinding = { name, where, status };
-    if (status === "unknown" && !name.startsWith("mcp__")) {
+    else if (seen && (seen.has(name) || (name.includes("*") && [...seen].some((s) => globToRe(name).test(s))))) status = "seen";
+    const finding: ToolFinding = { name, where, status, ...(line ? { line } : {}) };
+    if (seen && status === "unknown" && !name.startsWith("mcp__")) {
       const full = [...seen].filter((s) => s.startsWith("mcp__") && s.endsWith(`__${name}`)).sort();
       if (full.length) finding.status = "short-name";
       if (full.length === 1) finding.fullName = full[0];
@@ -351,6 +371,7 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   } catch (e) {
     const why = e instanceof Error ? e.message.split("\n")[0] : "invalid YAML";
     fails.push({ kind: "yaml", message: `Front matter does not parse: ${why}.` });
+    report.frontMatterUnread = why;
     parsed = { data: {}, content: raw };
   }
   const data = parsed.data;
@@ -358,7 +379,8 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.listing = listingLength(data);
   const name = typeof data.name === "string" ? data.name.trim() : "";
   if (name && name !== folder) fails.push({ kind: "name", message: `Front matter name "${name}" does not match folder "${folder}".` });
-  if (!name) fails.push({ kind: "name", message: "Front matter has no name." });
+  // Front matter that does not parse was not read: whether it has a name is unknown, not missing.
+  if (!name && !report.frontMatterUnread) fails.push({ kind: "name", message: "Front matter has no name." });
 
   const description = typeof data.description === "string" ? data.description.trim() : "";
   const useWhen = findUseWhen(description);
@@ -368,9 +390,14 @@ export function checkSkill(skillId: string, skillMdPath: string, opts: { seenToo
   report.descriptionTests = descriptionTests(description, name || folder);
 
   report.tools = toolList(data);
+  // The last line of the front matter: tools listed there are looked for up to it, tools in the body after it.
+  const frontEnd = Math.max(0, raw.split("\n").length - parsed.content.split("\n").length);
   report.toolFindings = judgeTools(
-    [...report.tools.map((t) => ({ name: toolOf(t), where: "front matter" as const })), ...bodyToolNames(parsed.content).map((name) => ({ name, where: "body" as const }))],
-    opts.seenTools ?? new Set(),
+    [
+      ...report.tools.map((t) => ({ name: toolOf(t), where: "front matter" as const, line: firstLine(raw, toolOf(t), 1, frontEnd) })),
+      ...bodyToolNames(parsed.content).map((name) => ({ name, where: "body" as const, line: firstLine(raw, name, frontEnd + 1) })),
+    ],
+    opts.seenTools,
   );
   // Lines before the body (the front matter), so line numbers point into the SKILL.md file itself.
   const shift = Math.max(0, raw.split("\n").length - parsed.content.split("\n").length);

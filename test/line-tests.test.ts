@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { anatomyOfFile, readAnatomy } from "../src/core/anatomy";
-import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests, coverageLine } from "../src/core/line-tests";
+import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests, prove, promiseCoverage, runOnOutput, runnable, shapeOf, stepProof, testStates, testsSummary, writeTests, coverageLine, type PromiseCoverage } from "../src/core/line-tests";
 import { bannedTexts } from "../src/core/observe";
 import { listedValues } from "../src/core/tables";
 
@@ -50,17 +50,29 @@ describe("tests from a skill's own words", () => {
     expect(words).toBe(anatomy.heldBy.words);
     expect(testsSummary(anatomy, pack).split("\n").slice(0, 4)).toEqual([
       "pdes-ux-writing   tests from the skill's own words",
-      "Promises with a test: 8 of 43 (4 of 5 from the description, 4 of 38 lines in SKILL.md). The other 35 are not checked.",
+      "Promises with a test: 8 of 43 (4 of 5 from the description, 4 of 38 lines in SKILL.md). The other 35 are not checked: 31 no check kind fits, so a person rates them; 3 only say when to load the skill; 1 from the description had a test whose proof failed.",
       "Words only              37 lines: 3 with a proven test · 0 dropped · 34 with no test",
       "Script, tool, template  1 line: 1 with a proven test · 0 dropped · 0 with no test",
     ]);
   });
 
-  it("the promise count always shows its total and what is not checked", () => {
-    const c = (lt: number, ln: number, u: number, dt: number, dn: number) => ({ tested: lt + dt, total: ln + dn, lines: { tested: lt, total: ln, unsorted: u }, description: { tested: dt, total: dn } });
-    expect(coverageLine(c(0, 29, 14, 12, 12))).toBe("Promises with a test: 12 of 41 (12 of 12 from the description, 0 of 29 lines in SKILL.md). The other 29 are not checked, 14 of them because they sit under headings Rerunix does not know.");
-    expect(coverageLine(c(0, 26, 20, 0, 0))).toBe("Promises with a test: 0 of 26 (the description names nothing to test, 0 of 26 lines in SKILL.md). The other 26 are not checked, 20 of them because they sit under headings Rerunix does not know.");
-    expect(coverageLine(c(0, 0, 0, 0, 0))).toBe("Promises with a test: none. The skill has no instruction line and its description names nothing to test.");
+  it("the promise count always shows its total, and a reason for every promise that is not checked", () => {
+    const c = (lt: number, ln: number, dt: number, dn: number, why: Partial<PromiseCoverage["why"]>) => ({ tested: lt + dt, total: ln + dn, lines: { tested: lt, total: ln, unsorted: why.unsorted ?? 0 }, description: { tested: dt, total: dn }, why: { unsorted: 0, whenOnly: 0, judgment: 0, dropped: 0, descriptionDropped: 0, ...why } });
+    expect(coverageLine(c(0, 29, 12, 12, { unsorted: 14, judgment: 15 }))).toBe("Promises with a test: 12 of 41 (12 of 12 from the description, 0 of 29 lines in SKILL.md). The other 29 are not checked: 15 no check kind fits, so a person rates them; 14 sit under headings Rerunix does not know.");
+    expect(coverageLine(c(0, 26, 0, 0, { unsorted: 20, whenOnly: 1, dropped: 5 }))).toBe("Promises with a test: 0 of 26 (the description names nothing to test, 0 of 26 lines in SKILL.md). The other 26 are not checked: 1 only says when to load the skill; 20 sit under headings Rerunix does not know; 5 had a test whose proof failed.");
+    expect(coverageLine(c(3, 3, 1, 1, {}))).toBe("Promises with a test: 4 of 4 (1 of 1 from the description, 3 of 3 lines in SKILL.md).");
+    expect(coverageLine(c(0, 0, 0, 0, {}))).toBe("Promises with a test: none. The skill has no instruction line and its description names nothing to test.");
+  });
+
+  it("gives every fixture skill's untested promises a reason, and the reasons add up", () => {
+    const dir = path.join(__dirname, "fixtures", "repo", ".claude", "skills");
+    for (const name of fs.readdirSync(dir)) {
+      const file = path.join(dir, name, "SKILL.md");
+      const anatomy = readAnatomy({ skillId: name, markdown: fs.readFileSync(file, "utf8") });
+      const c = promiseCoverage(anatomy, makeTests(anatomy));
+      const w = c.why;
+      expect(w.unsorted + w.whenOnly + w.judgment + w.dropped + w.descriptionDropped, name).toBe(c.total - c.tested);
+    }
   });
 
   it("gives a line that names a script or a command a step test, proven on made-up actions", () => {
