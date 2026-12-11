@@ -25,7 +25,7 @@ import type {
   TestRunSummary,
 } from "../api/schema";
 import { readScan } from "./scan";
-import { readLoops, writeLoop } from "./loops";
+import { JOB_DONE, readLoops, writeLoop } from "./loops";
 import { pretty, repoRoot, scanFile } from "./paths";
 
 /** The origin label for skills no rule could place. */
@@ -215,11 +215,19 @@ export function scoreLoop(loop: RatingLoop): RatingLoop {
           : sc.script.scriptsOnly,
       ...(noSignal.length ? { noSignal } : {}),
     };
+    // A skill can change between pairs, so the total is the average number of lines rated per pair.
+    const total = done.length ? done.reduce((n, p) => n + p.criteria.length, 0) / done.length : sc.rating.withSkill.total;
+    const tally = (side: "skill" | "none") => {
+      const said = done.map((p) => p.answers[JOB_DONE.id]?.[side]);
+      return { met: said.filter((v) => v === "met").length, partly: said.filter((v) => v === "partly").length, notMet: said.filter((v) => v === "not-met").length };
+    };
     const rating = {
-      withSkill: { points: avg("skill"), total: sc.rating.withSkill.total },
-      noSkill: { points: avg("none"), total: sc.rating.noSkill.total },
+      withSkill: { points: avg("skill"), total },
+      noSkill: { points: avg("none"), total },
       criteria: sc.rating.criteria,
       raters: done.length > 0 ? 1 : 0,
+      pairs: done.length,
+      ...(done.length ? { jobDone: { withSkill: tally("skill"), noSkill: tally("none") } } : {}),
     };
     return { ...sc, script, rating, status: rating.raters > 0 ? "rated" : "scripts-only" };
   });
@@ -254,7 +262,10 @@ export function ratePair(
   if (!loop || !pair) return { ok: false, status: 404, message: "No such pair to rate." };
   if (!pair.criteria.some((c) => c.id === criterionId)) return { ok: false, status: 400, message: "No such criterion." };
   pair.answers[criterionId] = { ...pair.answers[criterionId], [side]: value };
-  if (mode === "real") writeLoop(root, loop);
+  // A correction to a finished pair changes the score it already counts in.
+  const saved = pair.done ? scoreLoop(loop) : loop;
+  if (mode === "real") writeLoop(root, saved);
+  else if (pair.done) Object.assign(loop, saved);
   return { ok: true };
 }
 

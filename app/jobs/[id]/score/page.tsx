@@ -57,7 +57,7 @@ function RatingCol({ label, side }: { label: string; side: RatingBand["withSkill
       <span className="text-caption rx-muted">{label}</span>
       <span className="text-title">{pct(ratingRate(side))}</span>
       <span className="text-data font-data rx-muted">
-        {fmt(side.points)} ÷ {side.total || "0"}
+        {fmt(side.points)} ÷ {side.total ? fmt(side.total) : "0"}
       </span>
       <MiniBar name="You" value={ratingRate(side)} quiet />
     </div>

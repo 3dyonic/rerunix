@@ -210,6 +210,15 @@ export const RatingBand = z.object({
   noSkill: z.object({ points: z.number(), total: z.number() }),
   criteria: z.number().int(),
   raters: z.number().int().nonnegative(),
+  /** How many finished pairs the rating rests on. Left out on loops scored before it was kept. */
+  pairs: z.number().int().nonnegative().optional(),
+  /** The answers to "Did this get the job done?", counted per side over the finished pairs. */
+  jobDone: z
+    .object({
+      withSkill: z.object({ met: z.number().int(), partly: z.number().int(), notMet: z.number().int() }),
+      noSkill: z.object({ met: z.number().int(), partly: z.number().int(), notMet: z.number().int() }),
+    })
+    .optional(),
 });
 export type RatingBand = z.infer<typeof RatingBand>;
 
