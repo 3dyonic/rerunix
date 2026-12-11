@@ -502,9 +502,9 @@ export function loadedSkills(session: SessionRead, scanned: (string | Copy)[]): 
  * text Claude Code itself adds (marked as its own, never what the person typed) for the folder, and the
  * token counts of Claude's replies.
  */
-export function measuredLoads(dir: string = sessionsDir()): Map<string, { chars: number; tokens: number; loads: number }> {
+export function measuredLoads(files: string[]): Map<string, { chars: number; tokens: number; loads: number }> {
   const out = new Map<string, { chars: number; tokens: number; loads: number }>();
-  for (const file of walk(dir)) {
+  for (const file of files) {
     let text: string;
     try {
       text = fs.readFileSync(file, "utf8");
@@ -544,10 +544,10 @@ export function measuredLoads(dir: string = sessionsDir()): Map<string, { chars:
   return out;
 }
 
-/** Names of every tool Claude used in this machine's sessions, from all repos. Only names are read. */
-export function toolNamesSeen(dir: string = sessionsDir()): Set<string> {
+/** Names of every tool Claude used in the given session files. Only names are read. */
+export function toolNamesSeen(files: string[]): Set<string> {
   const out = new Set<string>();
-  for (const file of walk(dir)) {
+  for (const file of files) {
     let text: string;
     try {
       text = fs.readFileSync(file, "utf8");

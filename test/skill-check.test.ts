@@ -64,6 +64,31 @@ describe("rerunix check shape gate", () => {
     expect(r[3].fullName).toBe("mcp__mem__write_lesson");
   });
 
+  it("does not guess when the sessions were not read: a tool that is not built in is not checked", () => {
+    const r = judgeTools([{ name: "Read", where: "front matter" }, { name: "mcp__a__b", where: "body", line: 9 }, { name: "web_fetch", where: "front matter" }], undefined);
+    expect(r.map((x) => x.status)).toEqual(["built-in", "not-checked", "not-checked"]);
+    expect(r[1].line).toBe(9);
+  });
+
+  it("names the line each tool is written on, outside code blocks", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-toolline-"));
+    const file = path.join(dir, "notes", "SKILL.md");
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, "---\nname: notes\ndescription: Saves notes.\nallowed-tools:\n  - Read\n  - mcp__notes__save\n---\n\n```\nmcp__notes__load\n```\nThen call mcp__notes__load to read them back.\n");
+    const t = checkSkill("notes", file).report.toolFindings ?? [];
+    expect(t.map((x) => [x.name, x.line])).toEqual([["Read", 5], ["mcp__notes__save", 6], ["mcp__notes__load", 12]]);
+  });
+
+  it("front matter that does not parse is not read: no guess about its name or description", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rx-unparsed-"));
+    const file = path.join(dir, "broken", "SKILL.md");
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, '---\nname: broken\ndescription: "an open quote\n---\n\n# Broken\n');
+    const r = checkSkill("broken", file);
+    expect(r.fails.map((f) => f.kind)).toEqual(["yaml"]);
+    expect(r.report.frontMatterUnread).toMatch(/quote/i);
+  });
+
   it("names no full tool when several servers have a tool of that name", () => {
     const [f] = judgeTools([{ name: "search", where: "front matter" }], new Set(["mcp__a__search", "mcp__b__search"]));
     expect(f.status).toBe("short-name");

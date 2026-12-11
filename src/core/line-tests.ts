@@ -604,21 +604,52 @@ export interface PromiseCoverage {
   total: number;
   lines: { tested: number; total: number; unsorted: number };
   description: { tested: number; total: number };
+  /** Why each promise without a proven test has none. The counts add up to total - tested. */
+  why: {
+    /** Under a heading Rerunix does not know, so it was not sorted into a kind. */
+    unsorted: number;
+    /** It says when to load the skill: nothing in the work to check. */
+    whenOnly: number;
+    /** No check kind fits its words: judgment only, a person rates it. */
+    judgment: number;
+    /** A test was written, but its proof failed, so it was dropped. */
+    dropped: number;
+    /** A test from the description whose proof failed. */
+    descriptionDropped: number;
+  };
 }
 
 export function promiseCoverage(anatomy: AnatomyRecord, pack: TestPack): PromiseCoverage {
   const testedIds = new Set(pack.tests.filter((t) => t.proof.state === "proven").map((t) => t.lineId));
-  const lines = { tested: anatomy.lines.filter((l) => testedIds.has(l.id)).length, total: anatomy.lines.length, unsorted: anatomy.lines.filter((l) => l.kind === "unsorted").length };
+  const noTest = new Set(pack.noTest.map((l) => l.lineId));
+  const untested = anatomy.lines.filter((l) => !testedIds.has(l.id));
+  const lines = { tested: anatomy.lines.length - untested.length, total: anatomy.lines.length, unsorted: untested.filter((l) => l.kind === "unsorted").length };
   const description = { tested: pack.fromDescription.filter((d) => d.proof.state === "proven").length, total: pack.fromDescription.length };
-  return { tested: lines.tested + description.tested, total: lines.total + description.total, lines, description };
+  const sorted = untested.filter((l) => l.kind !== "unsorted");
+  const why = {
+    unsorted: lines.unsorted,
+    whenOnly: sorted.filter((l) => noTest.has(l.id) && l.kind === "when").length,
+    judgment: sorted.filter((l) => noTest.has(l.id) && l.kind !== "when").length,
+    dropped: sorted.filter((l) => !noTest.has(l.id)).length,
+    descriptionDropped: description.total - description.tested,
+  };
+  return { tested: lines.tested + description.tested, total: lines.total + description.total, lines, description, why };
 }
 
-/** One plain line: "Promises with a test: 13 of 27 …". */
+/** One plain line: "Promises with a test: 13 of 27 …", with the reason for every promise that has none. */
 export function coverageLine(c: PromiseCoverage): string {
   if (!c.total) return "Promises with a test: none. The skill has no instruction line and its description names nothing to test.";
   const desc = c.description.total ? `${c.description.tested} of ${c.description.total} from the description` : "the description names nothing to test";
-  const unsorted = c.lines.unsorted ? `, ${c.lines.unsorted} of them because they sit under headings Rerunix does not know` : "";
-  return `Promises with a test: ${c.tested} of ${c.total} (${desc}, ${c.lines.tested} of ${c.lines.total} lines in SKILL.md). The other ${c.total - c.tested} are not checked${unsorted}.`;
+  const w = c.why;
+  const reasons = [
+    w.judgment ? `${w.judgment} no check kind fits, so a person rates ${w.judgment === 1 ? "it" : "them"}` : "",
+    w.whenOnly ? `${w.whenOnly} only say${w.whenOnly === 1 ? "s" : ""} when to load the skill` : "",
+    w.unsorted ? `${w.unsorted} sit${w.unsorted === 1 ? "s" : ""} under headings Rerunix does not know` : "",
+    w.dropped ? `${w.dropped} had a test whose proof failed` : "",
+    w.descriptionDropped ? `${w.descriptionDropped} from the description had a test whose proof failed` : "",
+  ].filter(Boolean);
+  const rest = c.total - c.tested;
+  return `Promises with a test: ${c.tested} of ${c.total} (${desc}, ${c.lines.tested} of ${c.lines.total} lines in SKILL.md).${rest ? ` The other ${rest} are not checked: ${reasons.join("; ")}.` : ""}`;
 }
 
 /** What `rerunix anatomy <skill> --tests` prints. */

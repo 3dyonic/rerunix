@@ -208,7 +208,7 @@ async function ui(flags: Args["flags"]) {
   if (!fs.existsSync(path.join(pkgRoot, ".next", "BUILD_ID"))) {
     fail("this copy of rerunix has no built app. Run `npm run build` in the package first.");
   }
-  process.stdout.write(`Rerunix ${VERSION} · reading ${pretty(process.cwd())}\nStarting the app…\n`);
+  process.stdout.write(`Rerunix ${VERSION} · reading ${pretty(repoRoot())}\nStarting the app…\n`);
   const { default: next } = await import("next");
   const app = next({ dev: false, dir: pkgRoot, quiet: true });
   // The app's own start-up lines (config timing and the like) are not ours to show: keep the output to Rerunix.
@@ -245,8 +245,12 @@ function checkCmd(flags: Args["flags"]) {
     : result.skills.filter((s) => s.state !== "cant-read");
   if (want && !skills.length) fail(`no skill named "${want}" here.`);
   let failed = 0;
-  const seenTools = toolNamesSeen();
-  const measured = measuredLoads();
+  // Session logs are read only when the person allowed it for this repo, and only this repo's.
+  const mayRead = sessionLogsAllowed() === true;
+  const logFiles = mayRead ? readSessions({ root: repoRoot(), all: true }).flatMap((s) => [s.file, ...s.subagentFiles]) : [];
+  const seenTools = mayRead ? toolNamesSeen(logFiles) : undefined;
+  const measured = measuredLoads(logFiles);
+  const unread = "Rerunix may not read this repo's session logs (allow with: npx rerunix sessions --yes)";
   const skillNames = new Set(result.skills.map((s) => s.name));
   const shared = sharedClaims(result.skills, result.jobs);
   for (const skill of skills) {
@@ -266,20 +270,26 @@ function checkCmd(flags: Args["flags"]) {
       parent: "the skill folder it sits in",
       prefix: "a guess: other skills share the start of its name",
     };
-    head.push(skill.origin && skill.origin.how !== "none" ? `  Source: ${skill.origin.label} (${how[skill.origin.how] ?? skill.origin.how})` : "  Source: not found in its files");
+    // Front matter that does not parse may hold the source and maker: unknown, not missing.
+    const fmUnread = r.report.frontMatterUnread;
+    const unreadNote = "not checked, the front matter was not read";
+    head.push(skill.origin && skill.origin.how !== "none" ? `  Source: ${skill.origin.label} (${how[skill.origin.how] ?? skill.origin.how})` : fmUnread ? `  Source: ${unreadNote}` : "  Source: not found in its files");
     head.push(
       skill.maker === "Unknown"
-        ? "  Maker: not named in its files"
+        ? fmUnread ? `  Maker: ${unreadNote}` : "  Maker: not named in its files"
         : skill.origin && skill.maker === skill.origin.label && skill.origin.how !== "author"
           ? `  Maker: not named in its files; shown as its source, ${skill.maker}`
           : `  Maker: ${skill.maker}`,
     );
-    if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
-    head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
-    const tr = r.report.triggers ?? [];
-    head.push(tr.length
-      ? `  Triggers: ${tr.length} quoted ${tr.length === 1 ? "phrase" : "phrases"} in the description: ${tr.slice(0, 5).map((q) => `"${q}"`).join(", ")}${tr.length > 5 ? ", …" : ""}`
-      : "  Triggers: the description quotes no phrase a person would say");
+    if (fmUnread) head.push("  Not checked: the front matter does not parse, so its name, description, triggers and tools were not read");
+    else {
+      if (r.report.descriptionWords !== undefined) head.push(`  Description: ${r.report.descriptionWords} words`);
+      head.push(r.report.useWhen ? `  Use when: ${r.report.useWhen}` : "  Use when: the description does not say when to use it");
+      const tr = r.report.triggers ?? [];
+      head.push(tr.length
+        ? `  Triggers: ${tr.length} quoted ${tr.length === 1 ? "phrase" : "phrases"} in the description: ${tr.slice(0, 5).map((q) => `"${q}"`).join(", ")}${tr.length > 5 ? ", …" : ""}`
+        : "  Triggers: the description quotes no phrase a person would say");
+    }
     for (const c of shared.get(skill.id) ?? []) {
       const what = [
         c.jobs.length ? `${c.jobs.length === 1 ? "the job" : "the jobs"} ${c.jobs.map((j) => `"${j}"`).join(", ")}` : "",
@@ -287,11 +297,12 @@ function checkCmd(flags: Args["flags"]) {
       ].filter(Boolean).join(" and ");
       head.push(`  Same claim as ${c.skill}: ${what}`);
     }
-    head.push(...descriptionTestLines(r.report.descriptionTests ?? []));
+    if (!fmUnread) head.push(...descriptionTestLines(r.report.descriptionTests ?? []));
     head.push(r.report.saysWhy ? "  Why: a section says why it exists" : "  Why: no section says why it exists");
     if (r.report.saysWhen === "section") head.push("  When: a section says when to use it");
-    head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
-    head.push(...partLines(r.report.parts ?? []));
+    if (!fmUnread) head.push(...frontMatterLines(r.report.frontMatter ?? [], r.report.listing));
+    // A description in front matter that was not read is not missing: it is unknown.
+    head.push(...partLines((r.report.parts ?? []).filter((p) => !(fmUnread && p.name === "description"))));
     if (r.report.inputs) head.push(...inputLines(r.report.inputs));
     head.push(...templateLines(r.report.templates ?? []));
     head.push(...doneLines(r.report.done ?? []));
@@ -310,8 +321,13 @@ function checkCmd(flags: Args["flags"]) {
       head.push(`  Examples: ${parts.join("; ")}. Kept apart: they show, they do not instruct`);
     }
     for (const f of r.report.toolFindings ?? []) {
-      const what = f.status === "built-in" ? "a Claude Code tool" : f.status === "seen" ? "used in your sessions" : f.status === "short-name" ? (f.fullName ? `written without its server; your sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in your sessions end with this name`) : "not a Claude Code tool and not seen in your sessions";
-      head.push(`  Tool ${f.name} (${f.where}): ${what}`);
+      const what =
+        f.status === "built-in" ? "a Claude Code tool"
+        : f.status === "seen" ? "used in this repo's sessions"
+        : f.status === "short-name" ? (f.fullName ? `written without its server; this repo's sessions call it ${f.fullName}` : `written without its server; ${f.sameEnd} tools in this repo's sessions end with this name`)
+        : f.status === "not-checked" ? `not a Claude Code tool. Not checked against your sessions: ${unread}`
+        : "not a Claude Code tool and not seen in this repo's sessions";
+      head.push(`  Tool ${f.name} (${f.where}${f.line ? `, line ${f.line}` : ""}): ${what}`);
     }
     for (const m of r.report.mentions ?? []) {
       if (!m.here) head.push(`  Line ${m.line}: mentions the skill ${m.name}, which is not installed here`);
@@ -321,8 +337,8 @@ function checkCmd(flags: Args["flags"]) {
     for (const u of r.report.unfoundFiles ?? []) head.push(`  Line ${u.line}: names ${u.path}, which is not in the skill's folder (it may live in your project)`);
     const cost = r.report.loadCost;
     const real = cost && measured.get(`${path.dirname(absolute(skill.path))}\n${cost.chars}`);
-    if (real) head.push(`  Load cost: at most ${real.tokens.toLocaleString("en-US")} tokens, measured over ${real.loads} ${real.loads === 1 ? "load" : "loads"} in your sessions`);
-    else if (cost) head.push(`  Load cost: about ${cost.tokens.toLocaleString("en-US")} tokens, estimated from ${cost.chars.toLocaleString("en-US")} characters; never loaded in your sessions`);
+    if (real) head.push(`  Load cost: at most ${real.tokens.toLocaleString("en-US")} tokens, measured over ${real.loads} ${real.loads === 1 ? "load" : "loads"} in this repo's sessions`);
+    else if (cost) head.push(`  Load cost: about ${cost.tokens.toLocaleString("en-US")} tokens, estimated from ${cost.chars.toLocaleString("en-US")} characters; ${!mayRead ? `not measured: ${unread}` : logFiles.length ? "not measured: no load in this repo's sessions shows what it cost" : "not measured: this repo has no session logs yet"}`);
     const size = r.report.size;
     if (size) head.push(size.firstLostLine
       ? `  Size: the body has ${size.bodyChars.toLocaleString("en-US")} characters. After a compaction Claude Code keeps the first ${size.keptChars.toLocaleString("en-US")}, so from line ${size.firstLostLine} on can be lost`
@@ -402,7 +418,7 @@ function toolFitLines(f: ToolFit): string[] {
   }
   if (f.wideBash) out.push(`    Wider than needed: plain Bash lets any shell command run without asking, and the skill runs only ${f.wideBash.join(", ")}`);
   const unused = [...f.unused, ...f.unusedPatterns];
-  if (unused.length) out.push(`    Allowed but never used: ${unused.slice(0, 5).join(", ")}${unused.length > 5 ? `, and ${unused.length - 5} more` : ""}`);
+  if (unused.length) out.push(`    Allowed, but no step in the skill's text uses it: ${unused.slice(0, 5).join(", ")}${unused.length > 5 ? `, and ${unused.length - 5} more` : ""}`);
   if (f.notChecked.length) out.push(`    Not checked: ${f.notChecked.join(", ")}. Only commands and MCP tools are read from the skill's words`);
   return out;
 }
@@ -497,7 +513,7 @@ function scriptLines(scripts: ScriptPowers[]): string[] {
   const off = scripts.filter((s) => !s.checked);
   const none = scripts.every((s) => !s.powers.length);
   const out = [
-    `  Scripts: ${scripts.length}, read and never run${none && !off.length ? ". None reaches the network, starts a program, writes outside the project or reads the environment" : ""}${off.length ? `; ${off.length} in a language Rerunix does not read, not checked: ${off.map((s) => s.file).join(", ")}` : ""}`,
+    `  Scripts: ${scripts.length}, read and never run${none && !off.length ? ". Read by fixed patterns, none shows a sign of reaching the network, starting a program, writing outside the project or reading the environment. Code that hides such a call would not show" : ""}${off.length ? `; ${off.length} in a language Rerunix does not read, not checked: ${off.map((s) => s.file).join(", ")}` : ""}`,
   ];
   for (const s of scripts) {
     for (const kind of Object.keys(WHAT)) {
@@ -628,7 +644,7 @@ const times = (n: number) => (n === 1 ? "1 session" : `${n} sessions`);
  * With --grade it reads the sessions those commands made, found by the session id each command sets.
  */
 async function loadTestsCmd(flags: Args["flags"]) {
-  const root = process.cwd();
+  const root = repoRoot();
   if (flags.grade) {
     if (!(await maySeeSessions(flags))) {
       if (sessionLogsAllowed() === false) process.stdout.write("Not read: you said no. Change it with: npx rerunix load-tests --grade --yes\n");
@@ -683,23 +699,23 @@ async function observeCmd(flags: Args["flags"]) {
     return;
   }
   const scanned = scan().skills;
-  const sessions = readSessions({ root: process.cwd() });
+  const sessions = readSessions({ root: repoRoot() });
   const want = typeof flags._arg === "string" ? flags._arg : "";
 
   if (!want) {
     const rows = loadedOverview(sessions, scanned.map((s) => ({ name: s.name, file: absolute(s.path) })));
     if (flags.json) return void process.stdout.write(JSON.stringify({ sessions: sessions.length, skills: rows }, null, 2) + "\n");
     if (!sessions.length) return void process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.\n`);
-    const out = [`${times(sessions.length)} of ${pretty(process.cwd())} · ${rows.length} skills loaded`, ""];
+    const out = [`${times(sessions.length)} of ${pretty(repoRoot())} · ${rows.length} skills loaded`, ""];
     const missing = rows.filter((r) => r.match === "not-scanned");
     if (missing.length) {
       out.push("Loaded, but not among the skills scanned here. Some ship with Claude Code or a plugin. To observe one, add the folder it lives in as a source:");
-      for (const r of missing) out.push(`  ${r.name}  loaded in ${times(r.sessions)}`);
+      for (const r of missing) out.push(`  ${r.name}  loaded in ${r.sessions} of ${times(sessions.length)}`);
       out.push("");
     }
     for (const r of rows.filter((x) => x.match !== "not-scanned")) {
       const who = [r.byClaude ? `${r.byClaude} by Claude` : "", r.byPerson ? `${r.byPerson} by you` : ""].filter(Boolean).join(", ");
-      out.push(`  ${r.name}  loaded in ${times(r.sessions)} (${who})${r.match === "which-copy-unknown" ? ` · ${scanned.filter((s) => s.name === r.name || s.name === r.name.slice(r.name.lastIndexOf(":") + 1)).length} scanned skills share this name, which copy is unknown` : ""}`);
+      out.push(`  ${r.name}  loaded in ${r.sessions} of ${times(sessions.length)} (${who})${r.match === "which-copy-unknown" ? ` · ${scanned.filter((s) => s.name === r.name || s.name === r.name.slice(r.name.lastIndexOf(":") + 1)).length} scanned skills share this name, which copy is unknown` : ""}`);
     }
     if (!rows.length) out.push("No skill was loaded in these sessions.");
     else out.push("", "See one skill line by line: npx rerunix observe <skill>");
@@ -710,7 +726,7 @@ async function observeCmd(flags: Args["flags"]) {
   if (!skill) fail(`no scanned skill named "${want}" here. List what was loaded with: npx rerunix observe`);
   const copies = scanned.filter((s) => s.name === skill.name).map((s) => ({ name: s.name, file: absolute(s.path) }));
   const r = observeSkill({ id: skill.id, name: skill.name, file: absolute(skill.path) }, { sessions, copies });
-  const around = afterLoadOfFile({ id: skill.id, name: skill.name, file: absolute(skill.path) }, sessions, copies, process.cwd());
+  const around = afterLoadOfFile({ id: skill.id, name: skill.name, file: absolute(skill.path) }, sessions, copies, repoRoot());
   if (flags.json) return void process.stdout.write(JSON.stringify({ ...r, afterLoad: around }, null, 2) + "\n");
   const out = [`${r.skillId} · loaded in ${times(r.loadedIn)} of this repo · ${r.judged} judged`];
   const why = new Map<string, number>();
@@ -755,7 +771,7 @@ async function sessionsCmd(flags: Args["flags"]) {
     return;
   }
   const names = scan().skills.map((s) => ({ name: s.name, file: absolute(s.path) }));
-  const everySession = readSessions({ root: process.cwd(), all: true });
+  const everySession = readSessions({ root: repoRoot(), all: true });
   const sessions = everySession.filter((s) => s.replies > 0);
   const didNotRun = everySession.length - sessions.length;
   const rows = sessions.map((s) => ({
@@ -780,7 +796,7 @@ async function sessionsCmd(flags: Args["flags"]) {
     process.stdout.write(`No Claude Code sessions of this repo in ${pretty(sessionsDir())}.${leftOut ? ` ${leftOut}` : ""}\n`);
     return;
   }
-  const out = [`${rows.length} sessions of ${pretty(process.cwd())}`, ""];
+  const out = [`${rows.length} sessions of ${pretty(repoRoot())}`, ""];
   const unknown = new Set<string>();
   for (const r of rows) {
     const loaded = r.loaded.length
@@ -820,7 +836,7 @@ async function doctorCmd(flags: Args["flags"]) {
     return;
   }
   const skills = scan().skills.map((s) => ({ name: s.name, file: absolute(s.path) }));
-  const a = doctorFor(process.cwd(), { allFolders: flags["all-folders"] === true, skills });
+  const a = doctorFor(repoRoot(), { allFolders: flags["all-folders"] === true, skills });
   if (a.state === "no-report") return void process.stdout.write(flags.json ? JSON.stringify(a, null, 2) + "\n" : a.next + "\n");
   if (flags.json) return void process.stdout.write(JSON.stringify(a.compare, null, 2) + "\n");
   process.stdout.write(doctorText(a.compare).join("\n") + "\n");

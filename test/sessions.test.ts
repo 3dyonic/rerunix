@@ -203,7 +203,7 @@ describe("what a skill load costs", () => {
     const meta = (isMeta: boolean) => JSON.stringify({ type: "user", isMeta, message: { content: [{ type: "text", text: load }] } });
     const lines = [reply(1000), meta(true), reply(1600), reply(1700), meta(true), reply(2200), meta(false), reply(9000)];
     fs.writeFileSync(path.join(dir, "a.jsonl"), lines.join("\n"));
-    const m = measuredLoads(dir);
+    const m = measuredLoads([path.join(dir, "a.jsonl")]);
     expect([...m.entries()]).toEqual([[`/x/skills/brief\n${load.length}`, { chars: load.length, tokens: 500, loads: 2 }]]);
   });
 });

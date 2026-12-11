@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - When you load a skill by typing `/name` followed by words, Rerunix no longer keeps those words. It keeps only which skill you loaded, as it already did for everything else you type.
+- `rerunix check` reads session logs only once you allow it for this repo, and then only this repo's. Before, it read every repo's logs to say whether a tool was used and what a load cost. Without permission it now says those were not checked and how to allow it.
+- `rerunix check` no longer reports guesses when a skill's front matter does not parse. The name, description, triggers, tools, source and maker show as not checked, instead of missing.
+- Each tool `rerunix check` lists now names the SKILL.md line it is written on.
+- The promise count gives a reason for every promise that has no test: no check kind fits, it only says when to load the skill, it sits under a heading Rerunix does not know, or its test's proof failed.
+- `rerunix observe` shows how many sessions each count comes from, for example "loaded in 3 of 8 sessions".
+- Wording that read as certain now says what it rests on: a script's read finds no sign of network use, rather than saying it has none, and an allowed tool is unused by the skill's text, rather than never used.
 
 ## [0.6.0]
 

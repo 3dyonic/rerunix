@@ -103,7 +103,7 @@ export function checkFor(snap: Snapshot, skillId: string): ShapeResult | null {
   const file = absolute(skill.path);
   if (!fs.existsSync(file)) return null;
   try {
-    return checkSkill(skill.id, file, { seenTools: new Set(), skillNames: new Set(snap.skills.map((s) => s.name)) });
+    return checkSkill(skill.id, file, { skillNames: new Set(snap.skills.map((s) => s.name)) });
   } catch {
     return null;
   }
