@@ -33,6 +33,7 @@
     "test": "vitest run",
     "check:ui": "node scripts/check-ui.mjs",
     "pack:check": "node scripts/pack-check.mjs",
+    "offline:check": "node scripts/offline-check.mjs",
     "screens": "node scripts/screens.mjs",
     "design-system": "bash scripts/make-design-system.sh"
   },

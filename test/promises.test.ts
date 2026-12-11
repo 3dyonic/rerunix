@@ -25,11 +25,15 @@ import { scan, writeScan } from "../src/core/scan";
 import { readSessions } from "../src/core/sessions";
 import { doctorFor } from "../src/core/skill-doctor";
 import { callTool, MCP_TOOLS } from "../src/mcp/tools";
+import { LEAK_SIGNS, typedSession } from "../scripts/typed-places.mjs";
 
 const FIXTURES = path.join(__dirname, "fixtures");
 const NOW = new Date("2030-01-01T00:00:00Z");
-/** Typed by the person in the test logs. Neither may ever reach an output or a saved file. */
-const TYPED = ["ZEBRA-SECRET-7731", "PLANTED-ARGS-5519"];
+/**
+ * Typed by the person in the test logs: the word in every made-up prompt, and the words planted in each place a log
+ * can hold a person's words (scripts/typed-places.mjs). None may ever reach an output or a saved file.
+ */
+const TYPED = ["ZEBRA-SECRET-7731", ...LEAK_SIGNS];
 
 function copyLogs(from: string, to: string, repo: string) {
   fs.mkdirSync(to, { recursive: true });
@@ -37,8 +41,8 @@ function copyLogs(from: string, to: string, repo: string) {
     const src = path.join(from, e.name);
     const dst = path.join(to, e.name);
     if (e.isDirectory()) copyLogs(src, dst, repo);
-    // The test logs ran in /fixture/repo; here they run in the copied repo. The typed command's arguments are planted.
-    else fs.writeFileSync(dst, fs.readFileSync(src, "utf8").replaceAll("/fixture/repo", repo).replace("<command-args>signup flow</command-args>", `<command-args>${TYPED[1]}</command-args>`));
+    // The test logs ran in /fixture/repo; here they run in the copied repo.
+    else fs.writeFileSync(dst, fs.readFileSync(src, "utf8").replaceAll("/fixture/repo", repo));
   }
 }
 
@@ -48,6 +52,7 @@ function setup() {
   fs.cpSync(path.join(FIXTURES, "repo"), repo, { recursive: true, filter: (f) => !f.includes(".rerunix") });
   const logs = fs.mkdtempSync(path.join(os.tmpdir(), "rx-promise-logs-"));
   copyLogs(path.join(FIXTURES, "sessions", "-fixture-repo"), path.join(logs, "-repo"), repo);
+  fs.writeFileSync(path.join(logs, "-repo", "s-typed-everywhere.jsonl"), typedSession(repo, "pdes-ux-writing"));
   writeScan(scan(repo, NOW), repo);
   answerSessionLogs(true, repo, NOW);
   return { repo, logs };

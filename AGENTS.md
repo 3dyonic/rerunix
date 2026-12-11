@@ -42,6 +42,6 @@ npm run tokens
 npm run dev           # the app on http://localhost:6060
 npm run lint && npm run typecheck && npm test
 npm run check:ui
-npm run build && npm run pack:check
+npm run build && npm run pack:check && npm run offline:check
 npm run screens
 ```
