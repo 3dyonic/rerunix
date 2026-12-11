@@ -49,7 +49,10 @@ describe("session reader on the test sessions", () => {
 
   it("finds a skill the person loaded with /name", () => {
     const s = one("s-typed");
-    expect(s.events[0]).toMatchObject({ type: "skill-loaded", name: "pdes-ux-writing", by: "person", args: "signup flow" });
+    expect(s.events[0]).toMatchObject({ type: "skill-loaded", name: "pdes-ux-writing", by: "person" });
+    // What the person typed after the command name is theirs: it is not kept.
+    expect(s.events[0]).not.toHaveProperty("args");
+    expect(JSON.stringify(s.events)).not.toContain("signup flow");
     expect(loadedSkills(s, ["pdes-ux-writing", "ux-copy"])).toEqual([{ name: "pdes-ux-writing", by: "person", loads: 1, match: "known" }]);
   });
 

@@ -17,7 +17,7 @@ import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
 import { readRuns, saveRuns, sideBySide, sideBySideText, summarize, summaryText } from "../src/core/runs";
 import { hookProof, hookStatus, HOOKS, installHooks, proofText, runHook, statusText, uninstallHooks } from "../src/core/hooks";
-import { casesFor, evalCommand, evalsDir, filesUnder, gradersFor, importResult, runCount, toolsFor, writeSuite } from "../src/core/evals";
+import { casesFor, evalCommand, evalsDir, exportVersionNote, filesUnder, gradersFor, importResult, newerVersion, runCount, toolsFor, writeSuite } from "../src/core/evals";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
 import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
@@ -917,6 +917,9 @@ function evalsCmd(flags: Args["flags"]) {
   lines.push("--trust-plugin says you trust this folder: it holds a copy of your skill and the graders Rerunix wrote, which you can read first.");
   lines.push("--allow-tools grants only what the skill's steps need. --no-publish keeps the report on this machine. --keep-temp keeps each run's log, which import reads.");
   lines.push(`Then judge the runs: npx rerunix evals import ${sk.id}`);
+  // Which Claude Code is newest here comes from the session logs, and only when the person allowed reading them. Rerunix never runs claude itself.
+  const newest = sessionLogsAllowed() === true ? readSessions({ root: repoRoot(), all: true }).flatMap((s) => s.versions).reduce<string | null>((a, v) => (!a || newerVersion(v, a) ? v : a), null) : null;
+  lines.push("", exportVersionNote(newest));
   process.stdout.write(lines.join("\n") + "\n");
 }
 
@@ -926,6 +929,7 @@ function evalsImport(sk: { id: string; name: string; path: string }, flags: Args
   const r = importResult(file, { id: sk.id, name: sk.name, file: absolute(sk.path) });
   if (r.verdicts.length) saveRuns(sk.id, r.verdicts);
   const lines = [`Judged ${r.verdicts.length} staged run${r.verdicts.length === 1 ? "" : "s"} of ${sk.name} from ${pretty(file)}, each from its own log.`];
+  if (r.versionWarning) lines.push(r.versionWarning);
   for (const s of r.staysOut) lines.push(`  ${s.case} (${s.side} the skill): the skill ${s.loaded ? "loaded, though the description rules this prompt out" : "stayed out, as the description says"}.`);
   for (const d of r.disagree) lines.push(`  ${d.case}, run ${d.run} ${d.side} the skill: ${d.why}.`);
   for (const n of r.notRead) lines.push(`  ${n.case}, run ${n.run} ${n.side} the skill was not judged: ${n.why}`);

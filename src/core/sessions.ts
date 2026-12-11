@@ -29,6 +29,7 @@ interface EventBase {
 export type SessionEvent =
   /** chars: the length of the skill text Claude Code handed to Claude, its folder line included. */
   /** at: when the load happened, as Claude Code wrote it. */
+  /** args: what Claude passed in its own Skill call. A skill the person typed keeps no args: they typed them. */
   | (EventBase & { type: "skill-loaded"; name: string; by: LoadedBy; args?: string; dir?: string; chars?: number; at?: string })
   /** cut: the skills Claude Code put back only in part, with its cut marker. */
   | (EventBase & { type: "skill-put-back"; names: string[]; cut?: string[] })
@@ -145,12 +146,10 @@ export function inside(cwd: string, root: string, platform: string = process.pla
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
-/** The skill a typed command names: `<command-name>/name</command-name>`, or the older message marker. */
-function typedCommand(text: string): { name: string; args?: string } | null {
+/** The skill a typed command names: `<command-name>/name</command-name>`, or the older message marker. Its arguments are not read. */
+function typedCommand(text: string): { name: string } | null {
   const m = text.match(/<command-name>\s*\/?([^<\s]+)\s*<\/command-name>/) ?? text.match(/<command-message>\s*\/?([^<\s]+)[^<]*<\/command-message>/);
-  if (!m) return null;
-  const args = text.match(/<command-args>([\s\S]*?)<\/command-args>/)?.[1].trim();
-  return { name: m[1], ...(args ? { args } : {}) };
+  return m ? { name: m[1] } : null;
 }
 
 interface FileRead {
@@ -326,7 +325,8 @@ export function readLogText(text: string, agent?: string): FileRead {
         }
       }
       const typed = typedCommand(text);
-      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(typed.args ? { args: typed.args } : {}), ...(str(row.timestamp) ? { at: str(row.timestamp) } : {}) });
+      // The person typed what follows the command name, so it is never kept: only which skill they loaded.
+      if (typed) r.events.push({ ...base(), type: "skill-loaded", name: typed.name, by: "person", ...(str(row.timestamp) ? { at: str(row.timestamp) } : {}) });
     }
     if (Array.isArray(content)) {
       for (const b of content) {
