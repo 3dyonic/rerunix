@@ -2,6 +2,7 @@
  * The local MCP server's tools. Read only: they answer from the same data as the app.
  * Every answer carries the mode and says "Sample data" when it is.
  */
+import { historyFor } from "../core/history";
 import { z } from "zod";
 import type { DataMode } from "../api/schema";
 import { recordPair } from "../core/loops";
@@ -25,6 +26,7 @@ export const MCP_TOOLS = [
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_skill_doctor", description: "Claude Code's /skill-doctor report, found in the person's session logs, next to Rerunix's own count for the same skills: uses and last use, each difference with its cause or \"not explained\". The listing cost (every turn) and a full load (once per run) are shown side by side, never compared. Reads this repo's sessions unless allFolders is true. Answers \"not allowed\" until the person allows reading sessions.", input: { allFolders: z.boolean().optional().describe("Read every folder's sessions, as skill doctor does") } },
+  { name: "get_history", description: "One skill's history from its judged runs and git: whether its files changed since the run that last proved it (and which), whether Claude Code or the model changed since then (the newest session here, read only when the person allowed reading sessions), its last runs by source (staged with, staged without, live) never added together, and for each file Claude wrote with the skill, whether it was committed, as written or changed, and whether it is still there. What can't be read is listed as not checked, with the reason.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_hooks", description: "Rerunix's own hooks in this repo: which are installed, and whether each still points to a Rerunix that is there. From the person's session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (median, longest, total), runs that failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. The log part answers \"not allowed\" until the person allows reading sessions.", input: {} },
   {
     name: "record_pair",
@@ -116,6 +118,13 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       const r = root ?? repoRoot();
       if (sessionLogsAllowed(r) !== true) return wrap({ state: "not-allowed", next: "Rerunix has not been allowed to read past sessions. The person can allow it in the Rerunix app, or run: npx rerunix doctor --yes" });
       return wrap(doctorFor(r, { allFolders: args.allFolders === true, skills: s.skills.map((k) => ({ name: k.name, file: absolute(k.path) })) }));
+    }
+    case "get_history": {
+      const id = String(args.id ?? "");
+      const skill = findSkill(s, id);
+      if (!skill) return wrap({ error: `No skill with id "${id}". Call list_skills for the ids.` });
+      if (s.mode === "sample") return wrap({ error: "History belongs to your own repo. Sample data is on: turn it off to see it." });
+      return wrap(historyFor({ id: skill.id, file: absolute(skill.path) }, root ?? repoRoot()));
     }
     case "get_hooks":
       if (s.mode === "sample") return wrap({ error: "Hooks belong to your own repo. Sample data is on: turn it off to see them." });

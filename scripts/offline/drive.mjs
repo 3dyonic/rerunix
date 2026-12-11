@@ -42,6 +42,8 @@ const commands = [
   ["observe", SKILL, "--json"],
   ["judge", SKILL, "--log", judgeLog, "--live"],
   ["judge", SKILL, "--json"],
+  ["history", SKILL],
+  ["history", SKILL, "--json"],
   ["doctor", "--json"],
   ["hooks", "status", "--json"],
   ["evals", "export", SKILL, "--prompt", "Rewrite the error messages on the sign-up form"],
@@ -75,7 +77,7 @@ try {
   const skills = JSON.parse((await get("/api/skills")).text).data ?? [];
   const jobs = JSON.parse((await get("/api/jobs")).text).data ?? [];
   const paths = ["/api/mode", "/api/overview", "/api/results", "/api/sessions", "/api/doctor", "/api/hooks", "/api/sources", "/api/scan"];
-  for (const s of skills) paths.push(`/api/skills/${encodeURIComponent(s.id)}`);
+  for (const s of skills) paths.push(`/api/skills/${encodeURIComponent(s.id)}`, `/api/skills/${encodeURIComponent(s.id)}/history`);
   for (const j of jobs) paths.push(`/api/jobs/${encodeURIComponent(j.id)}`, `/api/jobs/${encodeURIComponent(j.id)}/ratings`, `/api/jobs/${encodeURIComponent(j.id)}/tests`);
   // The estimate only: a GET never starts a run.
   paths.push(`/api/skills/${SKILL}/stage?prompt=${encodeURIComponent("Rewrite the error messages")}&runs=1`);
