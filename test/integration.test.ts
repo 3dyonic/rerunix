@@ -112,6 +112,16 @@ describe("the check report reaches the CLI, the API and the MCP server", () => {
     expectReport(r.data);
   });
 
+  it("a skill whose front matter does not parse is still checked, in the API and MCP alike, and says what it could not read", async () => {
+    const mcp = (callTool("get_check", { id: "broken-skill" }, "real", root) as { data: ShapeResult & { error?: string } }).data;
+    expect(mcp.error).toBeUndefined();
+    expect(mcp.report.frontMatterUnread).toMatch(/quote/i);
+    expect(mcp.fails.map((f) => f.kind)).toEqual(["yaml"]);
+    const res = await getSkill(new NextRequest("http://localhost/api/skills/broken-skill"), { params: Promise.resolve({ id: "broken-skill" }) });
+    const body = (await res.json()) as { data: { check: ShapeResult | null } };
+    expect(body.data.check?.report.frontMatterUnread).toMatch(/quote/i);
+  });
+
   it("the MCP server names the way out for an unknown skill and for sample data", () => {
     expect((callTool("get_check", { id: "nope" }, "real", root) as { data: { error: string } }).data.error).toMatch(/list_skills/);
     expect((callTool("get_check", { id: "pdes-ux-writing" }, "sample") as { data: { error: string } }).data.error).toMatch(/real SKILL\.md/);
