@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0]
+
 ### Added
 
 - `rerunix hooks status` now shows what Rerunix's hooks did in this repo, read from your session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (a typical run, the longest and the total), how many runs failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. It reads the logs only once you allow it, and `--json` prints the result.
@@ -162,7 +164,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/3dyonic/rerunix/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/3dyonic/rerunix/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/3dyonic/rerunix/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/3dyonic/rerunix/compare/v0.2.4...v0.3.0
