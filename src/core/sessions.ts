@@ -42,6 +42,21 @@ export type SessionEvent =
   | (EventBase & { type: "reply"; text: string })
   | (EventBase & { type: "compaction" });
 
+/**
+ * One run of a hook, as Claude Code logged it. Kept apart from the events: no check of a skill reads them.
+ * outcome: ran (exit 0), failed (a non-zero exit that did not block), blocked, timed out, or cancelled.
+ * ms: how long Claude Code says it ran. Older logs give no time for some Stop hooks.
+ */
+export interface HookRun {
+  line: number;
+  at?: string;
+  event: string;
+  command: string;
+  outcome: "ran" | "failed" | "blocked" | "timed out" | "cancelled";
+  ms?: number;
+  agent?: string;
+}
+
 export interface SessionRead {
   /** The session id written in the log. */
   id: string;
@@ -58,6 +73,8 @@ export interface SessionRead {
   /** Skills Claude was offered in this session. */
   skillsListed: string[];
   events: SessionEvent[];
+  /** Every hook run the log records, main log and subagents. */
+  hooks?: HookRun[];
   lines: number;
   /** Lines the reader could not read: not JSON, or a line type it does not know. */
   notRead: number;
@@ -79,6 +96,10 @@ const SKIP = new Set([
 ]);
 
 type Json = Record<string, unknown>;
+/** The hook entries the census found on real logs, and what each says about the run. Context a hook added is not a run. */
+const HOOK_OUTCOME: Record<string, HookRun["outcome"]> = {
+  hook_success: "ran", hook_non_blocking_error: "failed", hook_blocking_error: "blocked", hook_cancelled: "cancelled",
+};
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
@@ -134,6 +155,7 @@ function typedCommand(text: string): { name: string; args?: string } | null {
 
 interface FileRead {
   events: SessionEvent[];
+  hooks: HookRun[];
   lines: number;
   notRead: number;
   notReadTypes: Set<string>;
@@ -153,10 +175,22 @@ interface FileRead {
 /** Reads one log file. `agent` is set for a subagent file. */
 export function readLogText(text: string, agent?: string): FileRead {
   const r: FileRead = {
-    events: [], lines: 0, notRead: 0, notReadTypes: new Set(), sessionId: "", cwd: "", first: "", last: "",
+    events: [], hooks: [], lines: 0, notRead: 0, notReadTypes: new Set(), sessionId: "", cwd: "", first: "", last: "",
     models: new Set(), versions: new Set(), listed: new Set(), prompts: 0, replies: 0, compactions: 0,
   };
   let compacted = false;
+  /** A Stop hook is logged twice, as its own entry and in the turn's summary, with the same time: keyed by the call and the command, it counts once. */
+  const hookAt = new Map<string, HookRun>();
+  const addHook = (key: string, run: HookRun, fromSummary: boolean) => {
+    const had = key ? hookAt.get(key) : undefined;
+    if (!had) {
+      if (key) hookAt.set(key, run);
+      r.hooks.push(run);
+      return;
+    }
+    if (had.ms === undefined && run.ms !== undefined) had.ms = run.ms;
+    if (!fromSummary) Object.assign(had, { ...run, ms: run.ms ?? had.ms });
+  };
   /** tool_use id → the event it made, so the result line can mark a failure. */
   const pending = new Map<string, SessionEvent>();
   const rows = text.split("\n");
@@ -196,6 +230,14 @@ export function readLogText(text: string, agent?: string): FileRead {
     const base = (): EventBase => ({ line, turn: Math.max(r.prompts, 1), afterCompaction: compacted, ...(agent ? { agent } : {}) });
 
     if (row.type === "system") {
+      if (row.subtype === "stop_hook_summary" && Array.isArray(row.hookInfos)) {
+        const failed = new Set(Array.isArray(row.failedHookErrorIndexes) ? row.failedHookErrorIndexes : []);
+        row.hookInfos.forEach((h, i) => {
+          if (!isObj(h) || !str(h.command)) return;
+          const run: HookRun = { line, ...(ts ? { at: ts } : {}), event: "Stop", command: str(h.command), outcome: failed.has(i) ? "failed" : "ran", ...(typeof h.durationMs === "number" ? { ms: h.durationMs } : {}), ...(agent ? { agent } : {}) };
+          addHook(str(row.toolUseID) ? `${str(row.toolUseID)}\u0000${run.command}` : "", run, true);
+        });
+      }
       if (row.subtype === "compact_boundary") {
         compacted = true;
         r.compactions += 1;
@@ -206,6 +248,16 @@ export function readLogText(text: string, agent?: string): FileRead {
 
     if (row.type === "attachment") {
       const a = isObj(row.attachment) ? row.attachment : {};
+      const outcome = HOOK_OUTCOME[str(a.type)];
+      const blocking = isObj(a.blockingError) ? a.blockingError : {};
+      const command = str(a.command) || str(blocking.command);
+      if (outcome && command) {
+        const run: HookRun = {
+          line, ...(ts ? { at: ts } : {}), event: str(a.hookEvent) || str(a.hookName).split(":")[0], command,
+          outcome: a.type === "hook_cancelled" && a.timedOut === true ? "timed out" : outcome, ...(typeof a.durationMs === "number" ? { ms: a.durationMs } : {}), ...(agent ? { agent } : {}),
+        };
+        addHook(str(a.toolUseID) ? `${str(a.toolUseID)}\u0000${command}` : "", run, false);
+      }
       if (a.type === "skill_listing" && Array.isArray(a.names)) for (const n of a.names) if (typeof n === "string") r.listed.add(n);
       if (a.type === "invoked_skills" && Array.isArray(a.skills)) {
         const names = a.skills.map((s) => (isObj(s) ? str(s.name) : "")).filter(Boolean).sort();
@@ -311,6 +363,7 @@ function sessionOf(file: string, main: FileRead, subs: string[]): SessionRead {
   const own = path.join(path.dirname(file), path.basename(file, ".jsonl")) + path.sep;
   const mine = subs.filter((s) => s.startsWith(own));
   const events = [...main.events];
+  const hooks = [...main.hooks];
   let { lines, notRead } = main;
   const notReadTypes = new Set(main.notReadTypes);
   for (const s of mine) {
@@ -322,6 +375,7 @@ function sessionOf(file: string, main: FileRead, subs: string[]): SessionRead {
     }
     const sub = readLogText(subText, path.basename(s, ".jsonl").replace(/^agent-/, ""));
     events.push(...sub.events);
+    hooks.push(...sub.hooks);
     lines += sub.lines;
     notRead += sub.notRead;
     for (const t of sub.notReadTypes) notReadTypes.add(t);
@@ -338,6 +392,7 @@ function sessionOf(file: string, main: FileRead, subs: string[]): SessionRead {
     versions: [...main.versions].sort(),
     skillsListed: [...main.listed].sort(),
     events,
+    hooks,
     lines,
     notRead,
     notReadTypes: [...notReadTypes].sort(),

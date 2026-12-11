@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { judgeContext, judgeRun, verdictText, type RunVerdict } from "./judge";
 import { saveRuns } from "./runs";
-import { readSessionFile } from "./sessions";
+import { readSessionFile, type SessionRead } from "./sessions";
 import { checkSkill } from "./skill-check";
 
 export type HookName = "session-start" | "post-edit" | "stop";
@@ -150,6 +150,80 @@ export function statusText(s: HookStatus): string[] {
   for (const h of s.hooks) {
     const what = HOOKS.find((x) => x.name === h.name)!.what;
     out.push(`  ${h.name}: ${!h.installed ? "not installed" : h.runs ? "on" : "on, but it points to a Rerunix that is no longer there. Install again."}${h.strict ? " (strict)" : ""} · ${what}`);
+  }
+  return out;
+}
+
+/* ---------- Proof from the session logs ---------- */
+
+/** Where one hook run is written: the log file and its line. */
+export interface HookRunAt {
+  file: string;
+  line: number;
+  at?: string;
+}
+
+/** What the session logs show for one of Rerunix's hooks: how often it ran, how it ended, and how long Claude Code waited. */
+export interface HookProof {
+  name: HookName;
+  runs: number;
+  sessions: number;
+  /** Runs that did not end well, by how they ended. */
+  notOk: Partial<Record<"failed" | "blocked" | "timed out" | "cancelled", number>>;
+  /** Runs the log gives a time for. Older logs give none for some Stop hooks. */
+  timed: number;
+  totalMs: number;
+  medianMs?: number;
+  longestMs?: number;
+  first?: HookRunAt;
+  last?: HookRunAt;
+}
+
+export interface HookProofs {
+  /** Sessions read: every session that ran in this repo. */
+  sessionsRead: number;
+  hooks: HookProof[];
+}
+
+/** Reads Rerunix's own hook runs out of the sessions, and only them. Other hooks are not counted or shown. */
+export function hookProof(sessions: SessionRead[]): HookProofs {
+  const hooks = HOOKS.map((h): HookProof => {
+    const runs = sessions.flatMap((s) => (s.hooks ?? []).filter((r) => r.command.match(OURS)?.[1] === h.name).map((r) => ({ ...r, file: s.file, session: s.id })));
+    runs.sort((a, b) => ((a.at ?? "") < (b.at ?? "") ? -1 : (a.at ?? "") > (b.at ?? "") ? 1 : 0));
+    const ms = runs.map((r) => r.ms).filter((m): m is number => typeof m === "number").sort((a, b) => a - b);
+    const notOk: HookProof["notOk"] = {};
+    for (const r of runs) if (r.outcome !== "ran") notOk[r.outcome] = (notOk[r.outcome] ?? 0) + 1;
+    const at = (r: (typeof runs)[number]): HookRunAt => ({ file: r.file, line: r.line, ...(r.at ? { at: r.at } : {}) });
+    return {
+      name: h.name,
+      runs: runs.length,
+      sessions: new Set(runs.map((r) => r.session)).size,
+      notOk,
+      timed: ms.length,
+      totalMs: ms.reduce((a, b) => a + b, 0),
+      ...(ms.length ? { medianMs: ms.length % 2 ? ms[(ms.length - 1) / 2] : Math.round((ms[ms.length / 2 - 1] + ms[ms.length / 2]) / 2), longestMs: ms[ms.length - 1] } : {}),
+      ...(runs.length ? { first: at(runs[0]), last: at(runs[runs.length - 1]) } : {}),
+    };
+  });
+  return { sessionsRead: sessions.length, hooks };
+}
+
+const secs = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
+export function proofText(p: HookProofs, where: (file: string) => string = (f) => f): string[] {
+  const out = [`From this repo's session logs (${p.sessionsRead === 1 ? "1 session" : `${p.sessionsRead} sessions`} read):`];
+  for (const h of p.hooks) {
+    if (!h.runs) {
+      out.push(`  ${h.name}: no run in the logs yet.`);
+      continue;
+    }
+    const ran = `ran ${h.runs === 1 ? "once" : `${h.runs} times`} in ${h.sessions === 1 ? "1 session" : `${h.sessions} sessions`}`;
+    const time = h.timed
+      ? `A typical run took ${secs(h.medianMs!)} (the median), the longest ${secs(h.longestMs!)}, ${secs(h.totalMs)} in all${h.timed < h.runs ? ` (the log gives a time for ${h.timed} of ${h.runs} runs)` : ""}`
+      : "The log gives no time for these runs";
+    const bad = Object.entries(h.notOk).map(([k, n]) => `${n} ${k}`);
+    out.push(`  ${h.name}: ${ran}. ${time}.${bad.length ? ` Not ok: ${bad.join(", ")}.` : ""}`);
+    out.push(`    Last run: ${where(h.last!.file)}:${h.last!.line}${h.last!.at ? ` at ${h.last!.at}` : ""}`);
   }
   return out;
 }
