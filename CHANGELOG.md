@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- A job's score now says how many rated pairs your rating rests on, and counts your answers to "Did this get the job done?" on their own, per side, beside the promise rating.
+- Correcting a rating on a pair you already finished now changes the score. Before, the score kept the old rating.
+- When a skill's lines change between two pairs, your rating is now measured against the lines each pair had, so it can no longer go above 100%.
+
 ## [0.7.0]
 
 ### Added
