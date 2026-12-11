@@ -39,6 +39,7 @@ import { afterLoadOfFile, afterLoadText } from "../src/core/after-load";
 import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
+import { historyFor, historyText } from "../src/core/history";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION: string = JSON.parse(fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8")).version;
@@ -60,6 +61,8 @@ Usage
   npx rerunix judge <skill> --log <session file>
                               Score one finished run with the skill's proven tests, and keep the verdict
   npx rerunix judge <skill>   Show the kept verdicts by source: staged with, staged without, live
+  npx rerunix history <skill> Whether the skill, Claude Code or the model changed since it was last proven, its
+                              recent runs, and what git says about the files Claude wrote with it
   npx rerunix hooks install   Judge real work as it happens: check skills at session start and after a SKILL.md
                               edit, and judge each skill Claude used when it ends a turn. Informs, never blocks
   npx rerunix hooks status    Show which of Rerunix's hooks are on in this repo, and from the session logs how
@@ -162,7 +165,7 @@ export function parseArgs(argv: string[]): Args {
     } else if (!sawCmd) {
       cmd = a;
       sawCmd = true;
-    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge" || cmd === "hooks" || cmd === "hook" || cmd === "evals") && flags._arg === undefined) flags._arg = a;
+    } else if ((cmd === "anatomy" || cmd === "observe" || cmd === "check" || cmd === "load-tests" || cmd === "judge" || cmd === "history" || cmd === "hooks" || cmd === "hook" || cmd === "evals") && flags._arg === undefined) flags._arg = a;
     else flags._extra = a;
   }
   return { cmd, flags };
@@ -842,6 +845,17 @@ async function doctorCmd(flags: Args["flags"]) {
   process.stdout.write(doctorText(a.compare).join("\n") + "\n");
 }
 
+async function historyCmd(flags: Args["flags"]) {
+  const all = scan().skills;
+  const name = typeof flags._arg === "string" ? flags._arg : "";
+  if (!name) fail(`name a skill, such as: npx rerunix history ${all[0]?.id ?? "my-skill"}`);
+  const sk = all.find((s) => s.id === name) ?? all.find((s) => s.name === name);
+  if (!sk) fail(`no scanned skill named "${name}" here.`);
+  if (flags.yes) answerSessionLogs(true);
+  const h = historyFor({ id: sk.id, file: absolute(sk.path) });
+  process.stdout.write(flags.json ? JSON.stringify(h, null, 2) + "\n" : historyText(h).join("\n") + "\n");
+}
+
 async function judgeCmd(flags: Args["flags"]) {
   const all = scan().skills;
   const name = typeof flags._arg === "string" ? flags._arg : "";
@@ -980,6 +994,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "doctor") return doctorCmd(flags);
   if (cmd === "judge") return judgeCmd(flags);
+  if (cmd === "history") return historyCmd(flags);
   if (cmd === "hooks") return await hooksCmd(flags);
   if (cmd === "evals") return evalsCmd(flags);
   if (cmd === "hook") return hookCmd(flags);

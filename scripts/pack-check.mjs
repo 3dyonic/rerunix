@@ -112,7 +112,7 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 12 && ["get_skill_doctor", "get_hooks"].every((n) => tools.tools.some((t) => t.name === n)), "MCP lists 12 tools, get_skill_doctor and get_hooks among them");
+ok(tools.tools.length === 13 && ["get_skill_doctor", "get_hooks", "get_history"].every((n) => tools.tools.some((t) => t.name === n)), "MCP lists 13 tools, get_skill_doctor, get_hooks and get_history among them");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();

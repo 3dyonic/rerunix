@@ -95,7 +95,7 @@ async function everyOutput(repo: string): Promise<Record<string, string>> {
   for (const t of MCP_TOOLS) if (t.name !== "record_pair") out[`mcp ${t.name}`] = JSON.stringify(callTool(t.name, { id: "pdes-ux-writing" }, "real", repo));
   out.hooks = JSON.stringify(hooksReport(repo));
   out.doctor = JSON.stringify(doctorFor(repo, { allFolders: false, skills: snap.skills.map((s) => ({ name: s.name, file: absolute(s.path) })) }));
-  for (const args of [["sessions", "--json"], ["observe", "pdes-ux-writing", "--json"], ["observe"], ["judge", "pdes-ux-writing", "--json"], ["hooks", "status", "--json"], ["doctor", "--json"], ["check", "pdes-ux-writing", "--json"], ["anatomy", "pdes-ux-writing", "--json"]])
+  for (const args of [["sessions", "--json"], ["observe", "pdes-ux-writing", "--json"], ["observe"], ["judge", "pdes-ux-writing", "--json"], ["history", "pdes-ux-writing", "--json"], ["hooks", "status", "--json"], ["doctor", "--json"], ["check", "pdes-ux-writing", "--json"], ["anatomy", "pdes-ux-writing", "--json"]])
     out[`cli ${args.join(" ")}`] = await cli(args);
   return out;
 }

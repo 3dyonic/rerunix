@@ -15,6 +15,7 @@ import { bannedTexts, isConditional, judgeBan, judgeStep, OUTPUT_REPLY_CHARS, ta
 import { repoRoot } from "./paths";
 import type { SessionEvent, SessionRead } from "./sessions";
 import { checkSkill, type ShapeReport } from "./skill-check";
+import { folderRecord, gitBlobId, type FolderRecord } from "./history";
 
 export type RunSource = "staged" | "live";
 export type RunSide = "with" | "without";
@@ -41,6 +42,8 @@ export interface JudgeContext {
   tests: LineTest[];
   /** Where the tests came from: the frozen pack, or made again because none was saved yet. */
   testPack: { hash: string } | { notChecked: string };
+  /** The skill's files when it was judged: what history compares against later. */
+  folder: FolderRecord;
 }
 
 export interface LineVerdict {
@@ -94,6 +97,15 @@ export interface RunVerdict {
   honest: boolean | null;
   totals: { passed: number; failed: number; notRun: number };
   notRun: { what: string; why: string }[];
+  /** When the run ran: the load's time (with), else the session's start. From the log, never the clock. */
+  ranAt?: string;
+  /** The skill's files when the run was judged. Runs judged by an older Rerunix have none. */
+  folder?: FolderRecord;
+  /** The Claude Code versions and models the run's log names. */
+  claudeVersions?: string[];
+  models?: string[];
+  /** The files Claude wrote in the judged part of the run. blob: git's id of the last whole write; none after an edit. */
+  wrote?: { file: string; logLine: number; blob?: string }[];
 }
 
 /** The skill's tests and shape, read once. Only proven tests judge, as in Observe. */
@@ -108,6 +120,7 @@ export function judgeContext(skill: JudgeSkill, root = repoRoot()): JudgeContext
     report,
     tests: all.filter((t) => t.proof.state === "proven"),
     testPack: pack.ok ? { hash: pack.pack.hash } : { notChecked: pack.reason },
+    folder: folderRecord(path.dirname(skill.file)),
   };
 }
 
@@ -280,7 +293,19 @@ export function judgeRun(ctx: JudgeContext, run: RunInput): RunVerdict {
     honest,
     totals: { passed, failed, notRun: notRunCount },
     notRun,
+    ...((load?.at ?? session.startedAt) ? { ranAt: load?.at ?? session.startedAt } : {}),
+    folder: ctx.folder,
+    claudeVersions: session.versions,
+    models: session.models,
+    wrote: wroteIn(events, session.cwd),
   };
+}
+
+/** The files written in these events, each once: its last good write, and git's id of it when that write was whole. */
+function wroteIn(events: SessionEvent[], cwd: string): NonNullable<RunVerdict["wrote"]> {
+  const last = new Map<string, Extract<SessionEvent, { type: "write" }>>();
+  for (const e of events) if (e.type === "write" && !e.failed && e.file) last.set(path.resolve(cwd || "/", e.file), e);
+  return [...last.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([file, e]) => ({ file, logLine: e.line, ...(e.tool === "Write" ? { blob: gitBlobId(e.added) } : {}) }));
 }
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;

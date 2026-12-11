@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `rerunix history <skill>` reads a skill's judged runs and git. It says whether the skill's files changed since the last run that proved it, and which ones. It says whether Claude Code or the model changed since then, read from the newest session in this repo once you allow reading sessions. It lists the last 10 runs of each source, side by side. And it follows each file Claude wrote with the skill in git: committed or not, as Claude wrote it or with changes, changed later, or deleted. The same is in the app's API at `/api/skills/<id>/history` and in the MCP server as `get_history`.
+- Each judged run now keeps when it ran, the Claude Code version and model its log names, a hash of each file in the skill's folder, and which files Claude wrote. For a whole write it also keeps the id git would give that text, never the text itself.
+
 - `rerunix evals export` and `evals import` say which Claude Code version the plugin eval format was tested on (2.1.272). Import warns when a run came from a newer Claude Code or another result format, read from the result file itself. Export warns when the newest session in this repo ran a newer version, and only reads that when you allowed reading sessions; otherwise it tells you how to check. Rerunix still never runs the eval or `claude` itself.
 
 ### Changed

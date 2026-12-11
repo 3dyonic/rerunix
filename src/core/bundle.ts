@@ -26,7 +26,7 @@ const TEMPLATE = /(?:^|\/)templates?\/|template/i;
 const TEXT = /\.(?:md|markdown|txt|ya?ml|json|html|csv|toml)$/i;
 const ASSET = /(?:^|\/)assets?\/|\.(?:png|jpe?g|gif|svg|webp|ico|pdf|ttf|otf|woff2?|mp3|mp4|wav|zip)$/i;
 /** Files that are part of how a skill is packaged, not what Claude reads. */
-const PACKAGING = /^(?:license(?:\.\w+)?|licence(?:\.\w+)?|readme\.md|changelog\.md|\.gitignore|\.ds_store|package-lock\.json)$/i;
+export const PACKAGING = /^(?:license(?:\.\w+)?|licence(?:\.\w+)?|readme\.md|changelog\.md|\.gitignore|\.ds_store|package-lock\.json)$/i;
 
 export function kindOf(p: string): BundleKind {
   if (/(?:^|\/)scripts?\//i.test(p) || SCRIPT.test(p)) return "script";
