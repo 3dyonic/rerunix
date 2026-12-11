@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `rerunix hooks status` now shows what Rerunix's hooks did in this repo, read from your session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (a typical run, the longest and the total), how many runs failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. It reads the logs only once you allow it, and `--json` prints the result.
+
 ## [0.5.0]
 
 ### Added

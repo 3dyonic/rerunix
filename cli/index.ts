@@ -16,7 +16,7 @@ import { skillFindingsOfFile, skillFindingsText } from "../src/core/skill-findin
 import { doctorFor, doctorText } from "../src/core/skill-doctor";
 import { judgeContext, judgeRun, verdictText } from "../src/core/judge";
 import { readRuns, saveRuns, sideBySide, sideBySideText, summarize, summaryText } from "../src/core/runs";
-import { hookStatus, HOOKS, installHooks, runHook, statusText, uninstallHooks } from "../src/core/hooks";
+import { hookProof, hookStatus, HOOKS, installHooks, proofText, runHook, statusText, uninstallHooks } from "../src/core/hooks";
 import { casesFor, evalCommand, evalsDir, filesUnder, gradersFor, importResult, runCount, toolsFor, writeSuite } from "../src/core/evals";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
@@ -62,7 +62,8 @@ Usage
   npx rerunix judge <skill>   Show the kept verdicts by source: staged with, staged without, live
   npx rerunix hooks install   Judge real work as it happens: check skills at session start and after a SKILL.md
                               edit, and judge each skill Claude used when it ends a turn. Informs, never blocks
-  npx rerunix hooks status    Show which of Rerunix's hooks are on in this repo
+  npx rerunix hooks status    Show which of Rerunix's hooks are on in this repo, and from the session logs how
+                              often each ran here and how long Claude Code waited for it
   npx rerunix hooks uninstall Take Rerunix's hooks out, and nothing else
   npx rerunix evals export <skill> [--prompt "<task>"]
                               Write a plugin eval suite from the skill's proven tests, to run with and without
@@ -103,6 +104,8 @@ Options for judge
   --json                      Print the result as JSON
 
 Options for hooks
+  --yes                       With status: allow reading this repo's session logs without being asked
+  --json                      With status: print the result as JSON
   --strict                    Also send Claude back when it says it ran something, or that it is done, and the log
                               doesn't back it. Once per turn; it never loops
 
@@ -843,11 +846,21 @@ async function judgeCmd(flags: Args["flags"]) {
   process.stdout.write(flags.json ? JSON.stringify(v, null, 2) + "\n" : verdictText(v).join("\n") + "\nKept in .rerunix/runs/. See all: npx rerunix judge " + sk.id + "\n");
 }
 
-function hooksCmd(flags: Args["flags"]) {
+async function hooksCmd(flags: Args["flags"]) {
   const root = repoRoot();
   const what = typeof flags._arg === "string" ? flags._arg : "status";
   if (what === "status") {
-    process.stdout.write(statusText(hookStatus(root)).join("\n") + "\n");
+    const status = hookStatus(root);
+    // What the hooks did comes from the session logs, so it is shown only when the person allowed reading them.
+    const allowed = flags.yes === true || sessionLogsAllowed() === true ? await maySeeSessions(flags) : false;
+    const proof = allowed ? hookProof(readSessions({ root, all: true })) : null;
+    if (flags.json) {
+      process.stdout.write(JSON.stringify({ status, proof }, null, 2) + "\n");
+      return;
+    }
+    const lines = statusText(status);
+    lines.push("", ...(proof ? proofText(proof, pretty) : ["What the hooks did shows here once Rerunix may read this repo's session logs: npx rerunix hooks status --yes"]));
+    process.stdout.write(lines.join("\n") + "\n");
     return;
   }
   if (what !== "install" && what !== "uninstall") fail(`hooks takes install, uninstall or status, not "${what}".`);
@@ -947,7 +960,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (cmd === "observe") return observeCmd(flags);
   if (cmd === "doctor") return doctorCmd(flags);
   if (cmd === "judge") return judgeCmd(flags);
-  if (cmd === "hooks") return hooksCmd(flags);
+  if (cmd === "hooks") return await hooksCmd(flags);
   if (cmd === "evals") return evalsCmd(flags);
   if (cmd === "hook") return hookCmd(flags);
   if (cmd === "sessions") return sessionsCmd(flags);
