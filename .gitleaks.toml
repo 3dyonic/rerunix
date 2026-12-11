@@ -16,7 +16,7 @@ regexTarget = "secret"
 regexes = ['''^[a-z][a-z0-9-]*(\.[a-z0-9@-]+)+$''']
 
 [[rules.allowlists]]
-description = "Made-up words the promise tests plant in test session logs, to prove they never reach any output"
+description = "A made-up word an earlier promise test planted in test session logs. The test no longer uses it, but the weekly scan reads the whole history"
 condition = "AND"
 paths = ['''^test/promises\.test\.ts$''']
 regexTarget = "secret"
