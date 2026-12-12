@@ -2,18 +2,20 @@
  * The local MCP server's tools. Read only: they answer from the same data as the app.
  * Every answer carries the mode and says "Sample data" when it is.
  */
+import path from "node:path";
 import { historyFor } from "../core/history";
 import { z } from "zod";
 import type { DataMode } from "../api/schema";
 import { recordPair } from "../core/loops";
-import { absolute, repoRoot } from "../core/paths";
+import { absolute, repoRoot, resolveSkillPath } from "../core/paths";
 import { anatomyFor, checkFor } from "../core/anatomy-view";
 import { observedUse } from "../core/real-use";
 import { sessionLogsAllowed } from "../core/config";
 import { doctorFor } from "../core/skill-doctor";
 import { allJudged } from "../core/runs";
 import { hooksReport } from "../core/hooks";
-import { rankingFor, rankingText } from "../core/ranking";
+import { rankingText } from "../core/ranking";
+import { jobVerdictFor, verdictWords } from "../core/job-verdict";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, skillsWithNoJob, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
@@ -96,10 +98,21 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       const job = findJob(s, id);
       if (!job) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
       // The ranking is read from judged runs in this repo; the sample has none, so it says so.
-      const ranking = s.mode === "real" ? rankingFor(job.claims.map((c) => c.skillId), root ?? repoRoot()) : null;
+      const ranked =
+        s.mode === "real"
+          ? jobVerdictFor(
+              job.claims.map((c) => {
+                const sk = findSkill(s, c.skillId);
+                return { id: c.skillId, dir: sk ? path.dirname(resolveSkillPath(sk.path, root ?? repoRoot())) : null };
+              }),
+              root ?? repoRoot(),
+            )
+          : null;
+      const ranking = ranked?.ranking ?? null;
       return wrap({
         job,
         ranking: ranking ? { ...ranking, text: rankingText(ranking) } : { notChecked: "The sample has no judged runs, so there is no ranking." },
+        verdict: ranked ? { ...ranked.verdict, ...verdictWords(ranked.verdict, (id) => findSkill(s, id)?.name ?? id), changes: ranked.changes } : null,
         ratingLoop: findLoop(s, id),
       });
     }
