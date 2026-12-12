@@ -122,7 +122,8 @@ mcp.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initiali
 const tools = (await call("tools/list")).result?.tools ?? [];
 save("mcp tools", JSON.stringify(tools.map((t) => t.name)));
 const firstJob = JSON.parse((await call("tools/call", { name: "list_jobs", arguments: {} })).result?.content?.[0]?.text ?? "{}");
-const jobId = (firstJob.data ?? firstJob)?.[0]?.id ?? "";
+const listed = firstJob.data ?? firstJob;
+const jobId = (listed?.jobs ?? listed)?.[0]?.id ?? "";
 for (const t of tools) {
   if (t.name === "record_pair") continue; // the one tool that writes
   const r = await call("tools/call", { name: t.name, arguments: t.name === "get_job" ? { id: jobId } : { id: SKILL } });

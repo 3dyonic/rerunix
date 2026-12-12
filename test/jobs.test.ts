@@ -91,3 +91,26 @@ describe("jobs as people really write them", () => {
     for (const s of r.skills) for (const id of s.jobIds) expect(r.jobs.some((j) => j.id === id)).toBe(true);
   });
 });
+
+describe("a job for every skill", () => {
+  it("puts every skill in the sample repo in a job or in No job found yet, never both", async () => {
+    const { NO_JOB_WHY, skillsWithNoJob } = await import("../src/core/data");
+    const r = scan(path.join(__dirname, "fixtures", "repo"));
+    const none = skillsWithNoJob(r);
+    const inJobs = new Set(r.jobs.flatMap((j) => j.claims.map((c) => c.skillId)));
+    expect(inJobs.size + none.length).toBe(r.skills.length);
+    for (const n of none) expect(inJobs.has(n.skillId)).toBe(false);
+    expect(none.find((n) => n.skillId === "broken-skill")?.why).toBe(NO_JOB_WHY.unreadable);
+    expect(none.find((n) => n.skillId === "no-jobs")?.why).toBe(NO_JOB_WHY.unnamed);
+  });
+
+  it("reads the job from the first sentence when the description has no Use when list", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-opening-"));
+    const dir = path.join(root, ".claude/skills/canvas");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "SKILL.md"), "---\nname: canvas\ndescription: Toolkit for styling artifacts. It ships a theme file.\n---\n# canvas\n");
+    const r = scan(root);
+    expect(r.jobs.map((j) => j.title)).toEqual(["Style artifacts"]);
+    expect(r.skills[0].jobIds).toEqual([r.jobs[0].id]);
+  });
+});
