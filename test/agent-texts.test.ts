@@ -60,6 +60,9 @@ describe("what an agent reads about Rerunix", () => {
     for (const n of [...named, ...allowed]) expect([n, toolNames.has(n)]).toEqual([n, true]);
     for (const t of MCP_TOOLS) if (t.name !== "record_pair") expect([t.name, named.has(t.name) && allowed.includes(t.name)]).toEqual([t.name, true]);
     expect(allowed).not.toContain("record_pair");
+    // From the plugin, the same tools carry the plugin's name. The skill allows both, and the same ones.
+    const fromPlugin = [...skill.matchAll(/mcp__plugin_rerunix_rerunix__([a-z_]+)/g)].map((m) => m[1]);
+    expect(fromPlugin.sort()).toEqual([...allowed].sort());
   });
 
   it("the skill and the instructions state the same limits", () => {
