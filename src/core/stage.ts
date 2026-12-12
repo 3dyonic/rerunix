@@ -93,6 +93,8 @@ export interface StageRun {
   /** Judged: whether the run counts (the skill loaded with it, and never loaded without it). */
   fair?: boolean;
   usd?: number;
+  /** Every token the run used: input, cache writes, cache reads and output. */
+  tokens?: number;
 }
 
 export interface StageJob {
@@ -234,7 +236,10 @@ export function startStage(plan: StagePlan, skill: JudgeSkill, root = repoRoot()
     try {
       dir = workspaceFor(r.side, skill, plan.files, root);
       const res = await run(dir, plan.prompt, plan.allowed);
-      if (res.cost) r.usd = res.cost.usd;
+      if (res.cost) {
+        r.usd = res.cost.usd;
+        r.tokens = Object.values(res.cost.tokens).reduce((a, b) => a + b, 0);
+      }
       const log = logOf(res.sessionId);
       const session = log ? readSessionFile(log) : null;
       if (!session) throw new Error("Claude Code finished, but its session log could not be found or read.");

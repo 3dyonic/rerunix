@@ -38,10 +38,10 @@ export function JudgedRuns({
     ...(sources.some((b) => b.cost)
       ? [
           {
-            label: "Cost per run",
+            label: "Tokens per run",
             value: (b: BucketSummary) =>
               b.cost
-                ? `$${b.cost.usd.toFixed(2)} · about ${b.cost.tokens.toLocaleString("en-US")} tokens`
+                ? `About ${b.cost.tokens.toLocaleString("en-US")} tokens`
                 : "Not reported",
           },
         ]
