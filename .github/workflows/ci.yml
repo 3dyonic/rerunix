@@ -39,6 +39,12 @@ jobs:
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           npm run offline:check
+      # Claude Code is pinned, so a new release can't change what this checks. Dependabot does not track it; bump by hand.
+      # Only its plugin commands run: no model starts and no token is spent.
+      - name: The plugin installs, works with the network shut, updates and uninstalls cleanly
+        run: |
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.272
+          npm run plugin:check
       - name: Every screen opens without errors
         run: |
           npx --no-install playwright install --with-deps chromium
