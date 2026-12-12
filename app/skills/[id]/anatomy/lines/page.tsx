@@ -103,7 +103,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
               </div>
             ))}
           <p className="text-caption rx-muted">
-            Showing {lines.length} of {a.instructionLines} lines
+            Showing {lines.length} of {a.lines.length} lines
             {held && (
               <>
                 {" · "}
