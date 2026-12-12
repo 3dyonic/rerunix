@@ -92,6 +92,8 @@ export interface StageRun {
   why?: string;
   /** Judged: whether the run counts (the skill loaded with it, and never loaded without it). */
   fair?: boolean;
+  /** Judged and not fair: why, from the run's own log. */
+  unfair?: string;
   usd?: number;
   /** Every token the run used: input, cache writes, cache reads and output. */
   tokens?: number;
@@ -140,14 +142,24 @@ export interface ClaudeResult {
   cost: RunCost | null;
 }
 
-export type Runner = (cwd: string, prompt: string, allowed: string[]) => Promise<ClaudeResult>;
+export type Runner = (cwd: string, prompt: string, allowed: string[], side: RunSide) => Promise<ClaudeResult>;
+
+/**
+ * The claude -p arguments for one run. Without the skill, safe mode leaves out CLAUDE.md, every skill, plugin,
+ * hook and MCP server, and the Skill tool is blocked, so nothing of the skill can reach the run.
+ */
+export function claudeArgs(prompt: string, allowed: string[], side: RunSide): string[] {
+  const base = ["-p", prompt, "--output-format", "json"];
+  if (side === "with") return [...base, "--allowedTools", ...allowed];
+  return [...base, "--safe-mode", "--disallowedTools", "Skill", "--allowedTools", ...allowed.filter((t) => t !== "Skill")];
+}
 
 const LIMIT_MS = 15 * 60 * 1000;
 
 /** Runs Claude Code once, headless, in the folder given. */
-export const runClaude: Runner = (cwd, prompt, allowed) =>
+export const runClaude: Runner = (cwd, prompt, allowed, side) =>
   new Promise((resolve, reject) => {
-    const child = spawn("claude", ["-p", prompt, "--output-format", "json", "--allowedTools", ...allowed], { cwd, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn("claude", claudeArgs(prompt, allowed, side), { cwd, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     let err = "";
     const timer = setTimeout(() => child.kill("SIGTERM"), LIMIT_MS);
@@ -235,7 +247,7 @@ export function startStage(plan: StagePlan, skill: JudgeSkill, root = repoRoot()
     let dir = "";
     try {
       dir = workspaceFor(r.side, skill, plan.files, root);
-      const res = await run(dir, plan.prompt, plan.allowed);
+      const res = await run(dir, plan.prompt, plan.allowed, r.side);
       if (res.cost) {
         r.usd = res.cost.usd;
         r.tokens = Object.values(res.cost.tokens).reduce((a, b) => a + b, 0);
@@ -247,6 +259,7 @@ export function startStage(plan: StagePlan, skill: JudgeSkill, root = repoRoot()
       saveRuns(skill.id, [res.cost ? { ...v, cost: res.cost } : v], root);
       r.state = "judged";
       r.fair = v.fair;
+      if (v.unfair && !v.fair) r.unfair = v.unfair;
     } catch (e) {
       r.state = "failed";
       r.why = e instanceof Error ? e.message : String(e);
