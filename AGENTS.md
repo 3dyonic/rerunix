@@ -23,7 +23,7 @@ Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.
 
 ## Rules
 
-1. Work on a branch from `main` and open a PR into `main`. One change per PR. Work only on the branch you were given; never push to someone else's branch.
+1. Work on a branch and open a PR. One change per PR. Work only on the branch you were given; never push to someone else's branch. A fix for what is already released goes into `main`. Work for the next release goes into the release candidate branch: see [Release candidates](#release-candidates).
 2. Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md) before you push. A PR merges only when CI and the security checks pass. Never skip, disable or weaken a test or a check to get green.
 3. Nothing private goes into the repository: no secrets or tokens, no real session logs or transcripts, no links to private repos, chats, trackers or design files, no internal hostnames, no personal emails. Commit messages and PR text follow the same rule.
 4. Rerunix sends nothing off the machine. Do not add telemetry, network calls or remote services.
@@ -33,6 +33,16 @@ Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.
 8. A history rewrite, a force-push to `main`, or moving or deleting a release tag needs the maintainer's go-ahead each time, announced before it happens.
 9. Check `git diff` before every commit. Do not run bulk scripted edits that can empty or truncate files.
 10. Releases are built by `.github/workflows/release.yml` only, never from a laptop.
+
+## Release candidates
+
+Work for the next release collects on a release candidate branch, `RC1`, cut from `main`, so nothing reaches users until it is proven as a whole.
+
+- A PR for the next release goes into `RC1`, or into the PR before it when PRs are stacked. Its checks compare it with its own base, so each PR answers only for its own change.
+- A fix lands on `main` first. Then `main` is merged into `RC1`.
+- `RC1` never changes the version in `package.json`. Only the PR that takes `RC1` into `main` does, so nothing is published before then.
+- A build to try is marked with a git tag on `RC1`: `rc1-1`, `rc1-2`, and so on. Never start one with `v`: those are release tags. `node scripts/rc.mjs rc1-1` builds that tag in a temporary folder, checks the packed tarball and leaves it in the repo folder to install on this machine. It publishes nothing.
+- `RC1` goes into `main` in one PR, when it is proven as a whole. That merge is the release.
 
 ## Commands
 
