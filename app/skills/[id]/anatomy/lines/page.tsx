@@ -2,12 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Panel, Section } from "@/components/parts";
 import { Button } from "@/components/ui/button";
-import { HELD } from "@/components/anatomy/parts";
 import { Badge } from "@ds/badge";
 import { ArrowRight, Check, CircleAlert, Hash, LayoutTemplate } from "lucide-react";
 import { getSnapshot } from "@/lib/server";
 import { findSkill } from "@/src/core/data";
-import { anatomyFor } from "@/src/core/anatomy-view";
+import { anatomyFor, lineHold } from "@/src/core/anatomy-view";
+import { observedUse } from "@/src/core/real-use";
 import { cn } from "@/design-system/src/lib/utils";
 
 const KIND = {
@@ -25,7 +25,7 @@ const FILTERS = [
   { key: "words", word: "Words only" },
   { key: "template", word: "Template" },
   { key: "tool", word: "Tool" },
-  { key: "script", word: "Script" },
+  { key: "script", word: "Names a script" },
 ] as const;
 
 export default async function Lines({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ line?: string; held?: string }> }) {
@@ -35,6 +35,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
   const a = anatomyFor(snap, id);
   if (!findSkill(snap, id) || !a) notFound();
   const every = [...a.lines].sort((x, y) => x.n - y.n);
+  const observed = observedUse(snap, id);
   const lines = held ? every.filter((l) => l.heldBy === held) : every;
   const sel = every.find((l) => l.id === (line ?? a.focusLine)) ?? every[0];
   const sections = [...new Set(lines.map((l) => l.section))];
@@ -83,7 +84,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
                             scroll={false}
                             aria-current={l.id === sel.id ? "true" : undefined}
                             className={cn(
-                              "grid grid-cols-[4ch_minmax(0,1fr)_7rem_6rem] items-center gap-default rx-row py-map-x1 px-map-x2 rx-radius-box border",
+                              "grid grid-cols-[4ch_minmax(0,1fr)_7rem_9rem] items-center gap-default rx-row py-map-x1 px-map-x2 rx-radius-box border",
                               l.id === sel.id ? "rx-selected rx-line-selected" : "border-transparent hover:rx-highlight",
                             )}
                           >
@@ -94,7 +95,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
                                 <K.icon aria-hidden /> {K.word}
                               </Badge>
                             </span>
-                            <span className="text-caption rx-muted">{HELD[l.heldBy].word}</span>
+                            <span className="text-caption rx-muted">{lineHold(l, observed).label}</span>
                           </Link>
                         </li>
                       );
@@ -126,7 +127,10 @@ export default async function Lines({ params, searchParams }: { params: Promise<
             </div>
             <div className="flex flex-col gap-map-x1">
               <dt className="text-label">What holds it today</dt>
-              <dd className="text-body">{sel.holdsToday ?? (sel.heldBy === "words" ? "Words only. Claude may follow it or skip it." : "A fixed shape the output fills.")}</dd>
+              <dd className="text-body">
+                <span className="text-label">{lineHold(sel, observed).label}.</span>{" "}
+                {lineHold(sel, observed).reason || (sel.heldBy === "words" ? "Words only. Claude may follow it or skip it." : "A fixed shape the output fills.")}
+              </dd>
             </div>
             <div className="flex flex-col gap-map-x1">
               <dt className="text-label">What Rerunix can check</dt>
