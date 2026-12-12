@@ -42,6 +42,7 @@ describe("what an agent reads about Rerunix", () => {
     expect(said).toBe(SERVER_INSTRUCTIONS);
     for (const t of ["get_status", "list_jobs", "get_job", "estimate_job", "check_draft"]) expect(said).toContain(t);
     for (const l of LIMITS) expect(said).toMatch(l);
+    expect(said).toMatch(/How it helps you: .*pick the right one.*skips.*before you rely on it/);
   });
 
   it("every tool and every tool input has a description", async () => {
@@ -63,6 +64,7 @@ describe("what an agent reads about Rerunix", () => {
 
   it("the skill and the instructions state the same limits", () => {
     for (const l of LIMITS) expect([String(l), l.test(skill)]).toEqual([String(l), true]);
+    expect(skill).toMatch(/How it helps you:\n\n- .*pick the right one\.\n- .*skips.*\n- .*before you rely on it\./);
   });
 
   it("the skill names its package, source and maker, at the package's version", () => {
