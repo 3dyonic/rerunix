@@ -79,7 +79,16 @@ Each release also lists its packages in a CycloneDX SBOM, `rerunix-<version>.cdx
 | `rerunix mcp` | Starts the local MCP server over stdio. `--print-config` prints the line for Claude Code. |
 | `rerunix --help` | Lists commands and options. |
 
-To add the MCP server to Claude Code:
+To add Rerunix to Claude Code as a plugin, with the MCP server, the Rerunix skill and a slash command for each ask:
+
+```sh
+claude plugin marketplace add 3dyonic/rerunix
+claude plugin install rerunix@rerunix
+```
+
+The plugin starts the MCP server of its own version. It can list the jobs your skills claim, show the skills for a job, check a skill, show which lines Claude followed or skipped in your sessions once you allow it, and say what proving a job would cost. It cannot run a proof, rate for you or read your sessions on its own: you start those. It sends nothing anywhere and never spends tokens on its own. To take it out, run `claude plugin uninstall rerunix@rerunix`.
+
+Or add only the MCP server to Claude Code:
 
 ```sh
 npm i -D rerunix   # once, so the server starts without a download

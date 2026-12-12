@@ -45,6 +45,13 @@ describe("the Rerunix plugin", () => {
     expect(ONE_LINE).not.toContain("\u2014");
   });
 
+  it("tells a person how to add the plugin, with the marketplace and plugin names that exist", () => {
+    const readme = fs.readFileSync(path.join(here, "README.md"), "utf8");
+    expect(readme).toContain("claude plugin marketplace add 3dyonic/rerunix");
+    expect(readme).toContain(`claude plugin install ${manifest.name}@${marketplace.name}`);
+    expect(readme).toContain(`claude plugin uninstall ${manifest.name}@${marketplace.name}`);
+  });
+
   it("carries no hooks until uninstall can give the settings back exactly", () => {
     expect(manifest.hooks).toBeUndefined();
     expect(fs.existsSync(path.join(here, "hooks", "hooks.json"))).toBe(false);
