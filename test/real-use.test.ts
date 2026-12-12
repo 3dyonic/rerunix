@@ -42,10 +42,19 @@ describe("Real use screens", () => {
     const before = observedUse(snap, "lint-copy", root)!;
     expect(before.state).toBe("not-allowed");
     expect(before.lines).toEqual([]);
-    answerSessionLogs(true, root);
-    const after = observedUse(snap, "lint-copy", root)!;
-    expect(after.state).toBe("never-loaded");
-    expect(observedUse(snap, "no-such-skill", root)).toBeNull();
+    // Read an empty logs folder, not this machine's own Claude Code sessions: the test stays fast and private.
+    const logsBefore = process.env.RERUNIX_SESSIONS_DIR;
+    process.env.RERUNIX_SESSIONS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "rx-use-logs-"));
+    try {
+      answerSessionLogs(true, root);
+      const after = observedUse(snap, "lint-copy", root)!;
+      expect(after.state).toBe("never-loaded");
+      expect(after.sessionsRead).toBe(0);
+      expect(observedUse(snap, "no-such-skill", root)).toBeNull();
+    } finally {
+      if (logsBefore === undefined) delete process.env.RERUNIX_SESSIONS_DIR;
+      else process.env.RERUNIX_SESSIONS_DIR = logsBefore;
+    }
   });
 
   it("lists a claim the skill does not hold", () => {
