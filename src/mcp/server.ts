@@ -1,3 +1,4 @@
+import { BRAND_NAME, HOMEPAGE, ONE_LINE } from "../brand";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { DataMode } from "../api/schema";
@@ -10,7 +11,7 @@ import { SERVER_INSTRUCTIONS, SKILL_URI, skillText } from "./instructions";
 
 /** The MCP server with its tools, prompts and card, not yet connected. */
 export function buildMcp(mode: DataMode, version: string, root?: string): McpServer {
-  const server = new McpServer({ name: "rerunix", version }, { instructions: SERVER_INSTRUCTIONS });
+  const server = new McpServer({ name: "rerunix", title: BRAND_NAME, version, description: ONE_LINE, websiteUrl: HOMEPAGE }, { instructions: SERVER_INSTRUCTIONS });
   // The card the host draws under a tool answer. It loads nothing from the network.
   server.registerResource("Rerunix card", CARD_URI, { mimeType: CARD_MIME, description: "The card Rerunix shows under its answers." }, async () => ({
     contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: cardHtml(), _meta: CARD_RESOURCE_META }],
