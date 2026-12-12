@@ -25,6 +25,7 @@ This file is for working on the Rerunix code. To use Rerunix from another repo, 
 | `scripts/` | Pack check, screen check, UI check, made-up test sessions | CI |
 | `bin/` | The package entry point | `npm run pack:check` |
 | `skills/rerunix/` | The Rerunix skill and its scripts, shipped in the package | `npm test`, `npm run pack:check` |
+| `.claude-plugin/` | The Claude Code plugin: its manifest and the MCP server it starts, pinned to the package version | `npm test`, `claude plugin validate --strict .` |
 
 ## Rules
 

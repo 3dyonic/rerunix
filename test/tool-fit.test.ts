@@ -20,6 +20,12 @@ describe("allowed tools fit what the skill does", () => {
     expect(f.missing).toEqual([]);
   });
 
+  it("a tool listed under two server names, by hand and from a plugin, is used under both", () => {
+    const f = fit(skill("allowed-tools: mcp__lint__audit, mcp__plugin_lint_lint__audit, mcp__plugin_lint_lint__explain", ["Run `audit` on the page."]));
+    // Near miss: the plugin's other tool, which no step names, is still unused.
+    expect(f.unused).toEqual(["mcp__plugin_lint_lint__explain"]);
+  });
+
   it("leaves out commands ruled out, handed to the person, or shown as examples", () => {
     const f = fit(
       skill("allowed-tools: Read", [

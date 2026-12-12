@@ -128,7 +128,7 @@ ok(/const RerunixApp = /.test(cardPage.contents[0]?.text ?? "") && !/<script[^>]
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
-ok(prompts.prompts.length === 8, "MCP lists 8 prompts");
+ok(prompts.prompts.length === 11, "MCP lists 11 prompts");
 const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
 ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0 && Array.isArray(anatomy.examples), "MCP get_anatomy returns the lines of a skill and its examples");
 const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;

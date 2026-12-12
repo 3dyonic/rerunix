@@ -1,0 +1,19 @@
+{
+  "name": "rerunix",
+  "version": "0.8.0",
+  "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally: the jobs each one claims, which skill has the most proof, and which lines Claude follows or skips. It sends nothing anywhere and never spends tokens on its own.",
+  "author": {
+    "name": "Rerunix",
+    "url": "https://rerunix.dev"
+  },
+  "homepage": "https://rerunix.dev",
+  "repository": "https://github.com/3dyonic/rerunix",
+  "license": "MIT",
+  "keywords": ["skills", "skill testing", "evaluation", "local"],
+  "mcpServers": {
+    "rerunix": {
+      "command": "npx",
+      "args": ["-y", "rerunix@0.8.0", "mcp"]
+    }
+  }
+}

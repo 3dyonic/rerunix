@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The package ships a Rerunix skill, `skills/rerunix/SKILL.md`, that tells Claude when to reach for Rerunix and which tool answers what. It brings two scripts: `ready.mjs` says whether Rerunix can answer in the repo yet, and `check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds.
 - The MCP server tells a connected agent what Rerunix is, where to start and what it never does, and serves the skill at `rerunix://skill`.
+- The repo is a Claude Code plugin: it brings the MCP server, pinned to the same package version, and the Rerunix skill. Three new MCP prompts give the plugin a slash command for each ask: `check_skill`, `proof_cost` and `open_app`, next to `shared_jobs`, `skills_for_job` and `skill_sources`.
 - Two MCP tools: `get_status` says whether Rerunix can answer yet and what to do first, and `check_draft` checks a drafted answer's numbers against the Rerunix answers it came from.
 
 ## [0.8.0]
