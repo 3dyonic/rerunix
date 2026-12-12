@@ -10,6 +10,10 @@ import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
 import { findJob, findLoop, findSkill, originLabel } from "@/src/core/data";
 import { OpenRatings } from "@/components/rating/OpenRatings";
+import { JobRankingView } from "@/components/jobs/JobRanking";
+import { jobVerdictFor } from "@/src/core/job-verdict";
+import { resolveSkillPath } from "@/src/core/paths";
+import path from "node:path";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const snap = await getSnapshot();
@@ -24,6 +28,17 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const name = (skillId: string | null) => (skillId ? (findSkill(snap, skillId)?.name ?? skillId) : "Without a skill");
   const r = job.result;
   const canRun = snap.sample;
+  // The ranking reads this repo's judged runs; the sample has none, so it shows only on real data.
+  const ranked =
+    snap.mode === "real"
+      ? jobVerdictFor(
+          job.claims.map((c) => {
+            const sk = findSkill(snap, c.skillId);
+            return { id: c.skillId, dir: sk ? path.dirname(resolveSkillPath(sk.path)) : null };
+          }),
+        )
+      : null;
+  const rankOf = new Map(ranked?.ranking.state === "ranked" ? ranked.ranking.ranks.map((k) => [k.skillId, k.rank]) : []);
 
   const runButton = canRun ? (
     <Button asChild variant={r ? "secondary" : "primary"}>
@@ -46,7 +61,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         lead={
           r
             ? r.summary
-            : job.claims.length > 1
+            : rankOf.size
+              ? `${job.claims.length} skills say they do this job. Rerunix ranked ${rankOf.size === job.claims.length ? "them" : `${rankOf.size} of them`} from their fair runs, below.`
+              : job.claims.length > 1
               ? `${job.claims.length} skills say they do this job. It hasn't been run yet, so we can't tell which one does it best.`
               : "One skill says it does this job. It hasn't been run yet, so we can't tell if it does better than no skill."
         }
@@ -65,6 +82,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </>
         }
       />
+
+      {ranked && <JobRankingView ranking={ranked.ranking} verdict={ranked.verdict} changes={ranked.changes} name={(id) => name(id)} />}
 
       <OpenRatings snap={snap} pairs={findLoop(snap, job.id)?.pairs ?? []} jobId={job.id} scoreHref={`/jobs/${job.id}/score`} />
 
@@ -153,7 +172,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                         {c.line ? ` (SKILL.md line ${c.line})` : ""}
                       </span>
                     </div>
-                    <StateBadge state="not-run" />
+                    {rankOf.has(c.skillId) ? <span className="text-caption rx-muted">Ranked {rankOf.get(c.skillId)}</span> : <StateBadge state="not-run" />}
                   </li>
                 );
               })}
@@ -165,7 +184,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                   <span className="text-body rx-muted">Without a skill</span>
                   <span className="text-caption rx-muted">Same model and input, no skill loaded. This is the baseline.</span>
                 </div>
-                <StateBadge state="not-run" />
+                {rankOf.size ? <span className="text-caption rx-muted">Ran with each ranked skill</span> : <StateBadge state="not-run" />}
               </li>
             </ul>
           </Section>
