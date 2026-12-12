@@ -13,6 +13,7 @@ import { NoMatches, type ActiveFilter } from "@/components/common/EmptyState";
 import { PageHeader } from "@/components/parts";
 import { RescanButton } from "@/components/jobs/RescanButton";
 import { getSnapshot } from "@/lib/server";
+import { skillsWithNoJob } from "@/src/core/data";
 import { ago, plural } from "@/lib/format";
 import type { Job } from "@/src/api/schema";
 
@@ -80,6 +81,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const proven = snap.jobs.filter((j) => j.state === "proven").length;
   // Coverage: a skill that names no job can't be compared or tested, so say how many do.
   const naming = snap.skills.filter((s) => s.jobIds.length > 0).length;
+  const noJob = skillsWithNoJob(snap);
   const qs = (p: number) => {
     const u = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
     u.set("page", String(p));
@@ -167,6 +169,23 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         )}
         <Pager page={page} pages={pages} href={qs} total={list.length} shown={[(page - 1) * PER_PAGE + 1, (page - 1) * PER_PAGE + shown.length]} noun="jobs" />
       </section>
+      {noJob.length > 0 && active.length === 0 && (
+        <section aria-labelledby="jobs-none" className="flex flex-col gap-tight">
+          <h2 id="jobs-none" className="rx-group-label">
+            No job found yet · {noJob.length}
+          </h2>
+          <ul className="flex flex-col gap-tight">
+            {noJob.map((n) => (
+              <li key={n.skillId} className="rx-card p-container flex flex-col gap-map-x1">
+                <Link href={`/skills/${n.skillId}`} className="text-label rx-fg">
+                  {n.name}
+                </Link>
+                <p className="text-caption rx-muted">{n.why}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

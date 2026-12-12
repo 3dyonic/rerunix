@@ -13,13 +13,13 @@ import { sessionLogsAllowed } from "../core/config";
 import { doctorFor } from "../core/skill-doctor";
 import { allJudged } from "../core/runs";
 import { hooksReport } from "../core/hooks";
-import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
+import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, skillsWithNoJob, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
   { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
-  { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared.", input: {} },
+  { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared. Skills that name no job are listed under noJobFoundYet, each with why.", input: {} },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
@@ -86,7 +86,10 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       });
     }
     case "list_jobs":
-      return wrap(s.jobs.map((j) => ({ id: j.id, title: j.title, category: j.category, state: j.state, skills: j.claims.map((c) => c.skillId), verdict: j.result?.title ?? null })));
+      return wrap({
+        jobs: s.jobs.map((j) => ({ id: j.id, title: j.title, category: j.category, state: j.state, skills: j.claims.map((c) => c.skillId), verdict: j.result?.title ?? null })),
+        noJobFoundYet: skillsWithNoJob(s),
+      });
     case "get_job": {
       const id = String(args.id ?? "");
       const job = findJob(s, id);
