@@ -220,6 +220,23 @@ describe("anatomy as the screens show it", async () => {
     expect(say("Keep the tone")).toBe("No check fits this line. It waits on your rating list.");
   });
 
+  it("calls a script line \"Names a script\" in the list and the detail until sessions show it ran", async () => {
+    const { lineHold } = await import("../src/core/anatomy-view");
+    const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Steps", "1. Run `python3 scripts/check.py` before you report."].join("\n");
+    const v = anatomyView(readAnatomy({ skillId: "demo", markdown: md, files: ["scripts/check.py"] }));
+    const line = v.lines.find((l) => l.heldBy === "script")!;
+    const fromFile = { label: "Names a script", reason: line.holdsToday };
+    const none = { skillId: "demo", sessionsRead: 0, listedIn: 0, loadedIn: 0, judged: 0, notJudged: [], instructionLines: 2, onlySaysIt: [], skillSide: [] };
+    expect(lineHold(line, null)).toEqual(fromFile);
+    expect(lineHold(line, { ...none, state: "not-allowed", lines: [] })).toEqual(fromFile);
+    expect(lineHold(line, { ...none, state: "never-loaded", lines: [] })).toEqual(fromFile);
+    const seen = { lineId: line.id, n: line.n, kind: "Step", text: line.text, check: "step-happened" as const, conditional: false, counts: { followed: 5, skipped: 2, broken: 0, "did-not-come-up": 1 }, sessions: [] };
+    expect(lineHold(line, { ...none, state: "seen", loadedIn: 8, judged: 8, lines: [seen] })).toEqual({
+      label: "Script · ran in 5 of 7 sessions",
+      reason: "It ran in 5 of the 7 sessions where the line came up after the skill was loaded.",
+    });
+  });
+
   it("is read from the file in a real repo, with no sample data", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-view-"));
     fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
