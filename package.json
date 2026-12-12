@@ -16,6 +16,7 @@
     ".next/static/",
     "public/",
     "skills/",
+    ".claude-plugin/",
     "next.config.mjs",
     "README.md",
     "CHANGELOG.md"

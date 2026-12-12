@@ -22,6 +22,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-pack-"));
 const tgz = run("npm", ["pack", "--pack-destination", tmp, "--silent"], root).trim().split("\n").pop();
 const size = fs.statSync(path.join(tmp, tgz)).size;
 ok(size > 0, `packed ${tgz} (${(size / 1e6).toFixed(1)} MB)`);
+// The package is also the plugin a person installs from the marketplace, so its size has a ceiling.
+const MAX_MB = 12;
+ok(size <= MAX_MB * 1e6, `the package is at most ${MAX_MB} MB packed`);
 
 const app = path.join(tmp, "app");
 fs.cpSync(path.join(root, "test/fixtures/repo"), app, { recursive: true, filter: (s) => !s.includes(".rerunix") });
@@ -162,4 +165,48 @@ const rec = JSON.parse(
 ok(rec.saved === true && fs.existsSync(path.join(app, ".rerunix/loops", `${job.id}.json`)), "MCP record_pair saves a pair in .rerunix/loops");
 await client.close();
 ok(/Took 3 Rerunix hooks out/.test(run(bin, ["hooks", "uninstall"], app)), "rerunix hooks uninstall takes the three hooks out");
+
+// The plugin: the package holds the same manifest and skill as the repo, and nothing a plugin should not carry.
+const pkgDir = path.join(app, "node_modules", "rerunix");
+const same = (rel) => fs.readFileSync(path.join(pkgDir, rel), "utf8") === fs.readFileSync(path.join(root, rel), "utf8");
+ok(same(".claude-plugin/plugin.json") && same(".claude-plugin/marketplace.json") && same("skills/rerunix/SKILL.md"), "the package carries the plugin manifest, the marketplace file and the skill, the same as the repo");
+const listAll = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "node_modules" ? [] : listAll(path.join(dir, e.name), base)) : [path.relative(base, path.join(dir, e.name))]));
+const shippedFiles = listAll(pkgDir);
+const unwanted = shippedFiles.filter((f) => /^(test|tests|fixtures|mock|design-system|brand|scripts|app|components|src)\/|(^|\/)fixtures\/|\.fig$|(^|\/)\.env|\.pem$|\.key$/.test(f));
+ok(unwanted.length === 0, `the package holds no tests, fixtures, mock data, design files or keys${unwanted.length ? `: ${unwanted.slice(0, 5).join(", ")}` : ""}`);
+const pluginManifest = JSON.parse(fs.readFileSync(path.join(pkgDir, ".claude-plugin/plugin.json"), "utf8"));
+const pkgVersion = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8")).version;
+ok(pluginManifest.version === pkgVersion && pluginManifest.mcpServers.rerunix.args.includes(`rerunix@${pkgVersion}`), "the plugin in the package starts its own version of the server");
+
+// Install the packed plugin in a clean Claude Code profile and compare what lands with what was packed.
+let claudeCli = null;
+try {
+  claudeCli = execFileSync("claude", ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+} catch {}
+if (!claudeCli) {
+  console.log("- not checked: installing the plugin in Claude Code, because the claude command is not installed here");
+} else {
+  const cfg = path.join(tmp, "claude-profile");
+  const mkt = path.join(tmp, "marketplace");
+  fs.mkdirSync(path.join(mkt, ".claude-plugin"), { recursive: true });
+  fs.writeFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), JSON.stringify({ name: "packed", owner: { name: "check" }, plugins: [{ name: "rerunix", source: path.relative(mkt, pkgDir).startsWith("..") ? pkgDir : `./${path.relative(mkt, pkgDir)}` }] }));
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg };
+  const claude = (...a) => execFileSync("claude", a, { cwd: tmp, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  claude("plugin", "validate", "--strict", pkgDir);
+  ok(true, "Claude Code's strict validation passes on the packed plugin");
+  // A marketplace takes a folder inside it, so the packed plugin is copied in.
+  fs.cpSync(pkgDir, path.join(mkt, "rerunix"), { recursive: true });
+  const m = JSON.parse(fs.readFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), "utf8"));
+  m.plugins[0].source = "./rerunix";
+  fs.writeFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), JSON.stringify(m));
+  claude("plugin", "marketplace", "add", mkt);
+  claude("plugin", "install", "rerunix@packed");
+  const installed = path.join(cfg, "plugins", "cache", "packed", "rerunix", pkgVersion);
+  const want = ["SKILL.md", "scripts/ready.mjs", "scripts/check-draft.mjs"].map((f) => `skills/rerunix/${f}`).concat(".claude-plugin/plugin.json");
+  ok(want.every((f) => fs.existsSync(path.join(installed, f)) && fs.readFileSync(path.join(installed, f), "utf8") === fs.readFileSync(path.join(pkgDir, f), "utf8")), "installing it in a clean Claude Code gives the same manifest and skill files as the package");
+  ok(/Skills \(1\)\s+rerunix/.test(claude("plugin", "details", "rerunix@packed")), "Claude Code lists the Rerunix skill from the installed plugin, and no other");
+  claude("plugin", "uninstall", "rerunix@packed");
+  ok(!/rerunix@packed/.test(claude("plugin", "list")), "uninstalling takes the plugin out");
+}
+
 console.log(`\nAll good. Installed from ${path.join(tmp, tgz)}`);

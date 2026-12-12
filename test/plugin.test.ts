@@ -7,6 +7,7 @@ import { MCP_PROMPTS, slashCommand } from "../src/mcp/prompts";
 const here = path.join(__dirname, "..");
 const pkg = JSON.parse(fs.readFileSync(path.join(here, "package.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(here, ".claude-plugin", "plugin.json"), "utf8"));
+const marketplace = JSON.parse(fs.readFileSync(path.join(here, ".claude-plugin", "marketplace.json"), "utf8"));
 const toolNames = new Set<string>(MCP_TOOLS.map((t) => t.name));
 
 describe("the Rerunix plugin", () => {
@@ -19,6 +20,15 @@ describe("the Rerunix plugin", () => {
   it("starts the MCP server from the same package version, never the latest", () => {
     expect(manifest.mcpServers).toEqual({ rerunix: { command: "npx", args: ["-y", `${pkg.name}@${pkg.version}`, "mcp"] } });
     expect(JSON.stringify(manifest)).not.toMatch(/@latest/);
+  });
+
+  it("has a marketplace entry that installs the published package of the same version", () => {
+    expect(marketplace.name).toBe("rerunix");
+    expect(marketplace.plugins).toHaveLength(1);
+    const entry = marketplace.plugins[0];
+    expect(entry).toMatchObject({ name: manifest.name, version: pkg.version, description: manifest.description, license: pkg.license });
+    expect(entry.source).toEqual({ source: "npm", package: pkg.name, version: pkg.version });
+    expect(pkg.files).toContain(".claude-plugin/");
   });
 
   it("carries no hooks until uninstall can give the settings back exactly", () => {
@@ -55,7 +65,7 @@ describe("the Rerunix plugin", () => {
   });
 
   it("no plugin text uses an em-dash or links anywhere but the project", () => {
-    for (const text of [JSON.stringify(manifest), ...MCP_PROMPTS.map((p) => p.text({ job: "j", skill: "s" }) + p.description)]) {
+    for (const text of [JSON.stringify(manifest), JSON.stringify(marketplace), ...MCP_PROMPTS.map((p) => p.text({ job: "j", skill: "s" }) + p.description)]) {
       expect(text).not.toContain("—");
       // The only links are the project's own.
       for (const m of text.matchAll(/https?:\/\/[^\s"')]+/g)) expect(m[0]).toMatch(/^https:\/\/(rerunix\.dev|github\.com\/3dyonic\/rerunix)/);

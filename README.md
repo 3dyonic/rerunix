@@ -86,6 +86,8 @@ npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
+In Claude Desktop, add the connector by hand: run `npx rerunix mcp --print-config` and copy the `rerunix` entry it prints into the `mcpServers` part of Claude Desktop's config file (Settings, then Developer, then Edit Config). Then give it the repo to read: add `"env": { "RERUNIX_ROOT": "/full/path/to/your/repo" }` to that entry. The plugin works only in Claude Code.
+
 Its tools: `get_status`, `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `estimate_job`, `get_results` (which also gives the judged runs by source), `check_draft` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`. `estimate_job` says what proving a job would run and cost, and runs nothing.
 
 ## For agents
