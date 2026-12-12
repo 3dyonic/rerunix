@@ -15,6 +15,7 @@
     ".next/server/",
     ".next/static/",
     "public/",
+    "skills/",
     "next.config.mjs",
     "README.md",
     "CHANGELOG.md"

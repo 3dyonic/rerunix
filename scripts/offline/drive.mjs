@@ -127,7 +127,7 @@ const jobId = (listed?.jobs ?? listed)?.[0]?.id ?? "";
 for (const t of tools) {
   // The tools that write a record with the time in it: each run would differ. Their tests cover them.
   if (t.name === "record_pair" || t.name === "flag_line") continue;
-  const args = t.name === "get_job" || t.name === "estimate_job" ? { id: jobId } : t.name === "card_view" ? { view: "jobs" } : { id: SKILL };
+  const args = t.name === "get_job" || t.name === "estimate_job" ? { id: jobId } : t.name === "card_view" ? { view: "jobs" } : t.name === "check_draft" ? { draft: "1 job", answers: ["{\"jobs\":1}"] } : t.name === "get_status" ? {} : { id: SKILL };
   const r = await call("tools/call", { name: t.name, arguments: args });
   save(`mcp ${t.name}`, JSON.stringify(r.result ?? r.error));
   if (r.error || r.result?.isError) failed.push(`mcp ${t.name}`);

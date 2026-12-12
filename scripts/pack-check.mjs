@@ -114,8 +114,15 @@ await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd
 const tools = await client.listTools();
 const cardOnly = tools.tools.filter((t) => JSON.stringify(t._meta?.ui?.visibility) === '["app"]');
 const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
-ok(forClaude.length === 14 && ["get_skill_doctor", "get_hooks", "get_history", "estimate_job"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 14 tools for Claude, get_skill_doctor, get_hooks, get_history and estimate_job among them");
+ok(forClaude.length === 16 && ["get_status", "get_skill_doctor", "get_hooks", "get_history", "estimate_job", "check_draft"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 16 tools for Claude, get_status, get_skill_doctor, get_hooks, get_history, estimate_job and check_draft among them");
 ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line"]', "MCP has two tools only the card may call: card_view and flag_line");
+ok(/get_status/.test(client.getInstructions() ?? "") && /sends nothing off the machine/.test(client.getInstructions() ?? ""), "the MCP server tells the agent where to start and what Rerunix never does");
+const skillPage = await client.readResource({ uri: "rerunix://skill" });
+ok((skillPage.contents[0]?.text ?? "").startsWith("---\nname: rerunix\n"), "the installed package serves the Rerunix skill");
+const shipped = path.join(app, "node_modules", "rerunix", "skills", "rerunix");
+ok(["SKILL.md", "scripts/ready.mjs", "scripts/check-draft.mjs"].every((f) => fs.existsSync(path.join(shipped, f))), "the package ships the Rerunix skill and its scripts");
+const ready = execFileSync("node", [path.join(shipped, "scripts", "ready.mjs")], { cwd: app, encoding: "utf8", env: { ...process.env, RERUNIX_ROOT: app } });
+ok(/^Scanned .*: \d+ skills, \d+ jobs\./.test(ready), `the skill's ready script runs in the installed package: ${ready.split("\n")[0]}`);
 const cardPage = await client.readResource({ uri: "ui://rerunix/card" });
 ok(/const RerunixApp = /.test(cardPage.contents[0]?.text ?? "") && !/<script[^>]+src=/i.test(cardPage.contents[0]?.text ?? ""), "the installed package serves the card, with its client inside and nothing loaded from elsewhere");
 const res = await client.callTool({ name: "list_skills", arguments: {} });

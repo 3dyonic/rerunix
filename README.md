@@ -86,7 +86,25 @@ npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
-Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `get_results` (which also gives the judged runs by source) and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
+Its tools: `get_status`, `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `estimate_job`, `get_results` (which also gives the judged runs by source), `check_draft` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`. `estimate_job` says what proving a job would run and cost, and runs nothing.
+
+## For agents
+
+An agent connected to the MCP server is told what Rerunix is, where to start (`get_status`, then `list_jobs` and `get_job`) and what Rerunix never does. Rerunix also ships a skill, `skills/rerunix/SKILL.md`, that tells Claude when to reach for Rerunix and which tool answers what. To add it to a repo:
+
+```sh
+mkdir -p .claude/skills && cp -R node_modules/rerunix/skills/rerunix .claude/skills/
+```
+
+The skill brings two scripts that work without the MCP server: `scripts/ready.mjs` says whether Rerunix can answer yet, and `scripts/check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds. A client that has the MCP server but not the skill can read it at `rerunix://skill`.
+
+What an agent can count on:
+
+- Rerunix sends nothing off the machine.
+- It never reads what the person typed.
+- It never spends tokens on its own. A proof runs only where the person sends it.
+- It reads past sessions only after the person allows it.
+- Fixed rules do the judging. No model writes a verdict.
 
 ## What it reads and writes
 

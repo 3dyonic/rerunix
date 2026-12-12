@@ -1,0 +1,96 @@
+---
+name: rerunix
+description: Answers questions about the Claude Code skills in a repo with the Rerunix tools, from a local scan and the person's own sessions. Use when choosing between skills for a job, checking a skill before relying on it, seeing which lines of a skill Claude follows or skips, or asking what proving a job would cost. A person may say "which skill should I use to write tests?", "does Claude follow my review skill?" or "what would it cost to prove this job?". Not for writing or editing a skill, and not for running a job or a proof.
+allowed-tools: mcp__rerunix__get_status, mcp__rerunix__list_sources, mcp__rerunix__list_skills, mcp__rerunix__get_skill, mcp__rerunix__list_jobs, mcp__rerunix__get_job, mcp__rerunix__estimate_job, mcp__rerunix__get_results, mcp__rerunix__get_anatomy, mcp__rerunix__get_check, mcp__rerunix__get_real_use, mcp__rerunix__get_skill_doctor, mcp__rerunix__get_history, mcp__rerunix__get_hooks, mcp__rerunix__check_draft, Bash(npx rerunix scan), Bash(node scripts/ready.mjs:*), Bash(node scripts/check-draft.mjs:*)
+---
+
+# Rerunix
+
+Rerunix reads every SKILL.md in this repo, in `~/.claude/skills` and in installed plugins. It lists the jobs each skill says it does, takes each skill apart line by line, and reads the person's past Claude Code sessions to show which lines Claude followed, skipped or broke. Fixed rules do the judging. No model writes a verdict.
+
+## Why
+
+A skill says what it does, but its words are not proof. Rerunix shows what the skill claims, which other skills claim the same job, and what Claude really did with it. Use it to pick the skill that does a job best, to see which lines of a skill Claude skips, and to check a skill before you rely on it.
+
+## When to use it
+
+- The person asks which skill to use for a job, or which of two skills is better.
+- You are about to rely on a skill and want to know whether it holds up.
+- The person asks whether Claude follows a skill, or which lines it skips.
+- The person asks what proving a job would cost before anything runs.
+
+## Inputs
+
+- A job or a skill. If the person names neither, call `list_jobs` and ask which job they mean.
+- A scan of the repo. If `get_status` says nothing is scanned yet, run `npx rerunix scan` in the repo. It reads the skills and writes only `.rerunix/scan.json`.
+- Permission to read past sessions, for `get_real_use` only. If it is missing, answer from the other tools and give the step `get_status` names.
+
+## Which tool answers what
+
+| Question | Tool |
+| --- | --- |
+| Can Rerunix answer here yet? | `get_status` |
+| What jobs do the skills here say they do? | `list_jobs` |
+| Which skills claim this job, and which one has the most proof? | `get_job` |
+| What does this skill promise, line by line? | `get_skill`, then `get_anatomy` |
+| Is this skill written so Claude Code can use it? | `get_check` |
+| Does Claude follow this skill in real work? | `get_real_use` |
+| What would proving this job run and cost? | `estimate_job` |
+| What did past test runs show? | `get_results` |
+| Did the skill change since it was last proved? | `get_history` |
+| Where do the skills come from? | `list_sources`, `list_skills` |
+| What do Rerunix's hooks do here? | `get_hooks` |
+| How does Claude Code's own skill report compare? | `get_skill_doctor` |
+| Does my draft use only numbers Rerunix gave? | `check_draft` |
+
+Without the connector, `node scripts/ready.mjs` in the repo says the same as `get_status`, and `node scripts/check-draft.mjs <draft> <answer.json>` does what `check_draft` does.
+
+## Steps
+
+1. Call `get_status`, or run `node scripts/ready.mjs` without the connector.
+2. If it lists a step under next, take it or give it to the person first.
+3. Call `list_jobs`, then `get_job` for the job closest to the question.
+4. For a skill you are about to rely on, call `get_check` and `get_real_use`.
+5. If `get_job` says there is not enough proof, say so and offer `estimate_job`.
+6. Write the answer in the shape under Output.
+7. Pass the draft and the answers it came from to `check_draft`, and fix every number it lists.
+
+## Rules
+
+- Never write a rating, a verdict or a winner of your own. Where the answer says "not enough proof" or "not checked", say that.
+- Never start a proof or a run on your own. `estimate_job` runs nothing. A proof runs only where the person sends it: in the Code tab with the commands it gives, or in the Rerunix app after they confirm the estimate there.
+- When `get_real_use` says reading sessions is not allowed, give the person the step it names. Do not read the sessions another way.
+- When `get_status` says sample data is on, say the results are sample data and not the person's own.
+
+## What Rerunix never does
+
+- It sends nothing off the machine.
+- It never reads what the person typed. It reads what Claude did and wrote.
+- It never spends tokens on its own.
+- It reads past sessions only after the person allows it.
+- It writes only to the `.rerunix/` folder in the repo.
+
+## Output
+
+```
+<Job or skill>
+Found: <what the tool found, with each count, its sample size and the SKILL.md line it comes from>
+Not checked: <what is not checked yet, and why, in the tool's words>
+Next: <the step the person can take, if any>
+```
+
+## Example
+
+The person asks "which skill should I use to fix error messages?". `get_job` for `fix-error-messages` lists two skills and says there is not enough proof to choose yet.
+
+```
+Fix error messages
+Found: 2 skills claim it: ux-writing (line 4) and copy-review (line 7). Neither has a run with and without it.
+Not checked: which one does the job better. Not enough proof to choose yet.
+Next: estimate_job can show what a proof would cost. Nothing runs until you start it.
+```
+
+## Done when
+
+- `check_draft` lists no unknown numbers for the answer.
+- The answer has the four lines under Output.

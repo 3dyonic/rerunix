@@ -51,7 +51,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     name: "explain_skill",
     title: "What does this skill promise?",
     description: "Reads one skill: its purpose, the jobs it claims and the lines that make each promise.",
-    arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
+    arg: { name: "skill", description: "The skill name, such as write-commit-messages" },
     text: ({ skill }) =>
       `Use the rerunix tool get_skill for "${skill}" and explain in plain words what it says it does, which jobs it claims, and the exact lines behind each claim.`,
   },
@@ -59,7 +59,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     name: "skill_in_real_use",
     title: "Does Claude follow this skill?",
     description: "Shows what happened to a skill's lines in your own past sessions: followed, skipped or broken, and which lines only words hold.",
-    arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
+    arg: { name: "skill", description: "The skill name, such as write-commit-messages" },
     text: ({ skill }) =>
       `Use the rerunix tools get_real_use and get_anatomy for "${skill}". Tell me in how many sessions it was loaded, then list the lines that were skipped or broken with how many sessions each count comes from, and the lines that only words hold. Give the counts as they are and do not add a score or a verdict of your own. If the answer says reading sessions is not allowed, tell me where to allow it.`,
   },
