@@ -37,6 +37,8 @@ Every PR also runs the security checks: dependency review, OSV-Scanner, `npm aud
 3. Run the checks above.
 4. Open a PR into `main` and fill in the template. A visible change needs a screenshot from a real build.
 
+Changes reach `main` only through a pull request whose checks pass, with no exceptions. `main` can't be deleted or force-pushed. A release can't save its changelog section on `main` by itself, so it warns and the section goes in by a pull request. The rules live in `.github/rulesets/main.json`, and a test keeps every required check one that a pull request reports.
+
 The PR title becomes the line in the changelog, so write it for people who use Rerunix. A title that starts with "Fix" is listed under Fixed. To write the entry yourself, add it under `## [Unreleased]` in `CHANGELOG.md`; on release it is used instead of the titles.
 
 ## Rules
