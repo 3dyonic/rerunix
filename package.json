@@ -1,7 +1,7 @@
 {
   "name": "rerunix",
   "version": "0.8.0",
-  "description": "Does your skill really do the job? Rerunix scans the Claude skills in your repo and shows what each one claims, on a local app and a local MCP server.",
+  "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
   "license": "MIT",
   "type": "module",
   "bin": {

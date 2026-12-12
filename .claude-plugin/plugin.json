@@ -1,7 +1,7 @@
 {
   "name": "rerunix",
   "version": "0.8.0",
-  "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally: the jobs each one claims, which skill has the most proof, and which lines Claude follows or skips. It sends nothing anywhere and never spends tokens on its own.",
+  "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
   "author": {
     "name": "Rerunix",
     "url": "https://rerunix.dev"

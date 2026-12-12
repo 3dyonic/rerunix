@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { MCP_TOOLS } from "../src/mcp/tools";
+import { BRAND_NAME, ONE_LINE } from "../src/brand";
+import { buildMcp } from "../src/mcp/server";
 import { MCP_PROMPTS, slashCommand } from "../src/mcp/prompts";
 
 const here = path.join(__dirname, "..");
@@ -29,6 +31,18 @@ describe("the Rerunix plugin", () => {
     expect(entry).toMatchObject({ name: manifest.name, version: pkg.version, description: manifest.description, license: pkg.license });
     expect(entry.source).toEqual({ source: "npm", package: pkg.name, version: pkg.version });
     expect(pkg.files).toContain(".claude-plugin/");
+  });
+
+  it("says the same name and one line in the package, the plugin, the marketplace, the server, the app and the README", () => {
+    expect(pkg.description).toBe(ONE_LINE);
+    expect(manifest.description).toBe(ONE_LINE);
+    expect(marketplace.plugins[0].description).toBe(ONE_LINE);
+    const info = (buildMcp("real", pkg.version).server as unknown as { _serverInfo: Record<string, string> })._serverInfo;
+    expect(info).toMatchObject({ name: "rerunix", title: BRAND_NAME, description: ONE_LINE, version: pkg.version });
+    expect(fs.readFileSync(path.join(here, "app", "layout.tsx"), "utf8")).toMatch(/description: ONE_LINE/);
+    const readme = fs.readFileSync(path.join(here, "README.md"), "utf8");
+    for (const sentence of ONE_LINE.split(/(?<=\?) /)) expect([sentence, readme.includes(sentence)]).toEqual([sentence, true]);
+    expect(ONE_LINE).not.toContain("\u2014");
   });
 
   it("carries no hooks until uninstall can give the settings back exactly", () => {
