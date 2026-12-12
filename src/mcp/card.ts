@@ -68,6 +68,10 @@ ul{list-style:none;margin:0;padding:0}
 .quote{margin:0;padding:8px 12px;border-radius:6px;background:var(--color-surface-sunken);font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
 .proof{margin:0}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:4px 0 0}
+.total .big{font-size:20px;font-weight:600}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps .quote{user-select:all;-webkit-user-select:all}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 button.primary{background:var(--color-action-primary);color:var(--color-text-on-action);border-color:var(--color-action-primary)}
 button:disabled{opacity:.6}
@@ -135,6 +139,11 @@ function render(v) {
   }
   if (v.proof) card.append(el("p", "proof", v.proof));
   if (v.verdict) card.append(el("p", "verdict " + v.verdict.tone, v.verdict.text));
+  if (v.total) {
+    const t = el("p", "total");
+    t.append(el("span", "big", v.total.big), el("span", "sub", v.total.sub));
+    card.append(t);
+  }
   if (v.notChecked.length) {
     const nc = el("ul", "nc");
     for (const n of v.notChecked) nc.append(el("li", null, "Not checked: " + n));
@@ -152,8 +161,18 @@ function render(v) {
       } catch (err) { e.target.disabled = false; card.append(el("p", "note", "Could not flag the line: " + (err && err.message || err))); }
     }));
   }
+  const steps = el("div", "steps");
+  // The hand-off only shows what to run. It calls nothing: the run starts where the person sends it.
+  if (v.handoff) acts.append(button(v.handoff.where, "primary", () => {
+    steps.replaceChildren(el("p", "sub", v.handoff.note));
+    for (const st of v.handoff.steps) steps.append(el("p", "quote", st));
+  }));
   if (v.appUrl) acts.append(button(v.appLabel || "Open in the app", null, () => app.openLink({ url: v.appUrl })));
+  // "Not now" calls nothing. It only closes the ask on this card.
+  if (v.decline) acts.append(button("Not now", null, () => { acts.replaceChildren(el("p", "note", v.decline)); steps.replaceChildren(); }));
   if (acts.childNodes.length) card.append(acts);
+  card.append(steps);
+  if (v.footer) card.append(el("p", "note", v.footer));
   if (!v.appUrl && v.appNote) card.append(el("p", "note", v.appNote));
 }
 app.ontoolresult = (r) => { const v = r && r.structuredContent && r.structuredContent.card; if (v) render(v); };

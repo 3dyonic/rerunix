@@ -8,7 +8,8 @@ import { findJob, findSkill, snapshot, type Snapshot } from "../core/data";
 import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
-import { jobsView, jobView, lineToShow, lineView, type CardView, type ViewName } from "./card-views";
+import { proofPlan } from "../core/proof-plan";
+import { jobsView, jobView, lineToShow, lineView, proveView, type CardView, type ViewName } from "./card-views";
 import { observedUse } from "../core/real-use";
 import { flagLine, flagOf } from "../core/flags";
 import { callTool, isToolError, type ToolName } from "./tools";
@@ -17,6 +18,10 @@ import { callTool, isToolError, type ToolName } from "./tools";
 export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string): CardView | null {
   const s = snapshot(mode, root);
   if (view === "line") return id ? lineCard(s, id, line, root) : null;
+  if (view === "prove") {
+    const plan = id ? proofPlan(s, id, root) : null;
+    return plan ? proveView(plan, readAppLink(root)) : null;
+  }
   const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);
   if (view === "jobs") return jobsView(s, readAppLink(root), verdictOf);
   return id ? jobView(s, id, readAppLink(root), verdictOf) : null;
@@ -26,6 +31,7 @@ export function cardView(view: ViewName, id: string | undefined, mode: DataMode,
 const CARDS: Partial<Record<ToolName, (args: Record<string, unknown>, mode: DataMode, root: string) => CardView | null>> = {
   list_jobs: (_a, mode, root) => cardView("jobs", undefined, mode, root),
   get_job: (a, mode, root) => cardView("job", String(a.id ?? ""), mode, root),
+  estimate_job: (a, mode, root) => cardView("prove", String(a.id ?? ""), mode, root),
   get_real_use: (a, mode, root) => cardView("line", String(a.id ?? ""), mode, root, a.line === undefined ? undefined : String(a.line)),
 };
 
