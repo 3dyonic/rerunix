@@ -13,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { CircleAlert, Minus } from "lucide-react";
 import { PageHeader, Section } from "@/components/parts";
-import { AcceptTest } from "@/components/rating/AcceptTest";
 import { k } from "@/components/jobs/parts";
 import { getSnapshot } from "@/lib/server";
 import { plural, pct } from "@/lib/format";
@@ -160,8 +159,7 @@ export default async function ScorePage({ params }: { params: Promise<{ id: stri
               </Link>
             ) : (
               <div className="flex flex-wrap items-center gap-default">
-                <AcceptTest jobId={id} disagreementId={d.id} disabled={!snap.sample} />
-                <span className="text-caption">Proposed: “{d.proposedTest}”</span>
+                <span className="text-caption">Proposed: “{d.proposedTest}”. Adding it as a script test is not built yet.</span>
               </div>
             )}
           </section>
