@@ -12,7 +12,7 @@ import { SERVER_INSTRUCTIONS, SKILL_URI } from "../src/mcp/instructions";
 import { NOT_SCANNED, SAMPLE_ON, SESSIONS_NOT_ASKED, SESSIONS_REFUSED, agentStatus } from "../src/core/agent-status";
 import { checkAnswer } from "../src/core/draft-check";
 import { answerSessionLogs } from "../src/core/config";
-import { scan, writeScan } from "../src/core/scan";
+import { frontMatter, scan, writeScan } from "../src/core/scan";
 
 const here = path.join(__dirname, "..");
 const skillDir = path.join(here, "skills", "rerunix");
@@ -63,6 +63,29 @@ describe("what an agent reads about Rerunix", () => {
 
   it("the skill and the instructions state the same limits", () => {
     for (const l of LIMITS) expect([String(l), l.test(skill)]).toEqual([String(l), true]);
+  });
+
+  it("the skill names its package, source and maker, at the package's version", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(here, "package.json"), "utf8"));
+    const meta = (frontMatter(skill).data.metadata ?? {}) as Record<string, string>;
+    expect(meta).toEqual({ author: "Rerunix", source: "https://github.com/3dyonic/rerunix", package: pkg.name, version: pkg.version });
+    expect(skill).toContain(`\`npm i -D ${pkg.name}\``);
+    expect(skill).toContain("`claude mcp add rerunix -- npx rerunix mcp`");
+  });
+
+  it("every CLI command the skill names is one the CLI has", () => {
+    const src = fs.readFileSync(path.join(here, "cli", "index.ts"), "utf8");
+    const help = src.slice(src.indexOf("const HELP = `"), src.indexOf("`;", src.indexOf("const HELP = `")));
+    const commands = new Set([...help.matchAll(/npx rerunix ([a-z-]+(?: (?:install|status|uninstall|export|import))?)/g)].map((m) => m[1]));
+    const named = [...skill.matchAll(/`npx rerunix ([a-z-]+)(?: ([a-z-]+))?[^`]*`/g)].map((m) => (m[2] && commands.has(`${m[1]} ${m[2]}`) ? `${m[1]} ${m[2]}` : m[1]));
+    expect(named.length).toBeGreaterThan(5);
+    for (const c of named) expect([c, commands.has(c) || c === "mcp"]).toEqual([c, true]);
+  });
+
+  it("the skill lets the agent set itself up, and never lets it allow sessions or spend tokens", () => {
+    const allowed = /allowed-tools: (.*)/.exec(skill)?.[1] ?? "";
+    for (const c of ["npm i -D rerunix", "claude mcp add rerunix", "npx rerunix scan"]) expect([c, allowed.includes(`Bash(${c}`)]).toEqual([c, true]);
+    for (const bad of ["--yes", "sessions", "hooks install", "hooks uninstall", "evals", "load-tests"]) expect([bad, allowed.includes(bad)]).toEqual([bad, false]);
   });
 
   it("the skill names only files it ships", () => {

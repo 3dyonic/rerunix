@@ -1,12 +1,33 @@
 ---
 name: rerunix
 description: Answers questions about the Claude Code skills in a repo with the Rerunix tools, from a local scan and the person's own sessions. Use when choosing between skills for a job, checking a skill before relying on it, seeing which lines of a skill Claude follows or skips, or asking what proving a job would cost. A person may say "which skill should I use to write tests?", "does Claude follow my review skill?" or "what would it cost to prove this job?". Not for writing or editing a skill, and not for running a job or a proof.
-allowed-tools: mcp__rerunix__get_status, mcp__rerunix__list_sources, mcp__rerunix__list_skills, mcp__rerunix__get_skill, mcp__rerunix__list_jobs, mcp__rerunix__get_job, mcp__rerunix__estimate_job, mcp__rerunix__get_results, mcp__rerunix__get_anatomy, mcp__rerunix__get_check, mcp__rerunix__get_real_use, mcp__rerunix__get_skill_doctor, mcp__rerunix__get_history, mcp__rerunix__get_hooks, mcp__rerunix__check_draft, Bash(npx rerunix scan), Bash(node scripts/ready.mjs:*), Bash(node scripts/check-draft.mjs:*)
+allowed-tools: mcp__rerunix__get_status, mcp__rerunix__list_sources, mcp__rerunix__list_skills, mcp__rerunix__get_skill, mcp__rerunix__list_jobs, mcp__rerunix__get_job, mcp__rerunix__estimate_job, mcp__rerunix__get_results, mcp__rerunix__get_anatomy, mcp__rerunix__get_check, mcp__rerunix__get_real_use, mcp__rerunix__get_skill_doctor, mcp__rerunix__get_history, mcp__rerunix__get_hooks, mcp__rerunix__check_draft, Bash(npm i -D rerunix), Bash(claude mcp add rerunix:*), Bash(mkdir -p .claude/skills), Bash(cp -R node_modules/rerunix/skills/rerunix .claude/skills/), Bash(npx rerunix), Bash(npx rerunix mcp:*), Bash(npx rerunix scan:*), Bash(npx rerunix check:*), Bash(npx rerunix anatomy:*), Bash(npx rerunix observe:*), Bash(npx rerunix history:*), Bash(npx rerunix judge:*), Bash(npx rerunix hooks status:*), Bash(npx rerunix doctor:*), Bash(node scripts/ready.mjs:*), Bash(node scripts/check-draft.mjs:*)
+metadata:
+  author: Rerunix
+  source: https://github.com/3dyonic/rerunix
+  package: rerunix
+  version: 0.8.0
 ---
 
 # Rerunix
 
 Rerunix reads every SKILL.md in this repo, in `~/.claude/skills` and in installed plugins. It lists the jobs each skill says it does, takes each skill apart line by line, and reads the person's past Claude Code sessions to show which lines Claude followed, skipped or broke. Fixed rules do the judging. No model writes a verdict.
+
+## Setup
+
+This skill comes with the `rerunix` package on npm, and its source is https://github.com/3dyonic/rerunix. It needs Node 20.9 or later. You can set it up on your own, in the repo:
+
+1. Install the package: `npm i -D rerunix`.
+2. Add the MCP server to Claude Code: `claude mcp add rerunix -- npx rerunix mcp`.
+   Its tools appear in the next session.
+3. Add this skill to the repo: `mkdir -p .claude/skills`, then `cp -R node_modules/rerunix/skills/rerunix .claude/skills/`.
+4. Read the skills: `npx rerunix scan`.
+
+To show the person the app over the repo, run `npx rerunix`. It opens at http://localhost:6060.
+
+Claude Desktop is the one place you can't set up. Tell the person to add a connector in Claude Desktop's settings with the command `npx rerunix mcp`.
+
+Until the MCP server is connected, use the CLI below. It answers the same questions.
 
 ## Why
 
@@ -45,15 +66,38 @@ A skill says what it does, but its words are not proof. Rerunix shows what the s
 
 Without the connector, `node scripts/ready.mjs` in the repo says the same as `get_status`, and `node scripts/check-draft.mjs <draft> <answer.json>` does what `check_draft` does.
 
+## The CLI
+
+The CLI answers the same questions as the tools, in a terminal. Run it in the repo. Add `--json` where a command has it, and read the JSON instead of the text.
+
+| Command | What it gives |
+| --- | --- |
+| `npx rerunix scan --json` | Every skill and the jobs each one says it does. Writes `.rerunix/scan.json`. |
+| `npx rerunix check <skill> --json` | What `get_check` gives: the skill's parts, inputs, output template, rules, done check and allowed tools. With no skill, every skill. |
+| `npx rerunix anatomy <skill> --json` | What `get_anatomy` gives. `--tests` adds the tests made from the skill's own words. |
+| `npx rerunix observe <skill> --json` | What `get_real_use` gives: per line, followed, skipped or did not come up. |
+| `npx rerunix history <skill> --json` | What `get_history` gives. |
+| `npx rerunix judge <skill> --json` | The kept verdicts for the skill, by source, side by side. |
+| `npx rerunix hooks status --json` | What `get_hooks` gives. |
+| `npx rerunix doctor --json` | What `get_skill_doctor` gives. |
+
+The person runs these themselves, and you never run them:
+
+- Any command with the yes flag. It allows reading past sessions, and only the person can allow that.
+- Hooks install and hooks uninstall. They change the person's Claude Code settings.
+- Evals export and the command it prints. That command starts runs that spend tokens.
+- Load tests. Each command it prints starts a Claude run.
+
 ## Steps
 
-1. Call `get_status`, or run `node scripts/ready.mjs` without the connector.
-2. If it lists a step under next, take it or give it to the person first.
-3. Call `list_jobs`, then `get_job` for the job closest to the question.
-4. For a skill you are about to rely on, call `get_check` and `get_real_use`.
-5. If `get_job` says there is not enough proof, say so and offer `estimate_job`.
-6. Write the answer in the shape under Output.
-7. Pass the draft and the answers it came from to `check_draft`, and fix every number it lists.
+1. Call `get_status`.
+2. If the MCP server is off, run `node scripts/ready.mjs` in the repo.
+3. If either lists a step under next, take it or give it to the person first.
+4. Call `list_jobs`, then `get_job` for the job closest to the question.
+5. For a skill you are about to rely on, call `get_check` and `get_real_use`.
+6. If `get_job` says there is not enough proof, say so and offer `estimate_job`.
+7. Write the answer in the shape under Output.
+8. Pass the draft and the answers it came from to `check_draft`, and fix every number it lists.
 
 ## Rules
 
