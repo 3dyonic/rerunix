@@ -9,6 +9,8 @@ import { CARD_FONT, CARD_TOKENS } from "./card-tokens";
 
 export const CARD_URI = "ui://rerunix/card";
 export const CARD_MIME = "text/html;profile=mcp-app";
+/** The tool the card calls to open another view. */
+export const CARD_VIEW_TOOL = "card_view";
 
 /** What a tool needs so the host shows the card under its answer. Both keys: older hosts read the second. */
 export const CARD_TOOL_META = { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI } as const;
@@ -54,6 +56,14 @@ ul{list-style:none;margin:0;padding:0}
 .badge.warning{background:var(--color-status-warning-subtle);color:var(--warn-fg)}
 .badge.info{background:var(--color-status-info-subtle);color:var(--info-fg)}
 .nc li{font-size:12px;color:var(--color-text-secondary)}
+.grow{flex:1;min-width:0}
+.section{font-size:12px;font-weight:600;color:var(--color-text-secondary);margin:4px 0 0}
+.aside{flex:none;font-size:12px;color:var(--color-text-secondary)}
+.verdict{margin:0;padding:8px 12px;border-radius:8px;background:var(--color-surface-sunken)}
+.verdict.success{background:var(--color-status-success-subtle);color:var(--ok-fg)}
+.verdict.warning{background:var(--color-status-warning-subtle);color:var(--warn-fg)}
+.verdict.info{background:var(--color-status-info-subtle);color:var(--info-fg)}
+button.link{border:none;padding:2px 0;background:none;color:var(--color-text-link);flex:none}
 button{font:inherit;font-weight:500;padding:6px 12px;border-radius:4px;border:1px solid var(--color-border-strong);background:var(--color-surface-default);color:var(--color-text-primary);cursor:pointer;width:fit-content}
 button:focus-visible{outline:2px solid var(--color-text-link);outline-offset:2px}
 `;
@@ -62,41 +72,63 @@ button:focus-visible{outline:2px solid var(--color-text-link);outline-offset:2px
 const SCRIPT = `{
 const app = new RerunixApp({ name: "Rerunix", version: "1.0.0" });
 const card = document.getElementById("card");
+let mode = "inline";
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-function theme(ctx) { document.documentElement.classList.toggle("dark", !!ctx && ctx.theme === "dark"); }
+const button = (label, cls, onclick) => { const b = el("button", cls, label); b.type = "button"; b.onclick = onclick; return b; };
+function theme(ctx) {
+  if (!ctx) return;
+  document.documentElement.classList.toggle("dark", ctx.theme === "dark");
+  if (ctx.displayMode) mode = ctx.displayMode;
+}
+async function open(view, id) {
+  try {
+    const r = await app.callServerTool({ name: "${CARD_VIEW_TOOL}", arguments: id ? { view, id } : { view } });
+    const v = r && r.structuredContent && r.structuredContent.card;
+    if (v) render(v);
+  } catch (e) { card.append(el("p", "note", "Could not open that view: " + (e && e.message || e))); }
+}
+let current = null;
 function render(v) {
+  current = v;
   card.replaceChildren();
+  if (v.back) card.append(button("‹ " + v.back.label, "link", () => open(v.back.view)));
   const head = el("div", "head");
   head.append(el("span", "mark", "R"));
-  const t = el("div");
+  const t = el("div", "grow");
   t.append(el("p", "title", v.title), el("p", "meta", v.meta));
   head.append(t);
+  const full = mode === "fullscreen";
+  head.append(button(full ? "Close full screen" : "Full screen", "link", async () => {
+    try { const r = await app.requestDisplayMode({ mode: full ? "inline" : "fullscreen" }); mode = (r && r.mode) || mode; render(current); } catch (e) {}
+  }));
   card.append(head);
-  if (v.rows.length) {
+  for (const sec of v.sections) {
+    if (!sec.rows.length) continue;
+    if (sec.title) card.append(el("p", "section", sec.title));
     const ul = el("ul");
-    for (const r of v.rows) {
+    for (const r of sec.rows) {
       const li = el("li", "row");
       const tx = el("div", "text");
       tx.append(el("p", "name", r.title), el("p", "sub", r.sub));
       li.append(tx);
+      if (r.aside) li.append(el("span", "aside", r.aside));
       if (r.badge) li.append(el("span", "badge " + r.badge.tone, r.badge.word));
+      if (r.open) li.append(button(r.open.label + " ›", "link", () => open(r.open.view, r.open.id)));
       ul.append(li);
     }
     card.append(ul);
   }
+  if (v.verdict) card.append(el("p", "verdict " + v.verdict.tone, v.verdict.text));
   if (v.notChecked.length) {
     const nc = el("ul", "nc");
     for (const n of v.notChecked) nc.append(el("li", null, "Not checked: " + n));
     card.append(nc);
   }
-  if (v.appUrl) {
-    const b = el("button", null, "Open in the app");
-    b.onclick = () => app.openLink({ url: v.appUrl });
-    card.append(b);
-  } else if (v.appNote) card.append(el("p", "note", v.appNote));
+  if (v.appUrl) card.append(button("Open in the app", null, () => app.openLink({ url: v.appUrl })));
+  else if (v.appNote) card.append(el("p", "note", v.appNote));
 }
 app.ontoolresult = (r) => { const v = r && r.structuredContent && r.structuredContent.card; if (v) render(v); };
-app.onhostcontextchanged = (ctx) => theme(ctx);
+app.onhostcontextchanged = (ctx) => { theme(ctx); if (current) render(current); };
 await app.connect();
 theme(app.getHostContext && app.getHostContext());
 }`;

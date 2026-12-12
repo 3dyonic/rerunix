@@ -112,7 +112,12 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 13 && ["get_skill_doctor", "get_hooks", "get_history"].every((n) => tools.tools.some((t) => t.name === n)), "MCP lists 13 tools, get_skill_doctor, get_hooks and get_history among them");
+const cardOnly = tools.tools.filter((t) => JSON.stringify(t._meta?.ui?.visibility) === '["app"]');
+const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
+ok(forClaude.length === 13 && ["get_skill_doctor", "get_hooks", "get_history"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 13 tools for Claude, get_skill_doctor, get_hooks and get_history among them");
+ok(cardOnly.length === 1 && cardOnly[0].name === "card_view", "MCP has one tool only the card may call: card_view");
+const cardPage = await client.readResource({ uri: "ui://rerunix/card" });
+ok(/const RerunixApp = /.test(cardPage.contents[0]?.text ?? "") && !/<script[^>]+src=/i.test(cardPage.contents[0]?.text ?? ""), "the installed package serves the card, with its client inside and nothing loaded from elsewhere");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();

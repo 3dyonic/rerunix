@@ -8,15 +8,21 @@ import { findJob, findSkill, snapshot, type Snapshot } from "../core/data";
 import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
-import { jobsView, type CardView } from "./card-views";
+import { jobsView, jobView, type CardView, type ViewName } from "./card-views";
 import { callTool, isToolError, type ToolName } from "./tools";
 
-/** The tools that show a card, and how each builds its view. */
-const CARDS: Partial<Record<ToolName, (mode: DataMode, root: string) => CardView>> = {
-  list_jobs: (mode, root) => {
-    const s = snapshot(mode, root);
-    return jobsView(s, readAppLink(root), (id) => (s.mode === "real" ? verdictForJob(s, id, root) : null));
-  },
+/** One card view, read from this repo: what list_jobs and get_job show, and what the card's own buttons open. */
+export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot()): CardView | null {
+  const s = snapshot(mode, root);
+  const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);
+  if (view === "jobs") return jobsView(s, readAppLink(root), verdictOf);
+  return id ? jobView(s, id, readAppLink(root), verdictOf) : null;
+}
+
+/** The tools that show a card, and which view each opens. */
+const CARDS: Partial<Record<ToolName, (args: Record<string, unknown>, mode: DataMode, root: string) => CardView | null>> = {
+  list_jobs: (_a, mode, root) => cardView("jobs", undefined, mode, root),
+  get_job: (a, mode, root) => cardView("job", String(a.id ?? ""), mode, root),
 };
 
 /** A job's ranking verdict, read from this repo's judged runs, as the job page and get_job read it. */
@@ -36,8 +42,15 @@ export function toolAnswer(name: ToolName, args: Record<string, unknown>, mode: 
   const answer = callTool(name, args, mode, root);
   const json = { type: "text" as const, text: JSON.stringify(answer, null, 2) };
   if (isToolError(answer)) return { content: [json], isError: true as const };
-  const card = CARDS[name]?.(mode, root);
+  const card = CARDS[name]?.(args, mode, root);
   if (!card) return { content: [json] };
   // JSON stays first, as every client has read it; the plain words follow.
   return { content: [json, { type: "text" as const, text: card.text }], structuredContent: { card } };
+}
+
+/** The answer to the card's own call for another view. Only the card calls it; Claude does not see it. */
+export function cardAnswer(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot()) {
+  const card = cardView(view, id, mode, root);
+  if (!card) return { content: [{ type: "text" as const, text: `No ${view} with id "${id ?? ""}".` }], isError: true as const };
+  return { content: [{ type: "text" as const, text: card.text }], structuredContent: { card } };
 }
