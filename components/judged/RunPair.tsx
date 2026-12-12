@@ -111,7 +111,7 @@ export function RunPair({
               <span className="text-caption flex-1">
                 Run {r.k}
                 {r.state === "judged" && (r.fair ? " · judged from its own log" : r.side === "with" ? " · the skill did not load, so it does not count" : " · the skill loaded anyway, so it does not count")}
-                {r.usd !== undefined && ` · $${r.usd.toFixed(2)}`}
+                {r.tokens !== undefined && ` · about ${r.tokens.toLocaleString("en-US")} tokens`}
                 {r.why && ` · ${r.why}`}
               </span>
               <StateChip tone={STATE[r.state].tone}>{STATE[r.state].word}</StateChip>
@@ -130,8 +130,8 @@ export function RunPair({
         <p className="text-body rx-muted rx-measure">
           {plan.runs} with the skill and {plan.runs} without it.{" "}
           {plan.perRun
-            ? `Earlier runs of this skill cost about $${plan.perRun.usd.toFixed(2)} each, so about $${(plan.perRun.usd * plan.total).toFixed(2)} in all.`
-            : "No earlier run of this skill reported its cost, so Rerunix can't say yet. Each run reports its cost when it ends."}{" "}
+            ? `Earlier runs of this skill used about ${plan.perRun.tokens.toLocaleString("en-US")} tokens each, so about ${(plan.perRun.tokens * plan.total).toLocaleString("en-US")} tokens in all, on your own Claude plan.`
+            : "No earlier run of this skill reported its tokens, so Rerunix can't say yet. Each run reports its tokens when it ends."}{" "}
           Nothing has started yet.
         </p>
         <p className="text-caption rx-muted rx-measure">
