@@ -6,6 +6,10 @@ How to work on the Rerunix repository, for people and for coding agents. This re
 
 Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.md`, lists the jobs each skill says it does, takes each skill apart line by line, and shows what Claude really did after loading it. It ships as one npm package: a CLI, a local app and a local MCP server. It sends nothing anywhere.
 
+## Using Rerunix as an agent
+
+This file is for working on the Rerunix code. To use Rerunix from another repo, read [For agents](README.md#for-agents) in the README and the Rerunix skill, [skills/rerunix/SKILL.md](skills/rerunix/SKILL.md). The MCP server also tells a connected agent where to start and what Rerunix never does.
+
 ## Layout
 
 | Folder | What it holds | Check |
@@ -20,6 +24,7 @@ Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.
 | `test/` | Tests and made-up fixtures | `npm test` |
 | `scripts/` | Pack check, screen check, UI check, made-up test sessions | CI |
 | `bin/` | The package entry point | `npm run pack:check` |
+| `skills/rerunix/` | The Rerunix skill and its scripts, shipped in the package | `npm test`, `npm run pack:check` |
 
 ## Rules
 

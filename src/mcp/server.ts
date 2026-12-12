@@ -6,13 +6,18 @@ import { z } from "zod";
 import { cardAnswer, flagAnswer, hasCard, toolAnswer } from "./answer";
 import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, cardHtml } from "./card";
 import { MCP_PROMPTS, promptArgs } from "./prompts";
+import { SERVER_INSTRUCTIONS, SKILL_URI, skillText } from "./instructions";
 
 /** The MCP server with its tools, prompts and card, not yet connected. */
 export function buildMcp(mode: DataMode, version: string, root?: string): McpServer {
-  const server = new McpServer({ name: "rerunix", version });
+  const server = new McpServer({ name: "rerunix", version }, { instructions: SERVER_INSTRUCTIONS });
   // The card the host draws under a tool answer. It loads nothing from the network.
   server.registerResource("Rerunix card", CARD_URI, { mimeType: CARD_MIME, description: "The card Rerunix shows under its answers." }, async () => ({
     contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: cardHtml(), _meta: CARD_RESOURCE_META }],
+  }));
+  // The Rerunix skill, for a client that has the connector but not the skill.
+  server.registerResource("Rerunix skill", SKILL_URI, { mimeType: "text/markdown", description: "When to use Rerunix, which tool answers what, and what it never does." }, async () => ({
+    contents: [{ uri: SKILL_URI, mimeType: "text/markdown", text: skillText() ?? "The Rerunix skill is not in this install." }],
   }));
   for (const t of MCP_TOOLS) {
     const meta = hasCard(t.name) ? { _meta: CARD_TOOL_META } : {};
@@ -24,7 +29,7 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
     CARD_VIEW_TOOL,
     {
       description: "Opens another view in the Rerunix card. Only the card calls this.",
-      inputSchema: { view: z.enum(["jobs", "job"]), id: z.string().optional() },
+      inputSchema: { view: z.enum(["jobs", "job"]).describe("The view to open: all jobs, or one job"), id: z.string().optional().describe("The job id, for the job view") },
       _meta: { ui: { visibility: ["app"] } },
     },
     async (a: { view: "jobs" | "job"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
@@ -34,7 +39,7 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
     FLAG_LINE_TOOL,
     {
       description: "Flags one line of a skill from the Rerunix card, so the app shows it. Only the card calls this.",
-      inputSchema: { skill: z.string(), line: z.string() },
+      inputSchema: { skill: z.string().describe("The skill id"), line: z.string().describe("The line id, as the card shows it") },
       _meta: { ui: { visibility: ["app"] } },
     },
     async (a: { skill: string; line: string }) => flagAnswer(a.skill, a.line, mode, root),

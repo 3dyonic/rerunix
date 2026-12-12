@@ -16,10 +16,14 @@ import { allJudged } from "../core/runs";
 import { hooksReport } from "../core/hooks";
 import { rankingText } from "../core/ranking";
 import { proofPlan } from "../core/proof-plan";
+import { agentStatus } from "../core/agent-status";
+import { checkAnswer } from "../core/draft-check";
+import { readScan } from "../core/scan";
 import { jobVerdictFor, verdictWords } from "../core/job-verdict";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, skillsWithNoJob, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
+  { name: "get_status", description: "Whether Rerunix can answer in this repo yet: when it was scanned, how many skills and jobs it found, whether the person allowed reading past sessions, whether sample data is on, and the steps the person can take for what is missing. Call it first. It reads only the .rerunix folder.", input: {} },
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
   { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
@@ -34,9 +38,18 @@ export const MCP_TOOLS = [
   { name: "get_history", description: "One skill's history from its judged runs and git: whether its files changed since the run that last proved it (and which), whether Claude Code or the model changed since then (the newest session here, read only when the person allowed reading sessions), its last runs by source (staged with, staged without, live) never added together, and for each file Claude wrote with the skill, whether it was committed, as written or changed, and whether it is still there. What can't be read is listed as not checked, with the reason.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_hooks", description: "Rerunix's own hooks in this repo: which are installed, and whether each still points to a Rerunix that is there. From the person's session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (median, longest, total), runs that failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. The log part answers \"not allowed\" until the person allows reading sessions.", input: {} },
   {
+    name: "check_draft",
+    description:
+      "Checks a drafted answer before you send it: lists every number in the draft that none of the Rerunix answers you pass holds, so no count is made up. A fixed rule does it; it reads nothing else and writes nothing. Pass the JSON text of the Rerunix answers the draft came from.",
+    input: {
+      draft: z.string().describe("The answer you are about to give the person"),
+      answers: z.array(z.string()).describe("The JSON text of each Rerunix answer the draft came from"),
+    },
+  },
+  {
     name: "record_pair",
     description:
-      "Saves one with-and-without run of a job so the person can rate it in the Rerunix app. Call it once per file, after running the job twice: once following the skill, once in a fresh subagent with no skill loaded. The only tool that writes, and only to .rerunix/loops/.",
+      "Saves one with-and-without run of a job so the person can rate it in the Rerunix app. Call it once per file, after running the job twice: once following the skill, once in a fresh subagent with no skill loaded. The only tool you can call that writes, and only to .rerunix/loops/.",
     input: {
       job: z.string().describe("The job id, from list_jobs"),
       skill: z.string().describe("The skill id, from get_job"),
@@ -71,6 +84,23 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
     data,
   });
   switch (name) {
+    case "get_status":
+      return wrap(s.mode === "sample" ? agentStatus(null, sessionLogsAllowed(root ?? repoRoot()), true) : agentStatus(s.mode === "real" ? readScan(root ?? repoRoot()) : null, sessionLogsAllowed(root ?? repoRoot())));
+    case "check_draft": {
+      const answers: unknown[] = [];
+      const bad: number[] = [];
+      (Array.isArray(args.answers) ? args.answers : []).forEach((a, i) => {
+        try {
+          answers.push(JSON.parse(String(a)));
+        } catch {
+          answers.push(String(a));
+          bad.push(i + 1);
+        }
+      });
+      if (!answers.length) return wrap({ error: "Pass the JSON text of the Rerunix answers the draft came from, in answers." });
+      const r = checkAnswer(String(args.draft ?? ""), answers);
+      return wrap({ ...r, ...(bad.length ? { notJson: bad, note: "These answers are not JSON, so only the numbers written in them were read." } : {}), next: r.ok ? "Every number in the draft is in a Rerunix answer." : "Take these numbers out, or quote the Rerunix answer they come from." });
+    }
     case "list_sources":
       return wrap(s.sources);
     case "list_skills":
