@@ -126,7 +126,8 @@ const listed = firstJob.data ?? firstJob;
 const jobId = (listed?.jobs ?? listed)?.[0]?.id ?? "";
 for (const t of tools) {
   if (t.name === "record_pair") continue; // the one tool that writes
-  const r = await call("tools/call", { name: t.name, arguments: t.name === "get_job" ? { id: jobId } : { id: SKILL } });
+  const args = t.name === "get_job" ? { id: jobId } : t.name === "card_view" ? { view: "jobs" } : { id: SKILL };
+  const r = await call("tools/call", { name: t.name, arguments: args });
   save(`mcp ${t.name}`, JSON.stringify(r.result ?? r.error));
   if (r.error || r.result?.isError) failed.push(`mcp ${t.name}`);
 }
