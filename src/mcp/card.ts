@@ -1,0 +1,110 @@
+/**
+ * The chat card: one page the host shows inline under a Rerunix tool answer. It carries the official MCP Apps client
+ * inside it and loads nothing from the network. It reads the view from the tool result and only ever sets text, so
+ * nothing from a skill file can run as code. Buttons open the matching page in the Rerunix app, through the host.
+ */
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import { CARD_FONT, CARD_TOKENS } from "./card-tokens";
+
+export const CARD_URI = "ui://rerunix/card";
+export const CARD_MIME = "text/html;profile=mcp-app";
+
+/** What a tool needs so the host shows the card under its answer. Both keys: older hosts read the second. */
+export const CARD_TOOL_META = { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI } as const;
+
+/** The resource's own settings: a border, and a content policy that allows no outside address at all. */
+export const CARD_RESOURCE_META = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } as const;
+
+/** The MCP Apps client as a plain script: the package's bundle, with its exports turned into one local name. */
+export function appClient(): string {
+  const req = createRequire(import.meta.url);
+  const src = fs.readFileSync(req.resolve("@modelcontextprotocol/ext-apps/app-with-deps"), "utf8");
+  const m = /export\s*\{([^}]*)\}\s*;?\s*$/.exec(src);
+  if (!m) throw new Error("The MCP Apps client bundle has no export list at its end.");
+  const local = m[1]
+    .split(",")
+    .map((p) => p.trim().split(/\s+as\s+/))
+    .find((p) => p[1] === "App")?.[0];
+  if (!local) throw new Error("The MCP Apps client bundle does not export App.");
+  return `${src.slice(0, m.index)}\nconst RerunixApp = ${local};\n`.replace(/<\/script/gi, "<\\/script");
+}
+
+const vars = (t: Record<string, string>) =>
+  Object.entries(t)
+    .map(([k, v]) => `--${k}:${v};`)
+    .join("");
+
+const STYLE = `
+:root{${vars(CARD_TOKENS.light)}--ok-fg:var(--color-text-success-on-light);--warn-fg:var(--color-text-warning-on-light);--info-fg:var(--color-text-info-on-light)}
+.dark{${vars(CARD_TOKENS.dark)}--ok-fg:var(--color-text-success-on-dark);--warn-fg:var(--color-text-warning-on-dark);--info-fg:var(--color-text-info-on-dark)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 ${CARD_FONT};color:var(--color-text-primary);background:var(--color-surface-default)}
+#card{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:flex-start;gap:10px}
+.mark{flex:none;width:24px;height:24px;border-radius:4px;background:var(--color-text-link);color:var(--color-surface-default);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
+.title{font-size:17px;font-weight:500;margin:0}
+.meta,.sub,.note{font-size:12px;color:var(--color-text-secondary);margin:0}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--color-border-default)}
+.row .text{flex:1;min-width:0}
+.row .name{font-weight:500;margin:0}
+.badge{flex:none;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--color-surface-sunken);color:var(--color-text-secondary)}
+.badge.success{background:var(--color-status-success-subtle);color:var(--ok-fg)}
+.badge.warning{background:var(--color-status-warning-subtle);color:var(--warn-fg)}
+.badge.info{background:var(--color-status-info-subtle);color:var(--info-fg)}
+.nc li{font-size:12px;color:var(--color-text-secondary)}
+button{font:inherit;font-weight:500;padding:6px 12px;border-radius:4px;border:1px solid var(--color-border-strong);background:var(--color-surface-default);color:var(--color-text-primary);cursor:pointer;width:fit-content}
+button:focus-visible{outline:2px solid var(--color-text-link);outline-offset:2px}
+`;
+
+/** Runs in the card, in its own block so its names never meet the client's. It builds every node with textContent, never with HTML from the view. */
+const SCRIPT = `{
+const app = new RerunixApp({ name: "Rerunix", version: "1.0.0" });
+const card = document.getElementById("card");
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+function theme(ctx) { document.documentElement.classList.toggle("dark", !!ctx && ctx.theme === "dark"); }
+function render(v) {
+  card.replaceChildren();
+  const head = el("div", "head");
+  head.append(el("span", "mark", "R"));
+  const t = el("div");
+  t.append(el("p", "title", v.title), el("p", "meta", v.meta));
+  head.append(t);
+  card.append(head);
+  if (v.rows.length) {
+    const ul = el("ul");
+    for (const r of v.rows) {
+      const li = el("li", "row");
+      const tx = el("div", "text");
+      tx.append(el("p", "name", r.title), el("p", "sub", r.sub));
+      li.append(tx);
+      if (r.badge) li.append(el("span", "badge " + r.badge.tone, r.badge.word));
+      ul.append(li);
+    }
+    card.append(ul);
+  }
+  if (v.notChecked.length) {
+    const nc = el("ul", "nc");
+    for (const n of v.notChecked) nc.append(el("li", null, "Not checked: " + n));
+    card.append(nc);
+  }
+  if (v.appUrl) {
+    const b = el("button", null, "Open in the app");
+    b.onclick = () => app.openLink({ url: v.appUrl });
+    card.append(b);
+  } else if (v.appNote) card.append(el("p", "note", v.appNote));
+}
+app.ontoolresult = (r) => { const v = r && r.structuredContent && r.structuredContent.card; if (v) render(v); };
+app.onhostcontextchanged = (ctx) => theme(ctx);
+await app.connect();
+theme(app.getHostContext && app.getHostContext());
+}`;
+
+let cached: string | null = null;
+
+/** The card page. Built once per process. */
+export function cardHtml(): string {
+  cached ??= `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${STYLE}</style></head><body><main id="card" aria-live="polite"><p class="note">Loading…</p></main><script type="module">\n${appClient()}\n${SCRIPT}</script></body></html>`;
+  return cached;
+}

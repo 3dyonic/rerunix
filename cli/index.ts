@@ -40,6 +40,7 @@ import { LISTING_CAP, type FrontMatterField } from "../src/core/front-matter";
 import { scan, writeScan } from "../src/core/scan";
 import { mcpConfig } from "../src/mcp/tools";
 import { historyFor, historyText } from "../src/core/history";
+import { clearAppLink, writeAppLink } from "../src/core/app-link";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION: string = JSON.parse(fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8")).version;
@@ -237,7 +238,12 @@ async function ui(flags: Args["flags"]) {
       `Press Ctrl+C to stop.\n`,
   );
   if (!flags["no-open"] && !process.env.CI) openBrowser(url);
-  const stop = () => server.close(() => process.exit(0));
+  // A chat card opens pages in this app, so it needs to know where the app runs.
+  writeAppLink(url);
+  const stop = () => {
+    clearAppLink();
+    server.close(() => process.exit(0));
+  };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 }
