@@ -60,7 +60,7 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
     skillId: r.skillId,
     totalLines: r.totalLines,
     instructionLines: r.instructionLines,
-    headline: `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${words} ${words === 1 ? "is" : "are"} held by words only.`,
+    headline: anatomyHeadline(r),
     summary: `Read from the SKILL.md, ${r.totalLines} lines long. ${r.heldBy.script ?? 0} held by a script, ${r.heldBy.tool ?? 0} by a tool, ${r.heldBy.template ?? 0} by a template.`,
     ladder: { script: r.heldBy.script ?? 0, tool: r.heldBy.tool ?? 0, template: r.heldBy.template ?? 0, words },
     parts,
@@ -76,6 +76,19 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The headline counts every line the list shows, sorted and unsorted, so the two never disagree. A skill whose
+ * lines sit under headings Rerunix does not know would otherwise read as "1 line" above a list of 35.
+ */
+export function anatomyHeadline(r: AnatomyRecord): string {
+  const words = r.heldBy.words ?? 0;
+  const held = `${words} ${words === 1 ? "is" : "are"} held by words only.`;
+  const unsorted = r.kinds.unsorted ?? 0;
+  if (!unsorted) return `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${held}`;
+  const all = r.lines.length;
+  return `${all} ${all === 1 ? "line" : "lines"} read: ${r.instructionLines} ${r.instructionLines === 1 ? "asks" : "ask"} for something, and ${unsorted} ${unsorted === 1 ? "is" : "are"} unsorted, under headings Rerunix does not know. Of the ${r.instructionLines}, ${held}`;
+}
 
 /** One skill's anatomy for the mode the person is in. Null when there is none to show. */
 export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {

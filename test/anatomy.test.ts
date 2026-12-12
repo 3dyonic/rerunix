@@ -185,6 +185,30 @@ describe("anatomy as the screens show it", async () => {
     expect(v.runs).toBeUndefined();
   });
 
+  it("counts every line the list shows in the headline, when most lines are unsorted", () => {
+    const md = ["---", "name: typer", "description: Use when typing a CLI.", "---", "## Usage",
+      "Typer reads the type hints.", "", "It builds the help text.", "", "Options come from defaults."].join("\n");
+    const r = readAnatomy({ skillId: "typer", markdown: md, files: [] });
+    const v = anatomyView(r);
+    expect(r.instructionLines).toBe(1);
+    expect(v.lines).toHaveLength(4);
+    expect(v.headline).toBe("4 lines read: 1 asks for something, and 3 are unsorted, under headings Rerunix does not know. Of the 1, 1 is held by words only.");
+    expect(anatomySummary(r).split("\n")[0]).toBe("typer   4 lines read: 1 instruction lines, 3 unsorted");
+  });
+
+  it("has sorted plus unsorted equal to the lines shown, on every skill in the sample repo", () => {
+    const found = scan(repo).skills.filter((s) => !s.problem);
+    expect(found.length).toBeGreaterThan(2);
+    for (const s of found) {
+      const r = anatomyOfFile(s.id, path.isAbsolute(absolute(s.path)) ? absolute(s.path) : path.join(repo, s.path));
+      const v = anatomyView(r);
+      expect(r.instructionLines + r.kinds.unsorted).toBe(v.lines.length);
+      expect(v.parts.reduce((n, p) => n + p.lines, 0)).toBe(v.lines.length);
+      const first = Number(v.headline.split(" ")[0]);
+      expect(first).toBe(r.kinds.unsorted ? v.lines.length : r.instructionLines);
+    }
+  });
+
   it("says what can check each line from the skill's own tests, and sends only the rest to the person", () => {
     const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Rules",
       "- Never write \"Click here\".", "- Every reply is under 60 words.", "- Run `git stash pop && sleep 2` first.", "- Keep the tone warm."].join("\n");

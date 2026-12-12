@@ -522,7 +522,8 @@ const HOLD_LABEL: Record<Hold, string> = { script: "Script", tool: "Tool", templ
 export function anatomySummary(a: AnatomyRecord): string {
   const kinds = LineKind.options.filter((k) => k !== "unsorted").map((k) => `${KIND_LABEL[k]} ${a.kinds[k]}`).join(" · ");
   const held = Hold.options.map((k) => `${HOLD_LABEL[k]} ${a.heldBy[k]}`).join(" · ");
-  const out = [`${a.skillId}   ${a.instructionLines} instruction lines`, `Kind      ${kinds}`, `Held by   ${held}`];
+  const head = a.kinds.unsorted ? `${a.skillId}   ${a.lines.length} lines read: ${a.instructionLines} instruction lines, ${a.kinds.unsorted} unsorted` : `${a.skillId}   ${a.instructionLines} instruction lines`;
+  const out = [head, `Kind      ${kinds}`, `Held by   ${held}`];
   if (a.kinds.unsorted) out.push(`Unsorted: ${a.kinds.unsorted} lines under headings Rerunix does not know`);
   const missing = a.lines.filter((l) => l.missingFiles.length);
   if (missing.length) out.push(`Names a missing file: ${missing.map((l) => `line ${l.n} (${l.missingFiles.join(", ")})`).join("; ")}`);
