@@ -15,6 +15,7 @@ import { doctorFor } from "../core/skill-doctor";
 import { allJudged } from "../core/runs";
 import { hooksReport } from "../core/hooks";
 import { rankingText } from "../core/ranking";
+import { proofPlan } from "../core/proof-plan";
 import { jobVerdictFor, verdictWords } from "../core/job-verdict";
 import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, skillsWithNoJob, snapshot } from "../core/data";
 
@@ -24,6 +25,7 @@ export const MCP_TOOLS = [
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared. Skills that name no job are listed under noJobFoundYet, each with why.", input: {} },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one. ranking ranks the skills only when two or more have fair runs with and without them on the same task; otherwise it says \"Not enough proof to choose yet\" and what each skill is missing. Every rank lists its runs, checks and lines. Ratings (ratingLoop) are kept apart from the ranking.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
+  { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Only the person starts a proof: in the Code tab with the commands it gives, or in the Rerunix app after they confirm the estimate there.", input: { id: z.string().describe("The job id, from list_jobs") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
@@ -93,6 +95,11 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
         jobs: s.jobs.map((j) => ({ id: j.id, title: j.title, category: j.category, state: j.state, skills: j.claims.map((c) => c.skillId), verdict: j.result?.title ?? null })),
         noJobFoundYet: skillsWithNoJob(s),
       });
+    case "estimate_job": {
+      const id = String(args.id ?? "");
+      if (!findJob(s, id)) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
+      return wrap(proofPlan(s, id, root ?? repoRoot()) ?? { error: `No skill claims the job "${id}", so there is nothing to prove.` });
+    }
     case "get_job": {
       const id = String(args.id ?? "");
       const job = findJob(s, id);

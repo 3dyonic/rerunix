@@ -7,9 +7,10 @@ import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data
 import { APP_NOT_RUNNING } from "../core/app-link";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
 import type { LineFlag } from "../core/flags";
+import type { ProofPlan } from "../core/proof-plan";
 
 export type Tone = "neutral" | "success" | "warning" | "info";
-export type ViewName = "jobs" | "job" | "line";
+export type ViewName = "jobs" | "job" | "line" | "prove";
 
 export interface CardRow {
   title: string;
@@ -40,6 +41,14 @@ export interface CardView {
   flag?: { skill: string; line: string; at: string | null };
   /** The words on the button that opens the app. */
   appLabel?: string;
+  /** A large figure and the words after it, such as the tokens a proof costs. */
+  total?: { big: string; sub: string };
+  /** What to run in the Code tab. The card shows it; it runs nothing. */
+  handoff?: { where: string; steps: string[]; note: string };
+  /** A "Not now" button, and what the card says after it. Nothing is called. */
+  decline?: string;
+  /** A closing line under the buttons. */
+  footer?: string;
   /** What was not checked, each with the reason. */
   notChecked: string[];
   /** The matching page in the app, and its full address when the app is running. */
@@ -217,6 +226,42 @@ export function lineView(skill: { id: string; name: string }, o: ObservedUse, l:
     notChecked: o.notJudged.map((x) => `${plural(x.sessions, "session")}, because the ${x.reason === "skill changed since" ? "skill changed afterwards" : "skill was loaded after a compaction"}.`),
     ...withApp(`/skills/${encodeURIComponent(skill.id)}/anatomy/lines/${encodeURIComponent(l.lineId)}`, appUrl),
     appLabel: `Open line ${l.n} in the app`,
+    text,
+  };
+}
+
+/** What proving a job would run and cost. The card asks where to send it; nothing runs from the card. */
+export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
+  const each = plan.runsPerSide > 1 ? ` · ${plan.runsPerSide} runs` : "";
+  const rows: CardRow[] = plan.sides.map((x) => ({ title: x.name, sub: x.skillId ? "With this skill" : "Claude with no skill, for comparison", aside: x.perRun !== null ? `${kTokens(x.perRun)} a run${each}` : "no estimate yet" }));
+  const unknown = plan.sides.filter((x) => x.perRun === null).map((x) => x.name);
+  const notChecked = [
+    ...(unknown.length ? [`Token estimate for ${unknown.join(", ")}: no run here has reported its cost yet, so there is no total. The app shows its estimate before anything runs.`] : []),
+    ...(plan.prompt ? [] : ["The same input: none found, so each skill would run on a task from its own description."]),
+  ];
+  const names = plan.sides.map((x) => (x.skillId ? x.name : "no skill")).join(", ");
+  const cost = plan.total !== null ? `, ${kTokens(plan.total)} in all` : "";
+  const text = [
+    `Prove ${plan.title}: ${plural(plan.runs, "run")} (${names})${cost}. Waiting for you to choose the Code tab or the app. Nothing has run.`,
+    ...notChecked.map((n) => `Not checked: ${n}`),
+  ].join("\n");
+  return {
+    view: "prove",
+    id: plan.jobId,
+    title: `Prove ${plan.title}`,
+    meta: plan.prompt ? `Same input for all: ${plan.prompt}` : "No shared input yet",
+    sections: [{ title: null, rows }],
+    ...(plan.total !== null ? { total: { big: kTokens(plan.total), sub: `for ${plural(plan.runs, "run")}, on your own Claude plan` } } : {}),
+    handoff: {
+      where: "Run in the Code tab",
+      steps: plan.commands,
+      note: "Open the Code tab in this repo and run these. Each one prints the command that runs the proof, with and without the skill; nothing runs until you run that command. Then run npx rerunix evals import with each skill to judge the runs.",
+    },
+    decline: "Nothing ran. Ask again whenever you want to prove it.",
+    footer: "Rerunix never starts a run on its own. The run happens where you send it, and its log comes back to Rerunix.",
+    notChecked,
+    ...withApp(`/jobs/${encodeURIComponent(plan.jobId)}`, appUrl),
+    appLabel: "Run compare in the app",
     text,
   };
 }
