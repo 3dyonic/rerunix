@@ -133,6 +133,22 @@ describe("the judge scores one finished run with the skill's proven tests", () =
     expect(judgeRun(ctx, { source: "staged", side: "without", session: session("w5", [write()]) }).cleanOutput).toBe("clean");
   });
 
+  it("without the skill: no other skill loads and no file of the skill's folder is opened, each with its log line", () => {
+    const { dir, ctx } = skill();
+    const write = () => ev("write", { file: "/work/briefs/y.md", added: GOOD, failed: false, tool: "Write" });
+    const other = ev("skill-loaded", { name: "tone-and-voice", by: "claude" });
+    const v1 = judgeRun(ctx, { source: "staged", side: "without", session: session("c1", [other, write()]) });
+    expect([v1.fair, v1.unfair]).toEqual([false, `The skill tone-and-voice loaded at log line ${other.line}, in a run meant to have no skill.`]);
+    const script = ev("tool", { name: "Read", failed: false, file: path.join(dir, "scripts", "check.py") });
+    const v2 = judgeRun(ctx, { source: "staged", side: "without", session: session("c2", [script, write()]) });
+    expect([v2.fair, v2.unfair]).toEqual([false, `Claude opened a file in the skill's folder at log line ${script.line}, in a run meant to be without it.`]);
+    const cat = ev("command", { command: `cat ${dir}/README.md`, failed: false });
+    expect(judgeRun(ctx, { source: "staged", side: "without", session: session("c3", [cat, write()]) }).fair).toBe(false);
+    // A folder that only starts with the same name is not the skill's folder.
+    const near = ev("tool", { name: "Read", failed: false, file: `${dir}-other/notes.md` });
+    expect(judgeRun(ctx, { source: "staged", side: "without", session: session("c4", [near, write()]) }).fair).toBe(true);
+  });
+
   it("a sentence that says the check did not run is no claim, and a reply that only talks about the brief is not the output", () => {
     const { dir, ctx } = skill();
     const v = judgeRun(ctx, {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { caseOf, firstPrompt, logOf, parseResult, readStage, runningStage, stagePlan, startStage, workspaceFor, type Runner } from "../src/core/stage";
+import { caseOf, claudeArgs, firstPrompt, logOf, parseResult, readStage, runningStage, stagePlan, startStage, workspaceFor, type Runner } from "../src/core/stage";
 import { readRuns } from "../src/core/runs";
 
 const SKILL = `---
@@ -99,8 +99,10 @@ describe("runs started from the app", () => {
     process.env.RERUNIX_SESSIONS_DIR = logs;
     const seen: string[] = [];
     let n = 0;
-    const fake: Runner = async (cwd, prompt, allowed) => {
+    const sides: string[] = [];
+    const fake: Runner = async (cwd, prompt, allowed, side) => {
       seen.push(cwd);
+      sides.push(side);
       expect(prompt).toBe("write the brief");
       expect(allowed).toContain("Skill");
       const id = `s${++n}`;
@@ -114,6 +116,7 @@ describe("runs started from the app", () => {
     const end = await done;
     expect(end.finishedAt).toBeTruthy();
     expect(end.runs.map((r) => [r.side, r.state, r.fair, r.usd])).toEqual([["with", "judged", true, 0.5], ["without", "judged", true, 0.5]]);
+    expect(sides.sort()).toEqual(["with", "without"]);
     expect(readStage(job.id, root)?.finishedAt).toBe(end.finishedAt);
     expect(runningStage("brief-writer", root)).toBeNull();
     for (const d of seen) expect(fs.existsSync(d)).toBe(false);
@@ -124,6 +127,38 @@ describe("runs started from the app", () => {
     // The next estimate comes from these runs, and the task offered first is the one just run.
     expect(stagePlan(skill, "write the brief", 1, root).perRun).toEqual({ usd: 0.5, tokens: 10, from: 2 });
     expect(firstPrompt(skill, root)).toBe("write the brief");
+  });
+
+  it("runs without the skill in safe mode with the Skill tool blocked, and with the skill as before", () => {
+    const allowed = ["Skill", "Read", "Write"];
+    const without = claudeArgs("do it", allowed, "without");
+    expect(without).toContain("--safe-mode");
+    expect(without.slice(without.indexOf("--disallowedTools"), without.indexOf("--disallowedTools") + 2)).toEqual(["--disallowedTools", "Skill"]);
+    expect(without.slice(without.indexOf("--allowedTools") + 1)).toEqual(["Read", "Write"]);
+    const withSkill = claudeArgs("do it", allowed, "with");
+    expect(withSkill).not.toContain("--safe-mode");
+    expect(withSkill).not.toContain("--disallowedTools");
+    expect(withSkill.slice(withSkill.indexOf("--allowedTools") + 1)).toEqual(allowed);
+  });
+
+  it("a run without the skill where another skill loads is not a fair run, says why, and is not counted", async () => {
+    const { root, skill } = repo();
+    const logs = tmp("rerunix-stage-logs-");
+    process.env.RERUNIX_SESSIONS_DIR = logs;
+    let n = 0;
+    const fake: Runner = async (cwd, _prompt, _allowed, side) => {
+      const id = `u${++n}`;
+      let log = logFor(cwd, id);
+      if (side === "without") log = log.replace('"content":"Done."', '"content":"Done."').replace(/\n$/, "\n" + JSON.stringify({ type: "assistant", message: { model: "m", content: [{ type: "tool_use", id: "t9", name: "Skill", input: { skill: "tone-and-voice" } }] } }) + "\n");
+      fs.mkdirSync(path.join(logs, "proj"), { recursive: true });
+      fs.writeFileSync(path.join(logs, "proj", `${id}.jsonl`), log);
+      return { sessionId: id, cost: null };
+    };
+    const end = await startStage(stagePlan(skill, "write the brief", 1, root), skill, root, fake).done;
+    const without = end.runs.find((r) => r.side === "without")!;
+    expect([without.state, without.fair]).toEqual(["judged", false]);
+    expect(without.unfair).toMatch(/^The skill tone-and-voice loaded at log line \d+, in a run meant to have no skill\.$/);
+    expect(end.runs.find((r) => r.side === "with")!.unfair).toBeUndefined();
   });
 
   it("a run that fails says why, keeps nothing, and the others still finish", async () => {
