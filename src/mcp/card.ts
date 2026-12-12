@@ -11,6 +11,8 @@ export const CARD_URI = "ui://rerunix/card";
 export const CARD_MIME = "text/html;profile=mcp-app";
 /** The tool the card calls to open another view. */
 export const CARD_VIEW_TOOL = "card_view";
+/** The tool the card calls to flag a line. */
+export const FLAG_LINE_TOOL = "flag_line";
 
 /** What a tool needs so the host shows the card under its answer. Both keys: older hosts read the second. */
 export const CARD_TOOL_META = { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI } as const;
@@ -63,6 +65,12 @@ ul{list-style:none;margin:0;padding:0}
 .verdict.success{background:var(--color-status-success-subtle);color:var(--ok-fg)}
 .verdict.warning{background:var(--color-status-warning-subtle);color:var(--warn-fg)}
 .verdict.info{background:var(--color-status-info-subtle);color:var(--info-fg)}
+.quote{margin:0;padding:8px 12px;border-radius:6px;background:var(--color-surface-sunken);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.proof{margin:0}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button.primary{background:var(--color-action-primary);color:var(--color-text-on-action);border-color:var(--color-action-primary)}
+button:disabled{opacity:.6}
 button.link{border:none;padding:2px 0;background:none;color:var(--color-text-link);flex:none}
 button{font:inherit;font-weight:500;padding:6px 12px;border-radius:4px;border:1px solid var(--color-border-strong);background:var(--color-surface-default);color:var(--color-text-primary);cursor:pointer;width:fit-content}
 button:focus-visible{outline:2px solid var(--color-text-link);outline-offset:2px}
@@ -118,14 +126,35 @@ function render(v) {
     }
     card.append(ul);
   }
+  if (v.quote) card.append(el("p", "quote", v.quote));
+  if (v.facts) {
+    const f = el("p", "facts");
+    f.append(el("span", "badge " + v.facts.badge.tone, v.facts.badge.word));
+    if (v.facts.rest) f.append(el("span", "sub", v.facts.rest));
+    card.append(f);
+  }
+  if (v.proof) card.append(el("p", "proof", v.proof));
   if (v.verdict) card.append(el("p", "verdict " + v.verdict.tone, v.verdict.text));
   if (v.notChecked.length) {
     const nc = el("ul", "nc");
     for (const n of v.notChecked) nc.append(el("li", null, "Not checked: " + n));
     card.append(nc);
   }
-  if (v.appUrl) card.append(button("Open in the app", null, () => app.openLink({ url: v.appUrl })));
-  else if (v.appNote) card.append(el("p", "note", v.appNote));
+  const acts = el("div", "acts");
+  if (v.flag) {
+    if (v.flag.at) acts.append(el("span", "badge neutral", "Flagged on " + new Date(v.flag.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })));
+    else acts.append(button("Flag this line", "primary", async (e) => {
+      e.target.disabled = true;
+      try {
+        const r = await app.callServerTool({ name: "${FLAG_LINE_TOOL}", arguments: { skill: v.flag.skill, line: v.flag.line } });
+        const nv = r && r.structuredContent && r.structuredContent.card;
+        if (nv) render(nv); else e.target.disabled = false;
+      } catch (err) { e.target.disabled = false; card.append(el("p", "note", "Could not flag the line: " + (err && err.message || err))); }
+    }));
+  }
+  if (v.appUrl) acts.append(button(v.appLabel || "Open in the app", null, () => app.openLink({ url: v.appUrl })));
+  if (acts.childNodes.length) card.append(acts);
+  if (!v.appUrl && v.appNote) card.append(el("p", "note", v.appNote));
 }
 app.ontoolresult = (r) => { const v = r && r.structuredContent && r.structuredContent.card; if (v) render(v); };
 app.onhostcontextchanged = (ctx) => { theme(ctx); if (current) render(current); };

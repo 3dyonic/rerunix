@@ -11,6 +11,8 @@ import { JudgedLine } from "@/components/judged/JudgedLine";
 import { firstPrompt, runningStage } from "@/src/core/stage";
 import { absolute } from "@/src/core/paths";
 import { lineAcross, readRuns } from "@/src/core/runs";
+import { flagOf } from "@/src/core/flags";
+import { Badge } from "@ds/badge";
 
 const SHOWN = 5;
 const WORD: Record<LineState, { word: string; tone: Tone }> = {
@@ -40,6 +42,8 @@ export default async function LinePage({ params }: { params: Promise<{ id: strin
   const base = `/skills/${skill.id}/anatomy/lines`;
   const n = found?.n ?? words!.n;
   const text = found?.text ?? words!.text;
+  // A flag is the person's own mark from a chat card; sample data has none.
+  const flag = snap.sample ? null : flagOf(skill.id, line);
   return (
     <>
       <Section
@@ -59,6 +63,12 @@ export default async function LinePage({ params }: { params: Promise<{ id: strin
         }
       >
         <p className="text-heading">“{text}”</p>
+        {flag && (
+          <p className="flex flex-wrap items-center gap-default text-caption rx-muted">
+            <Badge tone="neutral">Flagged from chat</Badge>
+            You flagged this line on {dayOnly(flag.at)}, from a Rerunix card in Claude.
+          </p>
+        )}
         {found && o.judged > 0 && (
           <>
             <ul className="flex flex-col gap-tight">

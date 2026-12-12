@@ -8,12 +8,15 @@ import { findJob, findSkill, snapshot, type Snapshot } from "../core/data";
 import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
-import { jobsView, jobView, type CardView, type ViewName } from "./card-views";
+import { jobsView, jobView, lineToShow, lineView, type CardView, type ViewName } from "./card-views";
+import { observedUse } from "../core/real-use";
+import { flagLine, flagOf } from "../core/flags";
 import { callTool, isToolError, type ToolName } from "./tools";
 
 /** One card view, read from this repo: what list_jobs and get_job show, and what the card's own buttons open. */
-export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot()): CardView | null {
+export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string): CardView | null {
   const s = snapshot(mode, root);
+  if (view === "line") return id ? lineCard(s, id, line, root) : null;
   const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);
   if (view === "jobs") return jobsView(s, readAppLink(root), verdictOf);
   return id ? jobView(s, id, readAppLink(root), verdictOf) : null;
@@ -23,7 +26,29 @@ export function cardView(view: ViewName, id: string | undefined, mode: DataMode,
 const CARDS: Partial<Record<ToolName, (args: Record<string, unknown>, mode: DataMode, root: string) => CardView | null>> = {
   list_jobs: (_a, mode, root) => cardView("jobs", undefined, mode, root),
   get_job: (a, mode, root) => cardView("job", String(a.id ?? ""), mode, root),
+  get_real_use: (a, mode, root) => cardView("line", String(a.id ?? ""), mode, root, a.line === undefined ? undefined : String(a.line)),
 };
+
+/** One line of a skill against the person's sessions: the line named, by id or number, or else the one that needs a look most. */
+function lineCard(s: Snapshot, skillId: string, line: string | undefined, root: string): CardView | null {
+  const skill = findSkill(s, skillId);
+  const o = skill ? observedUse(s, skill.id, root) : null;
+  if (!skill || !o || o.state !== "seen" || !o.judged) return null;
+  const l = line === undefined ? lineToShow(o) : o.lines.find((x) => x.lineId === line || String(x.n) === line);
+  // Sample data is not the person's repo: its lines show, but there is nothing of theirs to flag.
+  return l ? lineView({ id: skill.id, name: skill.name }, o, l, readAppLink(root), s.mode === "real" ? flagOf(skill.id, l.lineId, root) : null, s.mode === "real") : null;
+}
+
+/** Flags one line from the card, then shows the line again with the flag on it. Only the card calls it. */
+export function flagAnswer(skillId: string, line: string, mode: DataMode, root = repoRoot()) {
+  const s = snapshot(mode, root);
+  const skill = findSkill(s, skillId);
+  const o = skill ? observedUse(s, skill.id, root) : null;
+  const l = s.mode === "real" ? o?.lines.find((x) => x.lineId === line) : undefined;
+  if (!skill || !o || !l) return { content: [{ type: "text" as const, text: `No line "${line}" of a skill "${skillId}" to flag.` }], isError: true as const };
+  flagLine({ skill: skill.id, line: l.lineId, n: l.n, text: l.text }, root);
+  return cardAnswer("line", skill.id, mode, root, l.lineId);
+}
 
 /** A job's ranking verdict, read from this repo's judged runs, as the job page and get_job read it. */
 function verdictForJob(s: Snapshot, jobId: string, root: string): JobVerdict | null {
@@ -49,8 +74,8 @@ export function toolAnswer(name: ToolName, args: Record<string, unknown>, mode: 
 }
 
 /** The answer to the card's own call for another view. Only the card calls it; Claude does not see it. */
-export function cardAnswer(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot()) {
-  const card = cardView(view, id, mode, root);
+export function cardAnswer(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string) {
+  const card = cardView(view, id, mode, root, line);
   if (!card) return { content: [{ type: "text" as const, text: `No ${view} with id "${id ?? ""}".` }], isError: true as const };
   return { content: [{ type: "text" as const, text: card.text }], structuredContent: { card } };
 }

@@ -14,6 +14,7 @@ import { readRuns, sideBySide } from "@/src/core/runs";
 import { RunPair } from "@/components/judged/RunPair";
 import { firstPrompt, runningStage } from "@/src/core/stage";
 import { absolute } from "@/src/core/paths";
+import { readFlags } from "@/src/core/flags";
 
 const SHOWN = 8;
 
@@ -81,7 +82,7 @@ export default async function RealUsePage({ params }: { params: Promise<{ id: st
                   ? "One session is too few to call a pattern. The lines below show what happened that one time."
                   : `These are counts, not a grade. ${plural(o.judged, "session")} is a small sample, so read each line on its own.`}
               </p>
-              <Lines o={o} base={base} />
+              <Lines o={o} base={base} flagged={new Set(snap.sample ? [] : readFlags().filter((f) => f.skill === skill.id).map((f) => f.line))} />
             </>
           )}
         </Section>
@@ -110,7 +111,7 @@ export default async function RealUsePage({ params }: { params: Promise<{ id: st
   );
 }
 
-function Lines({ o, base }: { o: ObservedUse; base: string }) {
+function Lines({ o, base, flagged }: { o: ObservedUse; base: string; flagged: Set<string> }) {
   return (
     <ul className="flex flex-col gap-tight">
       {o.lines.slice(0, SHOWN).map((l) => (
@@ -120,7 +121,7 @@ function Lines({ o, base }: { o: ObservedUse; base: string }) {
           kind={l.kind}
           text={l.text}
           href={`${base}/${l.lineId}`}
-          chips={chipsOf(l, o.judged)}
+          chips={[...chipsOf(l, o.judged), ...(flagged.has(l.lineId) ? [{ label: "Flagged from chat", tone: "none" as const }] : [])]}
           proof={proofOf(l)}
           note={l.conditional && l.counts["did-not-come-up"] ? "The line has a condition, so a session without it is not counted as skipped." : undefined}
         />
