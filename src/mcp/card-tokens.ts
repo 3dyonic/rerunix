@@ -18,6 +18,8 @@ export const CARD_TOKENS = {
     "color-text-success-on-light": "#004017",
     "color-text-warning-on-light": "#4A2C00",
     "color-text-info-on-light": "#001F59",
+    "color-action-primary": "#1E3A5F",
+    "color-text-on-action": "#FFFFFF",
   },
   dark: {
     "color-surface-default": "#161B23",
@@ -33,6 +35,8 @@ export const CARD_TOKENS = {
     "color-text-success-on-dark": "#D8F5DB",
     "color-text-warning-on-dark": "#FDE4CA",
     "color-text-info-on-dark": "#CDE0FF",
+    "color-action-primary": "#ACBDD5",
+    "color-text-on-action": "#161B23",
   },
 } as const;
 

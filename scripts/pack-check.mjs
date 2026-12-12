@@ -115,7 +115,7 @@ const tools = await client.listTools();
 const cardOnly = tools.tools.filter((t) => JSON.stringify(t._meta?.ui?.visibility) === '["app"]');
 const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
 ok(forClaude.length === 13 && ["get_skill_doctor", "get_hooks", "get_history"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 13 tools for Claude, get_skill_doctor, get_hooks and get_history among them");
-ok(cardOnly.length === 1 && cardOnly[0].name === "card_view", "MCP has one tool only the card may call: card_view");
+ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line"]', "MCP has two tools only the card may call: card_view and flag_line");
 const cardPage = await client.readResource({ uri: "ui://rerunix/card" });
 ok(/const RerunixApp = /.test(cardPage.contents[0]?.text ?? "") && !/<script[^>]+src=/i.test(cardPage.contents[0]?.text ?? ""), "the installed package serves the card, with its client inside and nothing loaded from elsewhere");
 const res = await client.callTool({ name: "list_skills", arguments: {} });

@@ -2,13 +2,14 @@
  * What a chat card shows, built from the same snapshot the tools answer from. Each view also carries its plain text,
  * which is what Claude reads and what shows where a card cannot. Fixed rules only: no model writes any of it.
  */
-import type { ProofState } from "../api/schema";
+import type { ObservedLine, ObservedUse, ProofState } from "../api/schema";
 import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data";
 import { APP_NOT_RUNNING } from "../core/app-link";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
+import type { LineFlag } from "../core/flags";
 
 export type Tone = "neutral" | "success" | "warning" | "info";
-export type ViewName = "jobs" | "job";
+export type ViewName = "jobs" | "job" | "line";
 
 export interface CardRow {
   title: string;
@@ -30,6 +31,15 @@ export interface CardView {
   /** One line that says what can be chosen, and why. */
   verdict?: { tone: Tone; text: string };
   back?: { view: ViewName; label: string };
+  /** The words of one SKILL.md line, shown as written. */
+  quote?: string;
+  /** The main state with its sample size, and the other facts in one line. */
+  facts?: { badge: { tone: Tone; word: string }; rest: string };
+  proof?: string;
+  /** The line a flag button would mark, and when it was flagged, if it was. */
+  flag?: { skill: string; line: string; at: string | null };
+  /** The words on the button that opens the app. */
+  appLabel?: string;
   /** What was not checked, each with the reason. */
   notChecked: string[];
   /** The matching page in the app, and its full address when the app is running. */
@@ -152,6 +162,61 @@ export function jobView(s: Snapshot, jobId: string, appUrl: string | null, verdi
     back: { view: "jobs", label: "All jobs" },
     notChecked,
     ...withApp(`/jobs/${encodeURIComponent(job.id)}`, appUrl),
+    text,
+  };
+}
+
+/** A day in plain words. Read in UTC, so the same sessions give the same card on every machine. */
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
+
+/** The line to show when none is named: the one broken most, then skipped most, then the first. */
+export function lineToShow(o: ObservedUse): ObservedLine | null {
+  const worst = [...o.lines].sort((a, b) => b.counts.broken - a.counts.broken || b.counts.skipped - a.counts.skipped || a.n - b.n);
+  return worst[0] ?? null;
+}
+
+/** One line of a skill against the person's own sessions, with a button to flag it and a link to it in the app. */
+export function lineView(skill: { id: string; name: string }, o: ObservedUse, l: ObservedLine, appUrl: string | null, flag: LineFlag | null, canFlag = true): CardView {
+  const judged = o.judged;
+  const c = l.counts;
+  const followedWord = l.check === "never-written" ? "not written" : "followed";
+  const states = [
+    c.broken ? { tone: "warning" as Tone, word: `Broken in ${c.broken} of ${judged}`, plain: `broken in ${c.broken} of ${plural(judged, "session")}`, n: c.broken } : null,
+    c.skipped ? { tone: "warning" as Tone, word: `Skipped in ${c.skipped} of ${judged}`, plain: `skipped in ${c.skipped} of ${plural(judged, "session")}`, n: c.skipped } : null,
+    c.followed ? { tone: "success" as Tone, word: `${followedWord === "followed" ? "Followed" : "Not written"} in ${c.followed} of ${judged}`, plain: `${followedWord} in ${c.followed} of ${plural(judged, "session")}`, n: c.followed } : null,
+    c["did-not-come-up"] ? { tone: "neutral" as Tone, word: `Did not come up in ${c["did-not-come-up"]} of ${judged}`, plain: `did not come up in ${c["did-not-come-up"]} of ${plural(judged, "session")}`, n: c["did-not-come-up"] } : null,
+  ].filter((x) => x !== null);
+  const [main, ...others] = states;
+  const short = (w: string) => w.replace(new RegExp(` of ${judged}$`), "");
+  const last = l.sessions.find((x) => x.state === "broken" || x.state === "skipped");
+  const lastWord = last ? `last ${last.state} ${day(last.date)}${last.turn !== undefined ? `, turn ${last.turn}` : ""}` : null;
+  const rest = [...others.map((x) => short(x.word)), ...(lastWord ? [lastWord] : [])].join(" · ");
+  const broke = l.sessions.find((x) => x.state === "broken" && x.proof);
+  const ran = l.sessions.find((x) => x.state === "followed" && x.proof);
+  const proof = c.broken && broke
+    ? `Proof: Claude wrote "${broke.proof}"${broke.file ? ` in ${broke.file}` : ""}.`
+    : c.skipped
+      ? `Proof: in ${c.skipped === 1 ? "that session" : `those ${c.skipped} sessions`} the log has no such command.`
+      : ran
+        ? `Proof: Claude ran "${ran.proof}".`
+        : undefined;
+  const kind = l.kind.charAt(0).toUpperCase() + l.kind.slice(1);
+  const plainProof = proof ? ` ${proof}` : "";
+  const flagged = flag ? ` You flagged this line on ${day(flag.at)}.` : "";
+  const text = `${skill.name} line ${l.n} (${kind}): ${states.map((x, i) => (i === 0 ? x.plain : x.plain.replace(/ of \d+ sessions?$/, ""))).join(", ") || "no session to count yet"}.${plainProof}${flagged} Open it in the app to see each session.`;
+  return {
+    view: "line",
+    id: l.lineId,
+    title: `${skill.name} · line ${l.n}`,
+    meta: `${kind} · read from ${plural(judged, "session")} in this repo`,
+    sections: [],
+    quote: l.text,
+    ...(main ? { facts: { badge: { tone: main.tone, word: main.word }, rest } } : {}),
+    ...(proof ? { proof } : {}),
+    ...(canFlag ? { flag: { skill: skill.id, line: l.lineId, at: flag?.at ?? null } } : {}),
+    notChecked: o.notJudged.map((x) => `${plural(x.sessions, "session")}, because the ${x.reason === "skill changed since" ? "skill changed afterwards" : "skill was loaded after a compaction"}.`),
+    ...withApp(`/skills/${encodeURIComponent(skill.id)}/anatomy/lines/${encodeURIComponent(l.lineId)}`, appUrl),
+    appLabel: `Open line ${l.n} in the app`,
     text,
   };
 }

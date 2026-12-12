@@ -125,7 +125,8 @@ const firstJob = JSON.parse((await call("tools/call", { name: "list_jobs", argum
 const listed = firstJob.data ?? firstJob;
 const jobId = (listed?.jobs ?? listed)?.[0]?.id ?? "";
 for (const t of tools) {
-  if (t.name === "record_pair") continue; // the one tool that writes
+  // The tools that write a record with the time in it: each run would differ. Their tests cover them.
+  if (t.name === "record_pair" || t.name === "flag_line") continue;
   const args = t.name === "get_job" ? { id: jobId } : t.name === "card_view" ? { view: "jobs" } : { id: SKILL };
   const r = await call("tools/call", { name: t.name, arguments: args });
   save(`mcp ${t.name}`, JSON.stringify(r.result ?? r.error));

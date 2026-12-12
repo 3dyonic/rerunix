@@ -3,8 +3,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { DataMode } from "../api/schema";
 import { MCP_TOOLS } from "./tools";
 import { z } from "zod";
-import { cardAnswer, hasCard, toolAnswer } from "./answer";
-import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, cardHtml } from "./card";
+import { cardAnswer, flagAnswer, hasCard, toolAnswer } from "./answer";
+import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, cardHtml } from "./card";
 import { MCP_PROMPTS, promptArgs } from "./prompts";
 
 /** The MCP server with its tools, prompts and card, not yet connected. */
@@ -28,6 +28,16 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
       _meta: { ui: { visibility: ["app"] } },
     },
     async (a: { view: "jobs" | "job"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
+  );
+  // The card's "Flag this line" button. It writes one record: the skill, the line and the time.
+  server.registerTool(
+    FLAG_LINE_TOOL,
+    {
+      description: "Flags one line of a skill from the Rerunix card, so the app shows it. Only the card calls this.",
+      inputSchema: { skill: z.string(), line: z.string() },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { skill: string; line: string }) => flagAnswer(a.skill, a.line, mode, root),
   );
   for (const p of MCP_PROMPTS) {
     const args = promptArgs(p);
