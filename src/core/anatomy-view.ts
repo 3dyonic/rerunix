@@ -109,6 +109,19 @@ export function lineHold(line: Pick<AnatomyLine, "id" | "heldBy" | "holdsToday">
   };
 }
 
+/**
+ * What the source view writes beside each SKILL.md line: its kind and what holds it, or that it is unsorted.
+ * Keyed by line number; one file line can hold two instructions. Lines with no entry ask for nothing.
+ */
+export function sourceMargin(a: Pick<Anatomy, "lines">): Map<number, { lineId: string; text: string }[]> {
+  const out = new Map<number, { lineId: string; text: string }[]>();
+  for (const l of a.lines) {
+    const text = l.kind === "unsorted" ? "Unsorted: under a heading Rerunix does not know" : `${KIND[l.kind].word} · ${HOLD_WORD[l.heldBy]}`;
+    out.set(l.n, [...(out.get(l.n) ?? []), { lineId: l.id, text }]);
+  }
+  return out;
+}
+
 /** One skill's anatomy for the mode the person is in. Null when there is none to show. */
 export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
   if (snap.mode !== "real") return snap.anatomies.find((a) => a.skillId === skillId) ?? null;

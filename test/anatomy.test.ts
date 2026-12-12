@@ -252,6 +252,18 @@ describe("anatomy as the screens show it", async () => {
     });
   });
 
+  it("writes each instruction's kind and hold beside its own line in the source view, and says unsorted", async () => {
+    const { sourceMargin } = await import("../src/core/anatomy-view");
+    const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Steps", "1. Run `python3 scripts/check.py` first.", "", "## Notes", "Plain words here."].join("\n");
+    const v = anatomyView(readAnatomy({ skillId: "demo", markdown: md, files: ["scripts/check.py"] }));
+    const m = sourceMargin(v);
+    expect(m.get(3)?.map((x) => x.text)).toEqual(["When · Words only"]);
+    expect(m.get(6)?.map((x) => x.text)).toEqual(["Step · Names a script"]);
+    expect(m.get(9)?.map((x) => x.text)).toEqual(["Unsorted: under a heading Rerunix does not know"]);
+    expect(m.has(5)).toBe(false);
+    expect([...m.values()].flat().map((x) => x.lineId).sort()).toEqual(v.lines.map((l) => l.id).sort());
+  });
+
   it("is read from the file in a real repo, with no sample data", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-view-"));
     fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
