@@ -8,6 +8,7 @@ import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy"
 import { checkSkill, type ShapeResult } from "./skill-check";
 import type { Snapshot } from "./data";
 import { KIND_LABEL, makeTests, type LineTest } from "./line-tests";
+import { NOT_CHECKED } from "./not-checked";
 import { absolute } from "./paths";
 
 const KIND: Record<AnatomyEntry["kind"], { word: string; tells: string }> = {
@@ -134,9 +135,9 @@ export function heldCount(a: Pick<Anatomy, "ladder" | "lines">): HeldCount {
 /** The held count for one skill card, from the same anatomy its page shows. */
 export function heldCountFor(snap: Snapshot, skillId: string): HeldCount {
   const skill = snap.skills.find((s) => s.id === skillId);
-  if (skill?.problem) return { notChecked: "Not checked: its front matter can’t be read, so its lines were not read." };
+  if (skill?.problem) return { notChecked: NOT_CHECKED.frontMatter };
   const a = anatomyFor(snap, skillId);
-  if (!a) return { notChecked: "Not checked: its SKILL.md could not be read." };
+  if (!a) return { notChecked: NOT_CHECKED.fileUnread };
   return heldCount(a);
 }
 

@@ -5,6 +5,7 @@ import { SkillName, StateBadge } from "@/components/parts";
 import { cn } from "@/design-system/src/lib/utils";
 import { plural } from "@/lib/format";
 import type { Job, Skill } from "@/src/api/schema";
+import { jobNotChecked } from "@/src/core/not-checked";
 
 export function sideLabel(job: Job, skillId: string | null): { text: string; best: boolean } {
   const side = job.result?.sides.find((s) => s.skillId === skillId);
@@ -64,6 +65,7 @@ export function JobCard({ job, skills }: { job: Job; skills: Skill[] }) {
               </li>
             );
           })}
+          {!ran && <li className="text-caption rx-muted">{jobNotChecked(job)}</li>}
           {ran && (
             <li className="flex items-start justify-between gap-tight">
               <span className="text-body rx-muted">Without a skill</span>

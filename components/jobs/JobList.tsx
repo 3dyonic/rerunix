@@ -6,6 +6,7 @@ import { sideLabel } from "@/components/jobs/JobCard";
 import { cn } from "@/design-system/src/lib/utils";
 import { plural } from "@/lib/format";
 import type { Job, Skill } from "@/src/api/schema";
+import { jobNotChecked } from "@/src/core/not-checked";
 
 /** The one next step for a job: rate what is waiting, read the results, or test it. */
 export function JobAction({ job }: { job: Job }) {
@@ -83,6 +84,7 @@ export function SharedJobCard({ job, skills }: { job: Job; skills: Skill[] }) {
           {ran && <span className="text-label rx-fg">{none.text}</span>}
         </li>
       </ul>
+      {!ran && <p className="text-caption rx-muted">{jobNotChecked(job)}</p>}
       <div className="relative flex justify-end">
         <JobAction job={job} />
       </div>
@@ -117,9 +119,12 @@ export function OneSkillJobs({ jobs, skills, totals }: { jobs: Job[]; skills: Sk
             <ul>
               {g.jobs.map((j) => (
                 <li key={j.id} className="rx-job-row flex flex-wrap items-center justify-between gap-tight py-map-x2">
-                  <Link href={`/jobs/${j.id}`} className="text-label rx-fg hover:underline underline-offset-4 min-w-0 flex-1">
-                    {j.title}
-                  </Link>
+                  <span className="flex flex-col min-w-0 flex-1">
+                    <Link href={`/jobs/${j.id}`} className="text-label rx-fg hover:underline underline-offset-4">
+                      {j.title}
+                    </Link>
+                    {!j.result && <span className="text-caption rx-muted">{jobNotChecked(j)}</span>}
+                  </span>
                   <span className="flex items-center gap-tight">
                     <Badge job={j} />
                     <JobAction job={j} />
