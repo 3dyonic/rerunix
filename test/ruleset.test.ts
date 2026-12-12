@@ -23,7 +23,7 @@ type Ruleset = {
 const ruleset: Ruleset = JSON.parse(readFileSync(path.join(ROOT, ".github", "rulesets", "main.json"), "utf8"));
 const rule = (type: string) => ruleset.rules.find((r) => r.type === type);
 
-type Job = { name?: string; if?: string; uses?: string; steps?: { name?: string; env?: Record<string, string> }[] };
+type Job = { name?: string; if?: string; uses?: string; steps?: { name?: string; run?: string; env?: Record<string, string> }[] };
 type Workflow = { on?: unknown; jobs?: Record<string, Job> };
 
 function workflows(): { file: string; wf: Workflow }[] {
@@ -110,13 +110,14 @@ describe("rules on the main branch", () => {
     expect(missing).toEqual([]);
   });
 
-  it("let only the release workflow's token past them, to save the changelog on main", () => {
-    expect(ruleset.bypass_actors).toEqual([
-      { actor_id: GITHUB_ACTIONS_APP, actor_type: "Integration", bypass_mode: "always" },
-    ]);
+  it("let nothing past them, and a release whose changelog commit is refused only warns", () => {
+    // GitHub does not let a personal repository's workflows bypass a ruleset, so the release's
+    // changelog commit on main is refused. The release is already out by then, so it must not fail.
+    expect(ruleset.bypass_actors).toEqual([]);
     const release = workflows().find((w) => w.file === "release.yml")?.wf;
     const step = release?.jobs?.release?.steps?.find((s) => s.name === "Save the changelog on main");
-    expect(step?.env?.GH_TOKEN).toBe("${{ github.token }}");
+    expect(step?.run).toMatch(/else\s+echo "::warning::Could not save CHANGELOG\.md on main/);
+    expect(step?.run).not.toMatch(/\bexit 1\b/);
   });
 });
 
