@@ -23,7 +23,7 @@ This skill comes with the `rerunix` package on npm, and its source is https://gi
 3. Add this skill to the repo: `mkdir -p .claude/skills`, then `cp -R node_modules/rerunix/skills/rerunix .claude/skills/`.
 4. Read the skills: `npx rerunix scan`.
 
-To show the person the app over the repo, run `npx rerunix`. It opens at http://localhost:6060.
+You may open the app over the repo yourself, to show the person: run `npx rerunix`. It opens at http://localhost:6060.
 
 Claude Desktop is the one place you can't set up. Tell the person to add a connector in Claude Desktop's settings with the command `npx rerunix mcp`.
 
@@ -31,7 +31,13 @@ Until the MCP server is connected, use the CLI below. It answers the same questi
 
 ## Why
 
-A skill says what it does, but its words are not proof. Rerunix shows what the skill claims, which other skills claim the same job, and what Claude really did with it. Use it to pick the skill that does a job best, to see which lines of a skill Claude skips, and to check a skill before you rely on it.
+A skill says what it does, but its words are not proof. Rerunix shows what the skill claims, which other skills claim the same job, and what Claude really did with it.
+
+How it helps you:
+
+- It shows which skill does a job best, so you pick the right one.
+- It shows which lines of a skill Claude skips, so you know what to watch.
+- It checks a skill before you rely on it.
 
 ## When to use it
 
