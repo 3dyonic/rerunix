@@ -1,0 +1,10 @@
+node_modules
+.next
+dist
+.git
+.rerunix
+test-results
+playwright-report
+*.tgz
+*.tsbuildinfo
+.env*

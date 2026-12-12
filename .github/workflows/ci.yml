@@ -55,3 +55,20 @@ jobs:
           name: screens
           path: test-results/screens/
           if-no-files-found: ignore
+
+  walks:
+    # The end-to-end walks, in the same container as `npm run e2e:docker`: built with the network, run with none.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The app's main walks pass in a real browser, with the network off
+        run: docker compose -f e2e/compose.yaml run --rm --build walks
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: walks
+          path: test-results/e2e/
+          if-no-files-found: ignore
