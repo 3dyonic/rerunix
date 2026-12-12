@@ -19,3 +19,5 @@ export function ok<T>(req: NextRequest, data: T, init?: ResponseInit) {
 export const notFound = (what: string) => NextResponse.json({ error: "not-found", message: `No ${what} with that id.` }, { status: 404 });
 export const notYet = () => NextResponse.json({ error: "not-yet", message: PHASE_2 }, { status: 501 });
 export const bad = (message: string, status = 400) => NextResponse.json({ error: "bad-request", message }, { status });
+/** A route that only reads. Ratings, the proof confirm, scan, sources and the session answer are the writes the app keeps. */
+export const readOnly = () => NextResponse.json({ error: "read-only", message: "This part of the app only reads." }, { status: 405, headers: { allow: "GET" } });
