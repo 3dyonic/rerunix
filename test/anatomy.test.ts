@@ -220,6 +220,21 @@ describe("anatomy as the screens show it", async () => {
     expect(say("Keep the tone")).toBe("No check fits this line. It waits on your rating list.");
   });
 
+  it("gives each skill card the held count its anatomy page shows, or why it was not read", async () => {
+    const { heldCountFor } = await import("../src/core/anatomy-view");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-held-"));
+    fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
+    saveScan(scanRepo(root), root);
+    const snap = snapshot("real", root);
+    expect(heldCountFor(snap, "pdes-ux-writing")).toEqual({ held: 1, total: 38 });
+    for (const s of snap.skills.filter((k) => !k.problem)) {
+      const a = anatomyFor(snap, s.id)!;
+      expect(heldCountFor(snap, s.id)).toEqual({ held: a.ladder.script + a.ladder.tool + a.ladder.template, total: a.lines.length });
+    }
+    expect(heldCountFor(snap, "broken-skill")).toEqual({ notChecked: "Not checked: its front matter can’t be read, so its lines were not read." });
+    expect(heldCountFor(snap, "nope")).toEqual({ notChecked: "Not checked: its SKILL.md could not be read." });
+  });
+
   it("is read from the file in a real repo, with no sample data", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-view-"));
     fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });

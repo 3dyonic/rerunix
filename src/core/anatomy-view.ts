@@ -104,6 +104,23 @@ export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
   }
 }
 
+/** What a skill card shows: how many of its lines something other than words holds, or why that was not read. */
+export type HeldCount = { held: number; total: number } | { notChecked: string };
+
+/** Lines held by a script, a tool or a template, out of every line the anatomy shows, sorted and unsorted. */
+export function heldCount(a: Pick<Anatomy, "ladder" | "lines">): HeldCount {
+  return { held: (a.ladder.script ?? 0) + (a.ladder.tool ?? 0) + (a.ladder.template ?? 0), total: a.lines.length };
+}
+
+/** The held count for one skill card, from the same anatomy its page shows. */
+export function heldCountFor(snap: Snapshot, skillId: string): HeldCount {
+  const skill = snap.skills.find((s) => s.id === skillId);
+  if (skill?.problem) return { notChecked: "Not checked: its front matter can’t be read, so its lines were not read." };
+  const a = anatomyFor(snap, skillId);
+  if (!a) return { notChecked: "Not checked: its SKILL.md could not be read." };
+  return heldCount(a);
+}
+
 /**
  * One skill's check report in a real repo: its parts, inputs, rules, done check, bundled files and whether its
  * allowed tools fit. It reads no session logs, so a tool name is judged without the person's past sessions.

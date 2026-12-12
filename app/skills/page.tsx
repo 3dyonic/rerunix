@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/parts";
 import { NoMatches, type ActiveFilter } from "@/components/common/EmptyState";
 import { getSnapshot } from "@/lib/server";
 import { originLabel } from "@/src/core/data";
+import { heldCountFor } from "@/src/core/anatomy-view";
 import { ago, plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Skills" };
@@ -198,6 +199,7 @@ export default async function SkillsPage({
                 skill={s}
                 jobs={snap.jobs}
                 sample={snap.sample}
+                held={heldCountFor(snap, s.id)}
               />
             ))}
           </div>
