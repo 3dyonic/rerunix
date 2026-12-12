@@ -45,7 +45,7 @@ Work for the next release collects on a release candidate branch, `RC1`, cut fro
 
 - A PR for the next release goes into `RC1`, or into the PR before it when PRs are stacked. Its checks compare it with its own base, so each PR answers only for its own change.
 - A fix lands on `main` first. Then `main` is merged into `RC1`.
-- `RC1` never changes the version in `package.json`. Only the PR that takes `RC1` into `main` does, so nothing is published before then.
+- `RC1` never changes the version in `package.json`. Only the PR that takes `RC1` into `main` does, so nothing is published before then. That PR also changes the version in `skills/rerunix/SKILL.md`; a test fails when the two differ.
 - A build to try is marked with a git tag on `RC1`: `rc1-1`, `rc1-2`, and so on. Never start one with `v`: those are release tags. `node scripts/rc.mjs rc1-1` builds that tag in a temporary folder, checks the packed tarball and leaves it in the repo folder to install on this machine. It publishes nothing.
 - `RC1` goes into `main` in one PR, when it is proven as a whole. That merge is the release.
 

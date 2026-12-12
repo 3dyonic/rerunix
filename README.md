@@ -96,6 +96,8 @@ An agent connected to the MCP server is told what Rerunix is, where to start (`g
 mkdir -p .claude/skills && cp -R node_modules/rerunix/skills/rerunix .claude/skills/
 ```
 
+The skill names the package and its source, and lets an agent set Rerunix up on its own: install the package, add the MCP server, add the skill and scan. It also explains the CLI for when the MCP server is not connected. Only the Claude Desktop connector needs the person.
+
 The skill brings two scripts that work without the MCP server: `scripts/ready.mjs` says whether Rerunix can answer yet, and `scripts/check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds. A client that has the MCP server but not the skill can read it at `rerunix://skill`.
 
 What an agent can count on:
