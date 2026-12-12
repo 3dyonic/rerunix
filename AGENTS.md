@@ -25,6 +25,7 @@ This file is for working on the Rerunix code. To use Rerunix from another repo, 
 | `scripts/` | Pack check, screen check, UI check, made-up test sessions | CI |
 | `bin/` | The package entry point | `npm run pack:check` |
 | `skills/rerunix/` | The Rerunix skill and its scripts, shipped in the package | `npm test`, `npm run pack:check` |
+| `e2e/` | The end-to-end walks, their Playwright settings, and the container that runs them with no network | `npm run e2e`, `npm run e2e:docker` |
 | `.claude-plugin/` | The Claude Code plugin and its marketplace file. The plugin starts the MCP server pinned to the package version | `npm test`, `npm run plugin:check` |
 
 ## Rules

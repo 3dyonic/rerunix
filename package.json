@@ -37,6 +37,8 @@
     "pack:check": "node scripts/pack-check.mjs",
     "offline:check": "node scripts/offline-check.mjs",
     "plugin:check": "node scripts/plugin-check.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:docker": "BUILDX_CONFIG=\"${TMPDIR:-/tmp}/rerunix-buildx\" docker compose -f e2e/compose.yaml run --rm --build walks",
     "screens": "node scripts/screens.mjs",
     "design-system": "bash scripts/make-design-system.sh"
   },
