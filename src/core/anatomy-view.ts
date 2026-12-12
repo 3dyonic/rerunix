@@ -3,7 +3,7 @@
  * in your repo it is read from the SKILL.md itself, one skill at a time, when its page opens.
  */
 import fs from "node:fs";
-import type { Anatomy, HeldBy } from "../api/schema";
+import type { Anatomy, AnatomyLine, HeldBy, ObservedUse } from "../api/schema";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
 import { checkSkill, type ShapeResult } from "./skill-check";
 import type { Snapshot } from "./data";
@@ -88,6 +88,25 @@ export function anatomyHeadline(r: AnatomyRecord): string {
   if (!unsorted) return `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${held}`;
   const all = r.lines.length;
   return `${all} ${all === 1 ? "line" : "lines"} read: ${r.instructionLines} ${r.instructionLines === 1 ? "asks" : "ask"} for something, and ${unsorted} ${unsorted === 1 ? "is" : "are"} unsorted, under headings Rerunix does not know. Of the ${r.instructionLines}, ${held}`;
+}
+
+const HOLD_WORD: Record<HeldBy, string> = { script: "Names a script", tool: "Tool", template: "Template", words: "Words only" };
+
+/**
+ * What a line's hold is called, in the list and in the detail alike. The file only shows that a line names a
+ * script; that it ran comes from the person's sessions, so the label says "ran in N of M" only once they were read.
+ */
+export function lineHold(line: Pick<AnatomyLine, "id" | "heldBy" | "holdsToday">, observed: ObservedUse | null): { label: string; reason: string } {
+  const fromFile = { label: HOLD_WORD[line.heldBy], reason: line.holdsToday ?? "" };
+  if (line.heldBy !== "script" || observed?.state !== "seen") return fromFile;
+  const seen = observed.lines.find((l) => l.lineId === line.id && l.check === "step-happened");
+  const of = seen ? seen.counts.followed + seen.counts.skipped + seen.counts.broken : 0;
+  if (!seen || !of) return fromFile;
+  const ran = seen.counts.followed;
+  return {
+    label: `Script · ran in ${ran} of ${of} ${of === 1 ? "session" : "sessions"}`,
+    reason: `It ran in ${ran} of the ${of} ${of === 1 ? "session" : "sessions"} where the line came up after the skill was loaded.`,
+  };
 }
 
 /** One skill's anatomy for the mode the person is in. Null when there is none to show. */
