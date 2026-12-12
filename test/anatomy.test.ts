@@ -192,7 +192,7 @@ describe("anatomy as the screens show it", async () => {
     const v = anatomyView(r);
     expect(r.instructionLines).toBe(1);
     expect(v.lines).toHaveLength(4);
-    expect(v.headline).toBe("4 lines read: 1 asks for something, and 3 are unsorted, under headings Rerunix does not know. Of the 1, 1 is held by words only.");
+    expect(v.headline).toBe("4 lines read: 1 asks for something, and 3 are unsorted: Rerunix can’t tell what they ask. Of the 1, 1 is held by words only.");
     expect(anatomySummary(r).split("\n")[0]).toBe("typer   4 lines read: 1 instruction lines, 3 unsorted");
   });
 
@@ -252,6 +252,35 @@ describe("anatomy as the screens show it", async () => {
     });
   });
 
+  it("sorts more lines by fixed rules, and leaves the rest unsorted with why", async () => {
+    const { anatomyCensus } = await import("../src/core/anatomy");
+    const { unsortedWhy } = await import("../src/core/anatomy-view");
+    const md = [
+      "---", "name: demo", "description: Use for a demo.", "---",
+      "Intro words here.",
+      "## Common Workflows", "1. Open the file first.",
+      "## Report", "A table with one row per finding.",
+      "## Degradation", "Always say which source failed before you go on.", "", "Use when the main source is down.", "",
+      "STS:", "", "| a | b |", "", "Nice tone.",
+    ].join("\n");
+    const r = readAnatomy({ skillId: "demo", markdown: md, files: [] });
+    const kind = (t: string) => r.lines.find((l) => l.text.startsWith(t))?.kind;
+    // A plural heading word counts, and a "Report" heading holds the output.
+    expect(kind("Open the file first")).toBe("step");
+    expect(kind("A table with one row")).toBe("output");
+    // Under a heading Rerunix does not know, a whole sentence that asks is a rule, and "Use when" is a when.
+    expect(kind("Always say which source failed")).toBe("rule");
+    expect(kind("Use when the main source")).toBe("when");
+    // A label with a colon, a table row and a short phrase stay unsorted, and each says why.
+    for (const t of ["STS:", "| a | b |", "Nice tone.", "Intro words here."]) expect(kind(t), t).toBe("unsorted");
+    expect(unsortedWhy(r.lines.find((l) => l.text === "Nice tone.")!)).toBe("under “Degradation”, a heading Rerunix does not know, and it does not read as an instruction");
+    expect(unsortedWhy(r.lines.find((l) => l.text === "Intro words here.")!)).toBe("before the first heading, and it does not read as an instruction");
+    const census = anatomyCensus([r, r]);
+    expect(census.split("\n")[0]).toBe(`1 skill, ${r.lines.length} lines read`);
+    expect(census).toContain("  Unsorted       4  ");
+    expect(census).toContain("      3  Degradation");
+  });
+
   it("writes each instruction's kind and hold beside its own line in the source view, and says unsorted", async () => {
     const { sourceMargin } = await import("../src/core/anatomy-view");
     const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Steps", "1. Run `python3 scripts/check.py` first.", "", "## Notes", "Plain words here."].join("\n");
@@ -259,7 +288,7 @@ describe("anatomy as the screens show it", async () => {
     const m = sourceMargin(v);
     expect(m.get(3)?.map((x) => x.text)).toEqual(["When · Words only"]);
     expect(m.get(6)?.map((x) => x.text)).toEqual(["Step · Names a script"]);
-    expect(m.get(9)?.map((x) => x.text)).toEqual(["Unsorted: under a heading Rerunix does not know"]);
+    expect(m.get(9)?.map((x) => x.text)).toEqual(["Unsorted: under “Notes”, a heading Rerunix does not know, and it does not read as an instruction"]);
     expect(m.has(5)).toBe(false);
     expect([...m.values()].flat().map((x) => x.lineId).sort()).toEqual(v.lines.map((l) => l.id).sort());
   });

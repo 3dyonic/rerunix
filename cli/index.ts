@@ -20,7 +20,7 @@ import { hookProof, hookStatus, HOOKS, installHooks, proofText, runHook, statusT
 import { casesFor, evalCommand, evalsDir, exportVersionNote, filesUnder, gradersFor, importResult, newerVersion, runCount, toolsFor, writeSuite } from "../src/core/evals";
 import { countOf, loadedSkills, readSessionFile, readSessions, sessionsDir, measuredLoads, toolNamesSeen } from "../src/core/sessions";
 import { defaultMode } from "../src/core/data";
-import { anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
+import { anatomyCensus, anatomyOfFile, anatomySummary, writeAnatomy } from "../src/core/anatomy";
 import { coverageLine, loadTestPack, makeTests, testsSummary, writeTests } from "../src/core/line-tests";
 import { absolute, pretty, repoRoot } from "../src/core/paths";
 import { checkSkill, sharedClaims } from "../src/core/skill-check";
@@ -51,6 +51,8 @@ Usage
   npx rerunix scan            Read the SKILL.md files here and list their jobs
   npx rerunix check [skill]   Fail on broken YAML, wrong name, or a missing file; report shape gaps
   npx rerunix anatomy <skill> Take one SKILL.md apart: every instruction line, its kind, what holds it
+  npx rerunix anatomy --census
+                              Count how many lines Rerunix could sort, over every skill here
   npx rerunix observe [skill] Show, line by line, what Claude did after it loaded a skill here
   npx rerunix sessions        List this repo's Claude Code sessions: skills loaded, commands, edits
   npx rerunix load-tests <skill[,skill:d2]>
@@ -563,6 +565,17 @@ const HOLD_WORD: Record<string, string> = { script: "Script", tool: "Tool", temp
 function anatomyCmd(flags: Args["flags"]) {
   const result = scan();
   const want = typeof flags._arg === "string" ? flags._arg : "";
+  if (flags.census) {
+    const records = result.skills.flatMap((s) => {
+      try {
+        return [anatomyOfFile(s.id, absolute(s.path))];
+      } catch {
+        return [];
+      }
+    });
+    process.stdout.write(anatomyCensus(records) + "\n");
+    return;
+  }
   if (!want) fail(`name a skill, such as: npx rerunix anatomy ${result.skills[0]?.id ?? "my-skill"}`);
   const skill = result.skills.find((s) => s.id === want) ?? result.skills.find((s) => s.name === want);
   if (!skill) {

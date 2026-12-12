@@ -58,8 +58,8 @@ describe("tests from a skill's own words", () => {
 
   it("the promise count always shows its total, and a reason for every promise that is not checked", () => {
     const c = (lt: number, ln: number, dt: number, dn: number, why: Partial<PromiseCoverage["why"]>) => ({ tested: lt + dt, total: ln + dn, lines: { tested: lt, total: ln, unsorted: why.unsorted ?? 0 }, description: { tested: dt, total: dn }, why: { unsorted: 0, whenOnly: 0, judgment: 0, dropped: 0, descriptionDropped: 0, ...why } });
-    expect(coverageLine(c(0, 29, 12, 12, { unsorted: 14, judgment: 15 }))).toBe("Promises with a test: 12 of 41 (12 of 12 from the description, 0 of 29 lines in SKILL.md). The other 29 are not checked: 15 no check kind fits, so a person rates them; 14 sit under headings Rerunix does not know.");
-    expect(coverageLine(c(0, 26, 0, 0, { unsorted: 20, whenOnly: 1, dropped: 5 }))).toBe("Promises with a test: 0 of 26 (the description names nothing to test, 0 of 26 lines in SKILL.md). The other 26 are not checked: 1 only says when to load the skill; 20 sit under headings Rerunix does not know; 5 had a test whose proof failed.");
+    expect(coverageLine(c(0, 29, 12, 12, { unsorted: 14, judgment: 15 }))).toBe("Promises with a test: 12 of 41 (12 of 12 from the description, 0 of 29 lines in SKILL.md). The other 29 are not checked: 15 no check kind fits, so a person rates them; 14 are unsorted: Rerunix can’t tell what they ask.");
+    expect(coverageLine(c(0, 26, 0, 0, { unsorted: 20, whenOnly: 1, dropped: 5 }))).toBe("Promises with a test: 0 of 26 (the description names nothing to test, 0 of 26 lines in SKILL.md). The other 26 are not checked: 1 only says when to load the skill; 20 are unsorted: Rerunix can’t tell what they ask; 5 had a test whose proof failed.");
     expect(coverageLine(c(3, 3, 1, 1, {}))).toBe("Promises with a test: 4 of 4 (1 of 1 from the description, 3 of 3 lines in SKILL.md).");
     expect(coverageLine(c(0, 0, 0, 0, {}))).toBe("Promises with a test: none. The skill has no instruction line and its description names nothing to test.");
   });

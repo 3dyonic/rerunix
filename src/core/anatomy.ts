@@ -133,10 +133,10 @@ const HEADING_WORDS: [RegExp, SectionKind][] = [
   [/^(?:(?:step|phase|stage|part)\s+\d+[a-z]?\b|\d+[a-z]?[.)]?\s)/, "step"],
   [/\bwhen (?:not )?to\b|\btriggers?\b/, "when"],
   [/\b(?:checklist|criteria|quality)\b/, "promise"],
-  [/\b(?:output|deliverables?|template|format)\b/, "output"],
+  [/\b(?:outputs?|deliverables?|templates?|formats?|reports?|responses?|what (?:to|you) return|returns?)\b/, "output"],
   // A warning heading is rules even when it names the process ("Red Flags - STOP and Follow Process").
   [/\b(?:never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|boundaries|warnings)\b/, "rule"],
-  [/\b(?:workflow|steps|process|procedure)\b/, "step"],
+  [/\b(?:workflows?|steps|process(?:es)?|procedures?|start here)\b/, "step"],
   [/\b(?:rules?|guidelines?|principles?|constraints?|requirements?|best practices|dos and don'ts|do's and don'ts|never|mistakes|pitfalls|anti-patterns?|gotchas|red flags|guardrails?|edge cases|failure modes)\b/, "rule"],
 ];
 
@@ -444,9 +444,13 @@ export function readAnatomy(input: AnatomyInput): AnatomyRecord {
     }
 
     // Under a heading Rerunix does not know, a list item is a rule only when it reads as an instruction.
-    // A description ("Column drop: reduce columns") and a plain paragraph there stay unsorted.
+    // A description ("Column drop: reduce columns") stays unsorted.
     const itemText = clean(bullet ? bullet[1] : numbered ? numbered[1] : whole);
-    const read: LineKind = kind === "unsorted" && (bullet || numbered) && isInstruction(itemText) ? "rule" : kind;
+    // A plain paragraph there is a rule too when it reads as one: a whole sentence of at least four words,
+    // not a table row and not a label that ends in a colon.
+    const sentence = !/^\s*\|/.test(raw) && !/:\s*$/.test(itemText) && itemText.split(/\s+/).length >= 4;
+    const asks = kind === "unsorted" && (bullet || numbered || sentence);
+    const read: LineKind = asks && /^use (?:this(?: skill)? |it )?when\b/i.test(itemText) ? "when" : asks && isInstruction(itemText) ? "rule" : kind;
     push(n, section, read, itemText);
   }
 
@@ -491,6 +495,39 @@ export function anatomyOfFile(skillId: string, skillMdPath: string): AnatomyReco
   return readAnatomy({ skillId, markdown, files: skillFolderFiles(path.dirname(skillMdPath)) });
 }
 
+/**
+ * How many lines Rerunix could sort, over many skills: the measure for "fewer unsorted lines". Counts only;
+ * the same skills give the same text. Skills with the same lines are counted once.
+ */
+export function anatomyCensus(records: AnatomyRecord[]): string {
+  const seen = new Set<string>();
+  const kept = records.filter((r) => {
+    const key = r.lines.map((l) => l.hash).join(",");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const lines = kept.reduce((n, r) => n + r.lines.length, 0);
+  const count = (k: LineKind) => kept.reduce((n, r) => n + (r.kinds[k] ?? 0), 0);
+  const pct = (n: number) => (lines ? `${Math.round((n / lines) * 1000) / 10}%` : "0%");
+  const heads = new Map<string, number>();
+  for (const r of kept) for (const l of r.lines) if (l.kind === "unsorted") heads.set(l.section || "(before the first heading)", (heads.get(l.section || "(before the first heading)") ?? 0) + 1);
+  const top = [...heads].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  return [
+    `${kept.length} ${kept.length === 1 ? "skill" : "skills"}, ${lines} lines read`,
+    ...LineKind.options.map((k) => `  ${KIND_LABEL[k].padEnd(9)} ${String(count(k)).padStart(6)}  ${pct(count(k))}`),
+    "",
+    "Most unsorted lines sit under:",
+    ...top.map(([h, n]) => `  ${String(n).padStart(5)}  ${h}`),
+    "",
+    "By skill, most unsorted first:",
+    ...kept
+      .map((r) => ({ id: r.skillId, n: r.lines.length, u: r.kinds.unsorted ?? 0 }))
+      .sort((a, b) => b.u / Math.max(1, b.n) - a.u / Math.max(1, a.n) || a.id.localeCompare(b.id))
+      .map((r) => `  ${String(r.n ? Math.round((r.u / r.n) * 100) : 0).padStart(3)}% of ${String(r.n).padStart(4)}  ${r.id}`),
+  ].join("\n");
+}
+
 export function anatomyDir(root = repoRoot()): string {
   return path.join(rerunixDir(root), "anatomy");
 }
@@ -524,7 +561,7 @@ export function anatomySummary(a: AnatomyRecord): string {
   const held = Hold.options.map((k) => `${HOLD_LABEL[k]} ${a.heldBy[k]}`).join(" · ");
   const head = a.kinds.unsorted ? `${a.skillId}   ${a.lines.length} lines read: ${a.instructionLines} instruction lines, ${a.kinds.unsorted} unsorted` : `${a.skillId}   ${a.instructionLines} instruction lines`;
   const out = [head, `Kind      ${kinds}`, `Held by   ${held}`];
-  if (a.kinds.unsorted) out.push(`Unsorted: ${a.kinds.unsorted} lines under headings Rerunix does not know`);
+  if (a.kinds.unsorted) out.push(`Unsorted: ${a.kinds.unsorted} lines Rerunix can’t tell what they ask`);
   const missing = a.lines.filter((l) => l.missingFiles.length);
   if (missing.length) out.push(`Names a missing file: ${missing.map((l) => `line ${l.n} (${l.missingFiles.join(", ")})`).join("; ")}`);
   if (a.notJudged.length) out.push(`Not judged: ${a.notJudged.map((s) => s.section).join(", ")}`);

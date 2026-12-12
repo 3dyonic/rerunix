@@ -6,7 +6,7 @@ import { Badge } from "@ds/badge";
 import { ArrowRight, Check, CircleAlert, Hash, LayoutTemplate } from "lucide-react";
 import { getSnapshot } from "@/lib/server";
 import { findSkill } from "@/src/core/data";
-import { anatomyFor, lineHold } from "@/src/core/anatomy-view";
+import { anatomyFor, lineHold, unsortedWhy } from "@/src/core/anatomy-view";
 import { observedUse } from "@/src/core/real-use";
 import { cn } from "@/design-system/src/lib/utils";
 
@@ -123,7 +123,7 @@ export default async function Lines({ params, searchParams }: { params: Promise<
           <dl className="flex flex-col gap-default">
             <div className="flex flex-col gap-map-x1">
               <dt className="text-label">What it asks</dt>
-              <dd className="text-body">{sel.asks ?? `A ${sel.kind} line in ${sel.section}.`}</dd>
+              <dd className="text-body">{sel.kind === "unsorted" ? `Not sorted: it sits ${unsortedWhy(sel)}.` : (sel.asks ?? `A ${sel.kind} line in ${sel.section}.`)}</dd>
             </div>
             <div className="flex flex-col gap-map-x1">
               <dt className="text-label">What holds it today</dt>

@@ -18,7 +18,7 @@ const KIND: Record<AnatomyEntry["kind"], { word: string; tells: string }> = {
   rule: { word: "Rule", tells: "What must always or never happen" },
   output: { word: "Output", tells: "The shape of what Claude hands back" },
   promise: { word: "Promise", tells: "What the result will be like" },
-  unsorted: { word: "Unsorted", tells: "Lines under a heading Rerunix does not know" },
+  unsorted: { word: "Unsorted", tells: "Lines Rerunix can’t tell what they ask: each says why" },
 };
 const HOLD: Record<HeldBy, string> = { script: "script", tool: "tool", template: "template", words: "words only" };
 const HOLDS: HeldBy[] = ["script", "tool", "template", "words"];
@@ -88,7 +88,7 @@ export function anatomyHeadline(r: AnatomyRecord): string {
   const unsorted = r.kinds.unsorted ?? 0;
   if (!unsorted) return `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${held}`;
   const all = r.lines.length;
-  return `${all} ${all === 1 ? "line" : "lines"} read: ${r.instructionLines} ${r.instructionLines === 1 ? "asks" : "ask"} for something, and ${unsorted} ${unsorted === 1 ? "is" : "are"} unsorted, under headings Rerunix does not know. Of the ${r.instructionLines}, ${held}`;
+  return `${all} ${all === 1 ? "line" : "lines"} read: ${r.instructionLines} ${r.instructionLines === 1 ? "asks" : "ask"} for something, and ${unsorted} ${unsorted === 1 ? "is" : "are"} unsorted: Rerunix can’t tell what ${unsorted === 1 ? "it asks" : "they ask"}. Of the ${r.instructionLines}, ${held}`;
 }
 
 const HOLD_WORD: Record<HeldBy, string> = { script: "Names a script", tool: "Tool", template: "Template", words: "Words only" };
@@ -110,6 +110,11 @@ export function lineHold(line: Pick<AnatomyLine, "id" | "heldBy" | "holdsToday">
   };
 }
 
+/** Why a line was left unsorted, from where it sits. */
+export function unsortedWhy(l: { section: string }): string {
+  return l.section ? `under “${l.section}”, a heading Rerunix does not know, and it does not read as an instruction` : "before the first heading, and it does not read as an instruction";
+}
+
 /**
  * What the source view writes beside each SKILL.md line: its kind and what holds it, or that it is unsorted.
  * Keyed by line number; one file line can hold two instructions. Lines with no entry ask for nothing.
@@ -117,7 +122,7 @@ export function lineHold(line: Pick<AnatomyLine, "id" | "heldBy" | "holdsToday">
 export function sourceMargin(a: Pick<Anatomy, "lines">): Map<number, { lineId: string; text: string }[]> {
   const out = new Map<number, { lineId: string; text: string }[]>();
   for (const l of a.lines) {
-    const text = l.kind === "unsorted" ? "Unsorted: under a heading Rerunix does not know" : `${KIND[l.kind].word} · ${HOLD_WORD[l.heldBy]}`;
+    const text = l.kind === "unsorted" ? `Unsorted: ${unsortedWhy(l)}` : `${KIND[l.kind].word} · ${HOLD_WORD[l.heldBy]}`;
     out.set(l.n, [...(out.get(l.n) ?? []), { lineId: l.id, text }]);
   }
   return out;
