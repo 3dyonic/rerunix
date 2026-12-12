@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The package ships a Rerunix skill, `skills/rerunix/SKILL.md`, that tells Claude when to reach for Rerunix and which tool answers what. It brings two scripts: `ready.mjs` says whether Rerunix can answer in the repo yet, and `check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds.
 - The MCP server tells a connected agent what Rerunix is, where to start and what it never does, and serves the skill at `rerunix://skill`.
+- The README says how to add the plugin in Claude Code, what it can and cannot do, and how to take it out.
 - One name and one line say what Rerunix is, the same in the package, the plugin, the marketplace, the MCP server's own info, the app and the README. A test fails when one of them drifts.
 - End-to-end walks in a real browser: `npm run e2e` plays them on this machine and `npm run e2e:docker` in a container. They run on the installed package with the made-up test sessions and the network shut: scan, the jobs list, a job, proving a job, a skill, its anatomy and a line, Real use before and after it is allowed, and a line flagged from a card in chat. CI runs the container on each pull request.
 - `npm run plugin:check` checks the plugin from the packed package: Claude Code installs it in a clean profile, the server it starts answers each ask with the network shut, a newer version replaces it, and uninstalling leaves nothing of Rerunix. CI runs it.
