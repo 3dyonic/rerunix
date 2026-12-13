@@ -8,7 +8,7 @@ import { APP_NOT_RUNNING } from "../core/app-link";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
 import type { LineFlag } from "../core/flags";
 import type { ProofPlan } from "../core/proof-plan";
-import { nextToRate, preferenceCounts, sideA, sideOf, type Side } from "../core/pair-preference";
+import { nextToRate, preferenceCounts, preferenceSentence, sideA, sideOf, type Side } from "../core/pair-preference";
 
 export type Tone = "neutral" | "success" | "warning" | "info";
 export type ViewName = "jobs" | "job" | "line" | "prove" | "rate";
@@ -286,7 +286,7 @@ export function rateView(loop: RatingLoop, jobTitle: string, name: (id: string) 
   if (!p) {
     const rows: CardRow[] = counts.map((c) => ({
       title: name(c.skillId),
-      sub: `With the skill better in ${c.skill} of ${c.rated}, without it in ${c.none}, about the same in ${c.same}.`,
+      sub: preferenceSentence(c),
     }));
     return {
       view: "rate",

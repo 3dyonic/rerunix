@@ -49,6 +49,21 @@ export function preferenceCounts(loop: RatingLoop): { skillId: string; pairs: nu
   return [...by.values()];
 }
 
+/** How one skill's pairs were rated, in one sentence. The chat card and the job page both say it this way. */
+export function preferenceSentence(c: { skill: number; none: number; same: number; rated: number }): string {
+  return `With the skill better in ${c.skill} of ${c.rated}, without it in ${c.none}, about the same in ${c.same}.`;
+}
+
+/** The ratings given on the chat card for one job: how many pairs are rated, and per skill what the ratings say. */
+export function chatRatings(loop: RatingLoop): { rated: number; total: number; rows: { skillId: string; sentence: string }[] } {
+  const counts = preferenceCounts(loop);
+  return {
+    rated: counts.reduce((n, c) => n + c.rated, 0),
+    total: loop.pairs.length,
+    rows: counts.filter((c) => c.rated > 0).map((c) => ({ skillId: c.skillId, sentence: preferenceSentence(c) })),
+  };
+}
+
 export type PreferResult = { ok: true; loop: RatingLoop } | { ok: false; message: string };
 
 /** Saves one rating for a pair. A pair already rated keeps its first rating. */
