@@ -120,6 +120,8 @@ const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
 ok(forClaude.length === 16 && ["get_status", "get_skill_doctor", "get_hooks", "get_history", "estimate_job", "check_draft"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 16 tools for Claude, get_status, get_skill_doctor, get_hooks, get_history, estimate_job and check_draft among them");
 ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line","rate_pair"]', "MCP has three tools only the card may call: card_view, flag_line and rate_pair");
 ok(/get_status/.test(client.getInstructions() ?? "") && /sends nothing off the machine/.test(client.getInstructions() ?? ""), "the MCP server tells the agent where to start and what Rerunix never does");
+const icons = client.getServerVersion()?.icons ?? [];
+ok(JSON.stringify(icons.map((i) => i.theme)) === '["light","dark"]' && icons.every((i) => i.src.startsWith("data:image/svg+xml;base64,")), "the installed package gives the light and dark icon, as data, in its server info");
 const skillPage = await client.readResource({ uri: "rerunix://skill" });
 ok((skillPage.contents[0]?.text ?? "").startsWith("---\nname: rerunix\n"), "the installed package serves the Rerunix skill");
 const shipped = path.join(app, "node_modules", "rerunix", "skills", "rerunix");
