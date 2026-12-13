@@ -94,8 +94,11 @@ let before = null;
 if (!claudeCli) {
   notChecked("installing, updating and uninstalling the plugin in Claude Code", "the claude command is not installed here");
 } else {
-  claude("plugin", "validate", "--strict", pkgDir);
-  ok(true, `Claude Code (${claudeCli}) validates the packed plugin strictly`);
+  // Given the folder, Claude Code validates the marketplace file in it, so each manifest is named on its own.
+  for (const [file, kind] of [["plugin.json", "plugin"], ["marketplace.json", "marketplace"]]) {
+    const out = claude("plugin", "validate", "--strict", path.join(pkgDir, ".claude-plugin", file));
+    ok(out.includes(`Validating ${kind} manifest`) && out.includes("Validation passed"), `Claude Code (${claudeCli}) validates the packed ${kind} file strictly`, out);
+  }
   // Settings Claude Code writes on its first run are not the plugin's doing; they are part of "before".
   claude("plugin", "list");
   before = snapshot(cfg);
