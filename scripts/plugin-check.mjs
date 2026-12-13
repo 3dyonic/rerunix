@@ -134,6 +134,9 @@ for (const [name, a] of [["list_jobs", {}], ["get_job", { id: jobId }], ["get_re
   const { r } = await answer(name, a);
   ok(t?._meta?.ui?.resourceUri === "ui://rerunix/card" && !r.isError, `${name} answers and carries its card`);
 }
+// record_pair writes, so it is not called here: its listing must carry the card, and the rating tool must stay the card's own.
+ok(tools.find((x) => x.name === "record_pair")?._meta?.ui?.resourceUri === "ui://rerunix/card", "record_pair carries the card that shows the pair to rate");
+ok(JSON.stringify(tools.find((x) => x.name === "rate_pair")?._meta?.ui?.visibility) === '["app"]', "rate_pair is listed for the card only, never for Claude");
 const card = await client.readResource({ uri: "ui://rerunix/card" });
 ok(card.contents[0].text.length > 0, "the card itself is served");
 const asks = { shared_jobs: {}, skills_for_job: { job: jobId }, skill_sources: {}, check_skill: { skill: skillId }, proof_cost: { job: jobId }, open_app: {} };

@@ -13,6 +13,8 @@ export const CARD_MIME = "text/html;profile=mcp-app";
 export const CARD_VIEW_TOOL = "card_view";
 /** The tool the card calls to flag a line. */
 export const FLAG_LINE_TOOL = "flag_line";
+/** The tool the card calls to save one rating for a pair. */
+export const RATE_PAIR_TOOL = "rate_pair";
 
 /** What a tool needs so the host shows the card under its answer. Both keys: older hosts read the second. */
 export const CARD_TOOL_META = { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI } as const;
@@ -72,6 +74,10 @@ ul{list-style:none;margin:0;padding:0}
 .total .big{font-size:20px;font-weight:600}
 .steps{display:flex;flex-direction:column;gap:6px}
 .steps .quote{user-select:all;-webkit-user-select:all}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{padding:10px 12px;border-radius:6px;background:var(--color-surface-sunken);display:flex;flex-direction:column;gap:6px}
+.side p{margin:0}
+@media (max-width:480px){.sides{grid-template-columns:1fr}}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 button.primary{background:var(--color-action-primary);color:var(--color-text-on-action);border-color:var(--color-action-primary)}
 button:disabled{opacity:.6}
@@ -131,6 +137,16 @@ function render(v) {
     card.append(ul);
   }
   if (v.quote) card.append(el("p", "quote", v.quote));
+  if (v.pair) {
+    const sides = el("div", "sides");
+    for (const [label, items] of [["Side A", v.pair.a], ["Side B", v.pair.b]]) {
+      const box = el("div", "side");
+      box.append(el("p", "name", label));
+      for (const t of items) box.append(el("p", null, t));
+      sides.append(box);
+    }
+    card.append(sides);
+  }
   if (v.facts) {
     const f = el("p", "facts");
     f.append(el("span", "badge " + v.facts.badge.tone, v.facts.badge.word));
@@ -159,6 +175,18 @@ function render(v) {
         const nv = r && r.structuredContent && r.structuredContent.card;
         if (nv) render(nv); else e.target.disabled = false;
       } catch (err) { e.target.disabled = false; card.append(el("p", "note", "Could not flag the line: " + (err && err.message || err))); }
+    }));
+  }
+  if (v.pair && v.pair.canRate) {
+    const words = { A: "Side A is better", B: "Side B is better", same: "About the same" };
+    if (v.pair.chosen) acts.append(el("span", "badge neutral", "You rated: " + words[v.pair.chosen]));
+    else for (const side of ["A", "B", "same"]) acts.append(button(words[side], null, async (e) => {
+      for (const b of acts.querySelectorAll("button")) b.disabled = true;
+      try {
+        const r = await app.callServerTool({ name: "${RATE_PAIR_TOOL}", arguments: { job: v.pair.job, pair: v.pair.pair, side } });
+        const nv = r && r.structuredContent && r.structuredContent.card;
+        if (nv) render(nv); else for (const b of acts.querySelectorAll("button")) b.disabled = false;
+      } catch (err) { for (const b of acts.querySelectorAll("button")) b.disabled = false; card.append(el("p", "note", "Could not save the rating: " + (err && err.message || err))); }
     }));
   }
   const steps = el("div", "steps");

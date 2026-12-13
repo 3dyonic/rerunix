@@ -4,8 +4,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { DataMode } from "../api/schema";
 import { MCP_TOOLS } from "./tools";
 import { z } from "zod";
-import { cardAnswer, flagAnswer, hasCard, toolAnswer } from "./answer";
-import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, cardHtml } from "./card";
+import { cardAnswer, flagAnswer, hasCard, rateAnswer, toolAnswer } from "./answer";
+import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, RATE_PAIR_TOOL, cardHtml } from "./card";
 import { MCP_PROMPTS, promptArgs } from "./prompts";
 import { SERVER_INSTRUCTIONS, SKILL_URI, skillText } from "./instructions";
 
@@ -30,10 +30,10 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
     CARD_VIEW_TOOL,
     {
       description: "Opens another view in the Rerunix card. Only the card calls this.",
-      inputSchema: { view: z.enum(["jobs", "job"]).describe("The view to open: all jobs, or one job"), id: z.string().optional().describe("The job id, for the job view") },
+      inputSchema: { view: z.enum(["jobs", "job", "rate"]).describe("The view to open: all jobs, one job, or a job's pairs to rate"), id: z.string().optional().describe("The job id, for the job and rate views") },
       _meta: { ui: { visibility: ["app"] } },
     },
-    async (a: { view: "jobs" | "job"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
+    async (a: { view: "jobs" | "job" | "rate"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
   );
   // The card's "Flag this line" button. It writes one record: the skill, the line and the time.
   server.registerTool(
@@ -44,6 +44,20 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
       _meta: { ui: { visibility: ["app"] } },
     },
     async (a: { skill: string; line: string }) => flagAnswer(a.skill, a.line, mode, root),
+  );
+  // The card's rating buttons. The host keeps this tool from Claude, so only the person rates.
+  server.registerTool(
+    RATE_PAIR_TOOL,
+    {
+      description: "Saves the person's one rating for a pair from the Rerunix card: Side A better, Side B better, or about the same. Only the card calls this.",
+      inputSchema: {
+        job: z.string().describe("The job id"),
+        pair: z.string().describe("The pair id, as the card shows it"),
+        side: z.enum(["A", "B", "same"]).describe("The side the person chose, or same"),
+      },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { job: string; pair: string; side: "A" | "B" | "same" }) => rateAnswer(a.job, a.pair, a.side, mode, root),
   );
   for (const p of MCP_PROMPTS) {
     const args = promptArgs(p);

@@ -4,12 +4,13 @@
  */
 import type { DataMode } from "../api/schema";
 import { readAppLink } from "../core/app-link";
-import { findJob, findSkill, snapshot, type Snapshot } from "../core/data";
+import { findJob, findLoop, findSkill, snapshot, type Snapshot } from "../core/data";
 import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
 import { proofPlan } from "../core/proof-plan";
-import { jobsView, jobView, lineToShow, lineView, proveView, type CardView, type ViewName } from "./card-views";
+import { jobsView, jobView, lineToShow, lineView, proveView, rateView, type CardView, type ViewName } from "./card-views";
+import { preferPair, type Side } from "../core/pair-preference";
 import { observedUse } from "../core/real-use";
 import { flagLine, flagOf } from "../core/flags";
 import { callTool, isToolError, type ToolName } from "./tools";
@@ -22,6 +23,7 @@ export function cardView(view: ViewName, id: string | undefined, mode: DataMode,
     const plan = id ? proofPlan(s, id, root) : null;
     return plan ? proveView(plan, readAppLink(root)) : null;
   }
+  if (view === "rate") return id ? rateCard(s, id, root) : null;
   const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);
   if (view === "jobs") return jobsView(s, readAppLink(root), verdictOf);
   return id ? jobView(s, id, readAppLink(root), verdictOf) : null;
@@ -32,6 +34,8 @@ const CARDS: Partial<Record<ToolName, (args: Record<string, unknown>, mode: Data
   list_jobs: (_a, mode, root) => cardView("jobs", undefined, mode, root),
   get_job: (a, mode, root) => cardView("job", String(a.id ?? ""), mode, root),
   estimate_job: (a, mode, root) => cardView("prove", String(a.id ?? ""), mode, root),
+  // After Claude records a pair, the card shows the first pair still to rate. A refused recording is an error, with no card.
+  record_pair: (a, mode, root) => cardView("rate", String(a.job ?? ""), mode, root),
   get_real_use: (a, mode, root) => cardView("line", String(a.id ?? ""), mode, root, a.line === undefined ? undefined : String(a.line)),
 };
 
@@ -54,6 +58,23 @@ export function flagAnswer(skillId: string, line: string, mode: DataMode, root =
   if (!skill || !o || !l) return { content: [{ type: "text" as const, text: `No line "${line}" of a skill "${skillId}" to flag.` }], isError: true as const };
   flagLine({ skill: skill.id, line: l.lineId, n: l.n, text: l.text }, root);
   return cardAnswer("line", skill.id, mode, root, l.lineId);
+}
+
+/** The pairs of one job to rate, blind. Sample pairs show, but rating is for the person's own repo. */
+function rateCard(s: Snapshot, jobId: string, root: string): CardView | null {
+  const job = findJob(s, jobId);
+  const loop = findLoop(s, jobId);
+  if (!job || !loop) return null;
+  return rateView(loop, job.title, (id) => findSkill(s, id)?.name ?? id, readAppLink(root), s.mode === "real");
+}
+
+/** Saves the card's one rating for a pair, then shows the next pair to rate. Only the card calls it. */
+export function rateAnswer(jobId: string, pairId: string, side: Side, mode: DataMode, root = repoRoot()) {
+  const s = snapshot(mode, root);
+  if (s.mode !== "real") return { content: [{ type: "text" as const, text: "Sample data is on. Rate pairs on your own repo." }], isError: true as const };
+  const r = preferPair(jobId, pairId, side, root);
+  if (!r.ok) return { content: [{ type: "text" as const, text: r.message }], isError: true as const };
+  return cardAnswer("rate", jobId, mode, root);
 }
 
 /** A job's ranking verdict, read from this repo's judged runs, as the job page and get_job read it. */
