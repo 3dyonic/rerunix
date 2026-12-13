@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Rate a pair in chat: after Claude records a run with and without a skill, a card shows the two outputs as Side A and Side B, without saying which had the skill. One tap says which did the job better, or about the same. The card then shows the next pair, and once every pair is rated it shows the count per skill. The job card has a button to rate the pairs. Only you can rate: Claude cannot press the button, and the rating is saved in this repo.
 - The package ships a Rerunix skill, `skills/rerunix/SKILL.md`, that tells Claude when to reach for Rerunix and which tool answers what. It brings two scripts: `ready.mjs` says whether Rerunix can answer in the repo yet, and `check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds.
 - The MCP server tells a connected agent what Rerunix is, where to start and what it never does, and serves the skill at `rerunix://skill`.
 - The README says how to add the plugin in Claude Code, what it can and cannot do, and how to take it out.

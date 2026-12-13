@@ -175,6 +175,8 @@ export const RatingPair = z.object({
   /** criterion id -> { skill, none } */
   answers: z.record(z.string(), z.object({ skill: RatingValue.optional(), none: RatingValue.optional() })),
   done: z.boolean(),
+  /** One rating for the whole pair, from the chat card: which side did the job better, or about the same. */
+  preference: z.object({ choice: z.enum(["skill", "none", "same"]), at: z.string() }).optional(),
   /** How each side ran, as Claude reported it to record_pair. The no-skill side must run without the skill. */
   run: z.object({ withSkill: z.string(), noSkill: z.string(), noSkillLoaded: z.literal(false) }).optional(),
   /** Lines a script checked on both outputs. They are left out of `criteria`. */

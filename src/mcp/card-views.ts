@@ -2,15 +2,16 @@
  * What a chat card shows, built from the same snapshot the tools answer from. Each view also carries its plain text,
  * which is what Claude reads and what shows where a card cannot. Fixed rules only: no model writes any of it.
  */
-import type { ObservedLine, ObservedUse, ProofState } from "../api/schema";
+import type { ObservedLine, ObservedUse, ProofState, RatingLoop } from "../api/schema";
 import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data";
 import { APP_NOT_RUNNING } from "../core/app-link";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
 import type { LineFlag } from "../core/flags";
 import type { ProofPlan } from "../core/proof-plan";
+import { nextToRate, preferenceCounts, sideA, sideOf, type Side } from "../core/pair-preference";
 
 export type Tone = "neutral" | "success" | "warning" | "info";
-export type ViewName = "jobs" | "job" | "line" | "prove";
+export type ViewName = "jobs" | "job" | "line" | "prove" | "rate";
 
 export interface CardRow {
   title: string;
@@ -39,6 +40,8 @@ export interface CardView {
   proof?: string;
   /** The line a flag button would mark, and when it was flagged, if it was. */
   flag?: { skill: string; line: string; at: string | null };
+  /** A pair shown blind, Side A and Side B, with the side chosen if it was rated. canRate is false on sample data. */
+  pair?: { job: string; pair: string; a: string[]; b: string[]; chosen: Side | null; canRate: boolean };
   /** The words on the button that opens the app. */
   appLabel?: string;
   /** A large figure and the words after it, such as the tokens a proof costs. */
@@ -155,10 +158,16 @@ export function jobView(s: Snapshot, jobId: string, appUrl: string | null, verdi
       ? { tone: "neutral" as Tone, text: job.result.title }
       : { tone: "info" as Tone, text: "Not enough proof to choose yet. Nothing ran yet." };
   const notChecked = job.estimate ? [] : ["Token estimate: none yet, because this job has no sample input to run on."];
+  const loop = s.ratingLoops.find((l) => l.jobId === job.id);
+  const rated = loop ? loop.pairs.filter((p) => p.preference).length : 0;
+  const rateRow: CardRow[] = loop?.pairs.length
+    ? [{ title: "Pairs from runs with and without a skill", sub: `${rated} of ${plural(loop.pairs.length, "pair")} rated, blind`, open: { view: "rate", id: job.id, label: "Rate pairs" } }]
+    : [];
   const meta = `From ${name(job.claims[0]?.skillId ?? "")} · ${plural(job.claims.length, "skill claims", "skills claim")} this job · from ${source(s)}`;
   const text = [
     `${job.title}: ${plural(job.claims.length, "skill claims", "skills claim")} it. ${rows.map((r) => `${r.title}${r.aside ? ` (${r.aside})` : ""}`).join(", ")}.`,
     verdict.text,
+    ...(rateRow.length ? [`Your rating: ${rateRow[0].sub}.`] : []),
     ...notChecked.map((n) => `Not checked: ${n}`),
   ].join("\n");
   return {
@@ -166,7 +175,7 @@ export function jobView(s: Snapshot, jobId: string, appUrl: string | null, verdi
     id: job.id,
     title: job.title,
     meta,
-    sections: [{ title: null, rows }],
+    sections: [{ title: null, rows }, ...(rateRow.length ? [{ title: "Your rating", rows: rateRow }] : [])],
     verdict,
     back: { view: "jobs", label: "All jobs" },
     notChecked,
@@ -263,5 +272,46 @@ export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
     ...withApp(`/jobs/${encodeURIComponent(plan.jobId)}`, appUrl),
     appLabel: "Run compare in the app",
     text,
+  };
+}
+
+/** One pair of a job shown blind, to rate with one tap; when every pair has its rating, what the ratings say. */
+export function rateView(loop: RatingLoop, jobTitle: string, name: (id: string) => string, appUrl: string | null, canRate: boolean): CardView | null {
+  if (!loop.pairs.length) return null;
+  const total = loop.pairs.length;
+  const counts = preferenceCounts(loop);
+  const rated = counts.reduce((n, c) => n + c.rated, 0);
+  const app = { ...withApp(`/jobs/${encodeURIComponent(loop.jobId)}`, appUrl), appLabel: "Rate line by line in the app" };
+  const p = nextToRate(loop);
+  if (!p) {
+    const rows: CardRow[] = counts.map((c) => ({
+      title: name(c.skillId),
+      sub: `With the skill better in ${c.skill} of ${c.rated}, without it in ${c.none}, about the same in ${c.same}.`,
+    }));
+    return {
+      view: "rate",
+      id: loop.jobId,
+      title: "Every pair is rated",
+      meta: `${jobTitle} · ${plural(total, "pair")} · rated by you`,
+      sections: [{ title: null, rows }],
+      notChecked: [],
+      footer: "Your ratings are saved on your computer. No model gave a rating.",
+      ...app,
+      text: [`${jobTitle}: all ${plural(total, "pair")} rated by the person.`, ...rows.map((r) => `${r.title}: ${lowerFirst(r.sub)}`)].join("\n"),
+    };
+  }
+  const items = (side: "skill" | "none") => (side === "skill" ? p.withSkill : p.noSkill).map((x) => x.text);
+  const a = sideA(loop.jobId, p.id);
+  return {
+    view: "rate",
+    id: loop.jobId,
+    title: `Rate pair ${p.index} of ${total}`,
+    meta: `${jobTitle} · ${p.file} · blind`,
+    sections: [],
+    pair: { job: loop.jobId, pair: p.id, a: items(a), b: items(a === "skill" ? "none" : "skill"), chosen: p.preference ? sideOf(loop.jobId, p.id, p.preference.choice) : null, canRate },
+    notChecked: [],
+    footer: canRate ? `Each tap is saved on your computer. ${rated} of ${total} rated.` : "Sample data: rate pairs on your own repo.",
+    ...app,
+    text: `Pair ${p.index} of ${total} for ${jobTitle}, blind. ${rated} of ${total} rated. Rate it on the card or in the app. Rerunix does not read your rating from this chat.`,
   };
 }

@@ -118,7 +118,7 @@ const tools = await client.listTools();
 const cardOnly = tools.tools.filter((t) => JSON.stringify(t._meta?.ui?.visibility) === '["app"]');
 const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
 ok(forClaude.length === 16 && ["get_status", "get_skill_doctor", "get_hooks", "get_history", "estimate_job", "check_draft"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 16 tools for Claude, get_status, get_skill_doctor, get_hooks, get_history, estimate_job and check_draft among them");
-ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line"]', "MCP has two tools only the card may call: card_view and flag_line");
+ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line","rate_pair"]', "MCP has three tools only the card may call: card_view, flag_line and rate_pair");
 ok(/get_status/.test(client.getInstructions() ?? "") && /sends nothing off the machine/.test(client.getInstructions() ?? ""), "the MCP server tells the agent where to start and what Rerunix never does");
 const skillPage = await client.readResource({ uri: "rerunix://skill" });
 ok((skillPage.contents[0]?.text ?? "").startsWith("---\nname: rerunix\n"), "the installed package serves the Rerunix skill");

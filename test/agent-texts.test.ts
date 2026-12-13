@@ -17,7 +17,7 @@ import { frontMatter, scan, writeScan } from "../src/core/scan";
 const here = path.join(__dirname, "..");
 const skillDir = path.join(here, "skills", "rerunix");
 const skill = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
-const toolNames = new Set<string>([...MCP_TOOLS.map((t) => t.name), "card_view", "flag_line"]);
+const toolNames = new Set<string>([...MCP_TOOLS.map((t) => t.name), "card_view", "flag_line", "rate_pair"]);
 const LIMITS = [/sends nothing off the machine/, /never reads what the person typed/, /never spends tokens on its own/, /reads past sessions only after the person allows it/];
 
 function repo() {
