@@ -33,8 +33,8 @@ describe("the Promises tab in a real repo", () => {
     }
   });
 
-  it("is filled for pdes-ux-writing, not empty", () => {
-    const view = promisesFor(realSnapshot(), "pdes-ux-writing");
+  it("is filled for write-flow-copy, not empty", () => {
+    const view = promisesFor(realSnapshot(), "write-flow-copy");
     expect("promises" in view && view.promises.items.length).toBeGreaterThan(0);
   });
 

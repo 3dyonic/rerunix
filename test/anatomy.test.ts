@@ -8,7 +8,7 @@ import { absolute, pretty } from "../src/core/paths";
 import { scan } from "../src/core/scan";
 
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
-const pdes = () => anatomyOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
+const deckSkill = () => anatomyOfFile("write-flow-copy", path.join(skills, "write-flow-copy/SKILL.md"));
 
 describe("skill anatomy", () => {
   it("skips a line that is only a comment, however the comment closes", () => {
@@ -27,14 +27,14 @@ describe("skill anatomy", () => {
     expect(a.lines.map((l) => l.text)).toEqual(["Use when writing a label.", "Never write Submit on a button."]);
   });
 
-  it("counts pdes-ux-writing as the hand count does: 38 lines", () => {
-    const a = pdes();
+  it("counts write-flow-copy as the hand count does: 38 lines", () => {
+    const a = deckSkill();
     expect(a.instructionLines).toBe(38);
     expect(a.kinds).toEqual({ when: 3, input: 5, step: 7, rule: 12, output: 1, promise: 10, unsorted: 0 });
     expect(a.heldBy).toEqual({ script: 0, tool: 0, template: 1, words: 37 });
     expect(a.notJudged.map((s) => s.section)).toEqual(["Approach", "Next", "About the makers"]);
     expect(anatomySummary(a).split("\n")).toEqual([
-      "pdes-ux-writing   38 instruction lines",
+      "write-flow-copy   38 instruction lines",
       "Kind      When 3 · Input 5 · Step 7 · Rule 12 · Output 1 · Promise 10",
       "Held by   Script 0 · Tool 0 · Template 1 · Words only 37",
       "Not judged: Approach, Next, About the makers",
@@ -42,7 +42,7 @@ describe("skill anatomy", () => {
   });
 
   it("keeps each line's number, exact words and hash", () => {
-    const a = pdes();
+    const a = deckSkill();
     const line = a.lines.find((l) => l.text === 'No button reads "Submit", "OK" or "Click here"');
     expect(line).toMatchObject({ n: 56, kind: "promise", heldBy: "words", section: "Done When" });
     expect(line?.hash).toMatch(/^[0-9a-f]{12}$/);
@@ -56,7 +56,7 @@ describe("skill anatomy", () => {
     expect(splitStep("Glossary check: each term used one way")).toEqual({ step: "Glossary check", rest: "each term used one way" });
     expect(splitStep("See 90n.ai for more")).toEqual({ step: "See 90n.ai for more", rest: "" });
     expect(splitParts('An empty field gets an instruction ("Enter your name"); a wrong entry gets a description. No error blames the user.')).toHaveLength(3);
-    const a = pdes();
+    const a = deckSkill();
     expect(a.lines.filter((l) => l.n === 28).map((l) => l.kind)).toEqual(["step", "rule", "rule", "rule", "rule", "rule"]);
   });
 
@@ -131,14 +131,14 @@ describe("skill anatomy", () => {
 
   it("gives the same bytes twice and stores one file per SKILL.md hash", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-"));
-    const first = writeAnatomy(pdes(), root);
+    const first = writeAnatomy(deckSkill(), root);
     const bytes = fs.readFileSync(first);
-    const second = writeAnatomy(pdes(), root);
+    const second = writeAnatomy(deckSkill(), root);
     expect(second).toBe(first);
     expect(fs.readFileSync(second).equals(bytes)).toBe(true);
-    expect(path.basename(first)).toMatch(/^pdes-ux-writing@[0-9a-f]{12}\.json$/);
-    expect(readStoredAnatomy("pdes-ux-writing", pdes().skillHash, root)).toEqual(pdes());
-    const changed = readAnatomy({ skillId: "pdes-ux-writing", markdown: "## Done When\n- A new promise line\n" });
+    expect(path.basename(first)).toMatch(/^write-flow-copy@[0-9a-f]{12}\.json$/);
+    expect(readStoredAnatomy("write-flow-copy", deckSkill().skillHash, root)).toEqual(deckSkill());
+    const changed = readAnatomy({ skillId: "write-flow-copy", markdown: "## Done When\n- A new promise line\n" });
     expect(writeAnatomy(changed, root)).not.toBe(first);
     expect(fs.readdirSync(path.join(root, ".rerunix/anatomy"))).toHaveLength(2);
   });
@@ -172,10 +172,10 @@ describe("anatomy as the screens show it", async () => {
   const { snapshot } = await import("../src/core/data");
   const { scan: scanRepo, writeScan: saveScan } = await import("../src/core/scan");
   const repo = path.join(__dirname, "fixtures", "repo");
-  const file = path.join(repo, ".claude/skills/pdes-ux-writing/SKILL.md");
+  const file = path.join(repo, ".claude/skills/write-flow-copy/SKILL.md");
 
   it("keeps the reader's counts", () => {
-    const r = anatomyOfFile("pdes-ux-writing", file);
+    const r = anatomyOfFile("write-flow-copy", file);
     const v = anatomyView(r);
     expect(v.instructionLines).toBe(r.instructionLines);
     expect(v.ladder).toEqual({ script: r.heldBy.script, tool: r.heldBy.tool, template: r.heldBy.template, words: r.heldBy.words });
@@ -226,7 +226,7 @@ describe("anatomy as the screens show it", async () => {
     fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
     saveScan(scanRepo(root), root);
     const snap = snapshot("real", root);
-    expect(heldCountFor(snap, "pdes-ux-writing")).toEqual({ held: 1, total: 38 });
+    expect(heldCountFor(snap, "write-flow-copy")).toEqual({ held: 1, total: 38 });
     for (const s of snap.skills.filter((k) => !k.problem)) {
       const a = anatomyFor(snap, s.id)!;
       expect(heldCountFor(snap, s.id)).toEqual({ held: a.ladder.script + a.ladder.tool + a.ladder.template, total: a.lines.length });
@@ -299,7 +299,7 @@ describe("anatomy as the screens show it", async () => {
     saveScan(scanRepo(root), root);
     const snap = snapshot("real", root);
     expect(snap.anatomies).toEqual([]);
-    expect(anatomyFor(snap, "pdes-ux-writing")?.instructionLines).toBeGreaterThan(0);
+    expect(anatomyFor(snap, "write-flow-copy")?.instructionLines).toBeGreaterThan(0);
     expect(anatomyFor(snap, "broken-skill")).toBeNull();
     expect(anatomyFor(snap, "nope")).toBeNull();
   });

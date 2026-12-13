@@ -23,7 +23,7 @@ export default async function AnatomyPage({ params }: { params: Promise<{ id: st
       <NotYet title="Anatomy not read yet">
         Rerunix could not read the SKILL.md of this skill line by line. The anatomy asks two things of every line: what does it tell Claude
         to do, and what makes it happen: a script, a tool, a template, or words only.
-        {snap.sample ? " In the sample, open pdes-ux-writing to see one." : ""}
+        {snap.sample ? " In the sample, open write-flow-copy to see one." : ""}
       </NotYet>
     );
   }

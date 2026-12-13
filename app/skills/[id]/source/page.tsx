@@ -25,7 +25,7 @@ export default async function Source({ params }: { params: Promise<{ id: string 
   const text = snap.sample ? (skillFiles[id] ?? null) : readReal(skill.path);
   const anatomy = anatomyFor(snap, id);
   const margin = anatomy ? sourceMargin(anatomy) : new Map<number, { lineId: string; text: string }[]>();
-  const lines = (text ?? `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n(Sample data: only pdes-ux-writing has its full SKILL.md here.)`).split("\n");
+  const lines = (text ?? `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n(Sample data: only write-flow-copy has its full SKILL.md here.)`).split("\n");
   return (
     <Section
       title="SKILL.md"

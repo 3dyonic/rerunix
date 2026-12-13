@@ -54,7 +54,7 @@ describe("rating loop", () => {
 describe("MCP tools", () => {
   it("every tool answers and says when it is sample data", () => {
     for (const t of MCP_TOOLS) {
-      const r = callTool(t.name, { id: t.name === "get_skill" ? "pdes-ux-writing" : "fix-error-messages" }, "sample") as { note: string };
+      const r = callTool(t.name, { id: t.name === "get_skill" ? "write-flow-copy" : "fix-error-messages" }, "sample") as { note: string };
       expect(r.note).toMatch(/Sample data/);
     }
   });
@@ -63,7 +63,7 @@ describe("MCP tools", () => {
 describe("MCP tools for anatomy and real use", () => {
   type Answer<T> = { mode: string; data: T };
   it("get_anatomy answers with the lines of a sample skill", () => {
-    const r = callTool("get_anatomy", { id: "pdes-ux-writing" }, "sample") as Answer<{ lines: { heldBy: string }[] }>;
+    const r = callTool("get_anatomy", { id: "write-flow-copy" }, "sample") as Answer<{ lines: { heldBy: string }[] }>;
     expect(r.data.lines.length).toBeGreaterThan(0);
     expect(r.data.lines.every((l) => typeof l.heldBy === "string")).toBe(true);
   });
@@ -71,12 +71,12 @@ describe("MCP tools for anatomy and real use", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rx-mcp-"));
     fs.cpSync(path.join(__dirname, "fixtures/repo"), tmp, { recursive: true, filter: (f) => !f.includes(".rerunix") });
     writeScan(scan(tmp), tmp);
-    const r = callTool("get_anatomy", { id: "pdes-ux-writing" }, "real", tmp) as Answer<{ lines: unknown[] }>;
+    const r = callTool("get_anatomy", { id: "write-flow-copy" }, "real", tmp) as Answer<{ lines: unknown[] }>;
     expect(r.mode).toBe("real");
     expect(r.data.lines.length).toBeGreaterThan(0);
   });
   it("get_real_use shows the sample counts with their sample size", () => {
-    const r = callTool("get_real_use", { id: "pdes-ux-writing" }, "sample") as Answer<{ state: string; sessionsRead: number; lines: unknown[] }>;
+    const r = callTool("get_real_use", { id: "write-flow-copy" }, "sample") as Answer<{ state: string; sessionsRead: number; lines: unknown[] }>;
     expect(r.data.state).toBe("seen");
     expect(r.data.sessionsRead).toBeGreaterThan(0);
     expect(r.data.lines.length).toBeGreaterThan(0);
@@ -85,9 +85,9 @@ describe("MCP tools for anatomy and real use", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rx-mcp-"));
     fs.cpSync(path.join(__dirname, "fixtures/repo"), tmp, { recursive: true, filter: (f) => !f.includes(".rerunix") });
     writeScan(scan(tmp), tmp);
-    const r = callTool("get_real_use", { id: "pdes-ux-writing" }, "real", tmp) as Answer<{ state: string; next: string; lines?: unknown }>;
+    const r = callTool("get_real_use", { id: "write-flow-copy" }, "real", tmp) as Answer<{ state: string; next: string; lines?: unknown }>;
     expect(r.data.state).toBe("not-allowed");
-    expect(r.data.next).toMatch(/\/skills\/pdes-ux-writing\/use/);
+    expect(r.data.next).toMatch(/\/skills\/write-flow-copy\/use/);
     expect(r.data.lines).toBeUndefined();
   });
   it("both tools name the way out for an unknown skill", () => {
@@ -159,7 +159,7 @@ describe("MCP get_hooks and errors", () => {
     expect(isToolError(callTool("get_skill", { id: "nope" }, "sample"))).toBe(true);
     expect(isToolError(callTool("get_hooks", {}, "sample"))).toBe(true);
     expect(isToolError(callTool("record_pair", { job: "nope" }, "sample"))).toBe(true);
-    expect(isToolError(callTool("get_skill", { id: "pdes-ux-writing" }, "sample"))).toBe(false);
+    expect(isToolError(callTool("get_skill", { id: "write-flow-copy" }, "sample"))).toBe(false);
     expect(isToolError(callTool("list_skills", {}, "sample"))).toBe(false);
   });
 });

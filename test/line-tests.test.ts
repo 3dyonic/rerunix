@@ -7,8 +7,8 @@ import { brokenItems, lengthOf, loadTestPack, makeTests, pairChecks, parseTests,
 import { bannedTexts } from "../src/core/observe";
 import { listedValues } from "../src/core/tables";
 
-const pdesFile = path.join(__dirname, "fixtures/repo/.claude/skills/pdes-ux-writing/SKILL.md");
-const pdes = () => anatomyOfFile("pdes-ux-writing", pdesFile);
+const deckFile = path.join(__dirname, "fixtures/repo/.claude/skills/write-flow-copy/SKILL.md");
+const deckSkill = () => anatomyOfFile("write-flow-copy", deckFile);
 const lintCopy = () => anatomyOfFile("lint-copy", path.join(__dirname, "fixtures/observe-repo/.claude/skills/lint-copy/SKILL.md"));
 
 const skill = (...lines: string[]) =>
@@ -16,7 +16,7 @@ const skill = (...lines: string[]) =>
 
 describe("tests from a skill's own words", () => {
   it("fills a never-written test from the line that bans three button labels", () => {
-    const pack = makeTests(pdes());
+    const pack = makeTests(deckSkill());
     const test = pack.tests.find((t) => t.n === 56)!;
     expect(test.kind).toBe("never-written");
     expect(test.targets.map((t) => t.name)).toEqual(["Submit", "OK", "Click here"]);
@@ -26,7 +26,7 @@ describe("tests from a skill's own words", () => {
   });
 
   it("shows two lines that ban the same labels as sharing one test", () => {
-    const pack = makeTests(pdes());
+    const pack = makeTests(deckSkill());
     const step = pack.tests.find((t) => t.n === 27)!;
     const promise = pack.tests.find((t) => t.n === 56)!;
     expect(step.sharesWith).toBe(promise.lineId);
@@ -35,7 +35,7 @@ describe("tests from a skill's own words", () => {
   });
 
   it("leaves a line with no test when no kind fits, and never forces one", () => {
-    const pack = makeTests(pdes());
+    const pack = makeTests(deckSkill());
     const none = pack.noTest.map((l) => l.text);
     expect(none.some((t) => t.startsWith("Plain words a user would say"))).toBe(true);
     // The line says what an error reads. The "not" sits inside the quoted text, so nothing is banned.
@@ -44,12 +44,12 @@ describe("tests from a skill's own words", () => {
   });
 
   it("counts every words-only line once: with a test or with none", () => {
-    const anatomy = pdes();
+    const anatomy = deckSkill();
     const pack = makeTests(anatomy);
     const words = pack.tests.filter((t) => t.heldBy === "words").length + pack.noTest.filter((l) => l.heldBy === "words").length;
     expect(words).toBe(anatomy.heldBy.words);
     expect(testsSummary(anatomy, pack).split("\n").slice(0, 4)).toEqual([
-      "pdes-ux-writing   tests from the skill's own words",
+      "write-flow-copy   tests from the skill's own words",
       "Promises with a test: 8 of 43 (4 of 5 from the description, 4 of 38 lines in SKILL.md). The other 35 are not checked: 31 no check kind fits, so a person rates them; 3 only say when to load the skill; 1 from the description had a test whose proof failed.",
       "Words only              37 lines: 3 with a proven test · 0 dropped · 34 with no test",
       "Script, tool, template  1 line: 1 with a proven test · 0 dropped · 0 with no test",
@@ -100,14 +100,14 @@ describe("tests from a skill's own words", () => {
   });
 
   it("gives the same pack and the same hash for the same SKILL.md", () => {
-    expect(JSON.stringify(makeTests(pdes()))).toBe(JSON.stringify(makeTests(pdes())));
-    expect(makeTests(pdes()).hash).toMatch(/^[0-9a-f]{12}$/);
+    expect(JSON.stringify(makeTests(deckSkill()))).toBe(JSON.stringify(makeTests(deckSkill())));
+    expect(makeTests(deckSkill()).hash).toMatch(/^[0-9a-f]{12}$/);
   });
 
   it('marks a test "line gone" when one word of its line changes, and the new pack has a new hash', () => {
-    const before = makeTests(pdes());
-    const changed = fs.readFileSync(pdesFile, "utf8").replace('No button reads "Submit", "OK" or "Click here"', 'No button says "Submit", "OK" or "Click here"');
-    const now = readAnatomy({ skillId: "pdes-ux-writing", markdown: changed, files: [] });
+    const before = makeTests(deckSkill());
+    const changed = fs.readFileSync(deckFile, "utf8").replace('No button reads "Submit", "OK" or "Click here"', 'No button says "Submit", "OK" or "Click here"');
+    const now = readAnatomy({ skillId: "write-flow-copy", markdown: changed, files: [] });
     const states = testStates(before, now);
     expect(states.find((s) => s.test.n === 56)!.state).toBe("line gone");
     expect(states.find((s) => s.test.n === 27)!.state).toBe("current");
@@ -116,19 +116,19 @@ describe("tests from a skill's own words", () => {
 
   it("loadTestPack wraps parseTests throws as not checked", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-load-"));
-    const pack = makeTests(pdes());
+    const pack = makeTests(deckSkill());
     writeTests(pack, root);
-    const bad = path.join(root, ".rerunix/tests", "pdes-ux-writing.json");
+    const bad = path.join(root, ".rerunix/tests", "write-flow-copy.json");
     fs.writeFileSync(bad, JSON.stringify({ ...pack, hash: "tampered0000" }, null, 2));
-    expect(loadTestPack("pdes-ux-writing", pack.skillHash, root).ok).toBe(false);
-    expect(() => loadTestPack("pdes-ux-writing", pack.skillHash, root)).not.toThrow();
+    expect(loadTestPack("write-flow-copy", pack.skillHash, root).ok).toBe(false);
+    expect(() => loadTestPack("write-flow-copy", pack.skillHash, root)).not.toThrow();
   });
 
   it("fails the whole pack when a test is of a kind that is not on the list, or the pack was changed", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-tests-"));
-    const pack = makeTests(pdes());
+    const pack = makeTests(deckSkill());
     const file = writeTests(pack, root);
-    expect(path.relative(root, file)).toBe(path.join(".rerunix", "tests", "pdes-ux-writing.json"));
+    expect(path.relative(root, file)).toBe(path.join(".rerunix", "tests", "write-flow-copy.json"));
     expect(parseTests(fs.readFileSync(file, "utf8"))).toEqual(pack);
 
     const odd = { ...pack, tests: [...pack.tests, { ...pack.tests[0], kind: "tone-is-warm" }] };
@@ -220,7 +220,7 @@ describe("more kinds, each filled from the line's own words", () => {
     "| S01 | Invite | button | Send invite | 20 | Einladung senden | none | draft |",
     "| E01 | Invite | Address not valid | Check the address and try again. | Edit the address | beside field | yes |",
   );
-  const table = (kind: string) => makeTests(pdes()).tests.find((t) => t.kind === kind)!;
+  const table = (kind: string) => makeTests(deckSkill()).tests.find((t) => t.kind === kind)!;
 
   it("table shape: the skill's own template gives the tables and columns the output must have", () => {
     const test = table("table-shape");
@@ -271,7 +271,7 @@ describe("more kinds, each filled from the line's own words", () => {
   });
 
   it("pair checks: table tests run only when an output holds a table, and one line can give two checks", () => {
-    const pack = makeTests(pdes());
+    const pack = makeTests(deckSkill());
     const plain = pairChecks(pack, items("Send invite"), items("Submit"));
     expect(plain.some((c) => ["table-shape", "cell-value", "column-filled"].includes(c.kind!))).toBe(false);
     const checks = pairChecks(pack, items(goodDeck), items("Submit"));

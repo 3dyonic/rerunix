@@ -52,7 +52,7 @@ function setup() {
   fs.cpSync(path.join(FIXTURES, "repo"), repo, { recursive: true, filter: (f) => !f.includes(".rerunix") });
   const logs = fs.mkdtempSync(path.join(os.tmpdir(), "rx-promise-logs-"));
   copyLogs(path.join(FIXTURES, "sessions", "-fixture-repo"), path.join(logs, "-repo"), repo);
-  fs.writeFileSync(path.join(logs, "-repo", "s-typed-everywhere.jsonl"), typedSession(repo, "pdes-ux-writing"));
+  fs.writeFileSync(path.join(logs, "-repo", "s-typed-everywhere.jsonl"), typedSession(repo, "write-flow-copy"));
   writeScan(scan(repo, NOW), repo);
   answerSessionLogs(true, repo, NOW);
   return { repo, logs };
@@ -83,7 +83,7 @@ async function everyOutput(repo: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   const snap = snapshot("real", repo);
   // The judge saves its verdicts first, so every read below sees the same kept runs on each pass.
-  const skill = snap.skills.find((s) => s.id === "pdes-ux-writing")!;
+  const skill = snap.skills.find((s) => s.id === "write-flow-copy")!;
   const ctx = judgeContext({ id: skill.id, name: skill.name, file: absolute(skill.path) }, repo);
   const verdicts = readSessions({ root: repo, all: true }).map((session) => judgeRun(ctx, { session, source: "live", side: "with" }));
   saveRuns(skill.id, verdicts, repo);
@@ -92,10 +92,10 @@ async function everyOutput(repo: string): Promise<Record<string, string>> {
   out.sessions = JSON.stringify(readSessions({ root: repo, all: true }));
   out.snapshot = JSON.stringify(snap);
   for (const s of snap.skills) out[`real-use ${s.id}`] = JSON.stringify(observedUse(snap, s.id, repo));
-  for (const t of MCP_TOOLS) if (t.name !== "record_pair") out[`mcp ${t.name}`] = JSON.stringify(callTool(t.name, { id: "pdes-ux-writing" }, "real", repo));
+  for (const t of MCP_TOOLS) if (t.name !== "record_pair") out[`mcp ${t.name}`] = JSON.stringify(callTool(t.name, { id: "write-flow-copy" }, "real", repo));
   out.hooks = JSON.stringify(hooksReport(repo));
   out.doctor = JSON.stringify(doctorFor(repo, { allFolders: false, skills: snap.skills.map((s) => ({ name: s.name, file: absolute(s.path) })) }));
-  for (const args of [["sessions", "--json"], ["observe", "pdes-ux-writing", "--json"], ["observe"], ["judge", "pdes-ux-writing", "--json"], ["history", "pdes-ux-writing", "--json"], ["hooks", "status", "--json"], ["doctor", "--json"], ["check", "pdes-ux-writing", "--json"], ["anatomy", "pdes-ux-writing", "--json"]])
+  for (const args of [["sessions", "--json"], ["observe", "write-flow-copy", "--json"], ["observe"], ["judge", "write-flow-copy", "--json"], ["history", "write-flow-copy", "--json"], ["hooks", "status", "--json"], ["doctor", "--json"], ["check", "write-flow-copy", "--json"], ["anatomy", "write-flow-copy", "--json"]])
     out[`cli ${args.join(" ")}`] = await cli(args);
   return out;
 }
@@ -164,7 +164,7 @@ describe("Rerunix's own promises, on a whole repo", () => {
     try {
       scan(ctx.repo, NOW);
       await everyOutput(ctx.repo);
-      await cli(["evals", "export", "pdes-ux-writing", "--prompt", "Rewrite the error messages on the sign-up form"]);
+      await cli(["evals", "export", "write-flow-copy", "--prompt", "Rewrite the error messages on the sign-up form"]);
     } finally {
       for (const s of spies) s.mockRestore();
     }

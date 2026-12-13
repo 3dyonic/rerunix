@@ -70,7 +70,7 @@ function session(id, { cwd = REPO, day = "2026-12-01", agent } = {}) {
 }
 
 const files = {};
-const LISTED = ["lint-copy", "pdes-ux-writing", "tokens-only", "ux-copy"];
+const LISTED = ["lint-copy", "write-flow-copy", "tokens-only", "ux-copy"];
 
 // 1. A skill loaded by Claude, then the script it names is run (Followed).
 files["-fixture-repo/followed.jsonl"] = session("s-followed", { day: "2026-12-01" })
@@ -94,7 +94,7 @@ files["-fixture-repo/broken.jsonl"] = session("s-broken", { day: "2026-12-03" })
 
 // 4. A skill loaded by the person with /name.
 files["-fixture-repo/typed.jsonl"] = session("s-typed", { day: "2026-12-04" })
-  .listing(LISTED).typed("pdes-ux-writing", "signup flow").say().bash("ls src").text();
+  .listing(LISTED).typed("write-flow-copy", "signup flow").say().bash("ls src").text();
 
 // 5. A session with a compaction: the skill is put back, and what follows is marked.
 files["-fixture-repo/compaction.jsonl"] = session("s-compaction", { day: "2026-12-05" })

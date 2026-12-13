@@ -44,7 +44,7 @@ export function promisesFor(snap: Snapshot, skillId: string): PromisesView {
   const skill = snap.skills.find((s) => s.id === skillId);
   if (snap.mode !== "real") {
     const p = snap.promises.find((x) => x.skillId === skillId);
-    return p ? { promises: p, coverage: "" } : { notChecked: "Not checked: the sample has promises for pdes-ux-writing only." };
+    return p ? { promises: p, coverage: "" } : { notChecked: "Not checked: the sample has promises for write-flow-copy only." };
   }
   if (!skill) return { notChecked: "Not checked: this skill is not in the last scan." };
   if (skill.problem) return { notChecked: `Not checked: ${skill.problem}` };

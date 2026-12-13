@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const [bin, repo, out, judgeLog, port] = process.argv.slice(2);
-const SKILL = "pdes-ux-writing";
+const SKILL = "write-flow-copy";
 fs.mkdirSync(out, { recursive: true });
 const save = (name, text) => fs.writeFileSync(path.join(out, name.replace(/[^A-Za-z0-9._-]+/g, "_")), text);
 
