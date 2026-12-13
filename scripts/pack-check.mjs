@@ -192,8 +192,11 @@ if (!claudeCli) {
   fs.writeFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), JSON.stringify({ name: "packed", owner: { name: "check" }, plugins: [{ name: "rerunix", source: path.relative(mkt, pkgDir).startsWith("..") ? pkgDir : `./${path.relative(mkt, pkgDir)}` }] }));
   const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg };
   const claude = (...a) => execFileSync("claude", a, { cwd: tmp, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-  claude("plugin", "validate", "--strict", pkgDir);
-  ok(true, "Claude Code's strict validation passes on the packed plugin");
+  // Given the folder, Claude Code validates the marketplace file in it, so each manifest is named on its own.
+  for (const [file, kind] of [["plugin.json", "plugin"], ["marketplace.json", "marketplace"]]) {
+    const out = claude("plugin", "validate", "--strict", path.join(pkgDir, ".claude-plugin", file));
+    ok(out.includes(`Validating ${kind} manifest`) && out.includes("Validation passed"), `Claude Code's strict validation passes on the packed ${kind} file`);
+  }
   // A marketplace takes a folder inside it, so the packed plugin is copied in.
   fs.cpSync(pkgDir, path.join(mkt, "rerunix"), { recursive: true });
   const m = JSON.parse(fs.readFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), "utf8"));
