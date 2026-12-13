@@ -10,6 +10,7 @@ import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
 import { findJob, findLoop, findSkill, originLabel } from "@/src/core/data";
 import { OpenRatings } from "@/components/rating/OpenRatings";
+import { ChatRatings } from "@/components/rating/ChatRatings";
 import { JobRankingView } from "@/components/jobs/JobRanking";
 import { jobVerdictFor } from "@/src/core/job-verdict";
 import { resolveSkillPath } from "@/src/core/paths";
@@ -86,6 +87,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       {ranked && <JobRankingView ranking={ranked.ranking} verdict={ranked.verdict} changes={ranked.changes} name={(id) => name(id)} />}
 
       <OpenRatings snap={snap} pairs={findLoop(snap, job.id)?.pairs ?? []} jobId={job.id} scoreHref={`/jobs/${job.id}/score`} />
+
+      <ChatRatings loop={findLoop(snap, job.id)} name={(id) => name(id)} />
 
       {r && (
         <Section title="Each skill vs no skill" note="Checks passed is the same in every run unless Runs agree says otherwise. Every number links to the runs behind it.">
