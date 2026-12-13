@@ -84,30 +84,30 @@ describe("flagging a line on a real repo", () => {
   });
 
   it("get_real_use carries the line card, and the card offers the flag", () => {
-    const a = toolAnswer("get_real_use", { id: "pdes-ux-writing" }, "real", repo) as { content: { text: string }[]; structuredContent?: { card: { view: string; flag?: { at: string | null } } } };
+    const a = toolAnswer("get_real_use", { id: "write-flow-copy" }, "real", repo) as { content: { text: string }[]; structuredContent?: { card: { view: string; flag?: { at: string | null } } } };
     expect(a.structuredContent?.card.view).toBe("line");
-    expect(a.structuredContent?.card.flag).toEqual({ skill: "pdes-ux-writing", line: expect.any(String), at: null });
+    expect(a.structuredContent?.card.flag).toEqual({ skill: "write-flow-copy", line: expect.any(String), at: null });
     expect(JSON.parse(a.content[0].text)).toMatchObject({ data: { state: "seen" } });
   });
 
   it("writes one record with the skill, the line and the time, and the card shows it", () => {
-    const line = (cardView("line", "pdes-ux-writing", "real", repo) as { id: string }).id;
-    const r = flagAnswer("pdes-ux-writing", line, "real", repo) as { structuredContent?: { card: { flag: { at: string }; text: string } } };
+    const line = (cardView("line", "write-flow-copy", "real", repo) as { id: string }).id;
+    const r = flagAnswer("write-flow-copy", line, "real", repo) as { structuredContent?: { card: { flag: { at: string }; text: string } } };
     const flags = readFlags(repo);
     expect(flags).toHaveLength(1);
-    expect(flags[0]).toMatchObject({ skill: "pdes-ux-writing", line, at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) });
+    expect(flags[0]).toMatchObject({ skill: "write-flow-copy", line, at: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) });
     expect(Object.keys(flags[0]).sort()).toEqual(["at", "line", "n", "skill", "text"]);
     expect(r.structuredContent?.card.flag.at).toBe(flags[0].at);
     expect(r.structuredContent?.card.text).toContain("You flagged this line on ");
     // The app's line page and list read the same record.
-    expect(flagOf("pdes-ux-writing", line, repo)).toEqual(flags[0]);
+    expect(flagOf("write-flow-copy", line, repo)).toEqual(flags[0]);
     // A second flag adds nothing.
-    flagAnswer("pdes-ux-writing", line, "real", repo);
+    flagAnswer("write-flow-copy", line, "real", repo);
     expect(readFlags(repo)).toHaveLength(1);
   });
 
   it("refuses a line the skill does not have, and writes nothing", () => {
-    expect(flagAnswer("pdes-ux-writing", "no-such-line", "real", repo).isError).toBe(true);
+    expect(flagAnswer("write-flow-copy", "no-such-line", "real", repo).isError).toBe(true);
     expect(readFlags(repo)).toEqual([]);
   });
 });

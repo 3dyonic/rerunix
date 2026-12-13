@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 test.describe.configure({ mode: process.env.E2E_KEEP_GOING ? "default" : "serial" });
 
 const JOB = "Fix error messages";
-const SKILL = "pdes-ux-writing";
+const SKILL = "write-flow-copy";
 
 test("open the app and scan the repo", async ({ page }) => {
   await page.goto("/");

@@ -45,7 +45,7 @@ try {
 ok(unknown === 1, "an unknown command exits 1");
 
 // The check report: every part of the engine reaches the installed command.
-const checked = JSON.parse(run(bin, ["check", "pdes-ux-writing", "--json"], app))[0].report;
+const checked = JSON.parse(run(bin, ["check", "write-flow-copy", "--json"], app))[0].report;
 const found = checked.parts.filter((p) => p.found).map((p) => p.name);
 ok(["inputs", "steps", "output", "done check"].every((n) => found.includes(n)), "rerunix check --json shows the skill's parts");
 ok(checked.frontMatter.every((f) => f.status === "acted-on"), "rerunix check --json says which front matter fields Claude Code reads");
@@ -56,14 +56,14 @@ ok(fromDescription.length === 5 && fromDescription.filter((d) => d.proof.state =
 
 // The judge: one made-up run is scored and kept, then shown by source.
 const runLog = path.join(root, "test/fixtures/sessions/-fixture-repo/followed.jsonl");
-ok(/checks passed/.test(run(bin, ["judge", "pdes-ux-writing", "--log", runLog], app)), "rerunix judge --log scores a run from its log");
-ok(fs.existsSync(path.join(app, ".rerunix/runs/pdes-ux-writing.json")), "the verdict is kept in .rerunix/runs");
-const buckets = JSON.parse(run(bin, ["judge", "pdes-ux-writing", "--json"], app));
+ok(/checks passed/.test(run(bin, ["judge", "write-flow-copy", "--log", runLog], app)), "rerunix judge --log scores a run from its log");
+ok(fs.existsSync(path.join(app, ".rerunix/runs/write-flow-copy.json")), "the verdict is kept in .rerunix/runs");
+const buckets = JSON.parse(run(bin, ["judge", "write-flow-copy", "--json"], app));
 ok(buckets.find((b) => b.bucket === "staged-with")?.runs === 1, "rerunix judge --json shows the kept run by source");
 
 // Evals export writes a suite and runs nothing.
-ok(/plugin eval suite/.test(run(bin, ["evals", "export", "pdes-ux-writing", "--prompt", "Rewrite the error messages on the sign-up form"], app)), "rerunix evals export writes a plugin eval suite");
-ok(fs.readdirSync(path.join(app, ".rerunix/evals/pdes-ux-writing")).length > 0, "the suite is in .rerunix/evals/<skill>");
+ok(/plugin eval suite/.test(run(bin, ["evals", "export", "write-flow-copy", "--prompt", "Rewrite the error messages on the sign-up form"], app)), "rerunix evals export writes a plugin eval suite");
+ok(fs.readdirSync(path.join(app, ".rerunix/evals/write-flow-copy")).length > 0, "the suite is in .rerunix/evals/<skill>");
 
 // The hooks: install, status with no session read, a hook run, and the report the app and MCP server give.
 ok(/Installed in/.test(run(bin, ["hooks", "install"], app)), "rerunix hooks install");
@@ -79,18 +79,18 @@ await new Promise((resolve, reject) => {
   ui.stdout.on("data", (d) => String(d).includes("is running at") && (clearTimeout(t), resolve()));
 });
 try {
-  for (const p of ["/jobs", "/skills", "/jobs/fix-error-messages", "/skills/pdes-ux-writing", "/sources", "/mcp"]) {
+  for (const p of ["/jobs", "/skills", "/jobs/fix-error-messages", "/skills/write-flow-copy", "/sources", "/mcp"]) {
     const r = await fetch(`http://localhost:${port}${p}`);
     ok(r.status === 200, `GET ${p} → 200`);
   }
   const skills = await (await fetch(`http://localhost:${port}/api/skills`)).json();
   ok(skills.mode === "real" && skills.data.length === 5, "API serves the real scan");
-  const one = (await (await fetch(`http://localhost:${port}/api/skills/pdes-ux-writing`)).json()).data;
+  const one = (await (await fetch(`http://localhost:${port}/api/skills/write-flow-copy`)).json()).data;
   ok(one.check.report.done.length === 10 && Array.isArray(one.anatomy.examples), "API serves a skill's check report and its examples beside the anatomy");
   const asked = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
   ok(asked.sample === false && asked.mode === "real", "the made-up repo cannot be turned on in the installed app");
   const results = (await (await fetch(`http://localhost:${port}/api/results`)).json()).data;
-  ok(results.judged.some((j) => j.skillId === "pdes-ux-writing"), "API /api/results carries the judged runs");
+  ok(results.judged.some((j) => j.skillId === "write-flow-copy"), "API /api/results carries the judged runs");
   const apiHooks = (await (await fetch(`http://localhost:${port}/api/hooks`)).json()).data;
   ok(apiHooks.status.hooks.every((h) => h.installed) && apiHooks.logs === "not-allowed", "API /api/hooks shows the hooks and reads no session before the person allows it");
   // The local guard: the three requests from the audit must be refused.
@@ -132,26 +132,26 @@ const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
 ok(prompts.prompts.length === 11, "MCP lists 11 prompts");
-const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "write-flow-copy" } })).content[0].text).data;
 ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0 && Array.isArray(anatomy.examples), "MCP get_anatomy returns the lines of a skill and its examples");
-const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "write-flow-copy" } })).content[0].text).data;
 ok(mcpCheck.report.descriptionTests.length === 5, "MCP get_check carries the tests from the description");
 ok(mcpCheck.report.rules.length === 3 && mcpCheck.report.parts.some((p) => p.name === "done check" && p.found), "MCP get_check returns the skill's check report");
-const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "write-flow-copy" } })).content[0].text).data;
 ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");
 const doc = JSON.parse((await client.callTool({ name: "get_skill_doctor", arguments: {} })).content[0].text).data;
 ok(doc.state === "not-allowed", "MCP get_skill_doctor reads no session before the person allows it");
 const mcpHooks = JSON.parse((await client.callTool({ name: "get_hooks", arguments: {} })).content[0].text).data;
 ok(mcpHooks.status.hooks.every((h) => h.installed) && mcpHooks.logs === "not-allowed", "MCP get_hooks shows the hooks and reads no session before the person allows it");
 const mcpResults = JSON.parse((await client.callTool({ name: "get_results", arguments: {} })).content[0].text).data;
-ok(mcpResults.judged.some((j) => j.skillId === "pdes-ux-writing"), "MCP get_results carries the judged runs");
+ok(mcpResults.judged.some((j) => j.skillId === "write-flow-copy"), "MCP get_results carries the judged runs");
 const missing = await client.callTool({ name: "get_skill", arguments: { id: "no-such-skill" } });
 ok(missing.isError === true && /list_skills/.test(missing.content[0].text), "MCP marks an unknown skill as an error and names the way out");
 const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });
 ok(/get_job/.test(got.messages[0].content.text) && /fix-error-messages/.test(got.messages[0].content.text), "MCP skills_for_job prompt names the job and the tools");
 const plain = await client.getPrompt({ name: "skill_sources" });
 ok(/list_sources/.test(plain.messages[0].content.text), "MCP skill_sources prompt works with no argument");
-const job = { id: "fix-error-messages", claims: [{ skillId: "pdes-ux-writing" }] };
+const job = { id: "fix-error-messages", claims: [{ skillId: "write-flow-copy" }] };
 const rec = JSON.parse(
   (await client.callTool({
     name: "record_pair",

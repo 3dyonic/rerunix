@@ -128,7 +128,7 @@ const answer = async (name, a = {}) => {
 const jobs = (await answer("list_jobs")).data;
 const jobId = (jobs.data?.jobs ?? jobs.jobs ?? [])[0]?.id;
 ok(typeof jobId === "string", `list_jobs answers (first job: ${jobId})`);
-const skillId = "pdes-ux-writing";
+const skillId = "write-flow-copy";
 for (const [name, a] of [["list_jobs", {}], ["get_job", { id: jobId }], ["get_real_use", { id: skillId }], ["estimate_job", { id: jobId }]]) {
   const t = tools.find((x) => x.name === name);
   const { r } = await answer(name, a);

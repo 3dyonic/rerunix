@@ -174,12 +174,12 @@ describe("observe: step happened", () => {
 
   it("lists every loaded skill, most loaded first, and the ones not scanned", () => {
     const sessions = readSessions({ root: "/fixture/repo", dir: sessionsDir });
-    expect(loadedOverview(sessions, ["lint-copy", "ux-copy", "pdes-ux-writing"])).toEqual([
+    expect(loadedOverview(sessions, ["lint-copy", "ux-copy", "write-flow-copy"])).toEqual([
       { name: "lint-copy", sessions: 3, loads: 3, byClaude: 3, byPerson: 0, match: "known" },
       { name: "design:tokens-only", sessions: 1, loads: 1, byClaude: 1, byPerson: 0, match: "not-scanned" },
-      { name: "pdes-ux-writing", sessions: 1, loads: 1, byClaude: 0, byPerson: 1, match: "known" },
       { name: "tokens-only", sessions: 1, loads: 1, byClaude: 1, byPerson: 0, match: "not-scanned" },
       { name: "ux-copy", sessions: 1, loads: 1, byClaude: 1, byPerson: 0, match: "known" },
+      { name: "write-flow-copy", sessions: 1, loads: 1, byClaude: 0, byPerson: 1, match: "known" },
     ]);
   });
 });

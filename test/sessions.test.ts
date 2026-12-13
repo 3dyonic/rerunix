@@ -30,7 +30,7 @@ describe("session reader on the test sessions", () => {
     expect(cmd).toMatchObject({ command: "python scripts/lint_strings.py src/deck.md", failed: false });
     expect(cmd!.line).toBeGreaterThan(load!.line);
     expect(s).toMatchObject({ cwd: ROOT, models: ["claude-sonnet-5-5"], versions: ["2.1.330"], notRead: 0, prompts: 1, startedAt: "2026-12-01T10:00:01.000Z" });
-    expect(s.skillsListed).toEqual(["lint-copy", "pdes-ux-writing", "tokens-only", "ux-copy"]);
+    expect(s.skillsListed).toEqual(["lint-copy", "tokens-only", "ux-copy", "write-flow-copy"]);
   });
 
   it("counts 14 edits and no script run", () => {
@@ -49,11 +49,11 @@ describe("session reader on the test sessions", () => {
 
   it("finds a skill the person loaded with /name", () => {
     const s = one("s-typed");
-    expect(s.events[0]).toMatchObject({ type: "skill-loaded", name: "pdes-ux-writing", by: "person" });
+    expect(s.events[0]).toMatchObject({ type: "skill-loaded", name: "write-flow-copy", by: "person" });
     // What the person typed after the command name is theirs: it is not kept.
     expect(s.events[0]).not.toHaveProperty("args");
     expect(JSON.stringify(s.events)).not.toContain("signup flow");
-    expect(loadedSkills(s, ["pdes-ux-writing", "ux-copy"])).toEqual([{ name: "pdes-ux-writing", by: "person", loads: 1, match: "known" }]);
+    expect(loadedSkills(s, ["write-flow-copy", "ux-copy"])).toEqual([{ name: "write-flow-copy", by: "person", loads: 1, match: "known" }]);
   });
 
   it("marks everything after a compaction", () => {

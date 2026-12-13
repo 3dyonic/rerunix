@@ -124,6 +124,6 @@ describe("the check report reaches the CLI, the API and the MCP server", () => {
 
   it("the MCP server names the way out for an unknown skill and for sample data", () => {
     expect((callTool("get_check", { id: "nope" }, "real", root) as { data: { error: string } }).data.error).toMatch(/list_skills/);
-    expect((callTool("get_check", { id: "pdes-ux-writing" }, "sample") as { data: { error: string } }).data.error).toMatch(/real SKILL\.md/);
+    expect((callTool("get_check", { id: "write-flow-copy" }, "sample") as { data: { error: string } }).data.error).toMatch(/real SKILL\.md/);
   });
 });

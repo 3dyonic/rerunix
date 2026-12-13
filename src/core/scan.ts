@@ -333,7 +333,7 @@ export interface OriginContext {
  * 3. a git submodule that holds it; 4. a source URL in its front matter; 5. the pack folder it sits in
  * (…/<pack>/skills/<skill>); 6. the author in its front matter. Two more rules need every skill and
  * run in the scan: a skill inside another skill's folder takes that skill's origin, and names that
- * share a prefix ("uxr-…") group together. What is left shows as "Other".
+ * share a prefix ("research-…") group together. What is left shows as "Other".
  */
 export function originOf(file: string, ctx: OriginContext, author: string | undefined, source: string | undefined): Origin | undefined {
   const { root, manifest, submodules } = ctx;

@@ -33,7 +33,7 @@ describe("Claude can't confirm a proof, and the app writes only where a person a
   it("no tool Claude can call starts or confirms a proof run", () => {
     expect(MCP_TOOLS.map((t) => t.name).filter((n) => /stage|prove|proof|confirm|run_/i.test(n))).toEqual([]);
     const root = realRepo();
-    for (const t of MCP_TOOLS) if (t.name !== "record_pair") callTool(t.name, { id: "pdes-ux-writing" }, "real", root);
+    for (const t of MCP_TOOLS) if (t.name !== "record_pair") callTool(t.name, { id: "write-flow-copy" }, "real", root);
     for (const dir of ["stage", "runs", "evals"]) expect(fs.existsSync(path.join(root, ".rerunix", dir)), dir).toBe(false);
   });
 
