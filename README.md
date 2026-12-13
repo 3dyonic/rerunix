@@ -79,14 +79,45 @@ Each release also lists its packages in a CycloneDX SBOM, `rerunix-<version>.cdx
 | `rerunix mcp` | Starts the local MCP server over stdio. `--print-config` prints the line for Claude Code. |
 | `rerunix --help` | Lists commands and options. |
 
-To add the MCP server to Claude Code:
+To add Rerunix to Claude Code as a plugin, with the MCP server, the Rerunix skill and a slash command for each ask:
+
+```sh
+claude plugin marketplace add 3dyonic/rerunix
+claude plugin install rerunix@rerunix
+```
+
+The plugin starts the MCP server of its own version. It can list the jobs your skills claim, show the skills for a job, check a skill, show which lines Claude followed or skipped in your sessions once you allow it, and say what proving a job would cost. It cannot run a proof, rate for you or read your sessions on its own: you start those. It sends nothing anywhere and never spends tokens on its own. To take it out, run `claude plugin uninstall rerunix@rerunix`.
+
+Or add only the MCP server to Claude Code:
 
 ```sh
 npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
-Its tools: `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `get_results` (which also gives the judged runs by source) and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`.
+In Claude Desktop, add the connector by hand: run `npx rerunix mcp --print-config` and copy the `rerunix` entry it prints into the `mcpServers` part of Claude Desktop's config file (Settings, then Developer, then Edit Config). Then give it the repo to read: add `"env": { "RERUNIX_ROOT": "/full/path/to/your/repo" }` to that entry. The plugin works only in Claude Code.
+
+Its tools: `get_status`, `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `estimate_job`, `get_results` (which also gives the judged runs by source), `check_draft` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`. `estimate_job` says what proving a job would run and cost, and runs nothing.
+
+## For agents
+
+An agent connected to the MCP server is told what Rerunix is, where to start (`get_status`, then `list_jobs` and `get_job`) and what Rerunix never does. Rerunix also ships a skill, `skills/rerunix/SKILL.md`, that tells Claude when to reach for Rerunix and which tool answers what. To add it to a repo:
+
+```sh
+mkdir -p .claude/skills && cp -R node_modules/rerunix/skills/rerunix .claude/skills/
+```
+
+The skill names the package and its source, and lets an agent set Rerunix up on its own: install the package, add the MCP server, add the skill and scan. It also explains the CLI for when the MCP server is not connected. Only the Claude Desktop connector needs the person.
+
+The skill brings two scripts that work without the MCP server: `scripts/ready.mjs` says whether Rerunix can answer yet, and `scripts/check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds. A client that has the MCP server but not the skill can read it at `rerunix://skill`.
+
+What an agent can count on:
+
+- Rerunix sends nothing off the machine.
+- It never reads what the person typed.
+- It never spends tokens on its own. A proof runs only where the person sends it.
+- It reads past sessions only after the person allows it.
+- Fixed rules do the judging. No model writes a verdict.
 
 ## What it reads and writes
 

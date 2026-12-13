@@ -6,6 +6,10 @@ How to work on the Rerunix repository, for people and for coding agents. This re
 
 Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.md`, lists the jobs each skill says it does, takes each skill apart line by line, and shows what Claude really did after loading it. It ships as one npm package: a CLI, a local app and a local MCP server. It sends nothing anywhere.
 
+## Using Rerunix as an agent
+
+This file is for working on the Rerunix code. To use Rerunix from another repo, read [For agents](README.md#for-agents) in the README and the Rerunix skill, [skills/rerunix/SKILL.md](skills/rerunix/SKILL.md). The MCP server also tells a connected agent where to start and what Rerunix never does.
+
 ## Layout
 
 | Folder | What it holds | Check |
@@ -20,6 +24,9 @@ Rerunix checks the Claude Code skills in a repo, locally. It reads every `SKILL.
 | `test/` | Tests and made-up fixtures | `npm test` |
 | `scripts/` | Pack check, screen check, UI check, made-up test sessions | CI |
 | `bin/` | The package entry point | `npm run pack:check` |
+| `skills/rerunix/` | The Rerunix skill and its scripts, shipped in the package | `npm test`, `npm run pack:check` |
+| `e2e/` | The end-to-end walks, their Playwright settings, and the container that runs them with no network | `npm run e2e`, `npm run e2e:docker` |
+| `.claude-plugin/` | The Claude Code plugin and its marketplace file. The plugin starts the MCP server pinned to the package version | `npm test`, `npm run plugin:check` |
 
 ## Rules
 
@@ -40,7 +47,7 @@ Work for the next release collects on a release candidate branch, `RC1`, cut fro
 
 - A PR for the next release goes into `RC1`, or into the PR before it when PRs are stacked. Its checks compare it with its own base, so each PR answers only for its own change.
 - A fix lands on `main` first. Then `main` is merged into `RC1`.
-- `RC1` never changes the version in `package.json`. Only the PR that takes `RC1` into `main` does, so nothing is published before then.
+- `RC1` never changes the version in `package.json`. Only the PR that takes `RC1` into `main` does, so nothing is published before then. That PR also changes the version in `skills/rerunix/SKILL.md`; a test fails when the two differ.
 - A build to try is marked with a git tag on `RC1`: `rc1-1`, `rc1-2`, and so on. Never start one with `v`: those are release tags. `node scripts/rc.mjs rc1-1` builds that tag in a temporary folder, checks the packed tarball and leaves it in the repo folder to install on this machine. It publishes nothing.
 - `RC1` goes into `main` in one PR, when it is proven as a whole. That merge is the release.
 

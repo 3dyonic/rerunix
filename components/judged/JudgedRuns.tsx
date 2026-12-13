@@ -7,6 +7,7 @@ import {
   TableRow,
 } from "@ds/table";
 import { Section } from "@/components/parts";
+import { CLEAN_WITHOUT } from "@/src/core/clean";
 import {
   BUCKET_LABEL,
   type BucketSummary,
@@ -38,10 +39,10 @@ export function JudgedRuns({
     ...(sources.some((b) => b.cost)
       ? [
           {
-            label: "Cost per run",
+            label: "Tokens per run",
             value: (b: BucketSummary) =>
               b.cost
-                ? `$${b.cost.usd.toFixed(2)} · about ${b.cost.tokens.toLocaleString("en-US")} tokens`
+                ? `About ${b.cost.tokens.toLocaleString("en-US")} tokens`
                 : "Not reported",
           },
         ]
@@ -136,7 +137,7 @@ export function JudgedRuns({
       {findings.length > 0 && (
         <Section
           title="With the skill against without it"
-          note="Staged runs only, fair runs only."
+          note={`Staged runs only, fair runs only. ${CLEAN_WITHOUT}`}
         >
           <ul className="flex flex-col gap-tight">
             {findings.map((f) => (

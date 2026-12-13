@@ -93,7 +93,7 @@ describe("evidence store", () => {
     git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start");
     writeScan(scan(root), root);
     answerSessionLogs(true, root);
-    writeAnatomy(anatomyOfFile("pdes-ux-writing", path.join(root, ".claude/skills/pdes-ux-writing/SKILL.md")), root);
+    writeAnatomy(anatomyOfFile("write-flow-copy", path.join(root, ".claude/skills/write-flow-copy/SKILL.md")), root);
     saveEvidence([item()], root);
     expect(fs.existsSync(path.join(root, ".rerunix/evidence/lint-copy.jsonl"))).toBe(true);
     expect(git("status", "--porcelain")).toBe("");

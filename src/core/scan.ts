@@ -17,7 +17,7 @@ export function frontMatter(raw: string): { data: Record<string, unknown>; conte
 }
 import type { Claim, Job, Skill, Source } from "../api/schema";
 import { readConfig } from "./config";
-import { claimedJobs, jobKey } from "./job-phrases";
+import { claimedJobs, jobInOpening, jobKey, jobTitle, sentences } from "./job-phrases";
 export { claimedJobs, jobTitle, MAX_JOBS } from "./job-phrases";
 import { anatomyOfFile } from "./anatomy";
 import { makeTests, writeTests } from "./line-tests";
@@ -208,6 +208,12 @@ export function readSkill(
     (typeof metadata.version === "string" && metadata.version) ||
     "";
   const jobs = claimedJobs(description, parsed.content, name);
+  // A description with no "Use when" list still says what the skill does in its first sentence.
+  if (!jobs.length) {
+    const opening = jobInOpening(sentences(description)[0] ?? "");
+    const title = opening && jobTitle(opening.title, name);
+    if (opening && title) jobs.push({ title, quote: opening.quote });
+  }
   return {
     skill: {
       ...base,
@@ -327,7 +333,7 @@ export interface OriginContext {
  * 3. a git submodule that holds it; 4. a source URL in its front matter; 5. the pack folder it sits in
  * (…/<pack>/skills/<skill>); 6. the author in its front matter. Two more rules need every skill and
  * run in the scan: a skill inside another skill's folder takes that skill's origin, and names that
- * share a prefix ("uxr-…") group together. What is left shows as "Other".
+ * share a prefix ("research-…") group together. What is left shows as "Other".
  */
 export function originOf(file: string, ctx: OriginContext, author: string | undefined, source: string | undefined): Origin | undefined {
   const { root, manifest, submodules } = ctx;

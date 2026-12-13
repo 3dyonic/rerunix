@@ -22,6 +22,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-pack-"));
 const tgz = run("npm", ["pack", "--pack-destination", tmp, "--silent"], root).trim().split("\n").pop();
 const size = fs.statSync(path.join(tmp, tgz)).size;
 ok(size > 0, `packed ${tgz} (${(size / 1e6).toFixed(1)} MB)`);
+// The package is also the plugin a person installs from the marketplace, so its size has a ceiling.
+const MAX_MB = 12;
+ok(size <= MAX_MB * 1e6, `the package is at most ${MAX_MB} MB packed`);
 
 const app = path.join(tmp, "app");
 fs.cpSync(path.join(root, "test/fixtures/repo"), app, { recursive: true, filter: (s) => !s.includes(".rerunix") });
@@ -42,7 +45,7 @@ try {
 ok(unknown === 1, "an unknown command exits 1");
 
 // The check report: every part of the engine reaches the installed command.
-const checked = JSON.parse(run(bin, ["check", "pdes-ux-writing", "--json"], app))[0].report;
+const checked = JSON.parse(run(bin, ["check", "write-flow-copy", "--json"], app))[0].report;
 const found = checked.parts.filter((p) => p.found).map((p) => p.name);
 ok(["inputs", "steps", "output", "done check"].every((n) => found.includes(n)), "rerunix check --json shows the skill's parts");
 ok(checked.frontMatter.every((f) => f.status === "acted-on"), "rerunix check --json says which front matter fields Claude Code reads");
@@ -53,14 +56,14 @@ ok(fromDescription.length === 5 && fromDescription.filter((d) => d.proof.state =
 
 // The judge: one made-up run is scored and kept, then shown by source.
 const runLog = path.join(root, "test/fixtures/sessions/-fixture-repo/followed.jsonl");
-ok(/checks passed/.test(run(bin, ["judge", "pdes-ux-writing", "--log", runLog], app)), "rerunix judge --log scores a run from its log");
-ok(fs.existsSync(path.join(app, ".rerunix/runs/pdes-ux-writing.json")), "the verdict is kept in .rerunix/runs");
-const buckets = JSON.parse(run(bin, ["judge", "pdes-ux-writing", "--json"], app));
+ok(/checks passed/.test(run(bin, ["judge", "write-flow-copy", "--log", runLog], app)), "rerunix judge --log scores a run from its log");
+ok(fs.existsSync(path.join(app, ".rerunix/runs/write-flow-copy.json")), "the verdict is kept in .rerunix/runs");
+const buckets = JSON.parse(run(bin, ["judge", "write-flow-copy", "--json"], app));
 ok(buckets.find((b) => b.bucket === "staged-with")?.runs === 1, "rerunix judge --json shows the kept run by source");
 
 // Evals export writes a suite and runs nothing.
-ok(/plugin eval suite/.test(run(bin, ["evals", "export", "pdes-ux-writing", "--prompt", "Rewrite the error messages on the sign-up form"], app)), "rerunix evals export writes a plugin eval suite");
-ok(fs.readdirSync(path.join(app, ".rerunix/evals/pdes-ux-writing")).length > 0, "the suite is in .rerunix/evals/<skill>");
+ok(/plugin eval suite/.test(run(bin, ["evals", "export", "write-flow-copy", "--prompt", "Rewrite the error messages on the sign-up form"], app)), "rerunix evals export writes a plugin eval suite");
+ok(fs.readdirSync(path.join(app, ".rerunix/evals/write-flow-copy")).length > 0, "the suite is in .rerunix/evals/<skill>");
 
 // The hooks: install, status with no session read, a hook run, and the report the app and MCP server give.
 ok(/Installed in/.test(run(bin, ["hooks", "install"], app)), "rerunix hooks install");
@@ -76,18 +79,18 @@ await new Promise((resolve, reject) => {
   ui.stdout.on("data", (d) => String(d).includes("is running at") && (clearTimeout(t), resolve()));
 });
 try {
-  for (const p of ["/jobs", "/skills", "/jobs/fix-error-messages", "/skills/pdes-ux-writing", "/sources", "/mcp"]) {
+  for (const p of ["/jobs", "/skills", "/jobs/fix-error-messages", "/skills/write-flow-copy", "/sources", "/mcp"]) {
     const r = await fetch(`http://localhost:${port}${p}`);
     ok(r.status === 200, `GET ${p} → 200`);
   }
   const skills = await (await fetch(`http://localhost:${port}/api/skills`)).json();
   ok(skills.mode === "real" && skills.data.length === 5, "API serves the real scan");
-  const one = (await (await fetch(`http://localhost:${port}/api/skills/pdes-ux-writing`)).json()).data;
+  const one = (await (await fetch(`http://localhost:${port}/api/skills/write-flow-copy`)).json()).data;
   ok(one.check.report.done.length === 10 && Array.isArray(one.anatomy.examples), "API serves a skill's check report and its examples beside the anatomy");
   const asked = await (await fetch(`http://localhost:${port}/api/jobs`, { headers: { cookie: "rerunix-mode=sample" } })).json();
   ok(asked.sample === false && asked.mode === "real", "the made-up repo cannot be turned on in the installed app");
   const results = (await (await fetch(`http://localhost:${port}/api/results`)).json()).data;
-  ok(results.judged.some((j) => j.skillId === "pdes-ux-writing"), "API /api/results carries the judged runs");
+  ok(results.judged.some((j) => j.skillId === "write-flow-copy"), "API /api/results carries the judged runs");
   const apiHooks = (await (await fetch(`http://localhost:${port}/api/hooks`)).json()).data;
   ok(apiHooks.status.hooks.every((h) => h.installed) && apiHooks.logs === "not-allowed", "API /api/hooks shows the hooks and reads no session before the person allows it");
   // The local guard: the three requests from the audit must be refused.
@@ -112,31 +115,43 @@ const { StdioClientTransport } = await import(path.join(root, "node_modules/@mod
 const client = new Client({ name: "pack-check", version: "0" });
 await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd: app }));
 const tools = await client.listTools();
-ok(tools.tools.length === 13 && ["get_skill_doctor", "get_hooks", "get_history"].every((n) => tools.tools.some((t) => t.name === n)), "MCP lists 13 tools, get_skill_doctor, get_hooks and get_history among them");
+const cardOnly = tools.tools.filter((t) => JSON.stringify(t._meta?.ui?.visibility) === '["app"]');
+const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
+ok(forClaude.length === 16 && ["get_status", "get_skill_doctor", "get_hooks", "get_history", "estimate_job", "check_draft"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 16 tools for Claude, get_status, get_skill_doctor, get_hooks, get_history, estimate_job and check_draft among them");
+ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line","rate_pair"]', "MCP has three tools only the card may call: card_view, flag_line and rate_pair");
+ok(/get_status/.test(client.getInstructions() ?? "") && /sends nothing off the machine/.test(client.getInstructions() ?? ""), "the MCP server tells the agent where to start and what Rerunix never does");
+const skillPage = await client.readResource({ uri: "rerunix://skill" });
+ok((skillPage.contents[0]?.text ?? "").startsWith("---\nname: rerunix\n"), "the installed package serves the Rerunix skill");
+const shipped = path.join(app, "node_modules", "rerunix", "skills", "rerunix");
+ok(["SKILL.md", "scripts/ready.mjs", "scripts/check-draft.mjs"].every((f) => fs.existsSync(path.join(shipped, f))), "the package ships the Rerunix skill and its scripts");
+const ready = execFileSync("node", [path.join(shipped, "scripts", "ready.mjs")], { cwd: app, encoding: "utf8", env: { ...process.env, RERUNIX_ROOT: app } });
+ok(/^Scanned .*: \d+ skills, \d+ jobs\./.test(ready), `the skill's ready script runs in the installed package: ${ready.split("\n")[0]}`);
+const cardPage = await client.readResource({ uri: "ui://rerunix/card" });
+ok(/const RerunixApp = /.test(cardPage.contents[0]?.text ?? "") && !/<script[^>]+src=/i.test(cardPage.contents[0]?.text ?? ""), "the installed package serves the card, with its client inside and nothing loaded from elsewhere");
 const res = await client.callTool({ name: "list_skills", arguments: {} });
 ok(JSON.parse(res.content[0].text).data.length === 5, "MCP list_skills returns the 5 skills");
 const prompts = await client.listPrompts();
-ok(prompts.prompts.length === 8, "MCP lists 8 prompts");
-const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+ok(prompts.prompts.length === 11, "MCP lists 11 prompts");
+const anatomy = JSON.parse((await client.callTool({ name: "get_anatomy", arguments: { id: "write-flow-copy" } })).content[0].text).data;
 ok(Array.isArray(anatomy.lines) && anatomy.lines.length > 0 && Array.isArray(anatomy.examples), "MCP get_anatomy returns the lines of a skill and its examples");
-const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+const mcpCheck = JSON.parse((await client.callTool({ name: "get_check", arguments: { id: "write-flow-copy" } })).content[0].text).data;
 ok(mcpCheck.report.descriptionTests.length === 5, "MCP get_check carries the tests from the description");
 ok(mcpCheck.report.rules.length === 3 && mcpCheck.report.parts.some((p) => p.name === "done check" && p.found), "MCP get_check returns the skill's check report");
-const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "pdes-ux-writing" } })).content[0].text).data;
+const use = JSON.parse((await client.callTool({ name: "get_real_use", arguments: { id: "write-flow-copy" } })).content[0].text).data;
 ok(use.state === "not-allowed", "MCP get_real_use reads no session before the person allows it");
 const doc = JSON.parse((await client.callTool({ name: "get_skill_doctor", arguments: {} })).content[0].text).data;
 ok(doc.state === "not-allowed", "MCP get_skill_doctor reads no session before the person allows it");
 const mcpHooks = JSON.parse((await client.callTool({ name: "get_hooks", arguments: {} })).content[0].text).data;
 ok(mcpHooks.status.hooks.every((h) => h.installed) && mcpHooks.logs === "not-allowed", "MCP get_hooks shows the hooks and reads no session before the person allows it");
 const mcpResults = JSON.parse((await client.callTool({ name: "get_results", arguments: {} })).content[0].text).data;
-ok(mcpResults.judged.some((j) => j.skillId === "pdes-ux-writing"), "MCP get_results carries the judged runs");
+ok(mcpResults.judged.some((j) => j.skillId === "write-flow-copy"), "MCP get_results carries the judged runs");
 const missing = await client.callTool({ name: "get_skill", arguments: { id: "no-such-skill" } });
 ok(missing.isError === true && /list_skills/.test(missing.content[0].text), "MCP marks an unknown skill as an error and names the way out");
 const got = await client.getPrompt({ name: "skills_for_job", arguments: { job: "fix-error-messages" } });
 ok(/get_job/.test(got.messages[0].content.text) && /fix-error-messages/.test(got.messages[0].content.text), "MCP skills_for_job prompt names the job and the tools");
 const plain = await client.getPrompt({ name: "skill_sources" });
 ok(/list_sources/.test(plain.messages[0].content.text), "MCP skill_sources prompt works with no argument");
-const job = { id: "fix-error-messages", claims: [{ skillId: "pdes-ux-writing" }] };
+const job = { id: "fix-error-messages", claims: [{ skillId: "write-flow-copy" }] };
 const rec = JSON.parse(
   (await client.callTool({
     name: "record_pair",
@@ -150,4 +165,48 @@ const rec = JSON.parse(
 ok(rec.saved === true && fs.existsSync(path.join(app, ".rerunix/loops", `${job.id}.json`)), "MCP record_pair saves a pair in .rerunix/loops");
 await client.close();
 ok(/Took 3 Rerunix hooks out/.test(run(bin, ["hooks", "uninstall"], app)), "rerunix hooks uninstall takes the three hooks out");
+
+// The plugin: the package holds the same manifest and skill as the repo, and nothing a plugin should not carry.
+const pkgDir = path.join(app, "node_modules", "rerunix");
+const same = (rel) => fs.readFileSync(path.join(pkgDir, rel), "utf8") === fs.readFileSync(path.join(root, rel), "utf8");
+ok(same(".claude-plugin/plugin.json") && same(".claude-plugin/marketplace.json") && same("skills/rerunix/SKILL.md"), "the package carries the plugin manifest, the marketplace file and the skill, the same as the repo");
+const listAll = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "node_modules" ? [] : listAll(path.join(dir, e.name), base)) : [path.relative(base, path.join(dir, e.name))]));
+const shippedFiles = listAll(pkgDir);
+const unwanted = shippedFiles.filter((f) => /^(test|tests|fixtures|mock|design-system|brand|scripts|app|components|src)\/|(^|\/)fixtures\/|\.fig$|(^|\/)\.env|\.pem$|\.key$/.test(f));
+ok(unwanted.length === 0, `the package holds no tests, fixtures, mock data, design files or keys${unwanted.length ? `: ${unwanted.slice(0, 5).join(", ")}` : ""}`);
+const pluginManifest = JSON.parse(fs.readFileSync(path.join(pkgDir, ".claude-plugin/plugin.json"), "utf8"));
+const pkgVersion = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8")).version;
+ok(pluginManifest.version === pkgVersion && pluginManifest.mcpServers.rerunix.args.includes(`rerunix@${pkgVersion}`), "the plugin in the package starts its own version of the server");
+
+// Install the packed plugin in a clean Claude Code profile and compare what lands with what was packed.
+let claudeCli = null;
+try {
+  claudeCli = execFileSync("claude", ["--version"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+} catch {}
+if (!claudeCli) {
+  console.log("- not checked: installing the plugin in Claude Code, because the claude command is not installed here");
+} else {
+  const cfg = path.join(tmp, "claude-profile");
+  const mkt = path.join(tmp, "marketplace");
+  fs.mkdirSync(path.join(mkt, ".claude-plugin"), { recursive: true });
+  fs.writeFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), JSON.stringify({ name: "packed", owner: { name: "check" }, plugins: [{ name: "rerunix", source: path.relative(mkt, pkgDir).startsWith("..") ? pkgDir : `./${path.relative(mkt, pkgDir)}` }] }));
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: cfg };
+  const claude = (...a) => execFileSync("claude", a, { cwd: tmp, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  claude("plugin", "validate", "--strict", pkgDir);
+  ok(true, "Claude Code's strict validation passes on the packed plugin");
+  // A marketplace takes a folder inside it, so the packed plugin is copied in.
+  fs.cpSync(pkgDir, path.join(mkt, "rerunix"), { recursive: true });
+  const m = JSON.parse(fs.readFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), "utf8"));
+  m.plugins[0].source = "./rerunix";
+  fs.writeFileSync(path.join(mkt, ".claude-plugin", "marketplace.json"), JSON.stringify(m));
+  claude("plugin", "marketplace", "add", mkt);
+  claude("plugin", "install", "rerunix@packed");
+  const installed = path.join(cfg, "plugins", "cache", "packed", "rerunix", pkgVersion);
+  const want = ["SKILL.md", "scripts/ready.mjs", "scripts/check-draft.mjs"].map((f) => `skills/rerunix/${f}`).concat(".claude-plugin/plugin.json");
+  ok(want.every((f) => fs.existsSync(path.join(installed, f)) && fs.readFileSync(path.join(installed, f), "utf8") === fs.readFileSync(path.join(pkgDir, f), "utf8")), "installing it in a clean Claude Code gives the same manifest and skill files as the package");
+  ok(/Skills \(1\)\s+rerunix/.test(claude("plugin", "details", "rerunix@packed")), "Claude Code lists the Rerunix skill from the installed plugin, and no other");
+  claude("plugin", "uninstall", "rerunix@packed");
+  ok(!/rerunix@packed/.test(claude("plugin", "list")), "uninstalling takes the plugin out");
+}
+
 console.log(`\nAll good. Installed from ${path.join(tmp, tgz)}`);

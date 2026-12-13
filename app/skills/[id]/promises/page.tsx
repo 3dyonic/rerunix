@@ -6,28 +6,28 @@ import { Section } from "@/components/parts";
 import { NotYet } from "@/components/common/NotYet";
 import { getSnapshot } from "@/lib/server";
 import { findSkill } from "@/src/core/data";
+import { promisesFor } from "@/src/core/promises-view";
 
 export default async function Promises({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const snap = await getSnapshot();
   if (!findSkill(snap, id)) notFound();
-  const p = snap.promises.find((x) => x.skillId === id);
-  if (!p) {
+  const view = promisesFor(snap, id);
+  if ("notChecked" in view) {
     return (
-      <NotYet title="Promises not read yet">
-        This page is not filled yet. Rerunix already makes tests from this skill&apos;s own words: each line that fits a fixed kind of test
-        becomes a script test, and the rest become your rating list. See them with <code>npx rerunix anatomy {id} --tests</code>.
-        {snap.sample ? " In the sample, open pdes-ux-writing to see it." : ""}
+      <NotYet title="Promises not checked" art="problem">
+        {view.notChecked} The same answer comes from <code>npx rerunix check {id}</code>.
       </NotYet>
     );
   }
+  const { promises: p, coverage } = view;
   const scripts = p.items.filter((i) => i.by === "script");
   const rated = p.items.filter((i) => i.by === "rating");
   return (
     <>
       <Section
         title={`${scripts.length} of ${p.items.length} promises are tested by scripts. You rate the other ${rated.length}.`}
-        note="Rerunix reads the promises in this SKILL.md. Each one that fits a test type becomes a script test. The rest become your rating list. Nobody writes a rubric."
+        note={coverage || "Rerunix reads the promises in this SKILL.md. Each one that fits a test type becomes a script test. The rest become your rating list. Nobody writes a rubric."}
         art="skill-page"
       >
         {null}
@@ -61,6 +61,7 @@ export default async function Promises({ params }: { params: Promise<{ id: strin
             {rated.map((s) => (
               <li key={s.id} className="flex flex-col gap-tight border-t rx-line py-map-x3" title={s.whyNotScript}>
                 <span className="text-body">“{s.text}”</span>
+                {s.whyNotScript && <span className="text-caption rx-muted">{s.whyNotScript}</span>}
                 <span className="flex flex-wrap gap-tight">
                   <Badge tone="neutral">
                     <Pencil aria-hidden /> Your rating

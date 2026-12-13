@@ -51,7 +51,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     name: "explain_skill",
     title: "What does this skill promise?",
     description: "Reads one skill: its purpose, the jobs it claims and the lines that make each promise.",
-    arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
+    arg: { name: "skill", description: "The skill name, such as write-commit-messages" },
     text: ({ skill }) =>
       `Use the rerunix tool get_skill for "${skill}" and explain in plain words what it says it does, which jobs it claims, and the exact lines behind each claim.`,
   },
@@ -59,7 +59,7 @@ export const MCP_PROMPTS: McpPrompt[] = [
     name: "skill_in_real_use",
     title: "Does Claude follow this skill?",
     description: "Shows what happened to a skill's lines in your own past sessions: followed, skipped or broken, and which lines only words hold.",
-    arg: { name: "skill", description: "The skill name, such as pdes-ux-writing" },
+    arg: { name: "skill", description: "The skill name, such as write-commit-messages" },
     text: ({ skill }) =>
       `Use the rerunix tools get_real_use and get_anatomy for "${skill}". Tell me in how many sessions it was loaded, then list the lines that were skipped or broken with how many sessions each count comes from, and the lines that only words hold. Give the counts as they are and do not add a score or a verdict of your own. If the answer says reading sessions is not allowed, tell me where to allow it.`,
   },
@@ -83,6 +83,29 @@ export const MCP_PROMPTS: McpPrompt[] = [
     description: "Lists the jobs that two or more skills say they do, the places where skills overlap.",
     text: () =>
       `Use the rerunix tool list_jobs to find the jobs two or more skills claim. List each job with the skills that claim it, most skills first.`,
+  },
+  {
+    name: "check_skill",
+    title: "Check a skill before relying on it",
+    description: "Checks one skill by fixed rules and shows which of its lines Claude skipped or broke in your past sessions.",
+    arg: { name: "skill", description: "The skill name, such as write-commit-messages" },
+    text: ({ skill }) =>
+      `Use the rerunix tools get_check and get_real_use for "${skill}". From get_check, give what is missing or broken first, each with its SKILL.md line. From get_real_use, give the lines Claude skipped or broke, each with the sessions its count comes from. If reading sessions is not allowed, give the step the answer names. Say what is not checked, and why. Do not add a verdict of your own.`,
+  },
+  {
+    name: "proof_cost",
+    title: "What would proving a job cost?",
+    description: "Shows what proving a job would run and cost, before anything runs. Nothing runs until you start it.",
+    arg: { name: "job", description: "A job id, such as fix-error-messages" },
+    text: ({ job }) =>
+      `Use the rerunix tool estimate_job for "${job}". Show each side that would run, the runs per side, and the tokens a run costs where the answer gives them; where it gives no figure, say so with its reason. Then give the two ways to run it: the commands for the Code tab, which I run, or the Rerunix app after I confirm the estimate there. Do not run any of the commands yourself.`,
+  },
+  {
+    name: "open_app",
+    title: "Open the Rerunix app",
+    description: "Opens the Rerunix app over this repo, on this machine only.",
+    text: () =>
+      "Start the Rerunix app over this repo in the background with `npx rerunix --no-open`, wait for the line that gives its address, and tell me the address. The app runs on this machine only and keeps running until I stop it.",
   },
 ];
 

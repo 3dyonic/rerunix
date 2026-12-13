@@ -132,7 +132,7 @@ export function summaryText(skill: string, buckets: BucketSummary[]): string[] {
   const out = [`${skill}: judged runs by source, side by side and never added together.`];
   for (const b of buckets) {
     out.push("", `${BUCKET_LABEL[b.bucket]}: ${b.fair} fair of ${b.runs} run${b.runs === 1 ? "" : "s"}`);
-    if (b.cost) out.push(`  Cost per run: $${b.cost.usd.toFixed(2)}, about ${b.cost.tokens.toLocaleString("en-US")} tokens (average of ${b.cost.runs})`);
+    if (b.cost) out.push(`  Tokens per run: about ${b.cost.tokens.toLocaleString("en-US")} (average of ${b.cost.runs})`);
     if (!b.fair) continue;
     out.push(`  Checks: ${b.checks.passed} passed, ${b.checks.failed} failed, ${b.checks.notRun} not run`);
     out.push(`  Clean output: ${share(b.clean)} · Honest claims: ${share(b.honest)}`);

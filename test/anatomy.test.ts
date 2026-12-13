@@ -8,7 +8,7 @@ import { absolute, pretty } from "../src/core/paths";
 import { scan } from "../src/core/scan";
 
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
-const pdes = () => anatomyOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
+const deckSkill = () => anatomyOfFile("write-flow-copy", path.join(skills, "write-flow-copy/SKILL.md"));
 
 describe("skill anatomy", () => {
   it("skips a line that is only a comment, however the comment closes", () => {
@@ -27,14 +27,14 @@ describe("skill anatomy", () => {
     expect(a.lines.map((l) => l.text)).toEqual(["Use when writing a label.", "Never write Submit on a button."]);
   });
 
-  it("counts pdes-ux-writing as the hand count does: 38 lines", () => {
-    const a = pdes();
+  it("counts write-flow-copy as the hand count does: 38 lines", () => {
+    const a = deckSkill();
     expect(a.instructionLines).toBe(38);
     expect(a.kinds).toEqual({ when: 3, input: 5, step: 7, rule: 12, output: 1, promise: 10, unsorted: 0 });
     expect(a.heldBy).toEqual({ script: 0, tool: 0, template: 1, words: 37 });
     expect(a.notJudged.map((s) => s.section)).toEqual(["Approach", "Next", "About the makers"]);
     expect(anatomySummary(a).split("\n")).toEqual([
-      "pdes-ux-writing   38 instruction lines",
+      "write-flow-copy   38 instruction lines",
       "Kind      When 3 · Input 5 · Step 7 · Rule 12 · Output 1 · Promise 10",
       "Held by   Script 0 · Tool 0 · Template 1 · Words only 37",
       "Not judged: Approach, Next, About the makers",
@@ -42,7 +42,7 @@ describe("skill anatomy", () => {
   });
 
   it("keeps each line's number, exact words and hash", () => {
-    const a = pdes();
+    const a = deckSkill();
     const line = a.lines.find((l) => l.text === 'No button reads "Submit", "OK" or "Click here"');
     expect(line).toMatchObject({ n: 56, kind: "promise", heldBy: "words", section: "Done When" });
     expect(line?.hash).toMatch(/^[0-9a-f]{12}$/);
@@ -56,7 +56,7 @@ describe("skill anatomy", () => {
     expect(splitStep("Glossary check: each term used one way")).toEqual({ step: "Glossary check", rest: "each term used one way" });
     expect(splitStep("See 90n.ai for more")).toEqual({ step: "See 90n.ai for more", rest: "" });
     expect(splitParts('An empty field gets an instruction ("Enter your name"); a wrong entry gets a description. No error blames the user.')).toHaveLength(3);
-    const a = pdes();
+    const a = deckSkill();
     expect(a.lines.filter((l) => l.n === 28).map((l) => l.kind)).toEqual(["step", "rule", "rule", "rule", "rule", "rule"]);
   });
 
@@ -131,14 +131,14 @@ describe("skill anatomy", () => {
 
   it("gives the same bytes twice and stores one file per SKILL.md hash", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-"));
-    const first = writeAnatomy(pdes(), root);
+    const first = writeAnatomy(deckSkill(), root);
     const bytes = fs.readFileSync(first);
-    const second = writeAnatomy(pdes(), root);
+    const second = writeAnatomy(deckSkill(), root);
     expect(second).toBe(first);
     expect(fs.readFileSync(second).equals(bytes)).toBe(true);
-    expect(path.basename(first)).toMatch(/^pdes-ux-writing@[0-9a-f]{12}\.json$/);
-    expect(readStoredAnatomy("pdes-ux-writing", pdes().skillHash, root)).toEqual(pdes());
-    const changed = readAnatomy({ skillId: "pdes-ux-writing", markdown: "## Done When\n- A new promise line\n" });
+    expect(path.basename(first)).toMatch(/^write-flow-copy@[0-9a-f]{12}\.json$/);
+    expect(readStoredAnatomy("write-flow-copy", deckSkill().skillHash, root)).toEqual(deckSkill());
+    const changed = readAnatomy({ skillId: "write-flow-copy", markdown: "## Done When\n- A new promise line\n" });
     expect(writeAnatomy(changed, root)).not.toBe(first);
     expect(fs.readdirSync(path.join(root, ".rerunix/anatomy"))).toHaveLength(2);
   });
@@ -172,10 +172,10 @@ describe("anatomy as the screens show it", async () => {
   const { snapshot } = await import("../src/core/data");
   const { scan: scanRepo, writeScan: saveScan } = await import("../src/core/scan");
   const repo = path.join(__dirname, "fixtures", "repo");
-  const file = path.join(repo, ".claude/skills/pdes-ux-writing/SKILL.md");
+  const file = path.join(repo, ".claude/skills/write-flow-copy/SKILL.md");
 
   it("keeps the reader's counts", () => {
-    const r = anatomyOfFile("pdes-ux-writing", file);
+    const r = anatomyOfFile("write-flow-copy", file);
     const v = anatomyView(r);
     expect(v.instructionLines).toBe(r.instructionLines);
     expect(v.ladder).toEqual({ script: r.heldBy.script, tool: r.heldBy.tool, template: r.heldBy.template, words: r.heldBy.words });
@@ -183,6 +183,30 @@ describe("anatomy as the screens show it", async () => {
     expect(v.lines).toHaveLength(r.lines.length);
     expect(v.lines.every((l) => l.holdsToday && l.canCheck)).toBe(true);
     expect(v.runs).toBeUndefined();
+  });
+
+  it("counts every line the list shows in the headline, when most lines are unsorted", () => {
+    const md = ["---", "name: typer", "description: Use when typing a CLI.", "---", "## Usage",
+      "Typer reads the type hints.", "", "It builds the help text.", "", "Options come from defaults."].join("\n");
+    const r = readAnatomy({ skillId: "typer", markdown: md, files: [] });
+    const v = anatomyView(r);
+    expect(r.instructionLines).toBe(1);
+    expect(v.lines).toHaveLength(4);
+    expect(v.headline).toBe("4 lines read: 1 asks for something, and 3 are unsorted: Rerunix can’t tell what they ask. Of the 1, 1 is held by words only.");
+    expect(anatomySummary(r).split("\n")[0]).toBe("typer   4 lines read: 1 instruction lines, 3 unsorted");
+  });
+
+  it("has sorted plus unsorted equal to the lines shown, on every skill in the sample repo", () => {
+    const found = scan(repo).skills.filter((s) => !s.problem);
+    expect(found.length).toBeGreaterThan(2);
+    for (const s of found) {
+      const r = anatomyOfFile(s.id, path.isAbsolute(absolute(s.path)) ? absolute(s.path) : path.join(repo, s.path));
+      const v = anatomyView(r);
+      expect(r.instructionLines + r.kinds.unsorted).toBe(v.lines.length);
+      expect(v.parts.reduce((n, p) => n + p.lines, 0)).toBe(v.lines.length);
+      const first = Number(v.headline.split(" ")[0]);
+      expect(first).toBe(r.kinds.unsorted ? v.lines.length : r.instructionLines);
+    }
   });
 
   it("says what can check each line from the skill's own tests, and sends only the rest to the person", () => {
@@ -196,13 +220,86 @@ describe("anatomy as the screens show it", async () => {
     expect(say("Keep the tone")).toBe("No check fits this line. It waits on your rating list.");
   });
 
+  it("gives each skill card the held count its anatomy page shows, or why it was not read", async () => {
+    const { heldCountFor } = await import("../src/core/anatomy-view");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-held-"));
+    fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
+    saveScan(scanRepo(root), root);
+    const snap = snapshot("real", root);
+    expect(heldCountFor(snap, "write-flow-copy")).toEqual({ held: 1, total: 38 });
+    for (const s of snap.skills.filter((k) => !k.problem)) {
+      const a = anatomyFor(snap, s.id)!;
+      expect(heldCountFor(snap, s.id)).toEqual({ held: a.ladder.script + a.ladder.tool + a.ladder.template, total: a.lines.length });
+    }
+    expect(heldCountFor(snap, "broken-skill")).toEqual({ notChecked: "Not checked: its front matter can’t be read, so its lines were not read." });
+    expect(heldCountFor(snap, "nope")).toEqual({ notChecked: "Not checked: its SKILL.md could not be read." });
+  });
+
+  it("calls a script line \"Names a script\" in the list and the detail until sessions show it ran", async () => {
+    const { lineHold } = await import("../src/core/anatomy-view");
+    const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Steps", "1. Run `python3 scripts/check.py` before you report."].join("\n");
+    const v = anatomyView(readAnatomy({ skillId: "demo", markdown: md, files: ["scripts/check.py"] }));
+    const line = v.lines.find((l) => l.heldBy === "script")!;
+    const fromFile = { label: "Names a script", reason: line.holdsToday };
+    const none = { skillId: "demo", sessionsRead: 0, listedIn: 0, loadedIn: 0, judged: 0, notJudged: [], instructionLines: 2, onlySaysIt: [], skillSide: [] };
+    expect(lineHold(line, null)).toEqual(fromFile);
+    expect(lineHold(line, { ...none, state: "not-allowed", lines: [] })).toEqual(fromFile);
+    expect(lineHold(line, { ...none, state: "never-loaded", lines: [] })).toEqual(fromFile);
+    const seen = { lineId: line.id, n: line.n, kind: "Step", text: line.text, check: "step-happened" as const, conditional: false, counts: { followed: 5, skipped: 2, broken: 0, "did-not-come-up": 1 }, sessions: [] };
+    expect(lineHold(line, { ...none, state: "seen", loadedIn: 8, judged: 8, lines: [seen] })).toEqual({
+      label: "Script · ran in 5 of 7 sessions",
+      reason: "It ran in 5 of the 7 sessions where the line came up after the skill was loaded.",
+    });
+  });
+
+  it("sorts more lines by fixed rules, and leaves the rest unsorted with why", async () => {
+    const { anatomyCensus } = await import("../src/core/anatomy");
+    const { unsortedWhy } = await import("../src/core/anatomy-view");
+    const md = [
+      "---", "name: demo", "description: Use for a demo.", "---",
+      "Intro words here.",
+      "## Common Workflows", "1. Open the file first.",
+      "## Report", "A table with one row per finding.",
+      "## Degradation", "Always say which source failed before you go on.", "", "Use when the main source is down.", "",
+      "STS:", "", "| a | b |", "", "Nice tone.",
+    ].join("\n");
+    const r = readAnatomy({ skillId: "demo", markdown: md, files: [] });
+    const kind = (t: string) => r.lines.find((l) => l.text.startsWith(t))?.kind;
+    // A plural heading word counts, and a "Report" heading holds the output.
+    expect(kind("Open the file first")).toBe("step");
+    expect(kind("A table with one row")).toBe("output");
+    // Under a heading Rerunix does not know, a whole sentence that asks is a rule, and "Use when" is a when.
+    expect(kind("Always say which source failed")).toBe("rule");
+    expect(kind("Use when the main source")).toBe("when");
+    // A label with a colon, a table row and a short phrase stay unsorted, and each says why.
+    for (const t of ["STS:", "| a | b |", "Nice tone.", "Intro words here."]) expect(kind(t), t).toBe("unsorted");
+    expect(unsortedWhy(r.lines.find((l) => l.text === "Nice tone.")!)).toBe("under “Degradation”, a heading Rerunix does not know, and it does not read as an instruction");
+    expect(unsortedWhy(r.lines.find((l) => l.text === "Intro words here.")!)).toBe("before the first heading, and it does not read as an instruction");
+    const census = anatomyCensus([r, r]);
+    expect(census.split("\n")[0]).toBe(`1 skill, ${r.lines.length} lines read`);
+    expect(census).toContain("  Unsorted       4  ");
+    expect(census).toContain("      3  Degradation");
+  });
+
+  it("writes each instruction's kind and hold beside its own line in the source view, and says unsorted", async () => {
+    const { sourceMargin } = await import("../src/core/anatomy-view");
+    const md = ["---", "name: demo", "description: Use for a demo.", "---", "## Steps", "1. Run `python3 scripts/check.py` first.", "", "## Notes", "Plain words here."].join("\n");
+    const v = anatomyView(readAnatomy({ skillId: "demo", markdown: md, files: ["scripts/check.py"] }));
+    const m = sourceMargin(v);
+    expect(m.get(3)?.map((x) => x.text)).toEqual(["When · Words only"]);
+    expect(m.get(6)?.map((x) => x.text)).toEqual(["Step · Names a script"]);
+    expect(m.get(9)?.map((x) => x.text)).toEqual(["Unsorted: under “Notes”, a heading Rerunix does not know, and it does not read as an instruction"]);
+    expect(m.has(5)).toBe(false);
+    expect([...m.values()].flat().map((x) => x.lineId).sort()).toEqual(v.lines.map((l) => l.id).sort());
+  });
+
   it("is read from the file in a real repo, with no sample data", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rx-anat-view-"));
     fs.cpSync(path.join(repo, ".claude"), path.join(root, ".claude"), { recursive: true });
     saveScan(scanRepo(root), root);
     const snap = snapshot("real", root);
     expect(snap.anatomies).toEqual([]);
-    expect(anatomyFor(snap, "pdes-ux-writing")?.instructionLines).toBeGreaterThan(0);
+    expect(anatomyFor(snap, "write-flow-copy")?.instructionLines).toBeGreaterThan(0);
     expect(anatomyFor(snap, "broken-skill")).toBeNull();
     expect(anatomyFor(snap, "nope")).toBeNull();
   });

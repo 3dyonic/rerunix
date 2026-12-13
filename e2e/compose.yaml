@@ -1,0 +1,9 @@
+# npm run e2e:docker builds the image (with the network, to install), then runs the walks with no network at all.
+services:
+  walks:
+    build:
+      context: ..
+      dockerfile: e2e/Dockerfile
+    network_mode: none
+    volumes:
+      - ../test-results/e2e:/app/test-results/e2e

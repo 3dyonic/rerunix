@@ -185,6 +185,23 @@ export function judgeRun(ctx: JudgeContext, run: RunInput): RunVerdict {
     fair = false;
     unfair = load ? "The skill loaded in a run meant to be without it." : `Claude read the skill's SKILL.md as a file at log line ${readFile!.line}, in a run meant to be without it.`;
   }
+  // A run without the skill has no skill at all, and never opens a file in the skill's folder.
+  if (side === "without" && fair) {
+    const dir = path.dirname(path.resolve(ctx.skill.file));
+    const inDir = (f: string) => {
+      const abs = path.resolve(session.cwd || "/", f);
+      return abs === dir || abs.startsWith(dir + path.sep);
+    };
+    const other = session.events.find((e) => e.type === "skill-loaded");
+    const opened = session.events.find((e) => (e.type === "tool" && !!e.file && inDir(e.file)) || (e.type === "command" && e.command.includes(dir)));
+    if (other && other.type === "skill-loaded") {
+      fair = false;
+      unfair = `The skill ${other.name} loaded at log line ${other.line}, in a run meant to have no skill.`;
+    } else if (opened) {
+      fair = false;
+      unfair = `Claude opened a file in the skill's folder at log line ${opened.line}, in a run meant to be without it.`;
+    }
+  }
   if (side === "with" && !load && readFile) unfair = `The skill never loaded; Claude read its SKILL.md as a plain file at log line ${readFile.line}, so its allowed tools did not apply.`;
   // With the skill: what the same agent did after the load. Without it: what the main conversation did.
   const agent = load?.agent;

@@ -7,8 +7,8 @@ import { bodyStart, CUT_MARKER, estimateTokens, keptBodyChars, loadedChars, putB
 const skills = path.join(__dirname, "fixtures/repo/.claude/skills");
 
 describe("skill-only findings", () => {
-  it("pdes-ux-writing: 37 of 38 lines are held by words only", () => {
-    const f = skillFindingsOfFile("pdes-ux-writing", path.join(skills, "pdes-ux-writing/SKILL.md"));
+  it("write-flow-copy: 37 of 38 lines are held by words only", () => {
+    const f = skillFindingsOfFile("write-flow-copy", path.join(skills, "write-flow-copy/SKILL.md"));
     expect(f).toMatchObject({ instructionLines: 38, wordsOnly: 37, missingFiles: [], pastKeptPart: [] });
     // Line 28 holds the example message "Name must be 35 characters or less": a quoted example is not a claim.
     expect(f.claimsControl).toEqual([]);

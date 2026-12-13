@@ -114,8 +114,8 @@ export function toolFit(a: AnatomyRecord, markdown: string, frontMatter: Record<
       if (ruledOut(text.slice(0, m.index))) continue;
       const span = m[1].trim();
       // An MCP tool written by its short name: `audit_html` for mcp__server__audit_html.
-      const short = listed.find((l) => l.startsWith("mcp__") && l.endsWith(`__${span}`));
-      if (short) record(short, n);
+      // The same tool can be listed under two server names (added by hand, and from a plugin): the step uses both.
+      for (const short of listed.filter((l) => l.startsWith("mcp__") && l.endsWith(`__${span}`))) record(short, n);
       const c = commandOf(span);
       if (c && !userRuns && (c.includes(" ") || !BARE_ENGLISH.test(c))) record("Bash", n, c);
     }

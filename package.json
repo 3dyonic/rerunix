@@ -1,7 +1,7 @@
 {
   "name": "rerunix",
-  "version": "0.8.0",
-  "description": "Does your skill really do the job? Rerunix scans the Claude skills in your repo and shows what each one claims, on a local app and a local MCP server.",
+  "version": "0.9.0",
+  "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -15,6 +15,8 @@
     ".next/server/",
     ".next/static/",
     "public/",
+    "skills/",
+    ".claude-plugin/",
     "next.config.mjs",
     "README.md",
     "CHANGELOG.md"
@@ -34,6 +36,9 @@
     "check:ui": "node scripts/check-ui.mjs",
     "pack:check": "node scripts/pack-check.mjs",
     "offline:check": "node scripts/offline-check.mjs",
+    "plugin:check": "node scripts/plugin-check.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:docker": "BUILDX_CONFIG=\"${TMPDIR:-/tmp}/rerunix-buildx\" docker compose -f e2e/compose.yaml run --rm --build walks",
     "screens": "node scripts/screens.mjs",
     "design-system": "bash scripts/make-design-system.sh"
   },
@@ -41,6 +46,7 @@
     "@fontsource-variable/lexend": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const [bin, repo, out, judgeLog, port] = process.argv.slice(2);
-const SKILL = "pdes-ux-writing";
+const SKILL = "write-flow-copy";
 fs.mkdirSync(out, { recursive: true });
 const save = (name, text) => fs.writeFileSync(path.join(out, name.replace(/[^A-Za-z0-9._-]+/g, "_")), text);
 
@@ -122,10 +122,13 @@ mcp.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initiali
 const tools = (await call("tools/list")).result?.tools ?? [];
 save("mcp tools", JSON.stringify(tools.map((t) => t.name)));
 const firstJob = JSON.parse((await call("tools/call", { name: "list_jobs", arguments: {} })).result?.content?.[0]?.text ?? "{}");
-const jobId = (firstJob.data ?? firstJob)?.[0]?.id ?? "";
+const listed = firstJob.data ?? firstJob;
+const jobId = (listed?.jobs ?? listed)?.[0]?.id ?? "";
 for (const t of tools) {
-  if (t.name === "record_pair") continue; // the one tool that writes
-  const r = await call("tools/call", { name: t.name, arguments: t.name === "get_job" ? { id: jobId } : { id: SKILL } });
+  // The tools that write a record with the time in it: each run would differ. Their tests cover them.
+  if (t.name === "record_pair" || t.name === "flag_line" || t.name === "rate_pair") continue;
+  const args = t.name === "get_job" || t.name === "estimate_job" ? { id: jobId } : t.name === "card_view" ? { view: "jobs" } : t.name === "check_draft" ? { draft: "1 job", answers: ["{\"jobs\":1}"] } : t.name === "get_status" ? {} : { id: SKILL };
+  const r = await call("tools/call", { name: t.name, arguments: args });
   save(`mcp ${t.name}`, JSON.stringify(r.result ?? r.error));
   if (r.error || r.result?.isError) failed.push(`mcp ${t.name}`);
 }

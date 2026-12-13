@@ -2,36 +2,54 @@
  * The local MCP server's tools. Read only: they answer from the same data as the app.
  * Every answer carries the mode and says "Sample data" when it is.
  */
+import path from "node:path";
 import { historyFor } from "../core/history";
 import { z } from "zod";
 import type { DataMode } from "../api/schema";
 import { recordPair } from "../core/loops";
-import { absolute, repoRoot } from "../core/paths";
+import { absolute, repoRoot, resolveSkillPath } from "../core/paths";
 import { anatomyFor, checkFor } from "../core/anatomy-view";
 import { observedUse } from "../core/real-use";
 import { sessionLogsAllowed } from "../core/config";
 import { doctorFor } from "../core/skill-doctor";
 import { allJudged } from "../core/runs";
 import { hooksReport } from "../core/hooks";
-import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
+import { rankingText } from "../core/ranking";
+import { proofPlan } from "../core/proof-plan";
+import { agentStatus } from "../core/agent-status";
+import { checkAnswer } from "../core/draft-check";
+import { readScan } from "../core/scan";
+import { jobVerdictFor, verdictWords } from "../core/job-verdict";
+import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, skillsWithNoJob, snapshot } from "../core/data";
 
 export const MCP_TOOLS = [
+  { name: "get_status", description: "Whether Rerunix can answer in this repo yet: when it was scanned, how many skills and jobs it found, whether the person allowed reading past sessions, whether sample data is on, and the steps the person can take for what is missing. Call it first. It reads only the .rerunix folder.", input: {} },
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
   { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
-  { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared.", input: {} },
-  { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
+  { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared. Skills that name no job are listed under noJobFoundYet, each with why.", input: {} },
+  { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one. ranking ranks the skills only when two or more have fair runs with and without them on the same task; otherwise it says \"Not enough proof to choose yet\" and what each skill is missing. Every rank lists its runs, checks and lines. Ratings (ratingLoop) are kept apart from the ranking.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
+  { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Only the person starts a proof: in the Code tab with the commands it gives, or in the Rerunix app after they confirm the estimate there.", input: { id: z.string().describe("The job id, from list_jobs") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
-  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name") } },
+  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name"), line: z.string().optional().describe("One line to show in the card, by its id or its number in SKILL.md. Leave it out for the line that needs a look most.") } },
   { name: "get_skill_doctor", description: "Claude Code's /skill-doctor report, found in the person's session logs, next to Rerunix's own count for the same skills: uses and last use, each difference with its cause or \"not explained\". The listing cost (every turn) and a full load (once per run) are shown side by side, never compared. Reads this repo's sessions unless allFolders is true. Answers \"not allowed\" until the person allows reading sessions.", input: { allFolders: z.boolean().optional().describe("Read every folder's sessions, as skill doctor does") } },
   { name: "get_history", description: "One skill's history from its judged runs and git: whether its files changed since the run that last proved it (and which), whether Claude Code or the model changed since then (the newest session here, read only when the person allowed reading sessions), its last runs by source (staged with, staged without, live) never added together, and for each file Claude wrote with the skill, whether it was committed, as written or changed, and whether it is still there. What can't be read is listed as not checked, with the reason.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_hooks", description: "Rerunix's own hooks in this repo: which are installed, and whether each still points to a Rerunix that is there. From the person's session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (median, longest, total), runs that failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. The log part answers \"not allowed\" until the person allows reading sessions.", input: {} },
   {
+    name: "check_draft",
+    description:
+      "Checks a drafted answer before you send it: lists every number in the draft that none of the Rerunix answers you pass holds, so no count is made up. A fixed rule does it; it reads nothing else and writes nothing. Pass the JSON text of the Rerunix answers the draft came from.",
+    input: {
+      draft: z.string().describe("The answer you are about to give the person"),
+      answers: z.array(z.string()).describe("The JSON text of each Rerunix answer the draft came from"),
+    },
+  },
+  {
     name: "record_pair",
     description:
-      "Saves one with-and-without run of a job so the person can rate it in the Rerunix app. Call it once per file, after running the job twice: once following the skill, once in a fresh subagent with no skill loaded. The only tool that writes, and only to .rerunix/loops/.",
+      "Saves one with-and-without run of a job so the person can rate it in the Rerunix app. Call it once per file, after running the job twice: once following the skill, once in a fresh subagent with no skill loaded. The only tool you can call that writes, and only to .rerunix/loops/.",
     input: {
       job: z.string().describe("The job id, from list_jobs"),
       skill: z.string().describe("The skill id, from get_job"),
@@ -66,6 +84,23 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
     data,
   });
   switch (name) {
+    case "get_status":
+      return wrap(s.mode === "sample" ? agentStatus(null, sessionLogsAllowed(root ?? repoRoot()), true) : agentStatus(s.mode === "real" ? readScan(root ?? repoRoot()) : null, sessionLogsAllowed(root ?? repoRoot())));
+    case "check_draft": {
+      const answers: unknown[] = [];
+      const bad: number[] = [];
+      (Array.isArray(args.answers) ? args.answers : []).forEach((a, i) => {
+        try {
+          answers.push(JSON.parse(String(a)));
+        } catch {
+          answers.push(String(a));
+          bad.push(i + 1);
+        }
+      });
+      if (!answers.length) return wrap({ error: "Pass the JSON text of the Rerunix answers the draft came from, in answers." });
+      const r = checkAnswer(String(args.draft ?? ""), answers);
+      return wrap({ ...r, ...(bad.length ? { notJson: bad, note: "These answers are not JSON, so only the numbers written in them were read." } : {}), next: r.ok ? "Every number in the draft is in a Rerunix answer." : "Take these numbers out, or quote the Rerunix answer they come from." });
+    }
     case "list_sources":
       return wrap(s.sources);
     case "list_skills":
@@ -86,12 +121,37 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       });
     }
     case "list_jobs":
-      return wrap(s.jobs.map((j) => ({ id: j.id, title: j.title, category: j.category, state: j.state, skills: j.claims.map((c) => c.skillId), verdict: j.result?.title ?? null })));
+      return wrap({
+        jobs: s.jobs.map((j) => ({ id: j.id, title: j.title, category: j.category, state: j.state, skills: j.claims.map((c) => c.skillId), verdict: j.result?.title ?? null })),
+        noJobFoundYet: skillsWithNoJob(s),
+      });
+    case "estimate_job": {
+      const id = String(args.id ?? "");
+      if (!findJob(s, id)) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
+      return wrap(proofPlan(s, id, root ?? repoRoot()) ?? { error: `No skill claims the job "${id}", so there is nothing to prove.` });
+    }
     case "get_job": {
       const id = String(args.id ?? "");
       const job = findJob(s, id);
       if (!job) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
-      return wrap({ job, ratingLoop: findLoop(s, id) });
+      // The ranking is read from judged runs in this repo; the sample has none, so it says so.
+      const ranked =
+        s.mode === "real"
+          ? jobVerdictFor(
+              job.claims.map((c) => {
+                const sk = findSkill(s, c.skillId);
+                return { id: c.skillId, dir: sk ? path.dirname(resolveSkillPath(sk.path, root ?? repoRoot())) : null };
+              }),
+              root ?? repoRoot(),
+            )
+          : null;
+      const ranking = ranked?.ranking ?? null;
+      return wrap({
+        job,
+        ranking: ranking ? { ...ranking, text: rankingText(ranking) } : { notChecked: "The sample has no judged runs, so there is no ranking." },
+        verdict: ranked ? { ...ranked.verdict, ...verdictWords(ranked.verdict, (id) => findSkill(s, id)?.name ?? id), changes: ranked.changes } : null,
+        ratingLoop: findLoop(s, id),
+      });
     }
     case "get_anatomy": {
       const id = String(args.id ?? "");

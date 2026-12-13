@@ -6,11 +6,12 @@ import { SkillName, StateBadge } from "@/components/parts";
 import { namedSource } from "@/components/jobs/JobCard";
 import { plural } from "@/lib/format";
 import type { Job, Skill } from "@/src/api/schema";
+import type { HeldCount } from "@/src/core/anatomy-view";
 
 const MAX_JOBS = 3;
 
 /** One skill on the index: its source, name, what it does, the jobs it claims, one status, and Open skill. */
-export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: boolean }) {
+export function SkillCard({ skill, jobs, held }: { skill: Skill; jobs: Job[]; sample: boolean; held: HeldCount }) {
   const mine = jobs.filter((j) => j.claims.some((c) => c.skillId === skill.id));
   const source = namedSource(skill.origin?.label ?? (skill.maker !== "Unknown" ? skill.maker : undefined));
   return (
@@ -30,6 +31,9 @@ export function SkillCard({ skill, jobs }: { skill: Skill; jobs: Job[]; sample: 
           </Link>
         </h3>
         <p className="text-caption rx-muted line-clamp-2">{skill.problem ?? (skill.purpose || skill.description)}</p>
+        <p className="text-caption rx-fg" data-held>
+          {"notChecked" in held ? held.notChecked : `${held.held} of ${plural(held.total, "line")} held`}
+        </p>
       </div>
       {mine.length > 0 ? (
         <ul className="flex flex-wrap gap-map-x1" aria-label="Jobs it claims">

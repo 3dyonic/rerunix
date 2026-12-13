@@ -15,13 +15,13 @@ const out = path.join(root, "test-results", "screens");
 fs.mkdirSync(out, { recursive: true });
 
 const EMPTY = ["/test", "/jobs", "/skills", "/sources", "/mcp", "/tests", "/impact"];
-const REAL = ["/scan", "/test", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines", "/skills/pdes-ux-writing/source", "/skills/pdes-ux-writing/use", "/sources"];
+const REAL = ["/scan", "/test", "/jobs", "/jobs/fix-error-messages", "/skills", "/skills/write-flow-copy", "/skills/write-flow-copy/anatomy", "/skills/write-flow-copy/anatomy/lines", "/skills/write-flow-copy/source", "/skills/write-flow-copy/use", "/sources"];
 const SAMPLE = [
   "/test", "/jobs", "/jobs/fix-error-messages", "/jobs/fix-error-messages/run",
   "/jobs/fix-error-messages/score", "/jobs/fix-error-messages/test-added",
-  "/skills", "/skills/pdes-ux-writing", "/skills/pdes-ux-writing/benchmark", "/skills/pdes-ux-writing/promises",
-  "/skills/pdes-ux-writing/use", "/skills/pdes-ux-writing/anatomy", "/skills/pdes-ux-writing/anatomy/lines",
-  "/skills/pdes-ux-writing/anatomy/lines/o21", "/skills/pdes-ux-writing/anatomy/lines/l56", "/skills/pdes-ux-writing/anatomy/held", "/tests", "/tests/pdes-ux-writing", "/impact", "/sources", "/mcp",
+  "/skills", "/skills/write-flow-copy", "/skills/write-flow-copy/benchmark", "/skills/write-flow-copy/promises",
+  "/skills/write-flow-copy/use", "/skills/write-flow-copy/anatomy", "/skills/write-flow-copy/anatomy/lines",
+  "/skills/write-flow-copy/anatomy/lines/o21", "/skills/write-flow-copy/anatomy/lines/l56", "/skills/write-flow-copy/anatomy/held", "/tests", "/tests/write-flow-copy", "/impact", "/sources", "/mcp",
 ];
 
 async function serve(cwd, port) {

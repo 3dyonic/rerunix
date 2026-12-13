@@ -237,7 +237,7 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
-/** A skill name that breaks only after its hyphens: "dlead-critique-notes" never splits mid-word. */
+/** A skill name that breaks only after its hyphens: "lead-critique-notes" never splits mid-word. */
 export function SkillName({ name }: { name: string }) {
   const parts = name.split(/(?<=-)/);
   return (

@@ -1,24 +1,74 @@
+import { BRAND_NAME, HOMEPAGE, ONE_LINE } from "../brand";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { DataMode } from "../api/schema";
-import { MCP_TOOLS, callTool, isToolError } from "./tools";
+import { MCP_TOOLS } from "./tools";
+import { z } from "zod";
+import { cardAnswer, flagAnswer, hasCard, rateAnswer, toolAnswer } from "./answer";
+import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, RATE_PAIR_TOOL, cardHtml } from "./card";
 import { MCP_PROMPTS, promptArgs } from "./prompts";
+import { SERVER_INSTRUCTIONS, SKILL_URI, skillText } from "./instructions";
 
-/** Starts the stdio MCP server. Nothing is printed to stdout except protocol messages. */
-export async function startMcp(mode: DataMode, version: string): Promise<void> {
-  const server = new McpServer({ name: "rerunix", version });
+/** The MCP server with its tools, prompts and card, not yet connected. */
+export function buildMcp(mode: DataMode, version: string, root?: string): McpServer {
+  const server = new McpServer({ name: "rerunix", title: BRAND_NAME, version, description: ONE_LINE, websiteUrl: HOMEPAGE }, { instructions: SERVER_INSTRUCTIONS });
+  // The card the host draws under a tool answer. It loads nothing from the network.
+  server.registerResource("Rerunix card", CARD_URI, { mimeType: CARD_MIME, description: "The card Rerunix shows under its answers." }, async () => ({
+    contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: cardHtml(), _meta: CARD_RESOURCE_META }],
+  }));
+  // The Rerunix skill, for a client that has the connector but not the skill.
+  server.registerResource("Rerunix skill", SKILL_URI, { mimeType: "text/markdown", description: "When to use Rerunix, which tool answers what, and what it never does." }, async () => ({
+    contents: [{ uri: SKILL_URI, mimeType: "text/markdown", text: skillText() ?? "The Rerunix skill is not in this install." }],
+  }));
   for (const t of MCP_TOOLS) {
-    server.registerTool(t.name, { description: t.description, inputSchema: t.input }, async (args: Record<string, unknown>) => {
-      const answer = callTool(t.name, args ?? {}, mode);
-      // A refusal or an error is marked as one, so the client can tell it from a result. The text still says why.
-      return { content: [{ type: "text" as const, text: JSON.stringify(answer, null, 2) }], ...(isToolError(answer) ? { isError: true } : {}) };
-    });
+    const meta = hasCard(t.name) ? { _meta: CARD_TOOL_META } : {};
+    // A refusal or an error is marked as one, so the client can tell it from a result. The text still says why.
+    server.registerTool(t.name, { description: t.description, inputSchema: t.input, ...meta }, async (args: Record<string, unknown>) => toolAnswer(t.name, args ?? {}, mode, root));
   }
+  // The card's own buttons open other views through this tool. The host keeps it from Claude.
+  server.registerTool(
+    CARD_VIEW_TOOL,
+    {
+      description: "Opens another view in the Rerunix card. Only the card calls this.",
+      inputSchema: { view: z.enum(["jobs", "job", "rate"]).describe("The view to open: all jobs, one job, or a job's pairs to rate"), id: z.string().optional().describe("The job id, for the job and rate views") },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { view: "jobs" | "job" | "rate"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
+  );
+  // The card's "Flag this line" button. It writes one record: the skill, the line and the time.
+  server.registerTool(
+    FLAG_LINE_TOOL,
+    {
+      description: "Flags one line of a skill from the Rerunix card, so the app shows it. Only the card calls this.",
+      inputSchema: { skill: z.string().describe("The skill id"), line: z.string().describe("The line id, as the card shows it") },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { skill: string; line: string }) => flagAnswer(a.skill, a.line, mode, root),
+  );
+  // The card's rating buttons. The host keeps this tool from Claude, so only the person rates.
+  server.registerTool(
+    RATE_PAIR_TOOL,
+    {
+      description: "Saves the person's one rating for a pair from the Rerunix card: Side A better, Side B better, or about the same. Only the card calls this.",
+      inputSchema: {
+        job: z.string().describe("The job id"),
+        pair: z.string().describe("The pair id, as the card shows it"),
+        side: z.enum(["A", "B", "same"]).describe("The side the person chose, or same"),
+      },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { job: string; pair: string; side: "A" | "B" | "same" }) => rateAnswer(a.job, a.pair, a.side, mode, root),
+  );
   for (const p of MCP_PROMPTS) {
     const args = promptArgs(p);
     server.registerPrompt(p.name, { title: p.title, description: p.description, ...(args ? { argsSchema: args } : {}) }, (a: Record<string, string | undefined>) => ({
       messages: [{ role: "user" as const, content: { type: "text" as const, text: p.text(a ?? {}) } }],
     }));
   }
-  await server.connect(new StdioServerTransport());
+  return server;
+}
+
+/** Starts the stdio MCP server. Nothing is printed to stdout except protocol messages. */
+export async function startMcp(mode: DataMode, version: string): Promise<void> {
+  await buildMcp(mode, version).connect(new StdioServerTransport());
 }

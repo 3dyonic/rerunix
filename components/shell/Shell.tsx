@@ -9,6 +9,7 @@ import { overview, type Snapshot } from "@/src/core/data";
 import { plural, tokensK } from "@/lib/format";
 import { Logo } from "./Logo";
 import { NavLink } from "./Nav";
+import { moreLinks } from "./links";
 import { MCP_TOOLS } from "@/src/mcp/tools";
 
 /**
@@ -124,10 +125,11 @@ export function Shell({ snap, port, mcp, children }: { snap: Snapshot; port: str
           )}
           <nav aria-label="More" className="flex flex-col">
             <h2 className="rx-group-label px-map-x2 pb-map-x1">More</h2>
-            <NavLink href="/tests">Test runs</NavLink>
-            <NavLink href="/impact">Impact</NavLink>
-            <NavLink href="/sources">Sources</NavLink>
-            <NavLink href="/mcp">Local MCP</NavLink>
+            {moreLinks(snap).map((l) => (
+              <NavLink key={l.href} href={l.href}>
+                {l.label}
+              </NavLink>
+            ))}
           </nav>
         </aside>
         <main className="flex flex-col gap-default px-container py-container w-full rx-page min-w-0">{children}</main>

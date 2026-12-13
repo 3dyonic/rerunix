@@ -164,6 +164,17 @@ export function overview(s: Snapshot): Overview {
   };
 }
 
+/** Why a skill sits in "No job found yet": a closed list, so each card says the same thing for the same cause. */
+export const NO_JOB_WHY = {
+  unreadable: "Its front matter can’t be read, so its description was not read.",
+  unnamed: "Its description names no job: no “Use when” list, no “Use for” heading, and its first sentence names no deed.",
+} as const;
+
+/** The skills that claim no job, each with why, so every scanned skill sits in a job or in this group. */
+export function skillsWithNoJob(s: Pick<Snapshot, "skills">): { skillId: string; name: string; why: string }[] {
+  return s.skills.filter((k) => k.jobIds.length === 0).map((k) => ({ skillId: k.id, name: k.name, why: k.problem ? NO_JOB_WHY.unreadable : NO_JOB_WHY.unnamed }));
+}
+
 export const findSkill = (s: Snapshot, id: string) => s.skills.find((k) => k.id === id) ?? null;
 export const findJob = (s: Snapshot, id: string) => s.jobs.find((j) => j.id === id) ?? null;
 export const findLoop = (s: Snapshot, jobId: string) => s.ratingLoops.find((l) => l.jobId === jobId) ?? null;

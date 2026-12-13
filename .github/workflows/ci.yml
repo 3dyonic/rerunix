@@ -39,6 +39,12 @@ jobs:
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           npm run offline:check
+      # Claude Code is pinned, so a new release can't change what this checks. Dependabot does not track it; bump by hand.
+      # Only its plugin commands run: no model starts and no token is spent.
+      - name: The plugin installs, works with the network shut, updates and uninstalls cleanly
+        run: |
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.272
+          npm run plugin:check
       - name: Every screen opens without errors
         run: |
           npx --no-install playwright install --with-deps chromium
@@ -48,4 +54,21 @@ jobs:
         with:
           name: screens
           path: test-results/screens/
+          if-no-files-found: ignore
+
+  walks:
+    # The end-to-end walks, in the same container as `npm run e2e:docker`: built with the network, run with none.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The app's main walks pass in a real browser, with the network off
+        run: docker compose -f e2e/compose.yaml run --rm --build walks
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: walks
+          path: test-results/e2e/
           if-no-files-found: ignore

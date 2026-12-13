@@ -3,11 +3,12 @@
  * in your repo it is read from the SKILL.md itself, one skill at a time, when its page opens.
  */
 import fs from "node:fs";
-import type { Anatomy, HeldBy } from "../api/schema";
+import type { Anatomy, AnatomyLine, HeldBy, ObservedUse } from "../api/schema";
 import { anatomyOfFile, type AnatomyEntry, type AnatomyRecord } from "./anatomy";
 import { checkSkill, type ShapeResult } from "./skill-check";
 import type { Snapshot } from "./data";
 import { KIND_LABEL, makeTests, type LineTest } from "./line-tests";
+import { NOT_CHECKED } from "./not-checked";
 import { absolute } from "./paths";
 
 const KIND: Record<AnatomyEntry["kind"], { word: string; tells: string }> = {
@@ -17,7 +18,7 @@ const KIND: Record<AnatomyEntry["kind"], { word: string; tells: string }> = {
   rule: { word: "Rule", tells: "What must always or never happen" },
   output: { word: "Output", tells: "The shape of what Claude hands back" },
   promise: { word: "Promise", tells: "What the result will be like" },
-  unsorted: { word: "Unsorted", tells: "Lines under a heading Rerunix does not know" },
+  unsorted: { word: "Unsorted", tells: "Lines Rerunix can’t tell what they ask: each says why" },
 };
 const HOLD: Record<HeldBy, string> = { script: "script", tool: "tool", template: "template", words: "words only" };
 const HOLDS: HeldBy[] = ["script", "tool", "template", "words"];
@@ -60,7 +61,7 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
     skillId: r.skillId,
     totalLines: r.totalLines,
     instructionLines: r.instructionLines,
-    headline: `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${words} ${words === 1 ? "is" : "are"} held by words only.`,
+    headline: anatomyHeadline(r),
     summary: `Read from the SKILL.md, ${r.totalLines} lines long. ${r.heldBy.script ?? 0} held by a script, ${r.heldBy.tool ?? 0} by a tool, ${r.heldBy.template ?? 0} by a template.`,
     ladder: { script: r.heldBy.script ?? 0, tool: r.heldBy.tool ?? 0, template: r.heldBy.template ?? 0, words },
     parts,
@@ -77,6 +78,56 @@ export function anatomyView(r: AnatomyRecord): Anatomy {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * The headline counts every line the list shows, sorted and unsorted, so the two never disagree. A skill whose
+ * lines sit under headings Rerunix does not know would otherwise read as "1 line" above a list of 35.
+ */
+export function anatomyHeadline(r: AnatomyRecord): string {
+  const words = r.heldBy.words ?? 0;
+  const held = `${words} ${words === 1 ? "is" : "are"} held by words only.`;
+  const unsorted = r.kinds.unsorted ?? 0;
+  if (!unsorted) return `${r.instructionLines} ${r.instructionLines === 1 ? "line asks" : "lines ask"} for something. ${held}`;
+  const all = r.lines.length;
+  return `${all} ${all === 1 ? "line" : "lines"} read: ${r.instructionLines} ${r.instructionLines === 1 ? "asks" : "ask"} for something, and ${unsorted} ${unsorted === 1 ? "is" : "are"} unsorted: Rerunix can’t tell what ${unsorted === 1 ? "it asks" : "they ask"}. Of the ${r.instructionLines}, ${held}`;
+}
+
+const HOLD_WORD: Record<HeldBy, string> = { script: "Names a script", tool: "Tool", template: "Template", words: "Words only" };
+
+/**
+ * What a line's hold is called, in the list and in the detail alike. The file only shows that a line names a
+ * script; that it ran comes from the person's sessions, so the label says "ran in N of M" only once they were read.
+ */
+export function lineHold(line: Pick<AnatomyLine, "id" | "heldBy" | "holdsToday">, observed: ObservedUse | null): { label: string; reason: string } {
+  const fromFile = { label: HOLD_WORD[line.heldBy], reason: line.holdsToday ?? "" };
+  if (line.heldBy !== "script" || observed?.state !== "seen") return fromFile;
+  const seen = observed.lines.find((l) => l.lineId === line.id && l.check === "step-happened");
+  const of = seen ? seen.counts.followed + seen.counts.skipped + seen.counts.broken : 0;
+  if (!seen || !of) return fromFile;
+  const ran = seen.counts.followed;
+  return {
+    label: `Script · ran in ${ran} of ${of} ${of === 1 ? "session" : "sessions"}`,
+    reason: `It ran in ${ran} of the ${of} ${of === 1 ? "session" : "sessions"} where the line came up after the skill was loaded.`,
+  };
+}
+
+/** Why a line was left unsorted, from where it sits. */
+export function unsortedWhy(l: { section: string }): string {
+  return l.section ? `under “${l.section}”, a heading Rerunix does not know, and it does not read as an instruction` : "before the first heading, and it does not read as an instruction";
+}
+
+/**
+ * What the source view writes beside each SKILL.md line: its kind and what holds it, or that it is unsorted.
+ * Keyed by line number; one file line can hold two instructions. Lines with no entry ask for nothing.
+ */
+export function sourceMargin(a: Pick<Anatomy, "lines">): Map<number, { lineId: string; text: string }[]> {
+  const out = new Map<number, { lineId: string; text: string }[]>();
+  for (const l of a.lines) {
+    const text = l.kind === "unsorted" ? `Unsorted: ${unsortedWhy(l)}` : `${KIND[l.kind].word} · ${HOLD_WORD[l.heldBy]}`;
+    out.set(l.n, [...(out.get(l.n) ?? []), { lineId: l.id, text }]);
+  }
+  return out;
+}
+
 /** One skill's anatomy for the mode the person is in. Null when there is none to show. */
 export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
   if (snap.mode !== "real") return snap.anatomies.find((a) => a.skillId === skillId) ?? null;
@@ -89,6 +140,23 @@ export function anatomyFor(snap: Snapshot, skillId: string): Anatomy | null {
   } catch {
     return null;
   }
+}
+
+/** What a skill card shows: how many of its lines something other than words holds, or why that was not read. */
+export type HeldCount = { held: number; total: number } | { notChecked: string };
+
+/** Lines held by a script, a tool or a template, out of every line the anatomy shows, sorted and unsorted. */
+export function heldCount(a: Pick<Anatomy, "ladder" | "lines">): HeldCount {
+  return { held: (a.ladder.script ?? 0) + (a.ladder.tool ?? 0) + (a.ladder.template ?? 0), total: a.lines.length };
+}
+
+/** The held count for one skill card, from the same anatomy its page shows. */
+export function heldCountFor(snap: Snapshot, skillId: string): HeldCount {
+  const skill = snap.skills.find((s) => s.id === skillId);
+  if (skill?.problem) return { notChecked: NOT_CHECKED.frontMatter };
+  const a = anatomyFor(snap, skillId);
+  if (!a) return { notChecked: NOT_CHECKED.fileUnread };
+  return heldCount(a);
 }
 
 /**

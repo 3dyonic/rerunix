@@ -1,7 +1,7 @@
 /**
  * Sample data for Phase 1: one repo, 5 skills, 9 jobs, through the base flow.
  * Everything here is labelled "Sample data" in the app and in MCP answers. Skill lines quoted
- * from pdes-ux-writing are real (90n Claude for Product Designers pack); every run, score, use
+ * from write-flow-copy are real (90n Claude for Product Designers pack); every run, score, use
  * and PR number is made up to show the screens.
  */
 import type {
@@ -28,11 +28,11 @@ export const sources: Source[] = [
 
 export const skills: Skill[] = [
   {
-    id: "pdes-ux-writing",
-    name: "pdes-ux-writing",
+    id: "write-flow-copy",
+    name: "write-flow-copy",
     maker: "90n",
     sourceId: "design-pack",
-    path: ".claude/skills/pdes-ux-writing",
+    path: ".claude/skills/write-flow-copy",
     description:
       'Write every string for one flow in a single copy deck, with labels, buttons, helper text, errors that say what happened and what to do next, empty states, length limits, a glossary check and the approvals still needed. Use for "fix my error messages", "copy deck for this flow", "better button labels".',
     purpose: "Writes every string of a flow into one copy deck: buttons, errors, empty states.",
@@ -139,7 +139,7 @@ export const jobs: Job[] = [
     uses: 14,
     state: "needs-rating",
     claims: [
-      { skillId: "pdes-ux-writing", quote: '"fix my error messages"', line: 3 },
+      { skillId: "write-flow-copy", quote: '"fix my error messages"', line: 3 },
       { skillId: "ux-copy", quote: "Use when error messages are vague", line: 3 },
     ],
     checks: copyChecks,
@@ -152,7 +152,7 @@ export const jobs: Job[] = [
       model: "Claude Sonnet 5.5 · your Claude Code plan",
       parallel: 3,
       perSide: [
-        { skillId: "pdes-ux-writing", perRun: 31000, total: 93000 },
+        { skillId: "write-flow-copy", perRun: 31000, total: 93000 },
         { skillId: "ux-copy", perRun: 24000, total: 72000 },
         { skillId: null, perRun: 18000, total: 54000 },
       ],
@@ -161,21 +161,21 @@ export const jobs: Job[] = [
       ranAt: "2026-12-08T09:40:00Z",
       runs: 9,
       tokens: 214000,
-      title: "Use pdes-ux-writing for this job",
+      title: "Use write-flow-copy for this job",
       summary:
-        "pdes-ux-writing passes 5 of 6 checks in all 3 runs. With no skill, 3 of 6 pass. ux-copy does worse than no skill: it leaves error codes like ERR_402 in the message.",
+        "write-flow-copy passes 5 of 6 checks in all 3 runs. With no skill, 3 of 6 pass. ux-copy does worse than no skill: it leaves error codes like ERR_402 in the message.",
       sides: [
-        { skillId: "pdes-ux-writing", passed: 5, total: 6, runsAgree: 3, runs: 3, tokensPerRun: 31000, verdict: "best", runIds: ["r-101", "r-102", "r-103"] },
+        { skillId: "write-flow-copy", passed: 5, total: 6, runsAgree: 3, runs: 3, tokensPerRun: 31000, verdict: "best", runIds: ["r-101", "r-102", "r-103"] },
         { skillId: "ux-copy", passed: 2, total: 6, runsAgree: 3, runs: 3, tokensPerRun: 24000, verdict: "no-benefit", runIds: ["r-104", "r-105", "r-106"] },
         { skillId: null, passed: 3, total: 6, runsAgree: 3, runs: 3, tokensPerRun: 18000, verdict: "baseline", runIds: ["r-107", "r-108", "r-109"] },
       ],
       byCheck: [
-        { checkId: "c-buttons", results: { "pdes-ux-writing": "pass", "ux-copy": "pass", none: "fail" } },
-        { checkId: "c-next-step", results: { "pdes-ux-writing": "pass", "ux-copy": "pass", none: "pass" } },
-        { checkId: "c-codes", results: { "pdes-ux-writing": "pass", "ux-copy": "fail", none: "fail" } },
-        { checkId: "c-rows", results: { "pdes-ux-writing": "pass", "ux-copy": "fail", none: "pass" } },
-        { checkId: "c-limits", results: { "pdes-ux-writing": "pass", "ux-copy": "fail", none: "fail" } },
-        { checkId: "c-glossary", results: { "pdes-ux-writing": "fail", "ux-copy": "fail", none: "pass" } },
+        { checkId: "c-buttons", results: { "write-flow-copy": "pass", "ux-copy": "pass", none: "fail" } },
+        { checkId: "c-next-step", results: { "write-flow-copy": "pass", "ux-copy": "pass", none: "pass" } },
+        { checkId: "c-codes", results: { "write-flow-copy": "pass", "ux-copy": "fail", none: "fail" } },
+        { checkId: "c-rows", results: { "write-flow-copy": "pass", "ux-copy": "fail", none: "pass" } },
+        { checkId: "c-limits", results: { "write-flow-copy": "pass", "ux-copy": "fail", none: "fail" } },
+        { checkId: "c-glossary", results: { "write-flow-copy": "fail", "ux-copy": "fail", none: "pass" } },
       ],
       checkNote: "What the scripts found, the same in all 3 runs. With no skill, Claude writes \"Submit\" on two buttons and leaves error codes in.",
     },
@@ -222,7 +222,7 @@ export const jobs: Job[] = [
     category: "Copy",
     uses: 9,
     state: "proven",
-    claims: [{ skillId: "pdes-ux-writing", quote: '"better button labels"', line: 3 }],
+    claims: [{ skillId: "write-flow-copy", quote: '"better button labels"', line: 3 }],
     checks: copyChecks.slice(0, 1).concat(copyChecks.slice(5)),
     sampleInput: "Every button in src/: 41 labels across 12 files.",
     estimate: null,
@@ -230,15 +230,15 @@ export const jobs: Job[] = [
       ranAt: "2026-12-07T11:02:00Z",
       runs: 6,
       tokens: 61000,
-      title: "Use pdes-ux-writing for this job",
+      title: "Use write-flow-copy for this job",
       summary: "Both checks pass with the skill in all 3 runs. With no skill, \"Submit\" stays on 3 buttons.",
       sides: [
-        { skillId: "pdes-ux-writing", passed: 2, total: 2, runsAgree: 3, runs: 3, tokensPerRun: 14000, verdict: "best", runIds: ["r-081", "r-082", "r-083"] },
+        { skillId: "write-flow-copy", passed: 2, total: 2, runsAgree: 3, runs: 3, tokensPerRun: 14000, verdict: "best", runIds: ["r-081", "r-082", "r-083"] },
         { skillId: null, passed: 1, total: 2, runsAgree: 3, runs: 3, tokensPerRun: 6000, verdict: "baseline", runIds: ["r-084", "r-085", "r-086"] },
       ],
       byCheck: [
-        { checkId: "c-buttons", results: { "pdes-ux-writing": "pass", none: "fail" } },
-        { checkId: "c-glossary", results: { "pdes-ux-writing": "pass", none: "pass" } },
+        { checkId: "c-buttons", results: { "write-flow-copy": "pass", none: "fail" } },
+        { checkId: "c-glossary", results: { "write-flow-copy": "pass", none: "pass" } },
       ],
       checkNote: "The glossary check passes on both sides: this repo's labels already match.",
     },
@@ -326,12 +326,12 @@ export const jobs: Job[] = [
     category: "Copy",
     uses: 4,
     state: "not-run",
-    claims: [{ skillId: "pdes-ux-writing", quote: '"copy deck for this flow"', line: 3 }],
+    claims: [{ skillId: "write-flow-copy", quote: '"copy deck for this flow"', line: 3 }],
     checks: copyChecks,
     sampleInput: "The invite flow: 4 screens, no copy yet.",
     estimate: {
       runs: 6, runsPerSide: 3, tokens: 108000, minutes: 8, model: "Claude Sonnet 5.5 · your Claude Code plan", parallel: 3,
-      perSide: [{ skillId: "pdes-ux-writing", perRun: 26000, total: 78000 }, { skillId: null, perRun: 10000, total: 30000 }],
+      perSide: [{ skillId: "write-flow-copy", perRun: 26000, total: 78000 }, { skillId: null, perRun: 10000, total: 30000 }],
     },
     result: null,
     pendingRatings: 0,
@@ -371,7 +371,7 @@ export const jobs: Job[] = [
   },
 ];
 
-const pdesCriteria = [
+const deckCriteria = [
   { id: "p-rows", text: "Every string in the flow has a row, including helper text" },
   { id: "p-plain", text: "Plain words a user would say" },
   { id: "p-unknown", text: 'An error whose real cause is unknown reads "cause not confirmed"' },
@@ -390,11 +390,11 @@ export const ratingLoops: RatingLoop[] = [
     jobId: "fix-error-messages",
     ranAt: "2026-12-08T09:40:00Z",
     runs: 9,
-    title: "Use pdes-ux-writing for this job",
+    title: "Use write-flow-copy for this job",
     summary: "Its general score beats no skill on every run. ux-copy shows no benefit: its scripts found error codes left in 2 of 5 files.",
     pairs: [
       {
-        id: "pair-1", jobId: "fix-error-messages", skillId: "pdes-ux-writing", file: "src/forms/signup.tsx", index: 1, of: 3,
+        id: "pair-1", jobId: "fix-error-messages", skillId: "write-flow-copy", file: "src/forms/signup.tsx", index: 1, of: 3,
         withSkill: [
           { key: "email.invalid", text: "Enter an email like name@example.com." },
           { key: "password.short", text: "Use at least 8 characters for your password." },
@@ -405,10 +405,10 @@ export const ratingLoops: RatingLoop[] = [
           { key: "password.short", text: "Password is too short." },
           { key: "server.unknown", text: "Something went wrong on our end." },
         ],
-        criteria: pdesCriteria, answers: {}, done: false,
+        criteria: deckCriteria, answers: {}, done: false,
       },
       {
-        id: "pair-2", jobId: "fix-error-messages", skillId: "pdes-ux-writing", file: "src/checkout/payment.tsx", index: 2, of: 3,
+        id: "pair-2", jobId: "fix-error-messages", skillId: "write-flow-copy", file: "src/checkout/payment.tsx", index: 2, of: 3,
         withSkill: [
           { key: "card.declined", text: "Your bank declined the card. Try another card." },
           { key: "card.expired", text: "This card has expired. Check the date or use another card." },
@@ -419,7 +419,7 @@ export const ratingLoops: RatingLoop[] = [
           { key: "card.expired", text: "Invalid card." },
           { key: "amount.limit", text: "Amount exceeds limit." },
         ],
-        criteria: pdesCriteria, answers: {}, done: false,
+        criteria: deckCriteria, answers: {}, done: false,
       },
       {
         id: "pair-3", jobId: "fix-error-messages", skillId: "ux-copy", file: "src/forms/signup.tsx", index: 3, of: 3,
@@ -438,7 +438,7 @@ export const ratingLoops: RatingLoop[] = [
     ],
     scores: [
       {
-        skillId: "pdes-ux-writing",
+        skillId: "write-flow-copy",
         promises: 11,
         script: { withSkill: { passed: 5, total: 6 }, noSkill: { passed: 3, total: 6 }, tests: 6, scriptsOnly: { withSkill: 5 / 6, noSkill: 3 / 6 } },
         rating: { withSkill: { points: 0, total: 5 }, noSkill: { points: 0, total: 5 }, criteria: 5, raters: 0 },
@@ -470,7 +470,7 @@ export const ratingLoops: RatingLoop[] = [
 
 export const promises: Promises[] = [
   {
-    skillId: "pdes-ux-writing",
+    skillId: "write-flow-copy",
     checksHash: "3f9a…c21",
     skillVersion: "e81b…",
     items: [
@@ -494,7 +494,7 @@ const SEVEN = ["2026-12-09T11:40:00+02:00", "2026-12-09T09:12:00+02:00", "2026-1
 /** Sample of what Observe finds: five lines a check fits, in 7 sessions. The rest of the skill only says it. */
 export const observed: ObservedUse[] = [
   {
-    skillId: "pdes-ux-writing",
+    skillId: "write-flow-copy",
     state: "seen",
     sessionsRead: 20,
     listedIn: 14,
@@ -542,7 +542,7 @@ export const observed: ObservedUse[] = [
 
 export const testRuns: TestRunSummary[] = [
   {
-    skillId: "pdes-ux-writing",
+    skillId: "write-flow-copy",
     benefit: { withSkill: 0.83, noSkill: 0.5 },
     clearUse: { loaded: 6, of: 6 },
     consistency: { agree: 6, of: 6 },
@@ -618,7 +618,7 @@ export const impact: Impact = {
   rule: "High: 4 or more blocked problems on linked PRs. Medium: 1 to 3. Low: none. Fewer than 5 linked PRs: not enough data.",
   minPrs: 5,
   rows: [
-    { skillId: "pdes-ux-writing", grade: "high", prs: 14, blocks: 6, merged: 12, reverted: 1, weekly: [2, 4, 3, 5], sources: { prs: "git log, Skill trailer, 30 days", blocks: "check results on those PRs (run r-101 to r-109)", merged: "12 of 14 PRs", reverted: "1 of 12 merged" } },
+    { skillId: "write-flow-copy", grade: "high", prs: 14, blocks: 6, merged: 12, reverted: 1, weekly: [2, 4, 3, 5], sources: { prs: "git log, Skill trailer, 30 days", blocks: "check results on those PRs (run r-101 to r-109)", merged: "12 of 14 PRs", reverted: "1 of 12 merged" } },
     { skillId: "shadcn", grade: "medium", prs: 18, blocks: 3, merged: 16, reverted: 0, weekly: [5, 3, 6, 4], sources: { prs: "git log, Skill trailer, 30 days", blocks: "lint and type check on those PRs", merged: "16 of 18 PRs", reverted: "0 of 16 merged" } },
     { skillId: "web-design-guidelines", grade: "low", prs: 7, blocks: 0, merged: 7, reverted: 0, weekly: [1, 2, 2, 2], sources: { prs: "git log, Skill trailer, 30 days", blocks: "check results on those PRs", merged: "7 of 7 PRs", reverted: "0 of 7 merged" } },
     { skillId: "ux-copy", grade: "not-enough-data", prs: 3, blocks: 0, merged: 2, reverted: 1, weekly: [1, 0, 2, 0], sources: { prs: "git log, Skill trailer, 30 days", blocks: "check results on those PRs", merged: "2 of 3 PRs", reverted: "1 of 2 merged" } },
@@ -630,7 +630,7 @@ const L = (id: string, n: number, section: string, kind: Anatomy["lines"][number
 
 export const anatomies: Anatomy[] = [
   {
-    skillId: "pdes-ux-writing",
+    skillId: "write-flow-copy",
     totalLines: 72,
     instructionLines: 38,
     headline: "38 lines ask Claude to do something. Nothing in the skill makes sure they happen.",
@@ -645,7 +645,7 @@ export const anatomies: Anatomy[] = [
       { part: "Output", lines: 1, tells: "The copy deck template: Strings, Errors, Glossary check, Over the limit, Decision.", heldBy: "Template" },
       { part: "Promises", lines: 10, tells: "4 Done When lines and 6 Quality Bar lines: what finished looks like.", heldBy: "Words only" },
     ],
-    notInstructions: "Not read as instructions: the Approach cites NN/g (2023) and GOV.UK, Next points to pdes-ui-states-and-edge-cases, and About the makers is a sales note.",
+    notInstructions: "Not read as instructions: the Approach cites NN/g (2023) and GOV.UK, Next points to ui-states-and-edge-cases, and About the makers is a sales note.",
     comparison: "For comparison: a skill that runs scripts/lint_strings.py and fails on any hard-coded string sits on Script for that line.",
     focusLine: "l56",
     lines: [
@@ -715,7 +715,7 @@ export const anatomies: Anatomy[] = [
       { lineId: "l28e", n: 28, text: "No error blames the user", withSkill: "–", noSkill: "–", meaning: "no-script" },
     ],
     heldByScript: {
-      file: ".claude/skills/pdes-ux-writing/scripts/check_buttons.mjs",
+      file: ".claude/skills/write-flow-copy/scripts/check_buttons.mjs",
       before: '- No button reads "Submit", "OK" or "Click here"',
       after: '- No button reads "Submit", "OK" or "Click here". Run scripts/check_buttons.mjs on the deck and fix every row it lists before you finish.',
       versionFrom: "e81b…",

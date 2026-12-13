@@ -2,7 +2,7 @@ import { Badge } from "@ds/badge";
 import type { HeldBy } from "@/src/api/schema";
 
 export const HELD: Record<HeldBy, { word: string; means: string }> = {
-  script: { word: "Script", means: "A file in the skill runs and fails when the line is broken" },
+  script: { word: "Names a script", means: "The line names a file in the skill folder. Only a session shows whether it ran" },
   tool: { word: "Tool", means: "Claude must call a named tool, and the tool's answer decides" },
   template: { word: "Template", means: "A fixed shape the output must fill. Nothing checks it here" },
   words: { word: "Words only", means: "A sentence Claude may follow or skip" },

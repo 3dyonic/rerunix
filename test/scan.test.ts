@@ -11,7 +11,7 @@ describe("read-only skill scan", () => {
   const r = scan(fixture, new Date("2026-12-08T10:00:00Z"));
 
   it("finds the 5 skills and skips node_modules", () => {
-    expect(r.skills.map((s) => s.name).sort()).toEqual(["broken-skill", "no-jobs", "pdes-ux-writing", "release-notes", "ux-copy"]);
+    expect(r.skills.map((s) => s.name).sort()).toEqual(["broken-skill", "no-jobs", "release-notes", "ux-copy", "write-flow-copy"]);
   });
 
   it("shows broken front matter as can't read, with the reason", () => {
@@ -23,7 +23,7 @@ describe("read-only skill scan", () => {
 
   it("merges a job two skills claim into one", () => {
     const j = r.jobs.find((x) => x.id === "fix-error-messages")!;
-    expect(j.claims.map((c) => c.skillId).sort()).toEqual(["pdes-ux-writing", "ux-copy"]);
+    expect(j.claims.map((c) => c.skillId).sort()).toEqual(["ux-copy", "write-flow-copy"]);
     expect(r.jobs[0].id).toBe("fix-error-messages");
   });
 

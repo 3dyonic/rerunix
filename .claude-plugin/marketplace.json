@@ -1,0 +1,29 @@
+{
+  "name": "rerunix",
+  "owner": {
+    "name": "Rerunix",
+    "url": "https://rerunix.dev"
+  },
+  "metadata": {
+    "description": "The Rerunix plugin for Claude Code. It checks the skills in your repo on your machine: it sends nothing anywhere, never reads what you type and never spends tokens on its own."
+  },
+  "plugins": [
+    {
+      "name": "rerunix",
+      "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
+      "version": "0.9.0",
+      "source": {
+        "source": "npm",
+        "package": "rerunix",
+        "version": "0.9.0"
+      },
+      "author": {
+        "name": "Rerunix"
+      },
+      "homepage": "https://rerunix.dev",
+      "repository": "https://github.com/3dyonic/rerunix",
+      "license": "MIT",
+      "category": "development"
+    }
+  ]
+}

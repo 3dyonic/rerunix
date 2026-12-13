@@ -4,10 +4,11 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { Shell } from "@/components/shell/Shell";
 import { getSnapshot, mcpConfigured } from "@/lib/server";
+import { ONE_LINE } from "@/src/brand";
 
 export const metadata: Metadata = {
   title: { default: "Rerunix", template: "%s · Rerunix" },
-  description: "Does your skill really do the job it needs to?",
+  description: ONE_LINE,
   icons: { icon: "/logo.png" },
 };
 

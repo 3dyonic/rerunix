@@ -644,7 +644,7 @@ export function coverageLine(c: PromiseCoverage): string {
   const reasons = [
     w.judgment ? `${w.judgment} no check kind fits, so a person rates ${w.judgment === 1 ? "it" : "them"}` : "",
     w.whenOnly ? `${w.whenOnly} only say${w.whenOnly === 1 ? "s" : ""} when to load the skill` : "",
-    w.unsorted ? `${w.unsorted} sit${w.unsorted === 1 ? "s" : ""} under headings Rerunix does not know` : "",
+    w.unsorted ? `${w.unsorted} ${w.unsorted === 1 ? "is" : "are"} unsorted: Rerunix can’t tell what ${w.unsorted === 1 ? "it asks" : "they ask"}` : "",
     w.dropped ? `${w.dropped} had a test whose proof failed` : "",
     w.descriptionDropped ? `${w.descriptionDropped} from the description had a test whose proof failed` : "",
   ].filter(Boolean);

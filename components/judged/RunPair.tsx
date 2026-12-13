@@ -7,6 +7,7 @@ import { Label } from "@ds/label";
 import { Button } from "@/components/ui/button";
 import { StateChip, type Tone } from "@/components/observe/parts";
 import type { StageJob, StagePlan } from "@/src/core/stage";
+import { CLEAN_WITHOUT } from "@/src/core/clean";
 
 const STATE: Record<StageJob["runs"][number]["state"], { word: string; tone: Tone }> = {
   waiting: { word: "Waiting", tone: "says" },
@@ -110,14 +111,15 @@ export function RunPair({
               <span className="text-data font-data rx-muted rx-observe-where">{r.side === "with" ? "With" : "Without"}</span>
               <span className="text-caption flex-1">
                 Run {r.k}
-                {r.state === "judged" && (r.fair ? " · judged from its own log" : r.side === "with" ? " · the skill did not load, so it does not count" : " · the skill loaded anyway, so it does not count")}
-                {r.usd !== undefined && ` · $${r.usd.toFixed(2)}`}
+                {r.state === "judged" && (r.fair ? " · judged from its own log" : ` · not a fair run, so it does not count: ${r.unfair ?? (r.side === "with" ? "the skill did not load." : "the skill reached it.")}`)}
+                {r.tokens !== undefined && ` · about ${r.tokens.toLocaleString("en-US")} tokens`}
                 {r.why && ` · ${r.why}`}
               </span>
               <StateChip tone={STATE[r.state].tone}>{STATE[r.state].word}</StateChip>
             </li>
           ))}
         </ul>
+        <p className="text-caption rx-muted rx-measure">{CLEAN_WITHOUT}</p>
       </div>
     );
   }
@@ -130,8 +132,8 @@ export function RunPair({
         <p className="text-body rx-muted rx-measure">
           {plan.runs} with the skill and {plan.runs} without it.{" "}
           {plan.perRun
-            ? `Earlier runs of this skill cost about $${plan.perRun.usd.toFixed(2)} each, so about $${(plan.perRun.usd * plan.total).toFixed(2)} in all.`
-            : "No earlier run of this skill reported its cost, so Rerunix can't say yet. Each run reports its cost when it ends."}{" "}
+            ? `Earlier runs of this skill used about ${plan.perRun.tokens.toLocaleString("en-US")} tokens each, so about ${(plan.perRun.tokens * plan.total).toLocaleString("en-US")} tokens in all, on your own Claude plan.`
+            : "No earlier run of this skill reported its tokens, so Rerunix can't say yet. Each run reports its tokens when it ends."}{" "}
           Nothing has started yet.
         </p>
         <p className="text-caption rx-muted rx-measure">

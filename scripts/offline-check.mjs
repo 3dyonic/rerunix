@@ -95,7 +95,7 @@ const copyLogs = (from, to) => {
 };
 copyLogs(path.join(root, "test/fixtures/sessions/-fixture-repo"), project);
 const planted = path.join(project, "s-typed-everywhere.jsonl");
-fs.writeFileSync(planted, typedSession(repo, "pdes-ux-writing"));
+fs.writeFileSync(planted, typedSession(repo, "write-flow-copy"));
 const logText = fs.readFileSync(planted, "utf8");
 ok(Object.values(TYPED_PLACES).every((m) => logText.includes(m)), `a session log holds a planted word in each of the ${Object.keys(TYPED_PLACES).length} places a person's words can sit`);
 
@@ -164,7 +164,7 @@ const filesOf = (dir) => (fs.readdirSync(dir, { recursive: true })).map((f) => p
 const sessionsJson = JSON.parse(fs.readFileSync(path.join(outs[0], "cli_sessions_--json"), "utf8").replace(/^exit \d+\n/, ""));
 // The planted session is the only one dated 2026-12-02, and in it Claude loads the skill.
 const read = sessionsJson.find((s) => s.date === "2026-12-02");
-ok(read?.loaded?.some((l) => l.name === "pdes-ux-writing") && read.notRead === 0, `the session with the planted words was read, all ${read?.lines} lines of it`);
+ok(read?.loaded?.some((l) => l.name === "write-flow-copy") && read.notRead === 0, `the session with the planted words was read, all ${read?.lines} lines of it`);
 const leaks = [];
 for (const dir of outs)
   for (const f of filesOf(dir)) {

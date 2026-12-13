@@ -30,12 +30,12 @@ describe("where a skill came from", () => {
     const root = repo({
       "SKILLS-SOURCES.md":
         "| Folder | Resource | Source | Commit | Path |\n|---|---|---|---|---|\n" +
-        "| uxr-a | UX Research pack (90n) | https://github.com/o/claude-skills | 1 | packs/ux-research-pack/skills/uxr-a |\n" +
-        "| dlead-a | Design Leaders pack (90n) | https://github.com/o/claude-skills | 1 | packs/design-leaders-pack/skills/dlead-a |\n",
+        "| research-a | UX Research pack (90n) | https://github.com/o/claude-skills | 1 | packs/ux-research-pack/skills/research-a |\n" +
+        "| lead-a | Design Leaders pack (90n) | https://github.com/o/claude-skills | 1 | packs/design-leaders-pack/skills/lead-a |\n",
     });
     const m = readSourcesManifest(root);
-    expect(m.get("uxr-a")?.path).toBe("packs/ux-research-pack");
-    expect(m.get("dlead-a")?.path).toBe("packs/design-leaders-pack");
+    expect(m.get("research-a")?.path).toBe("packs/ux-research-pack");
+    expect(m.get("lead-a")?.path).toBe("packs/design-leaders-pack");
     expect(packFolder("skills/shadcn")).toBeUndefined();
     expect(packFolder(".")).toBeUndefined();
     expect(packFolder("design-ops/skills/handoff-spec")).toBe("design-ops");
@@ -85,7 +85,7 @@ describe("where a skill came from", () => {
       ".claude/skills/illustration-animator/simple-animation/SKILL.md": skill("simple-animation"),
       ".claude/skills/solo/SKILL.md": skill("solo"),
     };
-    for (const n of ["plan", "interview", "survey", "persona", "synth"]) files[`.claude/skills/uxr-${n}/SKILL.md`] = skill(`uxr-${n}`);
+    for (const n of ["plan", "interview", "survey", "persona", "synth"]) files[`.claude/skills/research-${n}/SKILL.md`] = skill(`research-${n}`);
     files[".claude/skills/law-one/SKILL.md"] = skill("law-one");
     const root = repo(files);
     const by = Object.fromEntries(scan(root).skills.map((s) => [s.name, s.origin]));
@@ -95,7 +95,7 @@ describe("where a skill came from", () => {
     expect(by["illustration-animator"]).toEqual({ label: "Icons8", how: "author" });
     expect(by["complex-animation"]).toEqual({ label: "Icons8", how: "parent" });
     expect(by["simple-animation"]).toEqual({ label: "Icons8", how: "parent" });
-    expect(by["uxr-plan"]).toEqual({ label: "uxr", how: "prefix" });
+    expect(by["research-plan"]).toEqual({ label: "research", how: "prefix" });
     expect(by["law-one"]).toEqual({ label: "Other", how: "none" });
     expect(by.solo).toEqual({ label: "Other", how: "none" });
   });
