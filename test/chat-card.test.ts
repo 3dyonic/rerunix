@@ -9,7 +9,7 @@ import { appClient, cardHtml, CARD_URI, CARD_MIME } from "../src/mcp/card";
 import { jobsView, jobView } from "../src/mcp/card-views";
 import { toolAnswer } from "../src/mcp/answer";
 import { buildMcp } from "../src/mcp/server";
-import { readAppLink, writeAppLink, APP_NOT_RUNNING } from "../src/core/app-link";
+import { readAppLink, writeAppLink } from "../src/core/app-link";
 import { skillsWithNoJob, snapshot } from "../src/core/data";
 import { scan, writeScan } from "../src/core/scan";
 
@@ -161,9 +161,10 @@ describe("the jobs card agrees with the job page", () => {
 });
 
 describe("opening the app from a card", () => {
-  it("links to the page in the running app, and says how to start it when it is not running", () => {
+  it("links to the page in the running app; when it is not running, the button starts it, with no terminal step", () => {
     const root = repo();
-    expect(jobsView(snapshot("real", root), readAppLink(root))).toMatchObject({ appUrl: null, appNote: APP_NOT_RUNNING });
+    expect(jobsView(snapshot("real", root), readAppLink(root))).toMatchObject({ appUrl: null, appPath: "/jobs", appNote: null });
+    expect(cardHtml()).toContain("open_app");
     writeAppLink("http://localhost:6060", root);
     expect(jobsView(snapshot("real", root), readAppLink(root))).toMatchObject({ appUrl: "http://localhost:6060/jobs", appNote: null });
   });

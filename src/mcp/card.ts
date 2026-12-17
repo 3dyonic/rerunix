@@ -21,6 +21,8 @@ export const RATE_PAIR_TOOL = "rate_pair";
 /** The tool the card calls when the person allows reading past sessions, or says no. */
 export const ANSWER_SESSIONS_TOOL = "answer_sessions";
 /** The tool the card calls for Read my skills. Claude can call it too. */
+/** The tool the card calls to open a page in the Rerunix app, starting the app when it is not running. Only the card calls it. */
+export const OPEN_APP_TOOL = "open_app";
 export const SCAN_TOOL = "read_skills";
 
 /** What a tool needs so the host shows the card under its answer. Both keys: older hosts read the second. */
@@ -246,13 +248,25 @@ function render(v) {
     steps.replaceChildren(el("p", "sub", v.handoff.note));
     for (const st of v.handoff.steps) steps.append(el("p", "quote", st));
   }));
-  if (v.appUrl) acts.append(button(v.appLabel || "Open in the app", null, () => app.openLink({ url: v.appUrl })));
+  // Opens the page in the Rerunix app. When the app is not running, the server starts it first, then opens the page.
+  if (v.appUrl || v.appPath) acts.append(button(v.appLabel || "Open in the app", null, async (e) => {
+    if (v.appUrl) return void app.openLink({ url: v.appUrl });
+    e.target.disabled = true;
+    steps.replaceChildren(el("p", "sub", "Starting the Rerunix app on your computer…"));
+    try {
+      const r = await app.callServerTool({ name: "${OPEN_APP_TOOL}", arguments: { path: v.appPath } });
+      const got = r && r.structuredContent;
+      if (got && got.url) { steps.replaceChildren(); await app.openLink({ url: got.url }); }
+      else steps.replaceChildren(el("p", "note", (got && got.error) || "The Rerunix app did not start."));
+    } catch (err) { steps.replaceChildren(el("p", "note", "The Rerunix app did not start: " + (err && err.message || err))); }
+    e.target.disabled = false;
+  }));
   // "Not now" calls nothing. It only closes the ask on this card.
   if (v.decline) acts.append(button("Not now", null, () => { acts.replaceChildren(el("p", "note", v.decline)); steps.replaceChildren(); }));
   if (acts.childNodes.length) card.append(acts);
   card.append(steps);
   if (v.footer) card.append(el("p", "note", v.footer));
-  if (!v.appUrl && v.appNote) card.append(el("p", "note", v.appNote));
+  if (!v.appUrl && !v.appPath && v.appNote) card.append(el("p", "note", v.appNote));
 }
 app.ontoolresult = (r) => { const v = r && r.structuredContent && r.structuredContent.card; if (v) render(v); };
 app.onhostcontextchanged = (ctx) => { theme(ctx); if (current) render(current); };

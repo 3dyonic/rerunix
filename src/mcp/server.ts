@@ -7,8 +7,10 @@ import type { DataMode } from "../api/schema";
 import { MCP_TOOLS } from "./tools";
 import { z } from "zod";
 import { cardAnswer, flagAnswer, hasCard, rateAnswer, sessionsAnswer, toolAnswer } from "./answer";
-import { ANSWER_SESSIONS_TOOL, CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, RATE_PAIR_TOOL, cardHtml } from "./card";
+import { OPEN_APP_TOOL, ANSWER_SESSIONS_TOOL, CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, RATE_PAIR_TOOL, cardHtml } from "./card";
 import { MCP_PROMPTS, promptArgs } from "./prompts";
+import { openApp } from "./open-app";
+import { repoRoot } from "../core/paths";
 import { SERVER_INSTRUCTIONS, SKILL_URI, skillText } from "./instructions";
 
 /** The MCP server with its tools, prompts and card, not yet connected. */
@@ -75,6 +77,20 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
       _meta: { ui: { visibility: ["app"] } },
     },
     async (a: { allowed: boolean; view: "start" | "status" }) => sessionsAnswer(a.allowed, a.view, mode, root),
+  );
+  // The card's Open in the app button. It starts the app on this machine only when the person presses it.
+  server.registerTool(
+    OPEN_APP_TOOL,
+    {
+      description: "Opens a page of the Rerunix app, starting the app on this machine if it is not running. Only the card calls this, when the person presses Open in the app.",
+      inputSchema: { path: z.string().describe("The app page, such as /jobs/write-docs") },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { path: string }) => {
+      const r = await openApp(root ?? repoRoot(), a.path);
+      const text = "url" in r ? `Opened ${r.url}` : r.error;
+      return { content: [{ type: "text" as const, text }], structuredContent: r };
+    },
   );
   for (const p of MCP_PROMPTS) {
     const args = promptArgs(p);

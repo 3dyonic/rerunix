@@ -4,7 +4,6 @@
  */
 import type { ObservedLine, ObservedUse, ProofState, RatingLoop } from "../api/schema";
 import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data";
-import { APP_NOT_RUNNING } from "../core/app-link";
 import { SESSIONS_REFUSED, type AgentStatus } from "../core/agent-status";
 import { JOURNEYS, NEVER, REAL_USE_WHERE, WHAT } from "./journeys";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
@@ -90,7 +89,8 @@ function source(s: Snapshot): string {
 }
 
 function withApp(path: string, appUrl: string | null) {
-  return { appPath: path, appUrl: appUrl ? appUrl + path : null, appNote: appUrl ? null : APP_NOT_RUNNING };
+  // With no app running, the card's button starts it: the person never needs a terminal.
+  return { appPath: path, appUrl: appUrl ? appUrl + path : null, appNote: null };
 }
 
 export const SESSIONS_ASK = "Allow Rerunix to read what Claude did with your skills in past sessions. It never reads what you typed, and nothing leaves this machine.";
