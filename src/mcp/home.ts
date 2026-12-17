@@ -12,6 +12,11 @@ import { scan, writeScan } from "../core/scan";
 
 export const CLAUDE_SKILLS_LABEL = "Your Claude skills";
 
+/** True when the connector runs for Claude chat, with no project: then a proof runs in the chat itself. */
+export function inChat(env: Record<string, string | undefined> = process.env): boolean {
+  return env.RERUNIX_CHAT === "1";
+}
+
 /** Rerunix's own folder for chat: its record is kept inside, in .rerunix/. */
 export function chatRoot(home = os.homedir()): string {
   return path.join(home, ".rerunix");

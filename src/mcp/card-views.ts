@@ -337,7 +337,32 @@ export function lineView(skill: { id: string; name: string }, o: ObservedUse, l:
 }
 
 /** What proving a job would run and cost. The card asks where to send it; nothing runs from the card. */
-export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
+/**
+ * What the Yes button sends to Claude. In chat Claude does the job itself, twice per skill on the same input, and saves
+ * each pair for the person to rate on the card. In Claude Code it runs the eval commands, which judge the runs too.
+ */
+export function proveAsk(plan: ProofPlan, chat: boolean): { ask: string; note: string } {
+  const input = plan.prompt ? `the same input for every run: ${plan.prompt}` : "one small task each skill says it does, the same for both runs of a skill";
+  if (chat) {
+    const skills = plan.sides.filter((x) => x.skillId).map((x) => `${x.name} (${x.skillId})`).join(", ");
+    return {
+      note: "Sent to Claude. Claude does the job here in chat, with and without each skill, then shows each pair on a card for you to rate.",
+      ask: [
+        `Yes, prove ${plan.title} now, here in chat. For each skill (${skills}), use ${input}.`,
+        "1. Do the job following the skill: read its SKILL.md first and keep to it.",
+        "2. Do the same job again without the skill. If you can start a fresh subagent, give it only the task and tell it not to open any SKILL.md. If you cannot, do it without reading the skill, and say so in noSkillRun.",
+        `3. Save the pair with record_pair (job ${plan.jobId}): both outputs as short items with matching keys, file as the input you used, and how each side ran.`,
+        "Then show me the pairs to rate. Do not rate them yourself and do not say which side is better.",
+      ].join("\n"),
+    };
+  }
+  return {
+    note: "Sent to Claude. Claude runs the proof in Claude Code, on your own Claude plan, then judges the runs.",
+    ask: `Yes, run the proof of ${plan.title} now, in Claude Code in this repo. Run each of these, then the command each one prints, then npx rerunix evals import for each skill to judge the runs:\n${plan.commands.join("\n")}`,
+  };
+}
+
+export function proveView(plan: ProofPlan, appUrl: string | null, chat = false): CardView {
   const each = plan.runsPerSide > 1 ? ` · ${plan.runsPerSide} runs` : "";
   const rows: CardRow[] = plan.sides.map((x) => ({ title: x.name, sub: x.skillId ? "With this skill" : "Claude with no skill, for comparison", aside: x.perRun !== null ? `${kTokens(x.perRun)} a run${each}` : "no estimate yet" }));
   const unknown = plan.sides.filter((x) => x.perRun === null).map((x) => x.name);
@@ -360,9 +385,8 @@ export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
     ...(plan.total !== null ? { total: { big: kTokens(plan.total), sub: `for ${plural(plan.runs, "run")}, on your own Claude plan` } } : {}),
     handoff: {
       where: "Yes, run it",
-      steps: plan.commands,
-      note: "Sent to Claude. Claude runs the proof in Claude Code, on your own Claude plan, then judges the runs.",
-      ask: `Yes, run the proof of ${plan.title} now, in Claude Code in this repo. Run each of these, then the command each one prints, then npx rerunix evals import for each skill to judge the runs:\n${plan.commands.join("\n")}`,
+      steps: chat ? [] : plan.commands,
+      ...proveAsk(plan, chat),
     },
     decline: "Nothing ran. Ask again whenever you want to prove it.",
     footer: "Rerunix never starts a run on its own. Nothing runs until you say yes.",

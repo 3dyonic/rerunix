@@ -9,6 +9,7 @@ import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
 import { proofPlan } from "../core/proof-plan";
+import { inChat } from "./home";
 import { jobsView, jobView, lineToShow, lineView, proveView, rateView, startView, statusView, type CardView, type ViewName } from "./card-views";
 import { answerSessionLogs } from "../core/config";
 import { preferPair, type Side } from "../core/pair-preference";
@@ -24,7 +25,7 @@ export function cardView(view: ViewName, id: string | undefined, mode: DataMode,
   if (view === "line") return id ? lineCard(s, id, line, root) : null;
   if (view === "prove") {
     const plan = id ? proofPlan(s, id, root) : null;
-    return plan ? proveView(plan, readAppLink(root)) : null;
+    return plan ? proveView(plan, readAppLink(root), inChat()) : null;
   }
   if (view === "rate") return id ? rateCard(s, id, root) : null;
   const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);

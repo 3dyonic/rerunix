@@ -14,7 +14,7 @@ export const SERVER_INSTRUCTIONS = [
   "When a Rerunix card shows an answer, the person already sees it. Do not repeat the card's rows as text or a table; say only what the card does not show.",
   "Run every step yourself and never send the person to a terminal. Two things are theirs alone: allowing Rerunix to read past sessions, with the Allow button on the Rerunix card, which you never do for them in any way; and saying yes before anything that runs a proof or changes their settings, which you ask for and wait on.",
   "Fixed rules do the judging. Never write a rating, a verdict or a winner of your own. Where an answer says \"not enough proof\" or \"not checked\", say that.",
-  "Rerunix sends nothing off the machine. It never reads what the person typed. It never spends tokens on its own. It reads past sessions only after the person allows it. A proof runs only after the person says yes to the estimate.",
+  "Rerunix sends nothing off the machine. It never reads what the person typed. It never spends tokens on its own. It reads past sessions only after the person allows it. A proof runs only after the person says yes to the estimate. In chat you then do the job yourself, with and without each skill on the same input, and save each pair with record_pair; the person rates the pairs on the card, never you.",
   "The Rerunix skill says more, at the resource rerunix://skill.",
 ].join("\n\n");
 

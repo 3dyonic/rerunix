@@ -40,7 +40,7 @@ export const MCP_TOOLS = [
     input: { query: z.string().optional().describe("Words to find jobs by, in their id or title, such as error messages") },
   },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one. ranking ranks the skills only when two or more have fair runs with and without them on the same task; otherwise it says \"Not enough proof to choose yet\" and what each skill is missing. Every rank lists its runs, checks and lines. Ratings (ratingLoop) are kept apart from the ranking.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
-  { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Nothing runs until the person says yes to it; then you run the commands it gives, in Claude Code.", input: { id: z.string().describe("The job id, from list_jobs") } },
+  { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Nothing runs until the person says yes to it. Then, in Claude Code, run the commands it gives; in chat, do the job yourself with and without each skill and save each pair with record_pair.", input: { id: z.string().describe("The job id, from list_jobs") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
@@ -60,11 +60,11 @@ export const MCP_TOOLS = [
   {
     name: "record_pair",
     description:
-      "Saves one with-and-without run of a job so the person can rate it in the Rerunix app. Call it once per file, after running the job twice: once following the skill, once in a fresh subagent with no skill loaded. The only tool you can call that writes, and only to .rerunix/loops/.",
+      "Saves one with-and-without run of a job so the person can rate it on the card. Call it only after the person said yes to the proof, once per skill and input, after doing the job twice: once following the skill, once without it (a fresh subagent with no skill loaded where you can). Never rate the pair yourself. The only tool you can call that writes, and only to Rerunix's own record.",
     input: {
       job: z.string().describe("The job id, from list_jobs"),
       skill: z.string().describe("The skill id, from get_job"),
-      file: z.string().describe("The repo file the job ran on"),
+      file: z.string().describe("What the job ran on: a file in the project, or in chat a short name for the input"),
       withSkill: z.array(z.object({ key: z.string(), text: z.string() })).describe("The output with the skill, as short items: a key such as a message id or line, and its text"),
       noSkill: z.array(z.object({ key: z.string(), text: z.string() })).describe("The output with no skill, same keys where they match"),
       withSkillRun: z.string().describe("How the skill side ran, such as: fresh subagent, read SKILL.md first"),
@@ -214,7 +214,7 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       if (s.mode === "sample") return wrap({ error: "Hooks belong to your own repo. Sample data is on: turn it off to see them." });
       return wrap(hooksReport(root ?? repoRoot()));
     case "record_pair": {
-      if (s.mode !== "real") return wrap({ saved: false, reason: s.sample ? "Sample data is on. Turn it off to record real runs." : "Scan the repo first: npx rerunix scan" });
+      if (s.mode !== "real") return wrap({ saved: false, reason: s.sample ? "Sample data is on. Turn it off to record real runs." : "The skills are not read yet. Call read_skills first." });
       const job = findJob(s, String(args.job));
       const skill = findSkill(s, String(args.skill));
       if (!job || !skill) return wrap({ saved: false, reason: `No ${job ? "skill" : "job"} with that id. Use list_jobs and get_job.` });
@@ -226,7 +226,7 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
         noSkill: args.noSkill as { key: string; text: string }[],
         run: { withSkill: String(args.withSkillRun), noSkill: String(args.noSkillRun) },
       });
-      return wrap({ saved: true, pair: pair.id, lines: pair.criteria.length, open: `Open the job in the Rerunix app to rate it: /jobs/${job.id}` });
+      return wrap({ saved: true, pair: pair.id, lines: pair.criteria.length, rate: "The person rates it on the card. Do not rate it or say which side is better." });
     }
     case "get_results":
       return wrap({ overview: overview(s), testRuns: s.testRuns, impact: s.impact, judged: allJudged(root ?? repoRoot()) });

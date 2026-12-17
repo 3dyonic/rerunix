@@ -12,7 +12,7 @@ import { scan, writeScan } from "../src/core/scan";
 import { saveRuns } from "../src/core/runs";
 import { cardHtml } from "../src/mcp/card";
 import { cardAnswer, toolAnswer } from "../src/mcp/answer";
-import { proveView } from "../src/mcp/card-views";
+import { proveAsk, proveView } from "../src/mcp/card-views";
 
 const FIXTURES = path.join(__dirname, "fixtures");
 
@@ -114,5 +114,28 @@ describe("the card's buttons", () => {
       const body = handler(label);
       expect(body).not.toMatch(/callServerTool|openLink|sendMessage|fetch\(/);
     }
+  });
+});
+
+describe("proving in chat", () => {
+  const plan = {
+    jobId: "write-docs", title: "Write docs", prompt: "Write a README for a tiny CLI",
+    sides: [{ name: "docx", skillId: "docx", perRun: null }, { name: "No skill", skillId: null, perRun: null }],
+    runsPerSide: 1, runs: 2, total: null, commands: ["npx rerunix evals export docx"], runsNothing: true as const,
+  };
+
+  it("in chat, Yes asks Claude to do the job twice and save each pair for the person to rate, with no command", () => {
+    const { ask } = proveAsk(plan as never, true);
+    expect(ask).toMatch(/^Yes, prove Write docs now, here in chat/);
+    expect(ask).toContain("record_pair (job write-docs)");
+    expect(ask).toContain("Write a README for a tiny CLI");
+    expect(ask).toContain("Do not rate them yourself");
+    expect(ask).not.toMatch(/npx|terminal/);
+    const v = proveView(plan as never, null, true);
+    expect(v.handoff?.steps).toEqual([]);
+  });
+
+  it("in Claude Code, Yes still runs the eval commands", () => {
+    expect(proveAsk(plan as never, false).ask).toContain("npx rerunix evals export docx");
   });
 });

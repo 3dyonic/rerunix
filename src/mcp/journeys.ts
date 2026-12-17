@@ -49,9 +49,9 @@ export const JOURNEYS: Journey[] = [
     id: "prove",
     title: "Prove which skill does a job better",
     ask: "Which of my skills does a job better? Show me what proving it would cost first.",
-    tools: ["list_jobs", "estimate_job", "get_results"],
+    tools: ["list_jobs", "estimate_job", "record_pair", "get_results"],
     person: "Say yes to the estimate before anything runs, then rate each pair on the card.",
-    finishes: "Claude runs the proof in Claude Code after the yes. Chat shows the estimate and the rating card.",
+    finishes: "In chat, Claude does the job with and without each skill and you rate each pair on the card. In Claude Code, it runs the eval commands, which judge the runs too.",
   },
   {
     id: "watch",
