@@ -1,6 +1,7 @@
 import { BRAND_NAME, HOMEPAGE, ONE_LINE } from "../brand";
 import { serverIcons } from "./icons";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { getUiCapability } from "@modelcontextprotocol/ext-apps/server";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { DataMode } from "../api/schema";
 import { MCP_TOOLS } from "./tools";
@@ -21,10 +22,12 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
   server.registerResource("Rerunix skill", SKILL_URI, { mimeType: "text/markdown", description: "When to use Rerunix, which tool answers what, and what it never does." }, async () => ({
     contents: [{ uri: SKILL_URI, mimeType: "text/markdown", text: skillText() ?? "The Rerunix skill is not in this install." }],
   }));
+  // Whether the host said, when it connected, that it draws cards of the Rerunix card's type.
+  const drawsCards = () => !!getUiCapability(server.server.getClientCapabilities())?.mimeTypes?.includes(CARD_MIME);
   for (const t of MCP_TOOLS) {
     const meta = hasCard(t.name) ? { _meta: CARD_TOOL_META } : {};
     // A refusal or an error is marked as one, so the client can tell it from a result. The text still says why.
-    server.registerTool(t.name, { description: t.description, inputSchema: t.input, ...meta }, async (args: Record<string, unknown>) => toolAnswer(t.name, args ?? {}, mode, root));
+    server.registerTool(t.name, { description: t.description, inputSchema: t.input, ...meta }, async (args: Record<string, unknown>) => toolAnswer(t.name, args ?? {}, mode, root, drawsCards()));
   }
   // The card's own buttons open other views through this tool. The host keeps it from Claude.
   server.registerTool(

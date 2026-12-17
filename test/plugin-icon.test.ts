@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildMcp } from "../src/mcp/server";
-import { ICON_FILES } from "../src/mcp/icons";
+import { ICON_FILES, PNG_FILES } from "../src/mcp/icons";
 
 const dir = path.join(process.cwd(), "public", "brand");
 const file = (f: string) => fs.readFileSync(path.join(dir, f), "utf8");
@@ -21,13 +21,29 @@ function contrast(a: string, b: string): number {
 
 describe("the plugin icon", () => {
   it("the server info carries the light and dark icon, byte for byte the brand files", () => {
-    const got = icons();
+    const got = icons().filter((i) => i.mimeType === "image/svg+xml");
     expect(got.map((i) => i.theme)).toEqual(["light", "dark"]);
     for (const i of got) {
-      expect(i.mimeType).toBe("image/svg+xml");
       const name = ICON_FILES[i.theme as keyof typeof ICON_FILES];
       expect(Buffer.from(i.src.replace("data:image/svg+xml;base64,", ""), "base64").toString("utf8")).toBe(file(name));
     }
+  });
+
+  it("PNG comes first, as hosts must show PNG and may skip SVG: light and dark, 256 by 256, byte for byte the brand files", () => {
+    const got = icons();
+    expect(got.map((i) => `${i.mimeType} ${i.theme}`)).toEqual(["image/png light", "image/png dark", "image/svg+xml light", "image/svg+xml dark"]);
+    for (const i of got.slice(0, 2)) {
+      const bytes = Buffer.from(i.src.replace("data:image/png;base64,", ""), "base64");
+      expect(bytes.equals(fs.readFileSync(path.join(dir, PNG_FILES[i.theme as keyof typeof PNG_FILES])))).toBe(true);
+      expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([256, 256]);
+      expect(i.sizes).toEqual(["256x256"]);
+    }
+  });
+
+  it("the PNG icons come from the SVGs through the drawing script", () => {
+    const script = fs.readFileSync(path.join(process.cwd(), "scripts", "icon-png.mjs"), "utf8");
+    for (const t of ["light", "dark"] as const) expect(script).toContain(`["${ICON_FILES[t]}", "${PNG_FILES[t]}"]`);
   });
 
   it("the icons load nothing: no script, no link, no picture from elsewhere", () => {

@@ -90,14 +90,19 @@ function verdictForJob(s: Snapshot, jobId: string, root: string): JobVerdict | n
 
 export const hasCard = (name: ToolName) => name in CARDS;
 
-export function toolAnswer(name: ToolName, args: Record<string, unknown>, mode: DataMode, root = repoRoot()) {
+/** What Claude reads in place of the card's words when the host draws the card, so the answer is not said twice. */
+export const CARD_SHOWN = "The person sees this answer as a card above your reply. Do not repeat the card's rows as text or a table. Say only what the card does not show, in a sentence or two, or nothing.";
+
+/** A tool's answer. drawsCards: the host said, when it connected, that it draws the Rerunix card. */
+export function toolAnswer(name: ToolName, args: Record<string, unknown>, mode: DataMode, root = repoRoot(), drawsCards = false) {
   const answer = callTool(name, args, mode, root);
   const json = { type: "text" as const, text: JSON.stringify(answer, null, 2) };
   if (isToolError(answer)) return { content: [json], isError: true as const };
   const card = CARDS[name]?.(args, mode, root);
   if (!card) return { content: [json] };
-  // JSON stays first, as every client has read it; the plain words follow.
-  return { content: [json, { type: "text" as const, text: card.text }], structuredContent: { card } };
+  // JSON stays first, as every client has read it. A host that draws the card gets a note in place of the plain words.
+  const words = drawsCards ? `${CARD_SHOWN} The card says: ${card.meta}.` : card.text;
+  return { content: [json, { type: "text" as const, text: words }], structuredContent: { card } };
 }
 
 /** The answer to the card's own call for another view. Only the card calls it; Claude does not see it. */
