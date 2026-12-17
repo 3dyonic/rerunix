@@ -1,6 +1,6 @@
 {
   "name": "rerunix",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
   "author": {
     "name": "Rerunix",
@@ -13,7 +13,7 @@
   "mcpServers": {
     "rerunix": {
       "command": "npx",
-      "args": ["-y", "rerunix@0.9.0", "mcp"]
+      "args": ["-y", "rerunix@0.10.0", "mcp"]
     }
   }
 }
