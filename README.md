@@ -35,6 +35,12 @@ It then checks whether a skill does its job. It takes each skill apart line by l
 
 ## Try it
 
+### In Claude Desktop, with one click
+
+Download `rerunix-<version>.mcpb` from the latest [release](https://github.com/3dyonic/rerunix/releases) and open it. Claude Desktop asks you to install the extension. Then, in any chat, ask Claude "what can Rerunix do?". Rerunix reads the skills you have in Claude: no repo, no folder, no terminal.
+
+### In a repo
+
 Rerunix is on npm. Run it inside the repo whose skills you want to see:
 
 ```sh
@@ -95,9 +101,9 @@ npm i -D rerunix   # once, so the server starts without a download
 claude mcp add rerunix -- npx rerunix mcp
 ```
 
-In Claude Desktop, add the connector by hand: run `npx rerunix mcp --print-config` and copy the `rerunix` entry it prints into the `mcpServers` part of Claude Desktop's config file (Settings, then Developer, then Edit Config). Then give it the repo to read: add `"env": { "RERUNIX_ROOT": "/full/path/to/your/repo" }` to that entry. The plugin works only in Claude Code.
+In Claude Desktop, install the `.mcpb` extension from the release (see Try it). Started outside a repo, the server reads the skills Claude Desktop keeps for your account, plus `~/.claude/skills` and installed plugins, and keeps its record in `~/.rerunix/`. To read one repo instead, set `"env": { "RERUNIX_ROOT": "/full/path/to/your/repo" }`. The plugin works only in Claude Code.
 
-Its tools: `get_status`, `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `estimate_job`, `get_results` (which also gives the judged runs by source), `check_draft` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`. `estimate_job` says what proving a job would run and cost, and runs nothing.
+Its tools: `get_started`, `read_skills`, `get_status`, `list_sources`, `list_skills`, `get_skill`, `get_anatomy`, `get_check`, `get_real_use`, `get_skill_doctor`, `get_hooks`, `get_history`, `list_jobs`, `get_job`, `estimate_job`, `get_results` (which also gives the judged runs by source), `check_draft` and `record_pair`. All of them only read, except `record_pair`, which saves a run for you to rate in `.rerunix/loops/`. `estimate_job` says what proving a job would run and cost, and runs nothing.
 
 ## For agents
 
@@ -121,7 +127,7 @@ What an agent can count on:
 
 ## What it reads and writes
 
-- It reads `SKILL.md` files under your repo, in `~/.claude/skills`, in `~/.claude/plugins`, and in any folder you add on the Sources screen. It skips `node_modules`, `.git` and build folders.
+- It reads `SKILL.md` files under your repo, in `~/.claude/skills`, in `~/.claude/plugins`, and in any folder you add on the Sources screen. In Claude Desktop, outside a repo, it reads the skills Desktop keeps for your account instead of a repo, and writes to `~/.rerunix/`. It skips `node_modules`, `.git` and build folders.
 - It reads your Claude Code session logs only after you say yes, and only the sessions that ran in this repo. It reads what Claude did and wrote: commands, edits and replies. It never keeps what you typed.
 - It writes only `.rerunix/` in your repo: the scan, your settings, each skill's anatomy and tests, the lines that prove a finding, the runs you rate, and the verdicts of the runs Rerunix judged. Add `.rerunix/` to your `.gitignore` if you don't want to commit it.
 - It sends nothing anywhere. No telemetry, no network calls.

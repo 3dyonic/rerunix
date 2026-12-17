@@ -867,7 +867,7 @@ async function mcp(flags: Args["flags"]) {
   }
   // Claude Desktop starts the connector outside any project: then Rerunix reads the person's own Claude skills.
   const { answerRoot } = await import("../src/mcp/home");
-  process.env.RERUNIX_ROOT = answerRoot().root;
+  process.env.RERUNIX_ROOT = answerRoot(process.cwd(), { RERUNIX_ROOT: ownRoot }).root;
   const { startMcp } = await import("../src/mcp/server");
   await startMcp(dataMode(flags), VERSION);
 }
@@ -1019,8 +1019,12 @@ function hookCmd(flags: Args["flags"]) {
   if (out) process.stdout.write(JSON.stringify(out) + "\n");
 }
 
+/** The root the person set themselves, before main fills it in with the current folder. */
+let ownRoot: string | undefined;
+
 export async function main(argv = process.argv.slice(2)) {
   process.env.NEXT_TELEMETRY_DISABLED = "1";
+  ownRoot = process.env.RERUNIX_ROOT || undefined;
   process.env.RERUNIX_ROOT ??= process.cwd();
   const { cmd, flags } = parseArgs(argv);
   if (flags.version) return void process.stdout.write(`${VERSION}\n`);

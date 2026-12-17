@@ -23,6 +23,7 @@
   "scripts": {
     "tokens": "cd design-system && open-ds build && node tokens/build.mjs",
     "dev": "next dev -p 6060",
+    "build:mcpb": "node scripts/build-mcpb.mjs",
     "build:app": "next build && node scripts/build-app.mjs",
     "build:cli": "node scripts/build-server.mjs",
     "build": "npm run tokens && npm run build:app && npm run build:cli",
@@ -40,6 +41,7 @@
     "design-system": "bash scripts/make-design-system.sh"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
     "@fontsource-variable/lexend": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
