@@ -1,6 +1,6 @@
 // Builds the slim MCP server the plugin starts: the CLI and every library it needs in one minified file, with the
 // MCP Apps client the card page reads beside it. Next.js is left out: it is only for the app (npx rerunix).
-// Run after tsup. Writes dist/server.mjs and dist/mcp-app-client.js.
+// Writes dist/server.mjs and dist/mcp-app-client.js; bin/rerunix.js runs dist/server.mjs, so every command uses it.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -9,6 +9,7 @@ import { build } from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
+fs.rmSync(dist, { recursive: true, force: true });
 
 await build({
   entryPoints: [path.join(root, "cli/main.ts")],
