@@ -17,6 +17,9 @@ import { hooksReport } from "../core/hooks";
 import { rankingText } from "../core/ranking";
 import { proofPlan } from "../core/proof-plan";
 import { agentStatus } from "../core/agent-status";
+import { SESSIONS_STEP, withSteps } from "./commands";
+import { startAnswer } from "./journeys";
+import { scan, writeScan } from "../core/scan";
 import { checkAnswer } from "../core/draft-check";
 import { readScan } from "../core/scan";
 import { jobVerdictFor, verdictWords } from "../core/job-verdict";
@@ -24,7 +27,9 @@ import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snap
 import { jobsAnswer } from "./limits";
 
 export const MCP_TOOLS = [
-  { name: "get_status", description: "Whether Rerunix can answer in this repo yet: when it was scanned, how many skills and jobs it found, whether the person allowed reading past sessions, whether sample data is on, and the steps the person can take for what is missing. Call it first. It reads only the .rerunix folder.", input: {} },
+  { name: "get_started", description: "Call it first. What Rerunix is and never does, whether it is ready here, and the journeys the person can start: for each, the tools to call in order and the one step that is the person's own. Shows a card with a button for each journey.", input: {} },
+  { name: "read_skills", description: "Reads the person's skills and the jobs each says it does: in chat, the skills Claude keeps for their account; in a project, the project's own; and always ~/.claude/skills and installed plugins. Writes only Rerunix's own record. Runs no model and spends no tokens. Call it when the skills are not read yet, or when they changed.", input: {} },
+  { name: "get_status", description: "Whether Rerunix can answer yet: when the skills were read, how many skills and jobs it found, whether the person allowed reading past sessions, whether sample data is on, and the steps the person can take for what is missing. It reads only Rerunix's own record.", input: {} },
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
   { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
@@ -35,11 +40,11 @@ export const MCP_TOOLS = [
     input: { query: z.string().optional().describe("Words to find jobs by, in their id or title, such as error messages") },
   },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one. ranking ranks the skills only when two or more have fair runs with and without them on the same task; otherwise it says \"Not enough proof to choose yet\" and what each skill is missing. Every rank lists its runs, checks and lines. Ratings (ratingLoop) are kept apart from the ranking.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
-  { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Only the person starts a proof: in the Code tab with the commands it gives, or in the Rerunix app after they confirm the estimate there.", input: { id: z.string().describe("The job id, from list_jobs") } },
+  { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Nothing runs until the person says yes to it; then you run the commands it gives, in Claude Code.", input: { id: z.string().describe("The job id, from list_jobs") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
   { name: "get_anatomy", description: "One skill taken apart line by line: what kind each line is (when, input, step, promise, rule) and what holds it (a script, a tool, a template, or words only). Read from the SKILL.md by fixed rules; no model sorts the lines.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_check", description: "One skill checked by fixed rules: its front matter fields and which ones Claude Code reads, its parts (when, inputs, steps, rules, output, examples, done check), its inputs and what happens when one is missing, its output templates, every never, always and must rule, its done criteria and which a fixed rule could check, the files it bundles and which lines point to each, and whether its allowed tools fit the commands it runs. Reads the SKILL.md and its folder only; no model, no sessions.", input: { id: z.string().describe("The skill id, usually its name") } },
-  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person allows reading sessions in the Rerunix app. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name"), line: z.string().optional().describe("One line to show in the card, by its id or its number in SKILL.md. Leave it out for the line that needs a look most.") } },
+  { name: "get_real_use", description: "What happened to one skill's lines in the person's own past Claude Code sessions on this machine: in how many sessions the skill was loaded, and per line how often it was followed, skipped or broken, with the sample size and the line of the session that proves it. Answers \"not allowed\" until the person presses Allow on the Rerunix card. Also what happened around each load (afterLoad): who loaded it, whether it was read in full, files opened, step order, tools outside its list, repeated edits, failed commands run again, where the output went, and claims of done. Counts only what fixed checks can see; the rest is listed as not judged.", input: { id: z.string().describe("The skill id, usually its name"), line: z.string().optional().describe("One line to show in the card, by its id or its number in SKILL.md. Leave it out for the line that needs a look most.") } },
   { name: "get_skill_doctor", description: "Claude Code's /skill-doctor report, found in the person's session logs, next to Rerunix's own count for the same skills: uses and last use, each difference with its cause or \"not explained\". The listing cost (every turn) and a full load (once per run) are shown side by side, never compared. Reads this repo's sessions unless allFolders is true. Answers \"not allowed\" until the person allows reading sessions.", input: { allFolders: z.boolean().optional().describe("Read every folder's sessions, as skill doctor does") } },
   { name: "get_history", description: "One skill's history from its judged runs and git: whether its files changed since the run that last proved it (and which), whether Claude Code or the model changed since then (the newest session here, read only when the person allowed reading sessions), its last runs by source (staged with, staged without, live) never added together, and for each file Claude wrote with the skill, whether it was committed, as written or changed, and whether it is still there. What can't be read is listed as not checked, with the reason.", input: { id: z.string().describe("The skill id, usually its name") } },
   { name: "get_hooks", description: "Rerunix's own hooks in this repo: which are installed, and whether each still points to a Rerunix that is there. From the person's session logs: how often each hook ran and in how many sessions, how long Claude Code waited for it (median, longest, total), runs that failed, blocked or timed out, and the log file and line of the last run. Other hooks are not counted. The log part answers \"not allowed\" until the person allows reading sessions.", input: {} },
@@ -84,7 +89,7 @@ export function isToolError(answer: unknown): boolean {
 /** What get_status answers, and what its card shows. */
 export function statusFor(mode: DataMode, root: string) {
   const allowed = sessionLogsAllowed(root);
-  return mode === "sample" ? agentStatus(null, allowed, true) : agentStatus(mode === "real" ? readScan(root) : null, allowed);
+  return withSteps(mode === "sample" ? agentStatus(null, allowed, true) : agentStatus(mode === "real" ? readScan(root) : null, allowed));
 }
 
 /** Runs a tool and returns the JSON it answers with. */
@@ -92,10 +97,19 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
   const s = snapshot(mode, root);
   const wrap = (data: unknown) => ({
     mode: s.mode,
-    note: s.sample ? "Sample data: a made-up repo that shows every screen. Not real results." : s.mode === "empty" ? "Nothing scanned yet. Run `npx rerunix scan` in the repo." : "From the read-only scan of this repo.",
+    note: s.sample ? "Sample data: a made-up repo that shows every screen. Not real results." : s.mode === "empty" ? "The skills are not read yet. Call read_skills." : "From the read-only scan of this repo.",
     data,
   });
   switch (name) {
+    case "get_started":
+      return wrap(startAnswer(statusFor(s.mode, root ?? repoRoot())));
+    case "read_skills": {
+      if (s.sample) return wrap({ error: "Sample data is on. Turn it off in the Rerunix app to scan your own repo." });
+      const r = root ?? repoRoot();
+      const result = scan(r);
+      writeScan(result, r);
+      return wrap({ read: true, skills: result.skills.length, jobs: result.jobs.length });
+    }
     case "get_status":
       return wrap(statusFor(s.mode, root ?? repoRoot()));
     case "check_draft": {
@@ -114,7 +128,8 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       return wrap({ ...r, ...(bad.length ? { notJson: bad, note: "These answers are not JSON, so only the numbers written in them were read." } : {}), next: r.ok ? "Every number in the draft is in a Rerunix answer." : "Take these numbers out, or quote the Rerunix answer they come from." });
     }
     case "list_sources":
-      return wrap(s.sources);
+      // In chat there is no project: its empty source is left out.
+      return wrap(s.sources.filter((x) => !(x.id === "repo" && x.skillCount === 0)));
     case "list_skills":
       return wrap(
         s.skills
@@ -180,12 +195,12 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       const use = observedUse(s, id, root ?? repoRoot());
       if (!use) return wrap({ error: `Nothing to show for "${id}" yet.` });
       if (use.state === "not-allowed")
-        return wrap({ state: use.state, next: `Rerunix has not been allowed to read past sessions. The person can allow it on the skill's Real use page in the Rerunix app: /skills/${id}/use` });
+        return wrap({ state: use.state, next: SESSIONS_STEP });
       return wrap(use);
     }
     case "get_skill_doctor": {
       const r = root ?? repoRoot();
-      if (sessionLogsAllowed(r) !== true) return wrap({ state: "not-allowed", next: "Rerunix has not been allowed to read past sessions. The person can allow it in the Rerunix app, or run: npx rerunix doctor --yes" });
+      if (sessionLogsAllowed(r) !== true) return wrap({ state: "not-allowed", next: SESSIONS_STEP });
       return wrap(doctorFor(r, { allFolders: args.allFolders === true, skills: s.skills.map((k) => ({ name: k.name, file: absolute(k.path) })) }));
     }
     case "get_history": {

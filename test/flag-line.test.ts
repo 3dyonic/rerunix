@@ -42,7 +42,7 @@ describe("a line in the card, from sample data", () => {
     const l = o.lines.find((x) => x.lineId === "o21")!;
     const v = lineView({ id: skill.id, name: skill.name }, o, l, null, null, false);
     expect(v.title).toBe(`${skill.name} · line ${l.n}`);
-    expect(v.meta).toBe(`${l.kind.charAt(0).toUpperCase() + l.kind.slice(1)} · read from 7 sessions in this repo`);
+    expect(v.meta).toBe(`${l.kind.charAt(0).toUpperCase() + l.kind.slice(1)} · read from 7 sessions`);
     expect(v.quote).toBe(l.text);
     expect(v.facts?.badge).toEqual({ tone: "warning", word: "Skipped in 2 of 7" });
     expect(v.facts?.rest).toMatch(/^Followed in 5 · last skipped \d{1,2} [A-Z][a-z]{2}(, turn \d+)?$/);

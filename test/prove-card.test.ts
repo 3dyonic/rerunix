@@ -45,10 +45,11 @@ describe("the proof plan from sample data", () => {
     expect(v.title).toBe(`Prove ${job.title}`);
     expect(v.meta).toBe(`Same input for all: ${job.sampleInput}`);
     expect(v.total?.sub).toBe(`for ${job.estimate!.runs} runs, on your own Claude plan`);
-    expect(v.handoff?.where).toBe("Run in the Code tab");
+    expect(v.handoff?.where).toBe("Yes, run it");
+    expect(v.handoff?.ask).toMatch(/^Yes, run the proof of /);
     expect(v.appLabel).toBe("Run compare in the app");
     expect(v.decline).toBe("Nothing ran. Ask again whenever you want to prove it.");
-    expect(v.text.split("\n")[0]).toMatch(/Waiting for you to choose the Code tab or the app\. Nothing has run\.$/);
+    expect(v.text.split("\n")[0]).toMatch(/Waiting for your yes\. Nothing has run\.$/);
   });
 });
 

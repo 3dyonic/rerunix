@@ -865,6 +865,9 @@ async function mcp(flags: Args["flags"]) {
     );
     return;
   }
+  // Claude Desktop starts the connector outside any project: then Rerunix reads the person's own Claude skills.
+  const { answerRoot } = await import("../src/mcp/home");
+  process.env.RERUNIX_ROOT = answerRoot().root;
   const { startMcp } = await import("../src/mcp/server");
   await startMcp(dataMode(flags), VERSION);
 }

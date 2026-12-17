@@ -87,7 +87,7 @@ describe("MCP tools for anatomy and real use", () => {
     writeScan(scan(tmp), tmp);
     const r = callTool("get_real_use", { id: "write-flow-copy" }, "real", tmp) as Answer<{ state: string; next: string; lines?: unknown }>;
     expect(r.data.state).toBe("not-allowed");
-    expect(r.data.next).toMatch(/\/skills\/write-flow-copy\/use/);
+    expect(r.data.next).toMatch(/Allow button on the Rerunix card/);
     expect(r.data.lines).toBeUndefined();
   });
   it("both tools name the way out for an unknown skill", () => {

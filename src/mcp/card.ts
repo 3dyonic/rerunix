@@ -18,6 +18,10 @@ export const CARD_VIEW_TOOL = "card_view";
 export const FLAG_LINE_TOOL = "flag_line";
 /** The tool the card calls to save one rating for a pair. */
 export const RATE_PAIR_TOOL = "rate_pair";
+/** The tool the card calls when the person allows reading past sessions, or says no. */
+export const ANSWER_SESSIONS_TOOL = "answer_sessions";
+/** The tool the card calls for Read my skills. Claude can call it too. */
+export const SCAN_TOOL = "read_skills";
 
 /** What a tool needs so the host shows the card under its answer. Both keys: older hosts read the second. */
 export const CARD_TOOL_META = { ui: { resourceUri: CARD_URI }, "ui/resourceUri": CARD_URI } as const;
@@ -84,6 +88,8 @@ ul{list-style:none;margin:0;padding:0}
 .total .big{font-size:20px;font-weight:600}
 .steps{display:flex;flex-direction:column;gap:6px}
 .steps .quote{user-select:all;-webkit-user-select:all}
+.rowacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rowacts button{padding:4px 10px;font-size:13px}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .side{padding:10px 12px;border-radius:6px;background:var(--color-surface-sunken);display:flex;flex-direction:column;gap:6px}
 .side p{margin:0}
@@ -116,6 +122,12 @@ async function open(view, id) {
   } catch (e) { card.append(el("p", "note", "Could not open that view: " + (e && e.message || e))); }
 }
 let current = null;
+// Sends words to the chat as the person's message. If the host refuses, the words show to copy instead.
+async function say(text, where) {
+  try { const r = await app.sendMessage({ role: "user", content: [{ type: "text", text }] }); if (!r || !r.isError) return true; } catch (e) {}
+  where.append(el("p", "quote", text));
+  return false;
+}
 function render(v) {
   current = v;
   card.replaceChildren();
@@ -144,10 +156,32 @@ function render(v) {
       const li = el("li", "row");
       const tx = el("div", "text");
       tx.append(el("p", "name", r.title), el("p", "sub", r.sub));
+      // Only the person presses these: the host keeps the sessions tool from Claude.
+      if (r.allow || r.scan) {
+        const ra = el("div", "rowacts");
+        const busy = (on) => { for (const b of ra.querySelectorAll("button")) b.disabled = on; };
+        const call = (name, args, what) => async () => {
+          busy(true);
+          try {
+            const res = await app.callServerTool({ name, arguments: args });
+            const nv = res && res.structuredContent && res.structuredContent.card;
+            if (nv) render(nv); else { busy(false); ra.append(el("p", "note", "Could not " + what + "."));}
+          } catch (err) { busy(false); ra.append(el("p", "note", "Could not " + what + ": " + (err && err.message || err))); }
+        };
+        const back = v.view === "start" ? "start" : "status";
+        if (r.scan) ra.append(button("Read my skills", "primary", call("${SCAN_TOOL}", {}, "scan")));
+        if (r.allow) {
+          ra.append(button("Allow", "primary", call("${ANSWER_SESSIONS_TOOL}", { allowed: true, view: back }, "save your answer")));
+          if (r.badge && r.badge.word !== "Off") ra.append(button("Don't allow", null, call("${ANSWER_SESSIONS_TOOL}", { allowed: false, view: back }, "save your answer")));
+        }
+        tx.append(ra);
+      }
       li.append(tx);
       if (r.aside) li.append(el("span", "aside", r.aside));
       if (r.badge) li.append(el("span", "badge " + r.badge.tone, r.badge.word));
       if (r.open) li.append(button(r.open.label + " ›", "link", () => open(r.open.view, r.open.id)));
+      // Ask sends the journey's first question to Claude, as the person's own message.
+      if (r.ask) li.append(button("Ask ›", "link", () => say(r.ask, li)));
       ul.append(li);
     }
     card.append(ul);
@@ -207,7 +241,8 @@ function render(v) {
   }
   const steps = el("div", "steps");
   // The hand-off only shows what to run. It calls nothing: the run starts where the person sends it.
-  if (v.handoff) acts.append(button(v.handoff.where, "primary", () => {
+  if (v.handoff) acts.append(button(v.handoff.where, "primary", async (e) => {
+    if (v.handoff.ask) { e.target.disabled = true; if (await say(v.handoff.ask, steps)) steps.replaceChildren(el("p", "sub", v.handoff.note)); else e.target.disabled = false; return; }
     steps.replaceChildren(el("p", "sub", v.handoff.note));
     for (const st of v.handoff.steps) steps.append(el("p", "quote", st));
   }));

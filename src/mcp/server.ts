@@ -6,8 +6,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { DataMode } from "../api/schema";
 import { MCP_TOOLS } from "./tools";
 import { z } from "zod";
-import { cardAnswer, flagAnswer, hasCard, rateAnswer, toolAnswer } from "./answer";
-import { CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, RATE_PAIR_TOOL, cardHtml } from "./card";
+import { cardAnswer, flagAnswer, hasCard, rateAnswer, sessionsAnswer, toolAnswer } from "./answer";
+import { ANSWER_SESSIONS_TOOL, CARD_MIME, CARD_RESOURCE_META, CARD_TOOL_META, CARD_URI, CARD_VIEW_TOOL, FLAG_LINE_TOOL, RATE_PAIR_TOOL, cardHtml } from "./card";
 import { MCP_PROMPTS, promptArgs } from "./prompts";
 import { SERVER_INSTRUCTIONS, SKILL_URI, skillText } from "./instructions";
 
@@ -34,10 +34,10 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
     CARD_VIEW_TOOL,
     {
       description: "Opens another view in the Rerunix card. Only the card calls this.",
-      inputSchema: { view: z.enum(["jobs", "job", "rate"]).describe("The view to open: all jobs, one job, or a job's pairs to rate"), id: z.string().optional().describe("The job id, for the job and rate views") },
+      inputSchema: { view: z.enum(["start", "jobs", "job", "rate"]).describe("The view to open: the first card, all jobs, one job, or a job's pairs to rate"), id: z.string().optional().describe("The job id, for the job and rate views") },
       _meta: { ui: { visibility: ["app"] } },
     },
-    async (a: { view: "jobs" | "job" | "rate"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
+    async (a: { view: "start" | "jobs" | "job" | "rate"; id?: string }) => cardAnswer(a.view, a.id, mode, root),
   );
   // The card's "Flag this line" button. It writes one record: the skill, the line and the time.
   server.registerTool(
@@ -62,6 +62,19 @@ export function buildMcp(mode: DataMode, version: string, root?: string): McpSer
       _meta: { ui: { visibility: ["app"] } },
     },
     async (a: { job: string; pair: string; side: "A" | "B" | "same" }) => rateAnswer(a.job, a.pair, a.side, mode, root),
+  );
+  // The card's Allow and Don't allow buttons. The host keeps this tool from Claude, so only the person allows reading sessions.
+  server.registerTool(
+    ANSWER_SESSIONS_TOOL,
+    {
+      description: "Saves the person's answer to reading past sessions, from the Allow or Don't allow button on the Rerunix card. Only the card calls this.",
+      inputSchema: {
+        allowed: z.boolean().describe("True when the person pressed Allow, false for Don't allow"),
+        view: z.enum(["start", "status"]).describe("The card view to show again after the answer"),
+      },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (a: { allowed: boolean; view: "start" | "status" }) => sessionsAnswer(a.allowed, a.view, mode, root),
   );
   for (const p of MCP_PROMPTS) {
     const args = promptArgs(p);
