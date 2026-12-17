@@ -20,14 +20,14 @@ function copy(): string {
 const read = (dir: string, f: string) => fs.readFileSync(path.join(dir, f), "utf8");
 
 describe("setting the version for a release candidate", () => {
-  it("changes it in the package, the plugin, its server, the marketplace entry and the skill", () => {
+  it("changes it in the package, the plugin, the marketplace entry and the skill", () => {
     const dir = copy();
     setVersion(dir, "9.9.0-rc1.1");
     const plugin = JSON.parse(read(dir, ".claude-plugin/plugin.json"));
     const entry = JSON.parse(read(dir, ".claude-plugin/marketplace.json")).plugins.find((p: { name: string }) => p.name === "rerunix");
     expect(JSON.parse(read(dir, "package.json")).version).toBe("9.9.0-rc1.1");
     expect(plugin.version).toBe("9.9.0-rc1.1");
-    expect(plugin.mcpServers.rerunix.args).toContain("rerunix@9.9.0-rc1.1");
+    expect(plugin.mcpServers.rerunix.args.join(" ")).not.toMatch(/rerunix@/);
     expect(entry.version).toBe("9.9.0-rc1.1");
     expect(entry.source.version).toBe("9.9.0-rc1.1");
     expect(read(dir, "skills/rerunix/SKILL.md")).toMatch(/^ {2}version: 9\.9\.0-rc1\.1$/m);

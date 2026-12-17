@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { brandDir, ICON_FILES } from "./icons";
 import { CARD_FONT, CARD_TOKENS } from "./card-tokens";
 
@@ -24,10 +25,15 @@ export const CARD_TOOL_META = { ui: { resourceUri: CARD_URI }, "ui/resourceUri":
 /** The resource's own settings: a border, and a content policy that allows no outside address at all. */
 export const CARD_RESOURCE_META = { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } as const;
 
+/** The MCP Apps client's file: beside the slim server when it runs as one bundle, else from the installed package. */
+function appClientFile(): string {
+  const beside = path.join(path.dirname(fileURLToPath(import.meta.url)), "mcp-app-client.js");
+  return fs.existsSync(beside) ? beside : createRequire(import.meta.url).resolve("@modelcontextprotocol/ext-apps/app-with-deps");
+}
+
 /** The MCP Apps client as a plain script: the package's bundle, with its exports turned into one local name. */
 export function appClient(): string {
-  const req = createRequire(import.meta.url);
-  const src = fs.readFileSync(req.resolve("@modelcontextprotocol/ext-apps/app-with-deps"), "utf8");
+  const src = fs.readFileSync(appClientFile(), "utf8");
   const m = /export\s*\{([^}]*)\}\s*;?\s*$/.exec(src);
   if (!m) throw new Error("The MCP Apps client bundle has no export list at its end.");
   const local = m[1]
