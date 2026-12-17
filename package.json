@@ -1,6 +1,6 @@
 {
   "name": "rerunix",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
   "license": "MIT",
   "type": "module",
@@ -40,6 +40,7 @@
     "e2e": "node scripts/e2e.mjs",
     "e2e:docker": "BUILDX_CONFIG=\"${TMPDIR:-/tmp}/rerunix-buildx\" docker compose -f e2e/compose.yaml run --rm --build walks",
     "screens": "node scripts/screens.mjs",
+    "listing": "node scripts/listing.mjs",
     "design-system": "bash scripts/make-design-system.sh"
   },
   "dependencies": {
