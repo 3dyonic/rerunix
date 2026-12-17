@@ -17,7 +17,6 @@ export function setVersion(dir, version) {
   });
   json(dir, ".claude-plugin/plugin.json", (d) => {
     d.version = version;
-    d.mcpServers.rerunix.args = d.mcpServers.rerunix.args.map((a) => (/^rerunix@/.test(a) ? `rerunix@${version}` : a));
   });
   json(dir, ".claude-plugin/marketplace.json", (d) => {
     for (const p of d.plugins.filter((x) => x.name === "rerunix")) {

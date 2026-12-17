@@ -178,7 +178,21 @@ const unwanted = shippedFiles.filter((f) => /^(test|tests|fixtures|mock|design-s
 ok(unwanted.length === 0, `the package holds no tests, fixtures, mock data, design files or keys${unwanted.length ? `: ${unwanted.slice(0, 5).join(", ")}` : ""}`);
 const pluginManifest = JSON.parse(fs.readFileSync(path.join(pkgDir, ".claude-plugin/plugin.json"), "utf8"));
 const pkgVersion = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8")).version;
-ok(pluginManifest.version === pkgVersion && pluginManifest.mcpServers.rerunix.args.includes(`rerunix@${pkgVersion}`), "the plugin in the package starts its own version of the server");
+ok(pluginManifest.version === pkgVersion && pluginManifest.mcpServers.rerunix.args[0] === "${CLAUDE_PLUGIN_ROOT}/dist/server.mjs", "the plugin in the package starts the slim server from its own folder");
+// The slim server runs from the packed files alone, with no node_modules, the way the plugin cache holds them.
+{
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), "rerunix-bare-"));
+  fs.cpSync(pkgDir, bare, { recursive: true, filter: (src) => !path.relative(pkgDir, src).split(path.sep).includes("node_modules") });
+  const slim = new Client({ name: "pack-check-slim", version: "0" });
+  await slim.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(bare, "dist/server.mjs"), "mcp"], cwd: app }));
+  const slimTools = (await slim.listTools()).tools;
+  const status = await slim.callTool({ name: "get_status", arguments: {} });
+  const cardPage = (await slim.readResource({ uri: "ui://rerunix/card" })).contents[0];
+  await slim.close();
+  ok(slimTools.length === tools.tools.length && status.structuredContent?.card?.view === "status" && /RerunixApp/.test(cardPage.text), `the slim server runs from the packed files with no node_modules: ${slimTools.length} tools, the status card and the card page`);
+  const mb = (fs.statSync(path.join(bare, "dist/server.mjs")).size + fs.statSync(path.join(bare, "dist/mcp-app-client.js")).size) / 1048576;
+  ok(mb < 4, `the slim server is small: ${mb.toFixed(1)} MB`);
+}
 
 // Install the packed plugin in a clean Claude Code profile and compare what lands with what was packed.
 let claudeCli = null;

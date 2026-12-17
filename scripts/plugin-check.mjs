@@ -2,8 +2,7 @@
  * Checks the Claude Code plugin the way a person gets it: from the packed package, never the repo folder.
  *
  * 1. Install: Claude Code installs the packed plugin from a marketplace into a clean profile, and validates it.
- * 2. First use, with no tokens: the MCP server starts with the plugin's own command, in a repo where the package is
- *    installed, inside the operating system's sandbox with the network shut. Each of the six asks answers, the four
+ * 2. First use, with no tokens: the slim MCP server starts with the plugin's own command, from the packed package, inside the operating system's sandbox with the network shut. Each of the six asks answers, the four
  *    tools with a card carry it, and the skill is served.
  * 3. Update: a newer version replaces the old one in Claude Code's plugin folder.
  * 4. Uninstall: Claude Code's settings are back byte for byte, its plugin folder holds nothing of Rerunix, and no
@@ -115,8 +114,9 @@ if (!claudeCli) {
 const { Client } = await import(path.join(root, "node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js"));
 const { StdioClientTransport } = await import(path.join(root, "node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js"));
 const server = manifest.mcpServers.rerunix;
-ok(server.command === "npx" && server.args.join(" ") === `-y rerunix@${version} mcp`, "the plugin starts the server of its own version");
-const [cmd, args] = sandboxed(server.command, server.args);
+ok(server.command === "node" && server.args.join(" ") === "${CLAUDE_PLUGIN_ROOT}/dist/server.mjs mcp", "the plugin starts the slim server from its own folder, so it is always its own version");
+// Claude Code puts the plugin's folder in place of ${CLAUDE_PLUGIN_ROOT}; here that is the packed package.
+const [cmd, args] = sandboxed(process.execPath, server.args.map((a) => a.replace("${CLAUDE_PLUGIN_ROOT}", pkgDir)));
 const transport = new StdioClientTransport({ command: cmd, args, cwd: repo, env: { ...process.env, RERUNIX_ROOT: repo, npm_config_offline: "true" }, stderr: "pipe" });
 const client = new Client({ name: "plugin-check", version: "0" });
 await client.connect(transport);

@@ -19,9 +19,11 @@ describe("the Rerunix plugin", () => {
     expect(manifest.author?.name).toBe("Rerunix");
   });
 
-  it("starts the MCP server from the same package version, never the latest", () => {
-    expect(manifest.mcpServers).toEqual({ rerunix: { command: "npx", args: ["-y", `${pkg.name}@${pkg.version}`, "mcp"] } });
-    expect(JSON.stringify(manifest)).not.toMatch(/@latest/);
+  it("starts the slim MCP server from its own folder, so the plugin and its server are always one version", () => {
+    expect(manifest.mcpServers).toEqual({ rerunix: { command: "node", args: ["${CLAUDE_PLUGIN_ROOT}/dist/server.mjs", "mcp"] } });
+    expect(JSON.stringify(manifest)).not.toMatch(/@latest|npx/);
+    expect(pkg.files).toContain("dist/");
+    expect(pkg.scripts["build:cli"]).toMatch(/scripts\/build-server\.mjs/);
   });
 
   it("has a marketplace entry that installs the published package of the same version", () => {

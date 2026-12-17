@@ -12,8 +12,8 @@
   "keywords": ["skills", "skill testing", "evaluation", "local"],
   "mcpServers": {
     "rerunix": {
-      "command": "npx",
-      "args": ["-y", "rerunix@0.12.0", "mcp"]
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/server.mjs", "mcp"]
     }
   },
   "commands": {
