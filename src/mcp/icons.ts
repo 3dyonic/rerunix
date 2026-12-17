@@ -7,6 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ICON_FILES = { light: "rerunix-logo.svg", dark: "rerunix-icon-dark.svg" } as const;
+/** The same icons drawn as 256 by 256 PNG by scripts/icon-png.mjs. Hosts must show PNG; SVG is optional for them. */
+export const PNG_FILES = { light: "rerunix-logo.png", dark: "rerunix-icon-dark.png" } as const;
 
 type Icon = { src: string; mimeType: string; sizes: string[]; theme: "light" | "dark" };
 
@@ -21,14 +23,20 @@ export function brandDir(): string | null {
   return null;
 }
 
-/** The light and dark icons, or none when the files are missing. */
+const THEMES = ["light", "dark"] as const;
+const icon = (dir: string, file: string, mimeType: string, size: string, theme: Icon["theme"]): Icon => ({
+  src: `data:${mimeType};base64,${fs.readFileSync(path.join(dir, file)).toString("base64")}`,
+  mimeType,
+  sizes: [size],
+  theme,
+});
+
+/** The light and dark icons, PNG first and then SVG, or none when the files are missing. */
 export function serverIcons(): Icon[] {
   const dir = brandDir();
   if (!dir) return [];
-  return (Object.keys(ICON_FILES) as (keyof typeof ICON_FILES)[]).map((theme) => ({
-    src: `data:image/svg+xml;base64,${fs.readFileSync(path.join(dir, ICON_FILES[theme])).toString("base64")}`,
-    mimeType: "image/svg+xml",
-    sizes: ["any"],
-    theme,
-  }));
+  return [
+    ...THEMES.map((t) => icon(dir, PNG_FILES[t], "image/png", "256x256", t)),
+    ...THEMES.map((t) => icon(dir, ICON_FILES[t], "image/svg+xml", "any", t)),
+  ];
 }
