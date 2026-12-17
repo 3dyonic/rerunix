@@ -54,9 +54,11 @@ export function manifest(p) {
 
 fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest(pkg), null, 2) + "\n");
 fs.copyFileSync(path.join(dir, "public", "brand", "rerunix-icon-dark.png"), path.join(dir, "icon.png"));
-const mcpb = path.join(root, "node_modules", ".bin", "mcpb");
-execFileSync(mcpb, ["validate", path.join(dir, "manifest.json")], { stdio: "inherit" });
+// The official tool, pinned. It is fetched only here, not installed with the project: its own dependencies carry
+// advisories that would fail the project's audit, and nothing it brings ends up in the extension.
+const mcpb = (args, stdio) => execFileSync("npx", ["--yes", "@anthropic-ai/mcpb@2.1.2", ...args], { stdio, cwd: work });
+mcpb(["validate", path.join(dir, "manifest.json")], "inherit");
 fs.rmSync(out, { force: true });
-execFileSync(mcpb, ["pack", dir, out], { stdio: ["ignore", "ignore", "inherit"] });
+mcpb(["pack", dir, out], ["ignore", "ignore", "inherit"]);
 fs.rmSync(work, { recursive: true, force: true });
 process.stdout.write(`✓ ${path.basename(out)} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB)\n`);

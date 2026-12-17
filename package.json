@@ -41,7 +41,6 @@
     "design-system": "bash scripts/make-design-system.sh"
   },
   "devDependencies": {
-    "@anthropic-ai/mcpb": "^2.1.2",
     "@fontsource-variable/lexend": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
