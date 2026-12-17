@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0]
+
+### Changed
+
+- Rerunix installs in about 25 MB with no other packages, down from 477 MB. Every command and the MCP server now run from one bundled file, and the app ships as a ready-built folder with only the files it uses. This applies to the plugin, `npx rerunix mcp`, a Claude Desktop connector and `npx rerunix`.
+- The plugin starts its MCP server straight from its own folder, so starting it downloads nothing and it is always the plugin's own version.
+
 ## [0.12.0]
 
 ### Added
@@ -238,7 +245,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/3dyonic/rerunix/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/3dyonic/rerunix/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/3dyonic/rerunix/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/3dyonic/rerunix/compare/v0.9.0...v0.10.0
