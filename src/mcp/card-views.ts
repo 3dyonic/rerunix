@@ -5,13 +5,15 @@
 import type { ObservedLine, ObservedUse, ProofState, RatingLoop } from "../api/schema";
 import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data";
 import { APP_NOT_RUNNING } from "../core/app-link";
+import { SESSIONS_REFUSED, type AgentStatus } from "../core/agent-status";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
 import type { LineFlag } from "../core/flags";
 import type { ProofPlan } from "../core/proof-plan";
+import { JOBS_IN_CARD, NO_JOB_IN_CARD, SKILLS_PER_JOB, matchJobs, topJobs } from "./limits";
 import { nextToRate, preferenceCounts, preferenceSentence, sideA, sideOf, type Side } from "../core/pair-preference";
 
 export type Tone = "neutral" | "success" | "warning" | "info";
-export type ViewName = "jobs" | "job" | "line" | "prove" | "rate";
+export type ViewName = "status" | "jobs" | "job" | "line" | "prove" | "rate";
 
 export interface CardRow {
   title: string;
@@ -84,6 +86,44 @@ function withApp(path: string, appUrl: string | null) {
   return { appPath: path, appUrl: appUrl ? appUrl + path : null, appNote: appUrl ? null : APP_NOT_RUNNING };
 }
 
+/** Whether Rerunix can answer in this repo yet: the scan, what it found, and past sessions. Words for the person, not for Claude. */
+export function statusView(st: AgentStatus, appUrl: string | null): CardView {
+  const refused = st.next.includes(SESSIONS_REFUSED);
+  const found = `${plural(st.skills, "skill")} · ${plural(st.jobs, "job")}`;
+  const scanRow: CardRow = st.sample
+    ? { title: "Scan", sub: "Sample data is on: every answer is about a made-up repo.", badge: { tone: "info", word: "Sample data" } }
+    : st.scanned
+      ? { title: "Scan", sub: st.scannedAt ? `Scanned on ${day(st.scannedAt)} · ${found}` : found, badge: { tone: "success", word: "Scanned" }, ...(st.jobs ? { open: { view: "jobs", label: "Jobs" } } : {}) }
+      : { title: "Scan", sub: "Nothing is scanned yet. Run npx rerunix scan in the repo.", badge: { tone: "warning", word: "Not scanned" } };
+  const sessionRow: CardRow = st.sessionsAllowed
+    ? { title: "Past sessions", sub: "Rerunix may read them, to show which lines of a skill Claude followed.", badge: { tone: "success", word: "Allowed" } }
+    : refused
+      ? { title: "Past sessions", sub: "You said no, so what Claude did with a skill is not shown.", badge: { tone: "neutral", word: "Off" } }
+      : { title: "Past sessions", sub: "Allow it on a skill's Real use page in the app, or run npx rerunix sessions --yes.", badge: { tone: "warning", word: "Not allowed yet" } };
+  const ready = st.scanned && !st.sample;
+  const verdict = st.sample
+    ? { tone: "info" as Tone, text: "Turn sample data off in the app to see your own skills." }
+    : ready
+      ? { tone: "success" as Tone, text: "Ready. Ask which skill does a job, or how a skill holds up." }
+      : { tone: "warning" as Tone, text: "Not ready yet. Scan the repo first." };
+  const meta = st.sample ? "From sample data, not your repo" : st.scanned ? `${found} · from the last scan of this repo` : "Nothing scanned yet";
+  const text = [
+    `Rerunix in this repo: ${lowerFirst(scanRow.badge!.word)}. ${scanRow.sub}`,
+    `Past sessions: ${lowerFirst(sessionRow.badge!.word)}. ${sessionRow.sub}`,
+    verdict.text,
+  ].join("\n");
+  return {
+    view: "status",
+    title: "Rerunix in this repo",
+    meta,
+    sections: [{ title: null, rows: [scanRow, sessionRow] }],
+    verdict,
+    notChecked: [],
+    ...withApp("/", appUrl),
+    text,
+  };
+}
+
 /** A job's badge from its ranking verdict, when it has proof runs; null leaves the scan's state. */
 export function verdictBadge(v: JobVerdict, name: (id: string) => string): { tone: Tone; word: string } | null {
   if (v.state === "best") return { tone: "success", word: v.picks.length > 1 ? "Best pick: a tie" : `Best pick: ${name(v.picks[0].skillId)}` };
@@ -93,37 +133,61 @@ export function verdictBadge(v: JobVerdict, name: (id: string) => string): { ton
 
 type VerdictOf = (jobId: string) => JobVerdict | null;
 
-/** The jobs in this repo first, each with the skills that claim it and its state, then the skills that name no job. */
-export function jobsView(s: Snapshot, appUrl: string | null, verdictOf: VerdictOf = () => null): CardView {
+/**
+ * The jobs in this repo first, each with the skills that claim it and its state, then the skills that name no job.
+ * A long list is cut short, the most-claimed jobs first, and the card says how many it left out. query keeps the jobs
+ * whose id or title has those words.
+ */
+export function jobsView(s: Snapshot, appUrl: string | null, verdictOf: VerdictOf = () => null, query?: string): CardView {
   const name = (id: string) => findSkill(s, id)?.name ?? id;
   const badgeOf = (j: Snapshot["jobs"][number]) => {
     const v = verdictOf(j.id);
     return (v && verdictBadge(v, name)) ?? STATE_BADGE[j.state];
   };
+  const matched = matchJobs(s.jobs, query);
+  const shown = topJobs(matched, JOBS_IN_CARD);
+  const names = (j: Snapshot["jobs"][number]) => {
+    const first = j.claims.slice(0, SKILLS_PER_JOB).map((c) => name(c.skillId));
+    const rest = j.claims.length - first.length;
+    return rest > 0 ? `${first.join(", ")} and ${rest} more` : first.join(", ");
+  };
   const proven = s.jobs.filter((j) => j.state === "proven").length;
-  const rows: CardRow[] = s.jobs.map((j) => ({
+  const rows: CardRow[] = shown.map((j) => ({
     title: j.title,
-    sub: `${plural(j.claims.length, "skill claims", "skills claim")} it · ${j.claims.map((c) => name(c.skillId)).join(", ")}`,
+    sub: `${plural(j.claims.length, "skill claims", "skills claim")} it · ${names(j)}`,
     badge: badgeOf(j),
     open: { view: "job", id: j.id, label: "Skills" },
   }));
   const noJob = skillsWithNoJob(s);
+  const noJobShown = noJob.slice(0, NO_JOB_IN_CARD);
   // On a real repo the count follows the ranking, as the badges do; the sample has no ranking, so it counts proven jobs.
   const best = s.jobs.filter((j) => verdictOf(j.id)?.state === "best").length;
   const count = s.mode === "real" ? `${best} with a best pick` : `${proven} proven`;
   const meta = `${plural(s.jobs.length, "job")} · ${count} · from ${source(s)}`;
   const notChecked = s.mode === "empty" ? ["No jobs yet: nothing has been scanned. Run npx rerunix scan in the repo."] : [];
-  const list = s.jobs.map((j) => `${j.title} (${j.claims.map((c) => name(c.skillId)).join(", ")}; ${lowerFirst(badgeOf(j).word)})`);
+  const left = matched.length - shown.length;
+  const found = query ? `${plural(matched.length, "job")} match "${query}". ` : "";
+  const footer = left > 0 ? `${found}Showing ${shown.length}, the most-claimed first. ${left} more in the app's Jobs page.` : query ? found.trim() : undefined;
+  const list = shown.map((j) => `${j.title} (${names(j)}; ${lowerFirst(badgeOf(j).word)})`);
+  const noJobMore = noJob.length - noJobShown.length;
   const text = [
     `${plural(s.jobs.length, "job")}, ${count}, from ${source(s)}.${list.length ? ` ${list.join(", ")}.` : ""}`,
-    ...(noJob.length ? [`No job found yet: ${noJob.map((k) => `${k.name} (${lowerFirst(k.why)})`).join(", ")}.`] : []),
+    ...(footer ? [footer] : []),
+    ...(noJob.length
+      ? [`No job found yet: ${noJobShown.map((k) => `${k.name} (${lowerFirst(k.why)})`).join(", ")}${noJobMore > 0 ? `, and ${noJobMore} more` : ""}.`]
+      : []),
     ...notChecked.map((n) => `Not checked: ${n}`),
   ].join("\n");
+  const noJobRows: CardRow[] = [
+    ...noJobShown.map((k) => ({ title: k.name, sub: k.why })),
+    ...(noJobMore > 0 ? [{ title: `${noJobMore} more`, sub: "Listed on the app's Skills page." }] : []),
+  ];
   return {
     view: "jobs",
     title: "Jobs in this repo",
     meta,
-    sections: [{ title: null, rows }, ...(noJob.length ? [{ title: "No job found yet", rows: noJob.map((k) => ({ title: k.name, sub: k.why })) }] : [])],
+    sections: [{ title: null, rows }, ...(noJob.length ? [{ title: "No job found yet", rows: noJobRows }] : [])],
+    ...(footer ? { footer } : {}),
     notChecked,
     ...withApp("/jobs", appUrl),
     text,

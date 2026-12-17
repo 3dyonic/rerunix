@@ -9,14 +9,15 @@ import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
 import { proofPlan } from "../core/proof-plan";
-import { jobsView, jobView, lineToShow, lineView, proveView, rateView, type CardView, type ViewName } from "./card-views";
+import { jobsView, jobView, lineToShow, lineView, proveView, rateView, statusView, type CardView, type ViewName } from "./card-views";
 import { preferPair, type Side } from "../core/pair-preference";
 import { observedUse } from "../core/real-use";
 import { flagLine, flagOf } from "../core/flags";
-import { callTool, isToolError, type ToolName } from "./tools";
+import { callTool, isToolError, statusFor, type ToolName } from "./tools";
 
 /** One card view, read from this repo: what list_jobs and get_job show, and what the card's own buttons open. */
-export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string): CardView | null {
+export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string, query?: string): CardView | null {
+  if (view === "status") return statusView(statusFor(mode, root), readAppLink(root));
   const s = snapshot(mode, root);
   if (view === "line") return id ? lineCard(s, id, line, root) : null;
   if (view === "prove") {
@@ -25,13 +26,14 @@ export function cardView(view: ViewName, id: string | undefined, mode: DataMode,
   }
   if (view === "rate") return id ? rateCard(s, id, root) : null;
   const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);
-  if (view === "jobs") return jobsView(s, readAppLink(root), verdictOf);
+  if (view === "jobs") return jobsView(s, readAppLink(root), verdictOf, query);
   return id ? jobView(s, id, readAppLink(root), verdictOf) : null;
 }
 
 /** The tools that show a card, and which view each opens. */
 const CARDS: Partial<Record<ToolName, (args: Record<string, unknown>, mode: DataMode, root: string) => CardView | null>> = {
-  list_jobs: (_a, mode, root) => cardView("jobs", undefined, mode, root),
+  get_status: (_a, mode, root) => cardView("status", undefined, mode, root),
+  list_jobs: (a, mode, root) => cardView("jobs", undefined, mode, root, undefined, typeof a.query === "string" ? a.query : undefined),
   get_job: (a, mode, root) => cardView("job", String(a.id ?? ""), mode, root),
   estimate_job: (a, mode, root) => cardView("prove", String(a.id ?? ""), mode, root),
   // After Claude records a pair, the card shows the first pair still to rate. A refused recording is an error, with no card.

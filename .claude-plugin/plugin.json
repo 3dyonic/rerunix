@@ -15,5 +15,50 @@
       "command": "npx",
       "args": ["-y", "rerunix@0.11.0", "mcp"]
     }
+  },
+  "commands": {
+    "status": {
+      "description": "Is Rerunix ready in this repo? When it was scanned, what it found, and whether it may read past sessions.",
+      "allowedTools": [
+        "mcp__rerunix__get_status",
+        "mcp__plugin_rerunix_rerunix__get_status"
+      ],
+      "content": "Use the rerunix tool get_status. If a card shows the answer, say only what the card does not show, in a sentence or two, or nothing. If something is missing, give the one step the answer names. Do not run any command yourself."
+    },
+    "jobs": {
+      "description": "The jobs your skills say they do, the most-claimed first. Add words to find one job.",
+      "argumentHint": "[words to find a job]",
+      "allowedTools": [
+        "mcp__rerunix__list_jobs",
+        "mcp__plugin_rerunix_rerunix__list_jobs",
+        "mcp__rerunix__get_job",
+        "mcp__plugin_rerunix_rerunix__get_job"
+      ],
+      "content": "Use the rerunix tool list_jobs. If the person gave words, pass them as query: \"$ARGUMENTS\". If exactly one job matches, also use get_job for it. If a card shows the answer, do not repeat its rows; say only what it does not show. If the answer says more jobs are not listed, say how many and that words or the app find the rest."
+    },
+    "check": {
+      "description": "Check one skill before you rely on it: fixed rules, and the lines Claude skipped or broke in your past sessions.",
+      "argumentHint": "<skill name>",
+      "allowedTools": [
+        "mcp__rerunix__get_check",
+        "mcp__plugin_rerunix_rerunix__get_check",
+        "mcp__rerunix__get_real_use",
+        "mcp__plugin_rerunix_rerunix__get_real_use",
+        "mcp__rerunix__list_skills",
+        "mcp__plugin_rerunix_rerunix__list_skills"
+      ],
+      "content": "Check the skill \"$ARGUMENTS\" with the rerunix tools get_check and get_real_use. If no skill was named, use list_skills and ask which one. From get_check, give what is missing or broken first, each with its SKILL.md line. From get_real_use, give the lines Claude skipped or broke, each with the sessions its count comes from. If reading sessions is not allowed, give the step the answer names. Say what is not checked, and why. Do not add a verdict of your own."
+    },
+    "prove": {
+      "description": "What proving one job would run and cost, before anything runs. Nothing runs until you start it.",
+      "argumentHint": "<job id>",
+      "allowedTools": [
+        "mcp__rerunix__estimate_job",
+        "mcp__plugin_rerunix_rerunix__estimate_job",
+        "mcp__rerunix__list_jobs",
+        "mcp__plugin_rerunix_rerunix__list_jobs"
+      ],
+      "content": "Use the rerunix tool estimate_job for the job \"$ARGUMENTS\". If no job was named, use list_jobs and ask which one. Show each side that would run and the tokens a run costs where the answer gives them; where it gives no figure, say so with its reason. Then give the two ways to run it: the commands for the Code tab, which the person runs, or the Rerunix app after they confirm the estimate there. Do not run any of the commands yourself."
+    }
   }
 }
