@@ -4,8 +4,8 @@
  */
 import type { ObservedLine, ObservedUse, ProofState, RatingLoop } from "../api/schema";
 import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data";
-import { APP_NOT_RUNNING } from "../core/app-link";
 import { SESSIONS_REFUSED, type AgentStatus } from "../core/agent-status";
+import { JOURNEYS, NEVER, REAL_USE_WHERE, WHAT } from "./journeys";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
 import type { LineFlag } from "../core/flags";
 import type { ProofPlan } from "../core/proof-plan";
@@ -13,7 +13,7 @@ import { JOBS_IN_CARD, NO_JOB_IN_CARD, SKILLS_PER_JOB, matchJobs, topJobs } from
 import { nextToRate, preferenceCounts, preferenceSentence, sideA, sideOf, type Side } from "../core/pair-preference";
 
 export type Tone = "neutral" | "success" | "warning" | "info";
-export type ViewName = "status" | "jobs" | "job" | "line" | "prove" | "rate";
+export type ViewName = "start" | "status" | "jobs" | "job" | "line" | "prove" | "rate";
 
 export interface CardRow {
   title: string;
@@ -23,6 +23,12 @@ export interface CardRow {
   aside?: string;
   /** A button that opens another view in the same card. */
   open?: { view: ViewName; id?: string; label: string };
+  /** A message the card's Ask button sends to the chat, as the person's own words. */
+  ask?: string;
+  /** Allow and Don't allow buttons for reading past sessions. Only the person presses them. */
+  allow?: boolean;
+  /** A Read my skills button. */
+  scan?: boolean;
 }
 
 export interface CardView {
@@ -48,8 +54,8 @@ export interface CardView {
   appLabel?: string;
   /** A large figure and the words after it, such as the tokens a proof costs. */
   total?: { big: string; sub: string };
-  /** What to run in the Code tab. The card shows it; it runs nothing. */
-  handoff?: { where: string; steps: string[]; note: string };
+  /** The person's yes to a run: the button sends ask to Claude as their message, and Claude runs the steps. The card runs nothing. */
+  handoff?: { where: string; steps: string[]; note: string; ask?: string };
   /** A "Not now" button, and what the card says after it. Nothing is called. */
   decline?: string;
   /** A closing line under the buttons. */
@@ -77,44 +83,75 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const kTokens = (n: number) => `about ${n >= 1000 ? `${Math.round(n / 1000)}k` : n} tokens`;
 
 function source(s: Snapshot): string {
-  if (s.sample) return "sample data, not your repo";
-  if (s.mode === "empty") return "nothing scanned yet";
-  return "the last scan of this repo";
+  if (s.sample) return "sample data, not your own skills";
+  if (s.mode === "empty") return "your skills are not read yet";
+  return "your skills, as last read";
 }
 
 function withApp(path: string, appUrl: string | null) {
-  return { appPath: path, appUrl: appUrl ? appUrl + path : null, appNote: appUrl ? null : APP_NOT_RUNNING };
+  // With no app running, the card's button starts it: the person never needs a terminal.
+  return { appPath: path, appUrl: appUrl ? appUrl + path : null, appNote: null };
+}
+
+export const SESSIONS_ASK = "Allow Rerunix to read what Claude did with your skills in past sessions. It never reads what you typed, and nothing leaves this machine.";
+
+/** The first card: what Rerunix is, the setup still missing, and a button for each journey. */
+export function startView(st: AgentStatus, appUrl: string | null, chat = false): CardView {
+  const status = statusView(st, appUrl, chat);
+  // Your skills always shows, so the person sees Rerunix found them; past sessions only while there is something to answer.
+  const setup = status.sections[0].rows.filter((r, i) => i === 0 || r.allow);
+  // In chat, a journey that needs a record of past work says where it works instead of asking for a step that does nothing here.
+  const journeys: CardRow[] = JOURNEYS.map((j) => ({ title: j.title, sub: chat && j.id === "real-use" ? j.finishes : j.person ? `Your step: ${lowerFirst(j.person)}` : j.finishes, ask: j.ask }));
+  const text = [
+    `${WHAT} ${NEVER.join(" ")}`,
+    ...setup.map((r) => `${r.title}: ${lowerFirst(r.badge!.word)}. ${r.sub}`),
+    "What you can ask:",
+    ...JOURNEYS.map((j) => `- ${j.title}: "${j.ask}"`),
+  ].join("\n");
+  return {
+    view: "start",
+    title: "Rerunix",
+    meta: WHAT,
+    sections: [{ title: "Your skills", rows: setup }, { title: "What you can ask", rows: journeys }],
+    footer: NEVER.join(" "),
+    notChecked: [],
+    ...withApp("/", appUrl),
+    text,
+  };
 }
 
 /** Whether Rerunix can answer in this repo yet: the scan, what it found, and past sessions. Words for the person, not for Claude. */
-export function statusView(st: AgentStatus, appUrl: string | null): CardView {
+export function statusView(st: AgentStatus, appUrl: string | null, chat = false): CardView {
   const refused = st.next.includes(SESSIONS_REFUSED);
   const found = `${plural(st.skills, "skill")} · ${plural(st.jobs, "job")}`;
   const scanRow: CardRow = st.sample
-    ? { title: "Scan", sub: "Sample data is on: every answer is about a made-up repo.", badge: { tone: "info", word: "Sample data" } }
+    ? { title: "Your skills", sub: "Sample data is on: every answer is about made-up skills.", badge: { tone: "info", word: "Sample data" } }
     : st.scanned
-      ? { title: "Scan", sub: st.scannedAt ? `Scanned on ${day(st.scannedAt)} · ${found}` : found, badge: { tone: "success", word: "Scanned" }, ...(st.jobs ? { open: { view: "jobs", label: "Jobs" } } : {}) }
-      : { title: "Scan", sub: "Nothing is scanned yet. Run npx rerunix scan in the repo.", badge: { tone: "warning", word: "Not scanned" } };
-  const sessionRow: CardRow = st.sessionsAllowed
+      ? { title: "Your skills", sub: st.scannedAt ? `Read on ${day(st.scannedAt)} · ${found}` : found, badge: { tone: "success", word: "Read" }, ...(st.jobs ? { open: { view: "jobs", label: "Jobs" } } : {}) }
+      : { title: "Your skills", sub: "Not read yet. Rerunix reads them on your computer and changes nothing.", scan: true, badge: { tone: "warning", word: "Not read yet" } };
+  // In chat there is no project, so no record of past work to read: say where it is seen, with nothing to allow.
+  const sessionRow: CardRow = chat
+    ? { title: "What Claude really did", sub: REAL_USE_WHERE, badge: { tone: "info", word: "Claude Code" } }
+    : st.sessionsAllowed
     ? { title: "Past sessions", sub: "Rerunix may read them, to show which lines of a skill Claude followed.", badge: { tone: "success", word: "Allowed" } }
     : refused
-      ? { title: "Past sessions", sub: "You said no, so what Claude did with a skill is not shown.", badge: { tone: "neutral", word: "Off" } }
-      : { title: "Past sessions", sub: "Allow it on a skill's Real use page in the app, or run npx rerunix sessions --yes.", badge: { tone: "warning", word: "Not allowed yet" } };
+      ? { title: "Past sessions", sub: "You said no, so what Claude did with a skill is not shown.", allow: true, badge: { tone: "neutral", word: "Off" } }
+      : { title: "Past sessions", sub: SESSIONS_ASK, allow: true, badge: { tone: "warning", word: "Not allowed yet" } };
   const ready = st.scanned && !st.sample;
   const verdict = st.sample
     ? { tone: "info" as Tone, text: "Turn sample data off in the app to see your own skills." }
     : ready
       ? { tone: "success" as Tone, text: "Ready. Ask which skill does a job, or how a skill holds up." }
-      : { tone: "warning" as Tone, text: "Not ready yet. Scan the repo first." };
-  const meta = st.sample ? "From sample data, not your repo" : st.scanned ? `${found} · from the last scan of this repo` : "Nothing scanned yet";
+      : { tone: "warning" as Tone, text: "Not ready yet. Press Read my skills, or ask Claude to." };
+  const meta = st.sample ? "From sample data, not your own skills" : st.scanned ? `${found} · from your skills, as last read` : "Your skills are not read yet";
   const text = [
-    `Rerunix in this repo: ${lowerFirst(scanRow.badge!.word)}. ${scanRow.sub}`,
+    `Your skills: ${lowerFirst(scanRow.badge!.word)}. ${scanRow.sub}`,
     `Past sessions: ${lowerFirst(sessionRow.badge!.word)}. ${sessionRow.sub}`,
     verdict.text,
   ].join("\n");
   return {
     view: "status",
-    title: "Rerunix in this repo",
+    title: "Rerunix",
     meta,
     sections: [{ title: null, rows: [scanRow, sessionRow] }],
     verdict,
@@ -164,7 +201,7 @@ export function jobsView(s: Snapshot, appUrl: string | null, verdictOf: VerdictO
   const best = s.jobs.filter((j) => verdictOf(j.id)?.state === "best").length;
   const count = s.mode === "real" ? `${best} with a best pick` : `${proven} proven`;
   const meta = `${plural(s.jobs.length, "job")} · ${count} · from ${source(s)}`;
-  const notChecked = s.mode === "empty" ? ["No jobs yet: nothing has been scanned. Run npx rerunix scan in the repo."] : [];
+  const notChecked = s.mode === "empty" ? ["No jobs yet: your skills are not read yet. Ask Claude to read them."] : [];
   const left = matched.length - shown.length;
   const found = query ? `${plural(matched.length, "job")} match "${query}". ` : "";
   const footer = left > 0 ? `${found}Showing ${shown.length}, the most-claimed first. ${left} more in the app's Jobs page.` : query ? found.trim() : undefined;
@@ -184,7 +221,7 @@ export function jobsView(s: Snapshot, appUrl: string | null, verdictOf: VerdictO
   ];
   return {
     view: "jobs",
-    title: "Jobs in this repo",
+    title: "Jobs your skills do",
     meta,
     sections: [{ title: null, rows }, ...(noJob.length ? [{ title: "No job found yet", rows: noJobRows }] : [])],
     ...(footer ? { footer } : {}),
@@ -290,7 +327,7 @@ export function lineView(skill: { id: string; name: string }, o: ObservedUse, l:
     view: "line",
     id: l.lineId,
     title: `${skill.name} · line ${l.n}`,
-    meta: `${kind} · read from ${plural(judged, "session")} in this repo`,
+    meta: `${kind} · read from ${plural(judged, "session")}`,
     sections: [],
     quote: l.text,
     ...(main ? { facts: { badge: { tone: main.tone, word: main.word }, rest } } : {}),
@@ -304,7 +341,32 @@ export function lineView(skill: { id: string; name: string }, o: ObservedUse, l:
 }
 
 /** What proving a job would run and cost. The card asks where to send it; nothing runs from the card. */
-export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
+/**
+ * What the Yes button sends to Claude. In chat Claude does the job itself, twice per skill on the same input, and saves
+ * each pair for the person to rate on the card. In Claude Code it runs the eval commands, which judge the runs too.
+ */
+export function proveAsk(plan: ProofPlan, chat: boolean): { ask: string; note: string } {
+  const input = plan.prompt ? `the same input for every run: ${plan.prompt}` : "one small task each skill says it does, the same for both runs of a skill";
+  if (chat) {
+    const skills = plan.sides.filter((x) => x.skillId).map((x) => `${x.name} (${x.skillId})`).join(", ");
+    return {
+      note: "Sent to Claude. Claude does the job here in chat, with and without each skill, then shows each pair on a card for you to rate.",
+      ask: [
+        `Yes, prove ${plan.title} now, here in chat. For each skill (${skills}), use ${input}.`,
+        "1. Do the job following the skill: read its SKILL.md first and keep to it.",
+        "2. Do the same job again without the skill. If you can start a fresh subagent, give it only the task and tell it not to open any SKILL.md. If you cannot, do it without reading the skill, and say so in noSkillRun.",
+        `3. Save the pair with record_pair (job ${plan.jobId}): both outputs as short items with matching keys, file as the input you used, and how each side ran.`,
+        "Then show me the pairs to rate. Do not rate them yourself and do not say which side is better.",
+      ].join("\n"),
+    };
+  }
+  return {
+    note: "Sent to Claude. Claude runs the proof in Claude Code, on your own Claude plan, then judges the runs.",
+    ask: `Yes, run the proof of ${plan.title} now, in Claude Code in this repo. Run each of these, then the command each one prints, then npx rerunix evals import for each skill to judge the runs:\n${plan.commands.join("\n")}`,
+  };
+}
+
+export function proveView(plan: ProofPlan, appUrl: string | null, chat = false): CardView {
   const each = plan.runsPerSide > 1 ? ` · ${plan.runsPerSide} runs` : "";
   const rows: CardRow[] = plan.sides.map((x) => ({ title: x.name, sub: x.skillId ? "With this skill" : "Claude with no skill, for comparison", aside: x.perRun !== null ? `${kTokens(x.perRun)} a run${each}` : "no estimate yet" }));
   const unknown = plan.sides.filter((x) => x.perRun === null).map((x) => x.name);
@@ -315,7 +377,7 @@ export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
   const names = plan.sides.map((x) => (x.skillId ? x.name : "no skill")).join(", ");
   const cost = plan.total !== null ? `, ${kTokens(plan.total)} in all` : "";
   const text = [
-    `Prove ${plan.title}: ${plural(plan.runs, "run")} (${names})${cost}. Waiting for you to choose the Code tab or the app. Nothing has run.`,
+    `Prove ${plan.title}: ${plural(plan.runs, "run")} (${names})${cost}. Waiting for your yes. Nothing has run.`,
     ...notChecked.map((n) => `Not checked: ${n}`),
   ].join("\n");
   return {
@@ -326,12 +388,12 @@ export function proveView(plan: ProofPlan, appUrl: string | null): CardView {
     sections: [{ title: null, rows }],
     ...(plan.total !== null ? { total: { big: kTokens(plan.total), sub: `for ${plural(plan.runs, "run")}, on your own Claude plan` } } : {}),
     handoff: {
-      where: "Run in the Code tab",
-      steps: plan.commands,
-      note: "Open the Code tab in this repo and run these. Each one prints the command that runs the proof, with and without the skill; nothing runs until you run that command. Then run npx rerunix evals import with each skill to judge the runs.",
+      where: "Yes, run it",
+      steps: chat ? [] : plan.commands,
+      ...proveAsk(plan, chat),
     },
     decline: "Nothing ran. Ask again whenever you want to prove it.",
-    footer: "Rerunix never starts a run on its own. The run happens where you send it, and its log comes back to Rerunix.",
+    footer: "Rerunix never starts a run on its own. Nothing runs until you say yes.",
     notChecked,
     ...withApp(`/jobs/${encodeURIComponent(plan.jobId)}`, appUrl),
     appLabel: "Run compare in the app",
@@ -374,7 +436,7 @@ export function rateView(loop: RatingLoop, jobTitle: string, name: (id: string) 
     sections: [],
     pair: { job: loop.jobId, pair: p.id, a: items(a), b: items(a === "skill" ? "none" : "skill"), chosen: p.preference ? sideOf(loop.jobId, p.id, p.preference.choice) : null, canRate },
     notChecked: [],
-    footer: canRate ? `Each tap is saved on your computer. ${rated} of ${total} rated.` : "Sample data: rate pairs on your own repo.",
+    footer: canRate ? `Each tap is saved on your computer. ${rated} of ${total} rated.` : "Sample data: rate pairs of your own skills.",
     ...app,
     text: `Pair ${p.index} of ${total} for ${jobTitle}, blind. ${rated} of ${total} rated. Rate it on the card or in the app. Rerunix does not read your rating from this chat.`,
   };

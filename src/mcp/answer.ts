@@ -9,7 +9,9 @@ import { jobVerdictFor, type JobVerdict } from "../core/job-verdict";
 import { repoRoot, resolveSkillPath } from "../core/paths";
 import path from "node:path";
 import { proofPlan } from "../core/proof-plan";
-import { jobsView, jobView, lineToShow, lineView, proveView, rateView, statusView, type CardView, type ViewName } from "./card-views";
+import { inChat } from "./home";
+import { jobsView, jobView, lineToShow, lineView, proveView, rateView, startView, statusView, type CardView, type ViewName } from "./card-views";
+import { answerSessionLogs } from "../core/config";
 import { preferPair, type Side } from "../core/pair-preference";
 import { observedUse } from "../core/real-use";
 import { flagLine, flagOf } from "../core/flags";
@@ -17,12 +19,14 @@ import { callTool, isToolError, statusFor, type ToolName } from "./tools";
 
 /** One card view, read from this repo: what list_jobs and get_job show, and what the card's own buttons open. */
 export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string, query?: string): CardView | null {
-  if (view === "status") return statusView(statusFor(mode, root), readAppLink(root));
+  if (view === "status") return statusView(statusFor(mode, root), readAppLink(root), inChat());
+  if (view === "start") return startView(statusFor(mode, root), readAppLink(root), inChat());
   const s = snapshot(mode, root);
-  if (view === "line") return id ? lineCard(s, id, line, root) : null;
+  // In chat there are no sessions to show a line against: the answer says where real use is seen instead.
+  if (view === "line") return id && !inChat() ? lineCard(s, id, line, root) : null;
   if (view === "prove") {
     const plan = id ? proofPlan(s, id, root) : null;
-    return plan ? proveView(plan, readAppLink(root)) : null;
+    return plan ? proveView(plan, readAppLink(root), inChat()) : null;
   }
   if (view === "rate") return id ? rateCard(s, id, root) : null;
   const verdictOf = (jobId: string) => (s.mode === "real" ? verdictForJob(s, jobId, root) : null);
@@ -32,6 +36,8 @@ export function cardView(view: ViewName, id: string | undefined, mode: DataMode,
 
 /** The tools that show a card, and which view each opens. */
 const CARDS: Partial<Record<ToolName, (args: Record<string, unknown>, mode: DataMode, root: string) => CardView | null>> = {
+  get_started: (_a, mode, root) => cardView("start", undefined, mode, root),
+  read_skills: (_a, mode, root) => cardView("start", undefined, mode, root),
   get_status: (_a, mode, root) => cardView("status", undefined, mode, root),
   list_jobs: (a, mode, root) => cardView("jobs", undefined, mode, root, undefined, typeof a.query === "string" ? a.query : undefined),
   get_job: (a, mode, root) => cardView("job", String(a.id ?? ""), mode, root),
@@ -60,6 +66,13 @@ export function flagAnswer(skillId: string, line: string, mode: DataMode, root =
   if (!skill || !o || !l) return { content: [{ type: "text" as const, text: `No line "${line}" of a skill "${skillId}" to flag.` }], isError: true as const };
   flagLine({ skill: skill.id, line: l.lineId, n: l.n, text: l.text }, root);
   return cardAnswer("line", skill.id, mode, root, l.lineId);
+}
+
+/** The person's answer to reading past sessions, from the card's Allow or Don't allow button. Only the card calls it. */
+export function sessionsAnswer(allowed: boolean, view: "start" | "status", mode: DataMode, root = repoRoot()) {
+  if (snapshot(mode, root).sample) return { content: [{ type: "text" as const, text: "Sample data is on. Turn it off in the Rerunix app first." }], isError: true as const };
+  answerSessionLogs(allowed, root);
+  return cardAnswer(view, undefined, mode, root);
 }
 
 /** The pairs of one job to rate, blind. Sample pairs show, but rating is for the person's own repo. */

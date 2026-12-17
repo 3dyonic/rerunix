@@ -9,6 +9,7 @@ import { buildMcp } from "../src/mcp/server";
 import { MCP_TOOLS, callTool } from "../src/mcp/tools";
 import { MCP_PROMPTS } from "../src/mcp/prompts";
 import { SERVER_INSTRUCTIONS, SKILL_URI } from "../src/mcp/instructions";
+import { SCAN_STEP, SESSIONS_STEP } from "../src/mcp/commands";
 import { NOT_SCANNED, SAMPLE_ON, SESSIONS_NOT_ASKED, SESSIONS_REFUSED, agentStatus } from "../src/core/agent-status";
 import { checkAnswer } from "../src/core/draft-check";
 import { answerSessionLogs } from "../src/core/config";
@@ -17,7 +18,7 @@ import { frontMatter, scan, writeScan } from "../src/core/scan";
 const here = path.join(__dirname, "..");
 const skillDir = path.join(here, "skills", "rerunix");
 const skill = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
-const toolNames = new Set<string>([...MCP_TOOLS.map((t) => t.name), "card_view", "flag_line", "rate_pair"]);
+const toolNames = new Set<string>([...MCP_TOOLS.map((t) => t.name), "card_view", "flag_line", "rate_pair", "answer_sessions"]);
 const LIMITS = [/sends nothing off the machine/, /never reads what the person typed/, /never spends tokens on its own/, /reads past sessions only after the person allows it/];
 
 function repo() {
@@ -55,7 +56,7 @@ describe("what an agent reads about Rerunix", () => {
   });
 
   it("the skill names only tools that exist, and every tool Claude can call to read", () => {
-    const named = new Set([...skill.matchAll(/`((?:get|list|estimate|check|record)_[a-z_]+)`/g)].map((m) => m[1]));
+    const named = new Set([...skill.matchAll(/`((?:get|list|estimate|check|record|read)_[a-z_]+)`/g)].map((m) => m[1]));
     const allowed = [...skill.matchAll(/mcp__rerunix__([a-z_]+)/g)].map((m) => m[1]);
     for (const n of [...named, ...allowed]) expect([n, toolNames.has(n)]).toEqual([n, true]);
     for (const t of MCP_TOOLS) if (t.name !== "record_pair") expect([t.name, named.has(t.name) && allowed.includes(t.name)]).toEqual([t.name, true]);
@@ -126,8 +127,8 @@ describe("get_status", () => {
     expect(r.data).toMatchObject({ scanned: true, sessionsAllowed: true, next: [] });
     expect(r.data.skills).toBeGreaterThan(0);
     const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rx-agent-empty-"));
-    expect((callTool("get_status", {}, "real", empty) as { data: { next: string[] } }).data.next[0]).toBe(NOT_SCANNED);
-    expect((callTool("get_status", {}, "sample", empty) as { data: { sample: boolean; next: string[] } }).data).toMatchObject({ sample: true, next: [SAMPLE_ON, SESSIONS_NOT_ASKED] });
+    expect((callTool("get_status", {}, "real", empty) as { data: { next: string[] } }).data.next[0]).toBe(SCAN_STEP);
+    expect((callTool("get_status", {}, "sample", empty) as { data: { sample: boolean; next: string[] } }).data).toMatchObject({ sample: true, next: [SAMPLE_ON, SESSIONS_STEP] });
   });
 
   it("the skill's scripts run when their folder is reached through a link", () => {

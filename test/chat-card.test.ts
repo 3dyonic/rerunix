@@ -9,7 +9,7 @@ import { appClient, cardHtml, CARD_URI, CARD_MIME } from "../src/mcp/card";
 import { jobsView, jobView } from "../src/mcp/card-views";
 import { toolAnswer } from "../src/mcp/answer";
 import { buildMcp } from "../src/mcp/server";
-import { readAppLink, writeAppLink, APP_NOT_RUNNING } from "../src/core/app-link";
+import { readAppLink, writeAppLink } from "../src/core/app-link";
 import { skillsWithNoJob, snapshot } from "../src/core/data";
 import { scan, writeScan } from "../src/core/scan";
 
@@ -68,16 +68,16 @@ describe("the jobs card", () => {
     const v = jobsView(snapshot("real", root), null);
     const s = snapshot("real", root);
     expect(v.sections[0].rows).toHaveLength(s.jobs.length);
-    expect(v.meta).toBe(`${s.jobs.length} jobs · 0 with a best pick · from the last scan of this repo`);
+    expect(v.meta).toBe(`${s.jobs.length} jobs · 0 with a best pick · from your skills, as last read`);
     expect(v.sections[0].rows[0]).toMatchObject({ badge: { tone: "warning", word: "Not run yet" }, open: { view: "job", id: s.jobs[0].id, label: "Skills" } });
-    expect(v.text.startsWith(`${s.jobs.length} jobs, 0 with a best pick, from the last scan of this repo.`)).toBe(true);
+    expect(v.text.startsWith(`${s.jobs.length} jobs, 0 with a best pick, from your skills, as last read.`)).toBe(true);
     for (const r of v.sections[0].rows) expect(v.text).toContain(r.title);
   });
 
   it("says when nothing was scanned, as not checked with the reason", () => {
     const empty = fs.mkdtempSync(path.join(os.tmpdir(), "rx-card-empty-"));
     const v = jobsView(snapshot("empty", empty), null);
-    expect(v.notChecked).toEqual(["No jobs yet: nothing has been scanned. Run npx rerunix scan in the repo."]);
+    expect(v.notChecked).toEqual(["No jobs yet: your skills are not read yet. Ask Claude to read them."]);
     expect(v.text).toContain("Not checked: No jobs yet");
   });
 });
@@ -161,9 +161,10 @@ describe("the jobs card agrees with the job page", () => {
 });
 
 describe("opening the app from a card", () => {
-  it("links to the page in the running app, and says how to start it when it is not running", () => {
+  it("links to the page in the running app; when it is not running, the button starts it, with no terminal step", () => {
     const root = repo();
-    expect(jobsView(snapshot("real", root), readAppLink(root))).toMatchObject({ appUrl: null, appNote: APP_NOT_RUNNING });
+    expect(jobsView(snapshot("real", root), readAppLink(root))).toMatchObject({ appUrl: null, appPath: "/jobs", appNote: null });
+    expect(cardHtml()).toContain("open_app");
     writeAppLink("http://localhost:6060", root);
     expect(jobsView(snapshot("real", root), readAppLink(root))).toMatchObject({ appUrl: "http://localhost:6060/jobs", appNote: null });
   });
@@ -208,7 +209,7 @@ describe("the server answer", () => {
     const res = await client.readResource({ uri: CARD_URI });
     expect(res.contents[0]).toMatchObject({ mimeType: CARD_MIME, _meta: { ui: { csp: { connectDomains: [], resourceDomains: [] } } } });
     const call = (await client.callTool({ name: "list_jobs", arguments: {} })) as { structuredContent?: { card: { title: string } } };
-    expect(call.structuredContent?.card.title).toBe("Jobs in this repo");
+    expect(call.structuredContent?.card.title).toBe("Jobs your skills do");
     // The card's own tool is marked for the card only, and opens a job's view.
     const cv = tools.find((t) => t.name === "card_view")!;
     expect(cv._meta).toEqual({ ui: { visibility: ["app"] } });

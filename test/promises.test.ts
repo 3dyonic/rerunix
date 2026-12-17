@@ -92,7 +92,7 @@ async function everyOutput(repo: string): Promise<Record<string, string>> {
   out.sessions = JSON.stringify(readSessions({ root: repo, all: true }));
   out.snapshot = JSON.stringify(snap);
   for (const s of snap.skills) out[`real-use ${s.id}`] = JSON.stringify(observedUse(snap, s.id, repo));
-  for (const t of MCP_TOOLS) if (t.name !== "record_pair") out[`mcp ${t.name}`] = JSON.stringify(callTool(t.name, { id: "write-flow-copy" }, "real", repo));
+  for (const t of MCP_TOOLS) if (t.name !== "record_pair" && t.name !== "read_skills") out[`mcp ${t.name}`] = JSON.stringify(callTool(t.name, { id: "write-flow-copy" }, "real", repo));
   out.hooks = JSON.stringify(hooksReport(repo));
   out.doctor = JSON.stringify(doctorFor(repo, { allFolders: false, skills: snap.skills.map((s) => ({ name: s.name, file: absolute(s.path) })) }));
   for (const args of [["sessions", "--json"], ["observe", "write-flow-copy", "--json"], ["observe"], ["judge", "write-flow-copy", "--json"], ["history", "write-flow-copy", "--json"], ["hooks", "status", "--json"], ["doctor", "--json"], ["check", "write-flow-copy", "--json"], ["anatomy", "write-flow-copy", "--json"]])

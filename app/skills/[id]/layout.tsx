@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Art, SkillName, StateBadge } from "@/components/parts";
 import { SubNav } from "@/components/common/SubNav";
+import { ContinueInClaude } from "@/components/common/ContinueInClaude";
 import { getSnapshot } from "@/lib/server";
 import { plural, tokensK } from "@/lib/format";
 import { findSkill, jobsForSkill, originLabel } from "@/src/core/data";
@@ -55,6 +56,7 @@ export default async function SkillLayout({
               ]}
             />
             <StateBadge state={skill.state} />
+            <ContinueInClaude ask={`Check my skill ${skill.name} (${skill.id}) with Rerunix: is it written so Claude can use it, and can I rely on it?`} />
           </div>
         </div>
         <Art src="skill-page" />

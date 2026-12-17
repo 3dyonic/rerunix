@@ -55,7 +55,7 @@ describe("a long list of jobs is cut short", () => {
     expect(v.footer).toBe("Showing 25, the most-claimed first. 425 more in the app's Jobs page.");
     expect(v.sections[1].rows).toHaveLength(NO_JOB_IN_CARD + 1);
     expect(v.sections[1].rows.at(-1)).toEqual({ title: "1295 more", sub: "Listed on the app's Skills page." });
-    expect(v.meta).toBe("450 jobs · 0 proven · from sample data, not your repo");
+    expect(v.meta).toBe("450 jobs · 0 proven · from sample data, not your own skills");
     expect(JSON.stringify(v).length).toBeLessThan(20_000);
   });
 });

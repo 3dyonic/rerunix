@@ -140,7 +140,7 @@ describe("who can rate", () => {
     const loop = s.ratingLoops.find((l) => l.pairs.length)!;
     const c = cardView("rate", loop.jobId, "sample") as unknown as Card;
     expect(c.pair?.canRate).toBe(false);
-    expect(c.footer).toBe("Sample data: rate pairs on your own repo.");
+    expect(c.footer).toBe("Sample data: rate pairs of your own skills.");
     expect(rateAnswer(loop.jobId, loop.pairs[0].id, "A", "sample", fs.mkdtempSync(path.join(os.tmpdir(), "rx-prefer-s-"))).isError).toBe(true);
   });
 

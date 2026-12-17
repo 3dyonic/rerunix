@@ -10,6 +10,7 @@ import { getSnapshot } from "@/lib/server";
 import { ago, plural } from "@/lib/format";
 import { findJob, findLoop, findSkill, originLabel } from "@/src/core/data";
 import { OpenRatings } from "@/components/rating/OpenRatings";
+import { ContinueInClaude } from "@/components/common/ContinueInClaude";
 import { ChatRatings } from "@/components/rating/ChatRatings";
 import { JobRankingView } from "@/components/jobs/JobRanking";
 import { jobVerdictFor } from "@/src/core/job-verdict";
@@ -71,6 +72,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         actions={
           <>
             {runButton}
+            <ContinueInClaude ask={`Show me the job "${job.title}" (${job.id}) in Rerunix: which of my skills does it best, and what would proving it cost?`} />
             <span className="text-caption rx-muted">
               {r
                 ? `Ran ${ago(r.ranAt)} · ${r.runs} runs · ${k(r.tokens)} tokens`
