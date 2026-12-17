@@ -1,10 +1,12 @@
 /**
  * The chat card: one page the host shows inline under a Rerunix tool answer. It carries the official MCP Apps client
  * inside it and loads nothing from the network. It reads the view from the tool result and only ever sets text, so
- * nothing from a skill file can run as code. Buttons open the matching page in the Rerunix app, through the host.
+ * nothing from a skill file can run as code. The logo is the brand file, written into the page once. Buttons open the matching page in the Rerunix app, through the host.
  */
 import fs from "node:fs";
+import path from "node:path";
 import { createRequire } from "node:module";
+import { brandDir, ICON_FILES } from "./icons";
 import { CARD_FONT, CARD_TOKENS } from "./card-tokens";
 
 export const CARD_URI = "ui://rerunix/card";
@@ -48,7 +50,9 @@ const STYLE = `
 body{margin:0;font:14px/1.45 ${CARD_FONT};color:var(--color-text-primary);background:var(--color-surface-default)}
 #card{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
 .head{display:flex;align-items:flex-start;gap:10px}
-.mark{flex:none;width:24px;height:24px;border-radius:4px;background:var(--color-text-link);color:var(--color-surface-default);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
+.mark{flex:none;width:24px;height:24px;border-radius:4px;background:var(--color-text-link);color:var(--color-surface-default);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mark.logo{background:none}
+.mark svg{width:100%;height:100%;display:block}
 .title{font-size:17px;font-weight:500;margin:0}
 .meta,.sub,.note{font-size:12px;color:var(--color-text-secondary);margin:0}
 ul{list-style:none;margin:0;padding:0}
@@ -111,7 +115,13 @@ function render(v) {
   card.replaceChildren();
   if (v.back) card.append(button("‹ " + v.back.label, "link", () => open(v.back.view)));
   const head = el("div", "head");
-  head.append(el("span", "mark", "R"));
+  // The unicorn logo from the page's own template; the letter R only if the logo is missing.
+  const logo = document.getElementById("logo");
+  const mark = el("span", logo ? "mark logo" : "mark", logo ? "" : "R");
+  mark.setAttribute("role", "img");
+  mark.setAttribute("aria-label", "Rerunix");
+  if (logo) mark.append(logo.content.cloneNode(true));
+  head.append(mark);
   const t = el("div", "grow");
   t.append(el("p", "title", v.title), el("p", "meta", v.meta));
   head.append(t);
@@ -212,7 +222,14 @@ theme(app.getHostContext && app.getHostContext());
 let cached: string | null = null;
 
 /** The card page. Built once per process. */
+/** The unicorn on its light tile, the brand file itself, for the card's header. It reads well in light and in dark. */
+export function cardLogo(): string | null {
+  const dir = brandDir();
+  return dir ? fs.readFileSync(path.join(dir, ICON_FILES.dark), "utf8").trim() : null;
+}
+
 export function cardHtml(): string {
-  cached ??= `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${STYLE}</style></head><body><main id="card" aria-live="polite"><p class="note">Loading…</p></main><script type="module">\n${appClient()}\n${SCRIPT}</script></body></html>`;
+  const logo = cardLogo();
+  cached ??= `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${STYLE}</style></head><body>${logo ? `<template id="logo">${logo}</template>` : ""}<main id="card" aria-live="polite"><p class="note">Loading…</p></main><script type="module">\n${appClient()}\n${SCRIPT}</script></body></html>`;
   return cached;
 }
