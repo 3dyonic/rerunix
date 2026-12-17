@@ -54,3 +54,33 @@ describe("Rerunix in Claude chat: no project, no folder to set", () => {
     expect(answerRoot(home, { RERUNIX_ROOT: proj })).toEqual({ root: proj, chat: false });
   });
 });
+
+describe("the cards in chat", () => {
+  it("say where real use is seen, with no Allow button that would do nothing here", async () => {
+    const { startView, statusView } = await import("../src/mcp/card-views");
+    const { REAL_USE_WHERE } = await import("../src/mcp/journeys");
+    const st = { scanned: true, scannedAt: null, skills: 19, jobs: 20, sessionsAllowed: false, sample: false, next: ["x"] };
+    const row = statusView(st, null, true).sections[0].rows[1];
+    expect(row).toMatchObject({ title: "What Claude really did", sub: REAL_USE_WHERE });
+    expect(row.allow).toBeUndefined();
+    const start = startView(st, null, true);
+    expect(start.sections[0].rows.some((r) => r.allow)).toBe(false);
+    expect(start.sections[1].rows.find((r) => r.title.startsWith("See what Claude"))?.sub).toMatch(/^Only in Claude Code and Cowork/);
+    expect(REAL_USE_WHERE).toMatch(/plain chat keeps none/i);
+  });
+
+  it("get_real_use in chat says where it works, not 'not allowed'", async () => {
+    const { toolAnswer } = await import("../src/mcp/answer");
+    const d = desktop();
+    const root = path.join(tmp("rx-home-"), ".rerunix");
+    prepareChatHome(root, [d.skills]);
+    process.env.RERUNIX_CHAT = "1";
+    try {
+      const a = toolAnswer("get_real_use", { id: "docx" }, "real", root) as { content: { text: string }[]; structuredContent?: unknown };
+      expect(JSON.parse(a.content[0].text).data).toMatchObject({ state: "not-here" });
+      expect(a.structuredContent).toBeUndefined();
+    } finally {
+      delete process.env.RERUNIX_CHAT;
+    }
+  });
+});

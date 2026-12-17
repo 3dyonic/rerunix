@@ -6,7 +6,7 @@ import type { ObservedLine, ObservedUse, ProofState, RatingLoop } from "../api/s
 import { findJob, findSkill, skillsWithNoJob, type Snapshot } from "../core/data";
 import { APP_NOT_RUNNING } from "../core/app-link";
 import { SESSIONS_REFUSED, type AgentStatus } from "../core/agent-status";
-import { JOURNEYS, NEVER, WHAT } from "./journeys";
+import { JOURNEYS, NEVER, REAL_USE_WHERE, WHAT } from "./journeys";
 import { verdictWords, type JobVerdict } from "../core/job-verdict";
 import type { LineFlag } from "../core/flags";
 import type { ProofPlan } from "../core/proof-plan";
@@ -96,11 +96,12 @@ function withApp(path: string, appUrl: string | null) {
 export const SESSIONS_ASK = "Allow Rerunix to read what Claude did with your skills in past sessions. It never reads what you typed, and nothing leaves this machine.";
 
 /** The first card: what Rerunix is, the setup still missing, and a button for each journey. */
-export function startView(st: AgentStatus, appUrl: string | null): CardView {
-  const status = statusView(st, appUrl);
+export function startView(st: AgentStatus, appUrl: string | null, chat = false): CardView {
+  const status = statusView(st, appUrl, chat);
   // Your skills always shows, so the person sees Rerunix found them; past sessions only while there is something to answer.
   const setup = status.sections[0].rows.filter((r, i) => i === 0 || r.allow);
-  const journeys: CardRow[] = JOURNEYS.map((j) => ({ title: j.title, sub: j.person ? `Your step: ${lowerFirst(j.person)}` : j.finishes, ask: j.ask }));
+  // In chat, a journey that needs a record of past work says where it works instead of asking for a step that does nothing here.
+  const journeys: CardRow[] = JOURNEYS.map((j) => ({ title: j.title, sub: chat && j.id === "real-use" ? j.finishes : j.person ? `Your step: ${lowerFirst(j.person)}` : j.finishes, ask: j.ask }));
   const text = [
     `${WHAT} ${NEVER.join(" ")}`,
     ...setup.map((r) => `${r.title}: ${lowerFirst(r.badge!.word)}. ${r.sub}`),
@@ -120,7 +121,7 @@ export function startView(st: AgentStatus, appUrl: string | null): CardView {
 }
 
 /** Whether Rerunix can answer in this repo yet: the scan, what it found, and past sessions. Words for the person, not for Claude. */
-export function statusView(st: AgentStatus, appUrl: string | null): CardView {
+export function statusView(st: AgentStatus, appUrl: string | null, chat = false): CardView {
   const refused = st.next.includes(SESSIONS_REFUSED);
   const found = `${plural(st.skills, "skill")} · ${plural(st.jobs, "job")}`;
   const scanRow: CardRow = st.sample
@@ -128,7 +129,10 @@ export function statusView(st: AgentStatus, appUrl: string | null): CardView {
     : st.scanned
       ? { title: "Your skills", sub: st.scannedAt ? `Read on ${day(st.scannedAt)} · ${found}` : found, badge: { tone: "success", word: "Read" }, ...(st.jobs ? { open: { view: "jobs", label: "Jobs" } } : {}) }
       : { title: "Your skills", sub: "Not read yet. Rerunix reads them on your computer and changes nothing.", scan: true, badge: { tone: "warning", word: "Not read yet" } };
-  const sessionRow: CardRow = st.sessionsAllowed
+  // In chat there is no project, so no record of past work to read: say where it is seen, with nothing to allow.
+  const sessionRow: CardRow = chat
+    ? { title: "What Claude really did", sub: REAL_USE_WHERE, badge: { tone: "info", word: "Claude Code" } }
+    : st.sessionsAllowed
     ? { title: "Past sessions", sub: "Rerunix may read them, to show which lines of a skill Claude followed.", badge: { tone: "success", word: "Allowed" } }
     : refused
       ? { title: "Past sessions", sub: "You said no, so what Claude did with a skill is not shown.", allow: true, badge: { tone: "neutral", word: "Off" } }

@@ -51,6 +51,7 @@ How it helps you:
 - A job or a skill. If the person names neither, call `list_jobs` and ask which job they mean.
 - A scan of the repo. If nothing is scanned yet, call `read_skills`. It reads the skills and writes only `.rerunix/scan.json`.
 - Permission to read past sessions, for `get_real_use` only. If it is missing, answer from the other tools and point the person to the Allow button on the Rerunix card.
+- A record of past work, for `get_real_use` only. Only Claude Code and Cowork keep one. In a plain chat it answers `not-here`: say that what Claude did is seen only in Claude Code and Cowork, and answer from the other tools.
 
 ## Journeys
 

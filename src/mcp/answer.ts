@@ -19,10 +19,11 @@ import { callTool, isToolError, statusFor, type ToolName } from "./tools";
 
 /** One card view, read from this repo: what list_jobs and get_job show, and what the card's own buttons open. */
 export function cardView(view: ViewName, id: string | undefined, mode: DataMode, root = repoRoot(), line?: string, query?: string): CardView | null {
-  if (view === "status") return statusView(statusFor(mode, root), readAppLink(root));
-  if (view === "start") return startView(statusFor(mode, root), readAppLink(root));
+  if (view === "status") return statusView(statusFor(mode, root), readAppLink(root), inChat());
+  if (view === "start") return startView(statusFor(mode, root), readAppLink(root), inChat());
   const s = snapshot(mode, root);
-  if (view === "line") return id ? lineCard(s, id, line, root) : null;
+  // In chat there are no sessions to show a line against: the answer says where real use is seen instead.
+  if (view === "line") return id && !inChat() ? lineCard(s, id, line, root) : null;
   if (view === "prove") {
     const plan = id ? proofPlan(s, id, root) : null;
     return plan ? proveView(plan, readAppLink(root), inChat()) : null;

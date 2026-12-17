@@ -5,6 +5,10 @@
  */
 import type { AgentStatus } from "../core/agent-status";
 
+/** Where Rerunix can see what Claude really did. Said the same on the card, to Claude, and in the skill. */
+export const REAL_USE_WHERE =
+  "Rerunix sees what Claude really did only where Claude keeps a record of its work: Claude Code and Cowork. A plain chat keeps none, so work done in chat is not shown. Ask in Claude Code, in a project, to see it.";
+
 export const WHAT = "Your skills say what they do. Rerunix shows whether Claude does it.";
 
 export const NEVER = ["It sends nothing off this machine.", "It never reads what you type.", "It never spends tokens on its own."];
@@ -43,7 +47,7 @@ export const JOURNEYS: Journey[] = [
     ask: "Does Claude follow my skills? Show me which lines it skipped.",
     tools: ["list_skills", "get_real_use"],
     person: "Allow reading past sessions, with the Allow button on the Rerunix card.",
-    finishes: "In Claude, one line at a time on the card, with Flag this line.",
+    finishes: "Only in Claude Code and Cowork, which keep a record of what Claude did. One line at a time on the card, with Flag this line.",
   },
   {
     id: "prove",

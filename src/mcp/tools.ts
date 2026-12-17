@@ -18,7 +18,8 @@ import { rankingText } from "../core/ranking";
 import { proofPlan } from "../core/proof-plan";
 import { agentStatus } from "../core/agent-status";
 import { SESSIONS_STEP, withSteps } from "./commands";
-import { startAnswer } from "./journeys";
+import { inChat } from "./home";
+import { REAL_USE_WHERE, startAnswer } from "./journeys";
 import { scan, writeScan } from "../core/scan";
 import { checkAnswer } from "../core/draft-check";
 import { readScan } from "../core/scan";
@@ -194,6 +195,8 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       if (!findSkill(s, id)) return wrap({ error: `No skill with id "${id}". Call list_skills for the ids.` });
       const use = observedUse(s, id, root ?? repoRoot());
       if (!use) return wrap({ error: `Nothing to show for "${id}" yet.` });
+      // In chat there is no record of past work to read: say where real use is seen, before anything else.
+      if (inChat()) return wrap({ state: "not-here", where: REAL_USE_WHERE, skillSide: use.skillSide });
       if (use.state === "not-allowed")
         return wrap({ state: use.state, next: SESSIONS_STEP });
       return wrap(use);
