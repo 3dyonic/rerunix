@@ -20,14 +20,20 @@ import { agentStatus } from "../core/agent-status";
 import { checkAnswer } from "../core/draft-check";
 import { readScan } from "../core/scan";
 import { jobVerdictFor, verdictWords } from "../core/job-verdict";
-import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, skillsWithNoJob, snapshot } from "../core/data";
+import { findJob, findLoop, findSkill, jobsForSkill, originLabel, overview, snapshot } from "../core/data";
+import { jobsAnswer } from "./limits";
 
 export const MCP_TOOLS = [
   { name: "get_status", description: "Whether Rerunix can answer in this repo yet: when it was scanned, how many skills and jobs it found, whether the person allowed reading past sessions, whether sample data is on, and the steps the person can take for what is missing. Call it first. It reads only the .rerunix folder.", input: {} },
   { name: "list_sources", description: "Where Rerunix looks for skills: this repo and any folders you added, with a skill count each.", input: {} },
   { name: "list_skills", description: "Every skill found, with its source, path, plain purpose, the jobs it claims and its state (not run, proven, changed since proof, can't read).", input: { source: z.string().optional().describe("Only skills from this source id") } },
   { name: "get_skill", description: "One skill: its description, the jobs it claims with the SKILL.md line that says so, and its promises and test results when there are any.", input: { id: z.string().describe("The skill id, usually its name") } },
-  { name: "list_jobs", description: "Every job your skills say they do. Jobs two skills share are one job, so they can be compared. Skills that name no job are listed under noJobFoundYet, each with why.", input: {} },
+  {
+    name: "list_jobs",
+    description:
+      "The jobs your skills say they do. Jobs two skills share are one job, so they can be compared. A long list is cut short: at most 50 jobs, the most-claimed first, each naming its first 5 skills, and total says how many there are. Pass query to find others by words in their id or title. Skills that name no job are counted in noJobFoundYetTotal, with the first few named under noJobFoundYet, each with why.",
+    input: { query: z.string().optional().describe("Words to find jobs by, in their id or title, such as error messages") },
+  },
   { name: "get_job", description: "One job: which skills claim it, the checks that judge it, and the result of the last with-and-without run when there is one. ranking ranks the skills only when two or more have fair runs with and without them on the same task; otherwise it says \"Not enough proof to choose yet\" and what each skill is missing. Every rank lists its runs, checks and lines. Ratings (ratingLoop) are kept apart from the ranking.", input: { id: z.string().describe("The job id, such as fix-error-messages") } },
   { name: "estimate_job", description: "What proving one job would run and cost, before anything runs: each skill that claims it and a run with no skill, on the same input, with the tokens a run costs where runs here reported it. It runs nothing and spends no tokens. Only the person starts a proof: in the Code tab with the commands it gives, or in the Rerunix app after they confirm the estimate there.", input: { id: z.string().describe("The job id, from list_jobs") } },
   { name: "get_results", description: "Test-run summaries per skill (benefit, clear use, consistency, clean output), impact grades, and judged runs (judged): per skill, the runs Rerunix scored with its proven tests, by source (staged with the skill, staged without it, live turns), side by side and never added together. Empty until runs exist.", input: {} },
@@ -75,6 +81,12 @@ export function isToolError(answer: unknown): boolean {
   return !!data && typeof data === "object" && (typeof (data as { error?: unknown }).error === "string" || (data as { saved?: unknown }).saved === false);
 }
 
+/** What get_status answers, and what its card shows. */
+export function statusFor(mode: DataMode, root: string) {
+  const allowed = sessionLogsAllowed(root);
+  return mode === "sample" ? agentStatus(null, allowed, true) : agentStatus(mode === "real" ? readScan(root) : null, allowed);
+}
+
 /** Runs a tool and returns the JSON it answers with. */
 export function callTool(name: ToolName, args: Record<string, unknown>, mode: DataMode, root?: string): unknown {
   const s = snapshot(mode, root);
@@ -85,7 +97,7 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
   });
   switch (name) {
     case "get_status":
-      return wrap(s.mode === "sample" ? agentStatus(null, sessionLogsAllowed(root ?? repoRoot()), true) : agentStatus(s.mode === "real" ? readScan(root ?? repoRoot()) : null, sessionLogsAllowed(root ?? repoRoot())));
+      return wrap(statusFor(s.mode, root ?? repoRoot()));
     case "check_draft": {
       const answers: unknown[] = [];
       const bad: number[] = [];
@@ -121,10 +133,7 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
       });
     }
     case "list_jobs":
-      return wrap({
-        jobs: s.jobs.map((j) => ({ id: j.id, title: j.title, category: j.category, state: j.state, skills: j.claims.map((c) => c.skillId), verdict: j.result?.title ?? null })),
-        noJobFoundYet: skillsWithNoJob(s),
-      });
+      return wrap(jobsAnswer(s, typeof args.query === "string" ? args.query : undefined));
     case "estimate_job": {
       const id = String(args.id ?? "");
       if (!findJob(s, id)) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
