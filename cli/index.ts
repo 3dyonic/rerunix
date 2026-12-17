@@ -4,6 +4,7 @@
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -206,17 +207,33 @@ function listen(server: http.Server, port: number, tries = 10): Promise<number> 
   });
 }
 
+/**
+ * The built app. In the package it is standalone/: Next.js's own standalone build, with the trimmed runtime it needs,
+ * so nothing has to be installed. In the repo before that is built, it is .next/ with Next.js from node_modules.
+ */
+async function builtApp() {
+  const standalone = path.join(pkgRoot, "standalone");
+  const settings = path.join(standalone, ".next", "required-server-files.json");
+  if (fs.existsSync(settings)) {
+    const { config } = JSON.parse(fs.readFileSync(settings, "utf8"));
+    // What Next.js's own standalone server sets: the config fixed at build time, so no next.config file is read.
+    process.env.__NEXT_PRIVATE_STANDALONE_CONFIG = JSON.stringify(config);
+    const next = createRequire(path.join(standalone, "server.js"))("next") as typeof import("next").default;
+    return next({ dev: false, dir: standalone, quiet: true, conf: config });
+  }
+  if (!fs.existsSync(path.join(pkgRoot, ".next", "BUILD_ID"))) return null;
+  const { default: next } = await import("next");
+  return next({ dev: false, dir: pkgRoot, quiet: true });
+}
+
 async function ui(flags: Args["flags"]) {
   const mode = dataMode(flags);
   if (flags.data !== undefined) process.env.RERUNIX_DATA = mode;
   const port = flags.port === undefined ? 6060 : Number(flags.port);
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail(`--port must be a number from 1 to 65535.`);
-  if (!fs.existsSync(path.join(pkgRoot, ".next", "BUILD_ID"))) {
-    fail("this copy of rerunix has no built app. Run `npm run build` in the package first.");
-  }
+  const app = await builtApp();
+  if (!app) fail("this copy of rerunix has no built app. Run `npm run build` in the package first.");
   process.stdout.write(`Rerunix ${VERSION} · reading ${pretty(repoRoot())}\nStarting the app…\n`);
-  const { default: next } = await import("next");
-  const app = next({ dev: false, dir: pkgRoot, quiet: true });
   // The app's own start-up lines (config timing and the like) are not ours to show: keep the output to Rerunix.
   const write = process.stdout.write.bind(process.stdout);
   const log = console.log;

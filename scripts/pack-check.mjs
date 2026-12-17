@@ -31,6 +31,12 @@ fs.cpSync(path.join(root, "test/fixtures/repo"), app, { recursive: true, filter:
 fs.writeFileSync(path.join(app, "package.json"), '{"name":"fixture","private":true}\n');
 run("npm", ["install", "--no-audit", "--no-fund", "--silent", path.join(tmp, tgz)], app);
 const bin = path.join(app, "node_modules", ".bin", "rerunix");
+// The package needs no libraries: the server is one bundle and the app is a standalone build.
+const installedNames = fs.readdirSync(path.join(app, "node_modules")).filter((n) => !n.startsWith("."));
+ok(JSON.stringify(installedNames) === '["rerunix"]', `installing rerunix brings no other package${installedNames.length > 1 ? `: ${installedNames.join(", ")}` : ""}`);
+const onDisk = (p) => (fs.statSync(p).isDirectory() ? fs.readdirSync(p).reduce((n, f) => n + onDisk(path.join(p, f)), 0) : fs.statSync(p).size);
+const installedMb = onDisk(path.join(app, "node_modules")) / 1048576;
+ok(installedMb < 60, `the whole install is ${installedMb.toFixed(1)} MB on disk`);
 
 ok(/^\d+\.\d+\.\d+/.test(run(bin, ["--version"], app)), "rerunix --version");
 ok(run(bin, ["scan"], app).includes("5 skills"), "rerunix scan reads 5 skills");
