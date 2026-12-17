@@ -19,6 +19,7 @@ import { proofPlan } from "../core/proof-plan";
 import { agentStatus } from "../core/agent-status";
 import { SESSIONS_STEP, withSteps } from "./commands";
 import { inChat } from "./home";
+import { proveAsk } from "./card-views";
 import { REAL_USE_WHERE, startAnswer } from "./journeys";
 import { scan, writeScan } from "../core/scan";
 import { checkAnswer } from "../core/draft-check";
@@ -153,7 +154,13 @@ export function callTool(name: ToolName, args: Record<string, unknown>, mode: Da
     case "estimate_job": {
       const id = String(args.id ?? "");
       if (!findJob(s, id)) return wrap({ error: `No job with id "${id}". Call list_jobs for the ids.` });
-      return wrap(proofPlan(s, id, root ?? repoRoot()) ?? { error: `No skill claims the job "${id}", so there is nothing to prove.` });
+      const plan = proofPlan(s, id, root ?? repoRoot());
+      if (!plan) return wrap({ error: `No skill claims the job "${id}", so there is nothing to prove.` });
+      // In chat there is nothing to run commands in: after the person's yes, Claude does the job itself.
+      if (inChat()) {
+        return wrap({ ...plan, commands: undefined, afterYes: proveAsk(plan, true).ask });
+      }
+      return wrap(plan);
     }
     case "get_job": {
       const id = String(args.id ?? "");

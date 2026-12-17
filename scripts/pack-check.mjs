@@ -123,8 +123,8 @@ await client.connect(new StdioClientTransport({ command: bin, args: ["mcp"], cwd
 const tools = await client.listTools();
 const cardOnly = tools.tools.filter((t) => JSON.stringify(t._meta?.ui?.visibility) === '["app"]');
 const forClaude = tools.tools.filter((t) => !cardOnly.includes(t));
-ok(forClaude.length === 16 && ["get_status", "get_skill_doctor", "get_hooks", "get_history", "estimate_job", "check_draft"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 16 tools for Claude, get_status, get_skill_doctor, get_hooks, get_history, estimate_job and check_draft among them");
-ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["card_view","flag_line","rate_pair"]', "MCP has three tools only the card may call: card_view, flag_line and rate_pair");
+ok(forClaude.length === 18 && ["get_started", "read_skills", "get_status", "get_skill_doctor", "get_hooks", "get_history", "estimate_job", "check_draft"].every((n) => forClaude.some((t) => t.name === n)), "MCP lists 18 tools for Claude, get_started, read_skills, get_status, get_skill_doctor, get_hooks, get_history, estimate_job and check_draft among them");
+ok(JSON.stringify(cardOnly.map((t) => t.name).sort()) === '["answer_sessions","card_view","flag_line","open_app","rate_pair"]', "MCP has five tools only the card may call: answer_sessions, card_view, flag_line, open_app and rate_pair");
 ok(/get_status/.test(client.getInstructions() ?? "") && /sends nothing off the machine/.test(client.getInstructions() ?? ""), "the MCP server tells the agent where to start and what Rerunix never does");
 const icons = client.getServerVersion()?.icons ?? [];
 ok(JSON.stringify(icons.map((i) => `${i.mimeType} ${i.theme}`)) === '["image/png light","image/png dark","image/svg+xml light","image/svg+xml dark"]' && icons.every((i) => i.src.startsWith(`data:${i.mimeType};base64,`)), "the installed package gives the light and dark icon, as PNG and SVG data, in its server info");

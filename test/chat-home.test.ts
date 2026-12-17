@@ -69,6 +69,25 @@ describe("the cards in chat", () => {
     expect(REAL_USE_WHERE).toMatch(/plain chat keeps none/i);
   });
 
+  it("estimate_job in chat gives the steps to prove it here, with no command to run", async () => {
+    const { toolAnswer } = await import("../src/mcp/answer");
+    const d = desktop();
+    const root = path.join(tmp("rx-home-"), ".rerunix");
+    prepareChatHome(root, [d.skills]);
+    const jobs = JSON.parse((toolAnswer("list_jobs", {}, "real", root) as { content: { text: string }[] }).content[0].text).data;
+    const job = (jobs.jobs ?? jobs)[0];
+    process.env.RERUNIX_CHAT = "1";
+    try {
+      const a = toolAnswer("estimate_job", { id: job.id }, "real", root) as { content: { text: string }[] };
+      const data = JSON.parse(a.content[0].text).data;
+      expect(data.commands).toBeUndefined();
+      expect(data.afterYes).toMatch(/here in chat/);
+      expect(a.content[0].text).not.toMatch(/npx/);
+    } finally {
+      delete process.env.RERUNIX_CHAT;
+    }
+  });
+
   it("get_real_use in chat says where it works, not 'not allowed'", async () => {
     const { toolAnswer } = await import("../src/mcp/answer");
     const d = desktop();
