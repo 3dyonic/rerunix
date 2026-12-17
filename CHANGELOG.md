@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.11.0]
+
+### Changed
+
+- When Claude shows a Rerunix answer as a card, it no longer writes the same answer out again under the card. Claude gets a short note that the card is already on screen, and adds only what the card does not show. Where no card is drawn, as in a terminal, the answer keeps its plain words.
+- The card's header shows the unicorn logo, as in the card's design, in place of the letter R.
+
+### Fixed
+
+- The connector icon now also comes as PNG, so hosts that do not show SVG icons show the unicorn instead of a letter.
+
 ## [0.10.0]
 
 ### Added
@@ -215,7 +226,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/3dyonic/rerunix/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/3dyonic/rerunix/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/3dyonic/rerunix/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/3dyonic/rerunix/compare/v0.7.0...v0.8.0
