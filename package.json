@@ -1,6 +1,6 @@
 {
   "name": "rerunix",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Does your skill really do the job? Rerunix checks the Claude Code skills in your repo, locally.",
   "license": "MIT",
   "type": "module",
