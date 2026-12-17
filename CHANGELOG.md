@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.0]
+
+### Added
+
+- Slash commands for the plugin: `/rerunix:status`, `/rerunix:jobs`, `/rerunix:check` and `/rerunix:prove`. Each one asks Claude to use only the Rerunix tools it names, and none runs anything on its own.
+- The first answer in a chat is now a card. The status card shows whether the repo is scanned, how many skills and jobs were found, whether past sessions may be read, and the next step if something is missing.
+- `list_jobs` takes words, such as "error messages", to find one job.
+
+### Fixed
+
+- On a big scan, the list of jobs was too long for Claude to read or show as a card. It now carries the most-claimed jobs first, with counts and a short list of the skills that name no job, and says how many it left out. The full lists stay in the app.
+
 ## [0.11.0]
 
 ### Changed
@@ -226,7 +238,8 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/3dyonic/rerunix/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/3dyonic/rerunix/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/3dyonic/rerunix/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/3dyonic/rerunix/compare/v0.8.0...v0.9.0
