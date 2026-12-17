@@ -6,11 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.0]
+
 ### Added
 
 - Screenshots for plugin directory listings, in `assets/listing/`: the jobs card and the rate-a-pair card in chat, and the job page with its ranking. `npm run listing` takes them again from the real card and app on the sample data, and each says so. They are not in the published package.
 - The job page shows how you rated its pairs on the chat card: how many are rated, and per skill how often the run with the skill was better, the run without it, or about the same. It says it the same way the card does, and it shows only once you have rated a pair.
 - The Rerunix connector now carries the unicorn logo as its icon, so a host can show it next to the connector. There is a light version, and a dark version on a light tile so the outline stays visible. The icon travels inside the connector's answer, so nothing is fetched from the network.
+
+## [0.9.0]
+
+### Added
+
 - Rate a pair in chat: after Claude records a run with and without a skill, a card shows the two outputs as Side A and Side B, without saying which had the skill. One tap says which did the job better, or about the same. The card then shows the next pair, and once every pair is rated it shows the count per skill. The job card has a button to rate the pairs. Only you can rate: Claude cannot press the button, and the rating is saved in this repo.
 - The package ships a Rerunix skill, `skills/rerunix/SKILL.md`, that tells Claude when to reach for Rerunix and which tool answers what. It brings two scripts: `ready.mjs` says whether Rerunix can answer in the repo yet, and `check-draft.mjs` lists any number in a drafted answer that no Rerunix answer holds.
 - The MCP server tells a connected agent what Rerunix is, where to start and what it never does, and serves the skill at `rerunix://skill`.
@@ -208,7 +215,9 @@ The first public version.
 - The local app refuses requests from other sites.
 - "Sample data" mode, labelled everywhere, to walk every flow without a scan.
 
-[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/3dyonic/rerunix/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/3dyonic/rerunix/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/3dyonic/rerunix/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/3dyonic/rerunix/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/3dyonic/rerunix/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/3dyonic/rerunix/compare/v0.5.0...v0.6.0

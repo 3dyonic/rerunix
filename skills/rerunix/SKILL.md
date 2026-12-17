@@ -6,7 +6,7 @@ metadata:
   author: Rerunix
   source: https://github.com/3dyonic/rerunix
   package: rerunix
-  version: 0.9.0
+  version: 0.10.0
 ---
 
 # Rerunix
